@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ata Rodo — Lagos Flip Menu · Hafsoh Bashar</title>
+<style>
+@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-display:swap;font-weight:200 800;font-stretch:75% 100%;src:url(fonts/bricolage-grotesque-latin-wdth-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-display:swap;font-weight:200 800;font-stretch:75% 100%;src:url(fonts/bricolage-grotesque-latin-ext-wdth-normal.woff2) format('woff2-variations');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Gochi Hand';font-style:normal;font-display:swap;font-weight:400;src:url(fonts/gochi-hand-latin-400-normal.woff2) format('woff2')}
+:root{
+  --paper:#F4EDDF; --paper-2:#EFE6D4; --ink:#2B1510; --ink-2:rgba(43,21,16,.62);
+  --red:#D9381E; --green:#1F5A3A; --mat:#1F2B26;
+  --PW:420px; --PH:580px; --gap:6px;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --font:'Bricolage Grotesque',system-ui,sans-serif; --hand:'Gochi Hand','Comic Sans MS',cursive;
+  --e1:#efe6d4; --e2:#cbbda2; --e3:#c2b396; --edge1:#e9dfcb; --edge2:#d6c9b0; --hole:#16201c; --grain:.5; --under:#e8dcc5; --g1:rgba(50,24,6,.30); --g2:rgba(50,24,6,.10); --g3:rgba(255,255,255,.22);
+  --mat-a:#283832; --mat-b:#1A2420; --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.035);
+}
+[data-theme=dark]{
+  --paper:#221A16; --ink:#F1E6D3; --ink-2:rgba(241,230,211,.6); --red:#FF5B3A; --green:#9CD3A6;
+  --e1:#2c231e; --e2:#14100d; --e3:#100c0a; --edge1:#3a2e27; --edge2:#1a1310; --hole:#07090a; --grain:.22; --under:#2a201b; --g1:rgba(0,0,0,.55); --g2:rgba(0,0,0,.2); --g3:rgba(255,255,255,.035);
+  --mat-a:#141b18; --mat-b:#0b100e; --line:rgba(255,255,255,.05); --line2:rgba(255,255,255,.022);
+}
+.face,.pg,.sec,.sub,.it em,.stamp,.foot,.hours,.note,.word,.word small,.cover .meta,.under,.wave path,.wave rect{transition:background-color .5s ease,color .5s ease,border-color .5s ease,fill .5s ease}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);color:var(--ink);background:var(--mat-b);overflow:hidden;-webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
+/* cutting mat */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background:
+   linear-gradient(var(--line) 1px,transparent 1px) 0 0/120px 120px,
+   linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/120px 120px,
+   linear-gradient(var(--line2) 1px,transparent 1px) 0 0/24px 24px,
+   linear-gradient(90deg,var(--line2) 1px,transparent 1px) 0 0/24px 24px,
+   radial-gradient(120% 90% at 50% 40%,var(--mat-a) 0%,var(--mat-b) 100%);transition:opacity .5s}
+#stage{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0}
+
+/* ---------- book ---------- */
+#book{position:absolute;left:220px;top:96px;width:calc(var(--PW)*2);height:var(--PH);will-change:transform}
+.under{position:absolute;top:0;width:calc(var(--PW) - var(--gap));height:var(--PH);border-radius:4px;opacity:0;background:var(--under)}
+.under.r{left:calc(var(--PW) + var(--gap));box-shadow:2px 2px 0 var(--e1),3px 3px 0 var(--e2),5px 4.5px 0 var(--e1),6px 5.5px 0 var(--e2),8px 7px 0 var(--e1),9px 8px 0 var(--e3),9px 10px 30px rgba(0,0,0,.45),0 34px 60px -18px rgba(0,0,0,.6)}
+.under.l{left:0;box-shadow:-2px 2px 0 var(--e1),-3px 3px 0 var(--e2),-5px 4.5px 0 var(--e1),-6px 5.5px 0 var(--e2),-8px 7px 0 var(--e1),-9px 8px 0 var(--e3),-9px 10px 30px rgba(0,0,0,.45),0 34px 60px -18px rgba(0,0,0,.6)}
+.leaf{position:absolute;left:calc(var(--PW) + var(--gap));top:0;width:calc(var(--PW) - var(--gap));height:var(--PH);transform-origin:calc(var(--gap) * -1) 50%;transform-style:preserve-3d;cursor:grab}
+.edge{position:absolute;top:0;right:-2px;width:4px;height:100%;transform:rotateY(90deg);background:linear-gradient(var(--edge1),var(--edge2));pointer-events:none}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);overflow:visible;
+  box-shadow:inset 0 0 0 .5px rgba(120,86,40,.28),0 1px 1px rgba(40,20,0,.22),0 3px 6px -2px rgba(0,0,0,.25),0 30px 50px -24px rgba(0,0,0,.55)}
+.face::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--grain);mix-blend-mode:multiply;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .42  0 0 0 0 .32  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.front{border-radius:2px 6px 6px 2px}
+.back{transform:rotateY(180deg);border-radius:6px 2px 2px 6px}
+/* gutter shading so the spread reads as one object */
+.front .gut,.back .gut{position:absolute;top:0;bottom:0;width:38px;pointer-events:none;z-index:3}
+.front .gut{left:0;width:58px;background:linear-gradient(90deg,var(--g1),var(--g2) 22%,var(--g3) 46%,transparent)}
+.back .gut{right:0;width:58px;background:linear-gradient(270deg,var(--g1),var(--g2) 22%,var(--g3) 46%,transparent)}
+.front::before,.back::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;border-radius:inherit}
+.front::before{background:linear-gradient(90deg,transparent 80%,rgba(60,30,8,.07))}.back::before{background:linear-gradient(270deg,transparent 80%,rgba(60,30,8,.07))}
+.cast{position:absolute;top:0;height:var(--PH);width:var(--PW);pointer-events:none;z-index:250;opacity:0}
+.cast.l{left:0}.cast.r{left:var(--PW)}
+.stack{position:absolute;top:0;height:var(--PH);width:var(--PW);border-radius:4px;pointer-events:none}
+.stack.l{left:0}.stack.r{left:var(--PW)}
+.shade{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:6}
+.front .shade{background:linear-gradient(90deg,rgba(20,8,0,.34),rgba(20,8,0,.06) 60%,rgba(255,255,255,.18))}
+.back .shade{background:linear-gradient(270deg,rgba(20,8,0,.30),rgba(20,8,0,.05) 60%,rgba(255,255,255,.14))}
+.hole{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--hole);z-index:4;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.6)}
+.front .hole{left:13px}.back .hole{right:13px}
+.h1{top:124px}.h2{top:284px}.h3{top:444px}
+
+/* rings */
+.ring{position:absolute;left:calc(var(--PW) - 30px);width:60px;height:30px;z-index:400;pointer-events:none;
+  filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))}
+.ring.r1{top:115px}.ring.r2{top:275px}.ring.r3{top:435px}
+
+/* ---------- page content ---------- */
+.pg{position:absolute;inset:0;padding:42px 40px 34px 56px;z-index:2}
+.back .pg{padding:42px 56px 34px 40px}
+.sec{font-weight:800;font-variation-settings:'wdth' 78;font-size:46px;line-height:.88;letter-spacing:-.01em;color:var(--red);text-transform:uppercase}
+.sub{font-family:var(--hand);color:var(--green);font-size:19px;margin-top:6px}
+.items{margin-top:22px;display:grid;gap:13px}
+.it{display:grid;grid-template-columns:1fr auto;column-gap:14px;align-items:baseline}
+.it b{font-size:12.5px;font-weight:700;letter-spacing:.045em;text-transform:uppercase}
+.it i{grid-column:1;font-style:normal;font-size:12px;line-height:1.35;color:var(--ink-2);margin-top:2px}
+.it em{grid-row:1;grid-column:2;font-style:normal;font-size:13px;font-weight:650;color:var(--red);font-variant-numeric:tabular-nums}
+.stamp{display:inline-block;font-family:var(--hand);font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--green);
+  border:1.5px solid var(--green);border-radius:999px;padding:0 7px;line-height:17px;margin-left:7px;transform:rotate(-6deg) translateY(-1px)}
+.doodle{position:absolute;pointer-events:none;z-index:1}
+.foot{position:absolute;bottom:22px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.front .foot{right:30px}.back .foot{left:30px}
+.lede{font-size:14px;line-height:1.55;max-width:290px;margin-top:18px}
+.note{margin-top:22px;font-family:var(--hand);font-size:18px;line-height:1.3;color:var(--green);max-width:270px}
+.hours{margin-top:20px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);line-height:1.7}
+
+/* cover */
+.cover{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.cover svg.wave{position:absolute;inset:0;width:100%;height:100%}
+.word{position:absolute;left:214px;top:150px;font-weight:800;font-variation-settings:'wdth' 75;font-size:74px;line-height:.82;letter-spacing:-.02em;color:var(--red)}
+.word small{display:block;font-family:var(--hand);font-weight:400;font-size:24px;letter-spacing:0;color:var(--green);margin-top:14px;line-height:1}
+.cover .meta{position:absolute;right:30px;bottom:28px;text-align:right;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);line-height:1.7}
+.bc{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.bc .t{position:absolute;left:44px;top:200px;color:#F4EDDF;font-weight:800;font-variation-settings:'wdth' 78;font-size:44px;line-height:.92;text-transform:uppercase}
+.bc .c{position:absolute;left:44px;bottom:34px;color:rgba(244,237,223,.82);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;line-height:1.7}
+
+/* ---------- stickers ---------- */
+#table{position:absolute;inset:0;z-index:500;pointer-events:none}
+#drag{position:absolute;inset:0;z-index:1000;pointer-events:none}
+.stk{position:absolute;pointer-events:auto;cursor:grab;touch-action:none;z-index:8}
+.stk.dragging{cursor:grabbing;pointer-events:none}
+.lift{position:relative;transform-origin:50% 50%;will-change:transform}
+.lift img{display:block;width:100%;height:auto;-webkit-user-drag:none;pointer-events:none;
+  filter:drop-shadow(0 1px 1px rgba(30,10,0,.28)) drop-shadow(0 5px 6px rgba(30,10,0,.18));transition:filter .22s var(--ease-out)}
+.stk.dragging .lift img{filter:drop-shadow(0 4px 4px rgba(0,0,0,.22)) drop-shadow(0 22px 22px rgba(0,0,0,.32))}
+.gloss{position:absolute;inset:0;pointer-events:none;opacity:0;
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.75) 48%,transparent 60%) no-repeat;background-size:260% 100%;background-position:120% 0}
+.stk.shine .gloss{animation:shine .7s var(--ease-out)}
+@keyframes shine{0%{opacity:1;background-position:120% 0}100%{opacity:1;background-position:-40% 0}}
+
+/* ---------- controls ---------- */
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;
+  background:rgba(14,20,18,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.3);z-index:2000}
+#bar button{font:600 12px/1 var(--font);letter-spacing:.02em;color:#EDE6D6;background:transparent;border:0;border-radius:999px;height:34px;padding:0 13px;cursor:pointer;
+  transition:background .16s ease,transform .14s var(--ease-out),opacity .16s ease}
+#bar button:hover{background:rgba(255,255,255,.08)}
+#bar button:active{transform:scale(.96)}
+#bar button:disabled{opacity:.32;cursor:default;background:transparent}
+#bar button:focus-visible{outline:2px solid #EDE6D6;outline-offset:2px}
+.dots{display:flex;gap:6px;padding:0 6px}
+.dots span{width:6px;height:6px;border-radius:50%;background:rgba(237,230,214,.28);transition:background .25s ease,transform .25s var(--ease-out)}
+.dots span.on{background:#EDE6D6;transform:scale(1.25)}
+.sep{width:1px;height:18px;background:rgba(255,255,255,.12);margin:0 2px}
+#snd[aria-pressed=false]{opacity:.55}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){.stk.shine .gloss{animation:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="book" aria-label="Ata Rodo menu" role="region">
+    <div class="under l"></div><div class="under r"></div><div class="cast l"></div><div class="cast r"></div>
+
+    <!-- Leaf 0: cover / welcome -->
+    <div class="leaf" data-i="0"><i class="edge"></i>
+      <div class="face front" data-face="0f">
+        <div class="cover">
+          <svg class="wave" viewBox="0 0 420 580" preserveAspectRatio="none" aria-hidden="true">
+            <path style="fill:var(--red)" d="M0 0H178C150 70 214 120 196 196C178 272 130 300 156 380C182 460 236 500 206 580H0Z"/>
+          </svg>
+          <div class="word">ATA<br>RODO<small>Lagos kitchen</small></div>
+          <div class="meta">Menu<br>Pull up a chair</div>
+        </div>
+        <span class="hole h1"></span><span class="hole h2"></span><span class="hole h3"></span>
+        <div class="shade"></div>
+      </div>
+      <div class="face back" data-face="0b">
+        <div class="pg">
+          <div class="sec">Welcome to<br>the table</div>
+          <p class="lede">Ata Rodo is a small Lagos kitchen built around one pepper and a lot of patience. Jollof cooked low until the bottom catches, suya straight off the grill, soups that take their time.</p>
+          <p class="note">Peel any sticker and drop it on whatever you are craving.</p>
+          <p class="hours">Tuesday to Sunday<br>12pm till late</p>
+        </div>
+        <img class="doodle" src="img/pot.webp" alt="" style="width:132px;left:40px;bottom:46px">
+        <div class="foot">Ata Rodo, Lagos</div>
+        <div class="gut"></div>
+        <span class="hole h1"></span><span class="hole h2"></span><span class="hole h3"></span>
+        <div class="shade"></div>
+      </div>
+    </div>
+
+    <!-- Leaf 1: small chops / rice -->
+    <div class="leaf" data-i="1"><i class="edge"></i>
+      <div class="face front" data-face="1f">
+        <div class="pg">
+          <div class="sec">Small<br>chops</div>
+          <div class="sub">to share, or not</div>
+          <div class="items">
+            <div class="it"><b>Puff-puff <span class="stamp">Best seller</span></b><em>₦2,500</em><i>Six warm, sugar-dusted dough balls</i></div>
+            <div class="it"><b>Spring roll &amp; samosa</b><em>₦3,500</em><i>Two of each, with pepper sauce</i></div>
+            <div class="it"><b>Beef suya</b><em>₦5,000</em><i>Yaji-spiced skewers, onion, tomato</i></div>
+            <div class="it"><b>Asun</b><em>₦7,500</em><i>Smoked goat, chopped and peppered</i></div>
+            <div class="it"><b>Peppered snail</b><em>₦9,500</em><i>Two jumbo snails in ata dindin</i></div>
+            <div class="it"><b>Gizdodo</b><em>₦4,500</em><i>Gizzard and plantain, tossed hot</i></div>
+          </div>
+        </div>
+        <img class="doodle" src="img/danfo.webp" alt="" style="width:150px;right:30px;bottom:44px">
+        <div class="foot">Prices in naira · 01</div>
+        <div class="gut"></div>
+        <span class="hole h1"></span><span class="hole h2"></span><span class="hole h3"></span>
+        <div class="shade"></div>
+      </div>
+      <div class="face back" data-face="1b">
+        <div class="pg">
+          <div class="sec">Rice &amp;<br>mains</div>
+          <div class="sub">the reason you came</div>
+          <div class="items">
+            <div class="it"><b>Party jollof &amp; chicken <span class="stamp">Best seller</span></b><em>₦6,500</em><i>Smoky bottom-pot jollof, fried chicken</i></div>
+            <div class="it"><b>Ofada &amp; ayamase <span class="stamp">Must try</span></b><em>₦8,000</em><i>Local rice, green pepper stew, assorted</i></div>
+            <div class="it"><b>Fried rice &amp; turkey</b><em>₦9,000</em><i>Liver, prawns, peas, peppered turkey</i></div>
+            <div class="it"><b>Coconut rice &amp; fish</b><em>₦8,500</em><i>Coconut milk rice, grilled croaker</i></div>
+            <div class="it"><b>Dodo</b><em>₦2,000</em><i>Ripe plantain, fried golden</i></div>
+          </div>
+        </div>
+        <img class="doodle" src="img/palm.webp" alt="" style="width:104px;left:44px;bottom:44px">
+        <div class="foot">02 · Prices in naira</div>
+        <div class="gut"></div>
+        <span class="hole h1"></span><span class="hole h2"></span><span class="hole h3"></span>
+        <div class="shade"></div>
+      </div>
+    </div>
+
+    <!-- Leaf 2: soups / drinks -->
+    <div class="leaf" data-i="2"><i class="edge"></i>
+      <div class="face front" data-face="2f">
+        <div class="pg">
+          <div class="sec">Soups &amp;<br>swallow</div>
+          <div class="sub">slow, hot, worth it</div>
+          <div class="items">
+            <div class="it"><b>Goat meat pepper soup <span class="stamp">Best seller</span></b><em>₦7,000</em><i>Uda, scent leaf, plenty of heat</i></div>
+            <div class="it"><b>Catfish pepper soup</b><em>₦9,500</em><i>Fresh point-and-kill catfish</i></div>
+            <div class="it"><b>Egusi</b><em>₦6,000</em><i>Melon seed, ugu, stockfish, beef</i></div>
+            <div class="it"><b>Efo riro</b><em>₦6,000</em><i>Spinach stew with iru and ponmo</i></div>
+            <div class="it"><b>Moi moi</b><em>₦2,000</em><i>Leaf-steamed bean pudding, egg</i></div>
+            <div class="it"><b>Swallow</b><em>₦1,500</em><i>Amala, eba or pounded yam</i></div>
+          </div>
+        </div>
+        <img class="doodle" src="img/calabash.webp" alt="" style="width:126px;right:32px;bottom:46px">
+        <div class="foot">Prices in naira · 03</div>
+        <div class="gut"></div>
+        <span class="hole h1"></span><span class="hole h2"></span><span class="hole h3"></span>
+        <div class="shade"></div>
+      </div>
+      <div class="face back" data-face="2b">
+        <div class="pg">
+          <div class="sec">Drinks</div>
+          <div class="sub">cold ones</div>
+          <div class="items">
+            <div class="it"><b>Chapman <span class="stamp">Best seller</span></b><em>₦4,000</em><i>Fanta, Sprite, grenadine, cucumber</i></div>
+            <div class="it"><b>Zobo</b><em>₦2,500</em><i>Hibiscus, ginger, pineapple peel</i></div>
+            <div class="it"><b>Palm wine</b><em>₦3,000</em><i>Fresh tapped, served chilled</i></div>
+            <div class="it"><b>Kunu</b><em>₦2,000</em><i>Millet drink with ginger and clove</i></div>
+            <div class="it"><b>Chilled malt</b><em>₦1,500</em><i>In the bottle, as it should be</i></div>
+            <div class="it"><b>Table water</b><em>₦800</em><i>Still, 75cl</i></div>
+          </div>
+        </div>
+        <img class="doodle" src="img/cutlery.webp" alt="" style="width:112px;left:44px;bottom:44px">
+        <div class="foot">04 · Prices in naira</div>
+        <div class="gut"></div>
+        <span class="hole h1"></span><span class="hole h2"></span><span class="hole h3"></span>
+        <div class="shade"></div>
+      </div>
+    </div>
+
+    <!-- Leaf 3: sweet / back cover -->
+    <div class="leaf" data-i="3"><i class="edge"></i>
+      <div class="face front" data-face="3f">
+        <div class="pg">
+          <div class="sec">Something<br>sweet</div>
+          <div class="sub">for the road</div>
+          <div class="items">
+            <div class="it"><b>Puff-puff &amp; honey</b><em>₦3,000</em><i>Hot puff-puff, wild honey drizzle</i></div>
+            <div class="it"><b>Chin chin jar</b><em>₦2,000</em><i>Crunchy, buttery, hard to stop</i></div>
+            <div class="it"><b>Coconut candy</b><em>₦1,500</em><i>Grated coconut in burnt sugar</i></div>
+          </div>
+          <p class="note" style="margin-top:34px">Stay as long as you like. Order one more round.</p>
+        </div>
+        <img class="doodle" src="img/chairs.webp" alt="" style="width:190px;right:34px;bottom:46px">
+        <div class="foot">Prices in naira · 05</div>
+        <div class="gut"></div>
+        <span class="hole h1"></span><span class="hole h2"></span><span class="hole h3"></span>
+        <div class="shade"></div>
+      </div>
+      <div class="face back" data-face="3b">
+        <div class="bc">
+          <svg class="wave" viewBox="0 0 420 580" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%">
+            <rect width="420" height="580" style="fill:var(--paper)"/>
+            <path style="fill:var(--red)" d="M420 0H0V580H262C292 510 238 470 256 390C274 310 322 280 296 200C270 120 216 80 246 0Z"/>
+          </svg>
+          <div class="t">Pull up<br>a chair.</div>
+          <div class="c">Ata Rodo, Lagos<br>Menu designed and built<br>by Hafsoh Bashar</div>
+        </div>
+        <span class="hole h1"></span><span class="hole h2"></span><span class="hole h3"></span>
+        <div class="shade"></div>
+      </div>
+    </div>
+
+    <svg class="ring r1" viewBox="0 0 60 30" aria-hidden="true"><use href="#ringShape"/></svg>
+    <svg class="ring r2" viewBox="0 0 60 30" aria-hidden="true"><use href="#ringShape"/></svg>
+    <svg class="ring r3" viewBox="0 0 60 30" aria-hidden="true"><use href="#ringShape"/></svg>
+  </div>
+  <div id="table"></div>
+  <div id="drag"></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#c9ccd0"/><stop offset=".55" stop-color="#7d8288"/><stop offset=".8" stop-color="#d9dcdf"/><stop offset="1" stop-color="#8b9096"/>
+    </linearGradient>
+    <g id="ringShape"><ellipse cx="30" cy="15" rx="25" ry="10" fill="none" stroke="url(#metal)" stroke-width="5"/>
+      <ellipse cx="30" cy="13.6" rx="22" ry="7.6" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1" stroke-dasharray="20 60"/></g>
+  </defs>
+</svg>
+
+<nav id="bar" aria-label="Menu controls">
+  <button id="prev" aria-label="Previous page">← Back</button>
+  <div class="dots" aria-hidden="true"></div>
+  <button id="next" aria-label="Next page">Next →</button>
+  <span class="sep"></span>
+  <button id="reset">Reset stickers</button>
+  <button id="theme" aria-pressed="false">Dark</button>
+  <button id="snd" aria-pressed="true">Sound</button>
+</nav>
+<p class="sr" aria-live="polite" id="live"></p>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const PW=420, PH=580, SW=1280, SH=800, BOOK_L=220, BOOK_T=96;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stage=$('#stage'), book=$('#book'), leaves=$$('.leaf'), N=leaves.length;
+
+/* ---------- sound: three soft sounds only ---------- */
+const Sound={on:true,ctx:null,out:null,
+  ensure(){try{if(!this.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this.ctx=new C();
+    this.out=this.ctx.createGain();this.out.gain.value=.4;const lp=this.ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4800;
+    this.out.connect(lp).connect(this.ctx.destination);
+    const len=this.ctx.sampleRate*.6,b=this.ctx.createBuffer(1,len,this.ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;this.noise=b}
+    if(this.ctx.state==='suspended')this.ctx.resume()}catch(e){}},
+  swish(){if(!this.on||!this.ctx)return;const c=this.ctx,t=c.currentTime,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+    s.buffer=this.noise;f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(2200,t);f.frequency.exponentialRampToValueAtTime(650,t+.34);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+.36);
+    s.connect(f).connect(g).connect(this.out);s.start(t);s.stop(t+.4)},
+  peel(){if(!this.on||!this.ctx)return;const c=this.ctx,t=c.currentTime,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+    s.buffer=this.noise;f.type='highpass';f.frequency.value=2600;g.gain.setValueAtTime(.028,t);g.gain.exponentialRampToValueAtTime(.0001,t+.07);
+    s.connect(f).connect(g).connect(this.out);s.start(t,.1);s.stop(t+.08)},
+  tap(){if(!this.on||!this.ctx)return;const c=this.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();
+    o.type='sine';o.frequency.setValueAtTime(230,t);o.frequency.exponentialRampToValueAtTime(140,t+.09);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.11);
+    o.connect(g).connect(this.out);o.start(t);o.stop(t+.13)}};
+try{Sound.on=localStorage.getItem('atarodo-sound')!=='off'}catch(e){}
+addEventListener('pointerdown',()=>Sound.ensure(),{capture:true});
+const sndBtn=$('#snd');const syncS=()=>sndBtn.setAttribute('aria-pressed',Sound.on);syncS();
+sndBtn.onclick=()=>{Sound.on=!Sound.on;try{localStorage.setItem('atarodo-sound',Sound.on?'on':'off')}catch(e){}syncS()};
+const root=document.documentElement,thBtn=$('#theme');
+function setTheme(t){root.dataset.theme=t;thBtn.textContent=t==='dark'?'Light':'Dark';thBtn.setAttribute('aria-pressed',t==='dark');try{localStorage.setItem('atarodo-theme',t)}catch(e){}}
+let th0='light';try{th0=localStorage.getItem('atarodo-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}setTheme(th0);
+thBtn.onclick=()=>setTheme(root.dataset.theme==='dark'?'light':'dark');
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+
+/* ---------- stage scale ---------- */
+let S=1;
+function fit(){S=Math.min((innerWidth-16)/SW,(innerHeight-78)/SH,1.2);const ox=(innerWidth-SW*S)/2,oy=Math.max(8,(innerHeight-70-SH*S)/2);
+  stage.style.transform=`translate(${ox}px,${oy}px) scale(${S})`;}
+fit();addEventListener('resize',fit);
+const toStage=(cx,cy)=>{const r=stage.getBoundingClientRect();return{x:(cx-r.left)/S,y:(cy-r.top)/S}};
+
+/* ---------- spring ---------- */
+function springStep(o,dt,resp,zeta){const w=2*Math.PI/resp;const n=4,h=dt/n;for(let i=0;i<n;i++){const a=w*w*(o.target-o.x)-2*zeta*w*o.v;o.v+=a*h;o.x+=o.v*h}}
+
+/* ---------- flip state ---------- */
+let k=0;                 // leaves fully turned
+let act=null;            // {i,x,v,target,drag}
+let hover={i:-1,x:0,v:0,target:0};
+const faces=leaves.map(l=>({f:l.querySelector('.front'),b:l.querySelector('.back'),fs:l.querySelector('.front .shade'),bs:l.querySelector('.back .shade')}));
+const under=[$('.under.l'),$('.under.r')];
+function pOf(i){if(act&&act.i===i)return act.x;let p=i<k?1:0;if(hover.i===i)p+=hover.x;return p}
+const castL=$('.cast.l'),castR=$('.cast.r');
+let lift=.82; // where the page was grabbed (0 top, 1 bottom): drives the corner lift
+function render(){
+  let pos=0,ap=-1;
+  leaves.forEach((l,i)=>{const p=Math.max(0,Math.min(1,pOf(i)));pos+=p;
+    const moving=(act&&act.i===i)||(hover.i===i&&hover.x>.001);
+    if(moving)ap=p;
+    // resting sheets fan out a little so every page edge shows
+    let dx=0,dy=0;
+    if(!moving){const depth=p>=.5?Math.max(0,(k-1)-i):Math.max(0,i-k);dx=(p>=.5?-1:1)*depth*3;dy=depth*2.2}
+    const s=Math.sin(p*Math.PI);
+    const skew=moving&&!reduce?(lift-.5)*-2*s*5.5:0;      // corner leads, spine stays put
+    const lz=moving?s*18:0;                                 // sheet lifts off the stack
+    l.style.transform=`translate(${dx}px,${dy}px) perspective(2400px) rotateY(${-180*p}deg) translateZ(${lz}px) skewY(${skew.toFixed(2)}deg)`;
+    l.style.zIndex=moving?300:(p>=.5?10+i:100-i);
+    // light: the sheet darkens as it turns away, a soft highlight rolls across like a bend
+    const hl=Math.round(20+p*60);
+    faces[i].fs.style.opacity=(s*.95).toFixed(3);faces[i].bs.style.opacity=(s*.95).toFixed(3);
+    if(moving){faces[i].fs.style.background=`linear-gradient(90deg,rgba(20,8,0,.30),rgba(20,8,0,.05) ${hl-14}%,rgba(255,255,255,.30) ${hl}%,rgba(20,8,0,.10) ${hl+18}%)`;
+      faces[i].bs.style.background=`linear-gradient(270deg,rgba(20,8,0,.28),rgba(20,8,0,.05) ${94-hl}%,rgba(255,255,255,.24) ${108-hl}%,rgba(20,8,0,.08) ${120-hl}%)`}
+  });
+  // shadow the turning sheet casts on the page beneath
+  if(ap>=0&&!reduce){const s=Math.sin(ap*Math.PI),ex=Math.cos(ap*Math.PI)*100;
+    if(ap<.5){castR.style.opacity=(s*.9).toFixed(3);castL.style.opacity=0;
+      castR.style.background=`linear-gradient(90deg,rgba(15,6,0,.34) 0%,rgba(15,6,0,.22) ${Math.max(0,ex-4)}%,rgba(15,6,0,0) ${Math.min(100,ex+12+s*18)}%)`}
+    else{castL.style.opacity=(s*.9).toFixed(3);castR.style.opacity=0;
+      castL.style.background=`linear-gradient(270deg,rgba(15,6,0,.34) 0%,rgba(15,6,0,.22) ${Math.max(0,-ex-4)}%,rgba(15,6,0,0) ${Math.min(100,-ex+12+s*18)}%)`}}
+  else{castL.style.opacity=0;castR.style.opacity=0}
+  const off=pos<1?-PW/2*(1-pos):pos>N-1?PW/2*(pos-(N-1)):0;
+  book.style.transform=`translateX(${off}px)`;
+  under[0].style.opacity=Math.min(1,pos).toFixed(3);under[1].style.opacity=Math.min(1,N-pos).toFixed(3);
+  bookOff=off;
+}
+let bookOff=0;
+const spineX=()=>BOOK_L+PW+bookOff;
+
+const RESP=reduce?.001:.62, ZETA=.88;
+let last=performance.now();
+function loop(now){const dt=Math.min(.034,(now-last)/1000);last=now;
+  if(act&&!act.drag){springStep(act,dt,RESP,ZETA);
+    if(act.target===1&&act.x>1){act.x=1;act.v=0}if(act.target===0&&act.x<0){act.x=0;act.v=0}
+    if(Math.abs(act.x-act.target)<.0008&&Math.abs(act.v)<.01){if(act.target===1)k=act.i+1;else k=act.i;act=null;syncUI()}}
+  if(hover.i>=0){springStep(hover,dt,.35,1);if(hover.target===0&&Math.abs(hover.x)<.0005&&Math.abs(hover.v)<.005){hover.x=0;hover.i=-1}}
+  render();stickerLoop(dt);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+function settleActive(){if(act){k=act.target===1?act.i+1:act.i;act=null}}
+function flip(dir){
+  if(act&&!act.drag)settleActive();lift=.84;
+  if(dir>0&&k<N){act={i:k,x:hover.i===k?hover.x:0,v:0,target:1,drag:false}}
+  else if(dir<0&&k>0){act={i:k-1,x:1,v:0,target:0,drag:false}}
+  else return;
+  hover={i:-1,x:0,v:0,target:0};
+  Sound.swish();buzz(6);syncUI(true)}
+
+/* drag to turn: the grabbed point tracks the finger along the page's arc */
+let g=null;
+book.addEventListener('pointerdown',e=>{
+  if(e.button!==0||e.target.closest('.stk'))return;
+  const p=toStage(e.clientX,e.clientY),sx=spineX();
+  if(act&&!act.drag)settleActive();
+  const fwd=p.x>sx;
+  if(fwd&&k>=N||!fwd&&k<=0)return;
+  const i=fwd?k:k-1;
+  lift=Math.max(0,Math.min(1,(p.y-BOOK_T)/PH));g={i,fwd,sx,r:Math.max(70,Math.abs(p.x-sx)),x0:e.clientX,y0:e.clientY,t0:performance.now(),moved:false,samples:[],lastT:performance.now(),lastP:fwd?(hover.i===i?hover.x:0):1};
+  act={i,x:g.lastP,v:0,target:fwd?1:0,drag:true};hover={i:-1,x:0,v:0,target:0};
+  book.setPointerCapture(e.pointerId);book.style.cursor='grabbing';
+});
+book.addEventListener('pointermove',e=>{
+  if(!g){hoverCheck(e);return}
+  if(Math.hypot(e.clientX-g.x0,e.clientY-g.y0)>6)g.moved=true;
+  if(!g.moved)return;
+  const p=toStage(e.clientX,e.clientY),c=Math.max(-1,Math.min(1,(p.x-g.sx)/g.r));
+  // spine moves with book offset; compute against the open-book spine to avoid feedback
+  const now=performance.now(),np=Math.acos(c)/Math.PI;
+  g.samples.push([now,np]);while(g.samples.length>2&&now-g.samples[0][0]>90)g.samples.shift();
+  const s0=g.samples[0];act.v=now-s0[0]>4?(np-s0[1])/(now-s0[0])*1000:act.v;act.x=np;g.lastP=np;g.lastT=now;
+});
+function endDrag(e){
+  if(!g)return;book.style.cursor='';
+  const quick=!g.moved&&performance.now()-g.t0<350;
+  if(quick){act.drag=false;act.target=g.fwd?1:0;act.x=g.fwd?0:1;act.v=0;Sound.swish();buzz(6);g=null;syncUI(true);return}
+  const v=act.v;let commit;
+  if(g.fwd)commit=v>.9||(act.x>.42&&v>-.9);else commit=v<-.9||(act.x<.58&&v<.9);
+  act.target=g.fwd?(commit?1:0):(commit?0:1);act.drag=false;
+  if(commit){Sound.swish();buzz(6)}
+  g=null;syncUI(true)}
+book.addEventListener('pointerup',endDrag);book.addEventListener('pointercancel',endDrag);
+book.addEventListener('pointerleave',()=>{if(!g&&hover.i>=0)hover.target=0});
+function hoverCheck(e){
+  if(act||e.pointerType!=='mouse'||dragS)return;
+  const p=toStage(e.clientX,e.clientY),sx=spineX();
+  const near=k<N&&p.x>sx+PW-80&&p.x<sx+PW+4&&p.y>BOOK_T&&p.y<BOOK_T+PH;
+  if(near){if(hover.i!==k){hover={i:k,x:0,v:0,target:0}}hover.target=.035}else if(hover.i>=0)hover.target=0}
+
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')flip(1);if(e.key==='ArrowLeft')flip(-1)});
+$('#next').onclick=()=>flip(1);$('#prev').onclick=()=>flip(-1);
+const dots=$('.dots');for(let i=0;i<=N;i++)dots.appendChild(document.createElement('span'));
+const labels=['Cover','Welcome and small chops','Rice, mains and soups','Drinks and something sweet','Back cover'];
+function syncUI(pending){const target=act?(act.target===1?act.i+1:act.i):k;
+  [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===target));
+  $('#prev').disabled=target===0;$('#next').disabled=target===N;$('#live').textContent=labels[target]||''}
+syncUI();
+
+/* ---------- stickers ---------- */
+const START=[
+  {id:'pepper',w:140,face:'0f',x:34,y:350,r:-8},
+  {id:'jollof',w:168,x:28,y:70,r:-9},
+  {id:'puffpuff',w:150,x:44,y:322,r:7},
+  {id:'suya',w:142,x:52,y:560,r:-5},
+  {id:'dodo',w:160,x:1086,y:64,r:8},
+  {id:'peppersoup',w:150,x:1098,y:296,r:-6},
+  {id:'chapman',w:104,x:1132,y:530,r:6},
+  {id:'moimoi',w:140,x:236,y:676,r:-4},
+];
+const table=$('#table'),dragL=$('#drag');
+const faceEl=id=>document.querySelector(`[data-face="${id}"]`);
+const stickers=START.map(d0=>{const d={...d0};
+  const el=document.createElement('div');el.className='stk';el.style.width=d.w+'px';
+  el.innerHTML=`<div class="lift"><img src="img/${d.id}.webp" alt="${d.id} sticker" draggable="false"><span class="gloss" style="-webkit-mask-image:url(img/${d.id}.webp);mask-image:url(img/${d.id}.webp)"></span></div>`;
+  const s={d,el,lift:el.firstChild,rot:{x:d.r,v:0,target:d.r},sc:{x:1,v:0,target:1},tilt:0,parent:null};
+  place(s,d.face||null,d.x,d.y);
+  el.addEventListener('pointerdown',ev=>pick(s,ev));
+  el.addEventListener('dragstart',ev=>ev.preventDefault());
+  return s});
+function place(s,face,x,y){const host=face?faceEl(face):table;host.appendChild(s.el);s.parent=face;s.el.style.left=x+'px';s.el.style.top=y+'px'}
+function stagePos(s){if(!s.parent)return{x:parseFloat(s.el.style.left),y:parseFloat(s.el.style.top)};
+  const fr=faceEl(s.parent).getBoundingClientRect(),sr=stage.getBoundingClientRect();
+  return{x:(fr.left-sr.left)/S+parseFloat(s.el.style.left),y:(fr.top-sr.top)/S+parseFloat(s.el.style.top)}}
+let dragS=null;
+function pick(s,e){
+  if(e.button!==0)return;e.stopPropagation();e.preventDefault();
+  if(act&&!act.drag)settleActive();
+  const p=stagePos(s),m=toStage(e.clientX,e.clientY);
+  dragL.appendChild(s.el);s.parent=null;s.el.style.left=p.x+'px';s.el.style.top=p.y+'px';
+  dragS={s,ox:m.x-p.x,oy:m.y-p.y,lx:m.x,lt:performance.now(),vx:0};
+  s.el.classList.add('dragging');s.el.classList.remove('shine');void s.el.offsetWidth;s.el.classList.add('shine');
+  s.sc.target=reduce?1:1.08;Sound.peel();buzz(4);
+  addEventListener('pointermove',onDrag);addEventListener('pointerup',onDrop,{once:true});addEventListener('pointercancel',onDrop,{once:true});
+}
+function onDrag(e){if(!dragS)return;const m=toStage(e.clientX,e.clientY),now=performance.now();
+  const dt=Math.max(1,now-dragS.lt);dragS.vx=dragS.vx*.7+((m.x-dragS.lx)/dt)*.3;dragS.lx=m.x;dragS.lt=now;
+  const s=dragS.s;s.el.style.left=(m.x-dragS.ox)+'px';s.el.style.top=(m.y-dragS.oy)+'px';
+  if(!reduce)s.rot.target=s.d.r+Math.max(-13,Math.min(13,dragS.vx*14))}
+function visibleFaces(){const out=[];if(k<N)out.push(String(k)+'f');if(k>0)out.push(String(k-1)+'b');return out}
+function onDrop(e){
+  removeEventListener('pointermove',onDrag);if(!dragS)return;const s=dragS.s;dragS=null;
+  s.el.classList.remove('dragging');
+  const cx=e.clientX,cy=e.clientY;let host=null;
+  for(const id of visibleFaces()){const r=faceEl(id).getBoundingClientRect();if(cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom){host=id;break}}
+  const p={x:parseFloat(s.el.style.left),y:parseFloat(s.el.style.top)};
+  if(host){const fr=faceEl(host).getBoundingClientRect(),sr=stage.getBoundingClientRect();
+    place(s,host,p.x-(fr.left-sr.left)/S,p.y-(fr.top-sr.top)/S)}else place(s,null,p.x,p.y);
+  // press it down: settle to a calm angle with a small squash
+  const rest=s.d.r+(s.rot.x-s.d.r)*.35;s.d.r=rest;s.rot.target=rest;
+  s.sc.x=reduce?1:.965;s.sc.v=0;s.sc.target=1;Sound.tap();buzz(5)}
+function stickerLoop(dt){for(const s of stickers){
+  springStep(s.rot,dt,reduce?.001:.42,.8);springStep(s.sc,dt,reduce?.001:.3,.62);
+  s.lift.style.transform=`rotate(${s.rot.x.toFixed(2)}deg) scale(${s.sc.x.toFixed(4)})`}}
+
+$('#reset').onclick=()=>{stickers.forEach(s=>{const o=START.find(q=>q.id===s.d.id);s.d.r=o.r;
+  place(s,o.face||null,o.x,o.y);s.rot.target=o.r;s.sc.x=.9;s.sc.target=1})};
+</script>
+</body>
+</html>
