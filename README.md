@@ -9,6 +9,21 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
+## Delete with Undo
+
+A reimagined undo toast. Instead of a "File deleted · Undo" line, the deleted row lifts off the list, its second line folds back like paper, and it flies on a curve into the undo bar docked under the panel, shrinking into a small chip. Press Undo and the chip unfolds back into the exact spot it left while the gap reopens to catch it.
+
+![Delete with undo](media/delete-undo.gif)
+
+- **Swipe to delete:** drag a row left; it tracks the finger 1:1, a red panel shows underneath and the icon pops once letting go will delete. Distance or a quick flick both count, and the fold starts from wherever the finger let go.
+- **The undo bar:** a 5-second ring that pauses on hover or focus, swipe it down to dismiss, and it rides up with the panel's edge as the list shrinks.
+
+Shared-element flight with an arced path and anticipation · rows collapse and reopen around the moving file · haptics on Android · ⌘Z / Ctrl+Z undo, Delete removes the focused file, Esc dismisses · live file count and size · light and dark · reduced-motion fallback
+
+[Live demo](https://dhunidesigns.github.io/Engineering-Playground/delete-undo/) · [Source](delete-undo/index.html) · [Video](media/delete-undo.mp4)
+
+---
+
 ## Glass Slider
 
 Three sliders with a liquid-glass thumb. At rest it is a small white knob; grab it and it swells into a lens that magnifies the track beneath, stretches with your drag speed, leans into fast moves and casts a shadow that spreads as it lifts. The number rolls digit by digit, ticks rise around the thumb, and every number makes a soft click (louder as the volume rises). Light and dark mode, with the new theme growing out of the switch.

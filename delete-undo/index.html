@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f5">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111112">
+<title>Delete with undo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet ops-console panel, hairlines and muted greys, colour only where it carries meaning
+   IDEA: the deleted row folds itself into an undo bar docked under the list; Undo unfolds it home
+   PICTURE: the file panel and its undo bar, nothing else
+   COLOUR and TYPE: near-black panels, tinted file glyphs, one white action; Inter
+   LAYOUT: one top-anchored panel; the undo bar hangs 12px under it and follows its edge */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f4f5,#111112);--card:light-dark(#ffffff,#18181a);--ink:light-dark(#18181b,#ededee);
+  --mute:light-dark(#71717a,#8e8e93);--faint:light-dark(#a1a1aa,#5f5f66);--line:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.07));
+  --soft:light-dark(#f4f4f5,#222225);--hover:light-dark(#fafafa,#1d1d20);--accent:#3b82f6;--danger:#ef4444;
+  --bar:#1c1c1e;--chip:#2a2a2d;--tink:#ededee;--tmute:#8e8e93;
+  --ease:cubic-bezier(.22,1,.36,1);--sheet:cubic-bezier(.32,.72,0,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;min-height:100dvh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .12s var(--ease),background .15s,color .15s,opacity .15s,border-color .15s}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+
+.stage{padding:clamp(40px,14vh,140px) 16px calc(160px + env(safe-area-inset-bottom,0px))}
+.deck{position:relative;width:min(100%,480px);margin:0 auto}
+.card{background:var(--card);border-radius:24px;border:1px solid var(--line);overflow:hidden}
+.head{display:flex;align-items:center;gap:12px;padding:18px 16px 14px 24px;border-bottom:1px solid var(--line)}
+.head div{flex:1}
+h1{font-size:17px;font-weight:600;letter-spacing:-.015em;margin:0;line-height:24px}
+.sub{margin:0;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;line-height:20px}
+.pill{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:500}
+.pill svg{width:16px;height:16px;color:var(--mute)}
+.pill:not(:disabled):active{transform:scale(.96)}
+
+ul{list-style:none;margin:0;padding:0 0 6px}
+.wrap{position:relative;overflow:hidden}
+.wrap+.wrap::before{content:"";position:absolute;top:0;left:24px;right:24px;height:1px;background:var(--line);z-index:2;pointer-events:none}
+.swipe{position:absolute;inset:0;background:var(--danger);color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:28px;opacity:0}
+.swipe svg{width:20px;height:20px;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.swipe.armed svg{transform:scale(1.18)}
+.row{position:relative;display:flex;align-items:center;gap:14px;padding:14px 24px;background:var(--card);touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:background .15s}
+.ico{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--c);
+  background:color-mix(in srgb,var(--c) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 22%,transparent)}
+.ico svg{width:17px;height:17px}
+.txt{flex:1;display:flex;flex-direction:column;perspective:320px}
+.name{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:20px;letter-spacing:-.005em}
+.meta{font-size:13px;color:var(--mute);line-height:18px;height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform-origin:50% 0;font-variant-numeric:tabular-nums}
+.when{flex:none;font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums;transition:opacity .15s}
+.del{position:absolute;right:12px;top:50%;margin-top:-20px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--mute);opacity:0}
+.del svg{width:17px;height:17px}
+.del:active{transform:scale(.9);color:var(--danger)}
+.row:focus-within .del{opacity:1}.row:focus-within .when{opacity:0}
+@media (hover:hover) and (pointer:fine){
+  .row:hover{background:var(--hover)}
+  .row:hover .del{opacity:1}.row:hover .when{opacity:0}
+  .del:hover{color:var(--danger);background:rgba(239,68,68,.1)}
+  .pill:not(:disabled):hover{background:var(--soft)}
+  .undo:hover{background:#e4e4e7}
+}
+@media (hover:none){.row{padding-right:60px}.del{opacity:.6}}
+.empty{padding:36px 20px 40px;text-align:center;color:var(--mute);font-size:15px}
+
+/* the row in flight */
+.ghost{position:fixed;z-index:50;display:flex;align-items:center;overflow:hidden;pointer-events:none;will-change:left,top,width,height,transform}
+.ghost .txt{justify-content:center}
+
+/* undo bar, docked under the panel */
+.toast{position:absolute;left:50%;top:calc(100% + 12px);transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:10px;
+  padding:5px;border-radius:999px;background:var(--bar);color:var(--tink);white-space:nowrap;max-width:calc(100vw - 24px);touch-action:none;user-select:none;-webkit-user-select:none;
+  border:1px solid rgba(255,255,255,.09);box-shadow:0 16px 36px -8px rgba(0,0,0,.45)}
+.toast[hidden]{display:none}
+.slot{overflow:hidden;flex:none;display:flex}
+.chip{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:var(--chip);height:34px;max-width:190px}
+.chip .ico{width:26px;height:26px;border-radius:13px}
+.chip .ico svg{width:13px;height:13px}
+.chip .name{font-size:13px;color:var(--tink)}
+.label{font-size:14px;color:var(--tmute)}
+.undo{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 8px;border-radius:999px;background:#fff;color:#111;font-size:14px;font-weight:600;flex:none}
+.undo:active{transform:scale(.95)}
+kbd{font:500 11px Inter,system-ui,sans-serif;padding:1px 6px;border-radius:6px;background:rgba(0,0,0,.07);color:#71717a;display:none}
+@media (hover:hover) and (pointer:fine){kbd{display:inline}}
+.ring{width:18px;height:18px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:2.4}
+.ring .tr{stroke:rgba(0,0,0,.1)}.ring .pr{stroke:#111;stroke-linecap:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:420px){.label{display:none}.chip{max-width:170px}.head{padding-left:20px}.row{padding-left:20px}.wrap+.wrap::before{left:20px;right:20px}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="deck">
+    <section class="card" aria-labelledby="ttl">
+      <div class="head">
+        <div><h1 id="ttl">Recent files</h1><p class="sub"><span id="count">6</span> files · <span id="size">93.2 MB</span></p></div>
+        <button class="pill" id="reset" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Restore</button>
+      </div>
+      <ul id="list" aria-label="Files"></ul>
+      <div class="empty" id="empty" hidden>No files left. Restore brings them back.</div>
+    </section>
+    <div class="toast" id="toast" role="status" hidden>
+      <div class="slot" id="slot"><div class="chip" id="chip"></div></div>
+      <span class="label">Deleted</span>
+      <button class="undo" id="undo"><svg class="ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="tr" cx="10" cy="10" r="8"/><circle class="pr" id="ring" cx="10" cy="10" r="8" stroke-dasharray="50.27" stroke-dashoffset="0"/></svg>Undo <kbd id="kbd">⌘Z</kbd></button>
+    </div>
+  </div>
+</main>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script>
+{
+const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const icons = {
+  img: svg('<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.8"/><path d="m21 15-4.5-4.5L6 21"/>'),
+  pdf: svg('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>'),
+  vid: svg('<rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/>'),
+  zip: svg('<path d="M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2"/><path d="M11 6h2M11 9h2M11 12h2"/><rect x="10" y="15" width="4" height="4" rx="1"/>'),
+  aud: svg('<path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'),
+  txt: svg('<path d="M4 6h16M4 12h16M4 18h10"/>')
+};
+const tint = {img:'#38bdf8', pdf:'#f87171', vid:'#fb923c', zip:'#eab308', aud:'#34d399', txt:'#94a3b8'};
+const trash = svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>');
+const files = [
+  {id:'a', name:'Moodboard.png', kind:'PNG', mb:3.2, when:'2h ago', t:'img'},
+  {id:'b', name:'Pitch deck.pdf', kind:'PDF', mb:8.6, when:'Yesterday', t:'pdf'},
+  {id:'c', name:'Raw footage.mov', kind:'MOV', mb:48, when:'Mon', t:'vid'},
+  {id:'d', name:'Brand fonts.zip', kind:'ZIP', mb:12.4, when:'3 Nov', t:'zip'},
+  {id:'e', name:'Voiceover take 3.wav', kind:'WAV', mb:21, when:'30 Oct', t:'aud'},
+  {id:'f', name:'Interview notes.md', kind:'MD', mb:.024, when:'28 Oct', t:'txt'}
+];
+const size = mb => mb < 1 ? `${Math.round(mb * 1000)} KB` : `${+mb.toFixed(1)} MB`;
+const $ = s => document.querySelector(s);
+const list = $('#list'), empty = $('#empty'), toast = $('#toast'), slot = $('#slot'), chip = $('#chip'),
+      undoBtn = $('#undo'), ring = $('#ring'), live = $('#live'), count = $('#count'), total = $('#size'), resetBtn = $('#reset');
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const DUR = 5000, CIRC = 50.27;
+const E_OUT = 'cubic-bezier(.22,1,.36,1)', E_X = 'cubic-bezier(.45,0,.15,1)', E_Y = 'cubic-bezier(.7,0,.25,1)', E_SHEET = 'cubic-bezier(.32,.72,0,1)';
+const gone = new Set();
+let kb = false, pending = null, busy = false, remain = 0, last = 0, paused = false, raf = 0, hideAnim = null, swallowClick = false;
+
+const hap = p => { try { if (!RM.matches && navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+const ico = f => `<span class="ico" style="--c:${tint[f.t]}">${icons[f.t]}</span>`;
+const rowHTML = f => `${ico(f)}<span class="txt"><span class="name">${f.name}</span><span class="meta">${f.kind} · ${size(f.mb)}</span></span><span class="when">${f.when}</span>`;
+const css = (el, p) => getComputedStyle(el)[p];
+const say = t => { live.textContent = ''; requestAnimationFrame(() => live.textContent = t); };
+
+function render(stagger){
+  const show = files.filter(f => !gone.has(f.id));
+  list.innerHTML = show.map(f => `<li class="wrap" data-id="${f.id}"><div class="swipe" aria-hidden="true">${trash}</div><div class="row">${rowHTML(f)}<button class="del" aria-label="Delete ${f.name}">${trash}</button></div></li>`).join('');
+  sync();
+  if (stagger && !RM.matches) [...list.children].forEach((li, i) =>
+    li.animate([{opacity:0, transform:'translateY(6px)'}, {opacity:1, transform:'none'}], {duration:360, delay:i * 40, easing:E_OUT, fill:'backwards'}));
+}
+function sync(){
+  const ids = [...list.children].map(li => li.dataset.id).filter(id => !pending || id !== pending.f.id);
+  const n = ids.length, mb = ids.reduce((s, id) => s + files.find(f => f.id === id).mb, 0);
+  if (count.textContent !== String(n)){
+    count.textContent = n; total.textContent = size(mb);
+    if (!RM.matches) count.parentElement.animate([{transform:'translateY(-3px)', opacity:.4}, {transform:'none', opacity:1}], {duration:260, easing:E_OUT});
+  }
+  empty.hidden = list.children.length > 0;
+  resetBtn.disabled = gone.size === 0 && !pending;
+}
+
+/* ---------- undo bar ---------- */
+const at = (y, s = 1) => `translate(-50%,${y}px) scale(${s})`;
+function showToast(){
+  if (hideAnim){ hideAnim.cancel(); hideAnim = null; }
+  toast.style.transform = '';
+  if (!toast.hidden) return;
+  toast.hidden = false;
+  if (!RM.matches) toast.animate([{opacity:0, transform:at(-10, .94)}, {opacity:1, transform:at(0)}], {duration:420, easing:E_SHEET});
+}
+function hideToast(delay = 0, fromY = 0){
+  stopTimer();
+  if (toast.hidden) return;
+  toast.style.transform = '';
+  hideAnim = toast.animate([{opacity:1, transform:at(fromY)}, {opacity:0, transform:at(fromY ? fromY + 24 : -8, .96)}],
+    {duration:RM.matches ? 1 : 220, delay, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards'});
+  const a = hideAnim;
+  a.finished.then(() => { if (hideAnim === a){ toast.hidden = true; a.cancel(); hideAnim = null; } }).catch(() => {});
+}
+function fillToast(f){
+  chip.innerHTML = `${ico(f)}<span class="name">${f.name}</span>`;
+  undoBtn.setAttribute('aria-label', `Undo delete ${f.name}`);
+}
+function tick(now){
+  if (!paused) remain -= now - last;
+  last = now;
+  ring.setAttribute('stroke-dashoffset', (CIRC * (1 - Math.max(remain, 0) / DUR)).toFixed(2));
+  if (remain <= 0){ expire(); return; }
+  raf = requestAnimationFrame(tick);
+}
+function startTimer(){ cancelAnimationFrame(raf); remain = DUR; last = performance.now(); paused = toast.matches(':hover'); raf = requestAnimationFrame(tick); }
+function stopTimer(){ cancelAnimationFrame(raf); }
+toast.addEventListener('mouseenter', () => paused = true); toast.addEventListener('mouseleave', () => paused = false);
+toast.addEventListener('focusin', () => paused = true); toast.addEventListener('focusout', () => paused = false);
+
+/* ---------- lifecycle ---------- */
+function commit(){
+  if (!pending) return;
+  pending.wrap.remove(); gone.add(pending.f.id); pending = null; sync();
+}
+function expire(fromY = 0){
+  if (!pending || busy) return;
+  if (!RM.matches && !fromY) chip.animate([{opacity:1, transform:'scale(1)'}, {opacity:0, transform:'scale(.6)'}], {duration:200, easing:'ease-in', fill:'forwards'});
+  commit(); hideToast(fromY ? 0 : 140, fromY);
+}
+function collapse(wrap, h, delay){
+  wrap.style.height = '0px';
+  wrap.animate([{height:h + 'px'}, {height:'0px'}], {duration:RM.matches ? 1 : 420, delay, easing:E_OUT, fill:'backwards'});
+}
+function expand(wrap, h, delay){
+  wrap.style.height = '';
+  return wrap.animate([{height:'0px'}, {height:h + 'px'}], {duration:RM.matches ? 1 : 460, delay, easing:E_OUT, fill:'backwards'}).finished;
+}
+
+/* the shape a ghost takes at each end of the flight */
+function rowState(row, r){
+  return {left:r.left, top:r.top, w:r.width, h:r.height, rad:14, bg:css(row, 'backgroundColor'), ink:css(row, 'color'),
+    pad:css(row, 'padding'), gap:14, ico:36, icoR:10, fs:15, meta:1};
+}
+function chipState(r){
+  return {left:r.left, top:r.top, w:r.width, h:r.height, rad:r.height / 2, bg:css(chip, 'backgroundColor'), ink:'#ededee',
+    pad:'4px 12px 4px 4px', gap:8, ico:26, icoR:13, fs:13, meta:0};
+}
+function fly(f, a, b, lift){
+  const g = document.createElement('div');
+  g.className = 'ghost'; g.innerHTML = rowHTML(f);
+  Object.assign(g.style, {left:a.left + 'px', top:a.top + 'px', width:a.w + 'px', height:a.h + 'px', borderRadius:a.rad + 'px', background:a.bg});
+  document.body.append(g);
+  const ic = g.querySelector('.ico'), name = g.querySelector('.name'), meta = g.querySelector('.meta'), when = g.querySelector('.when');
+  const L = lift ? 120 : 0, D = 580, o = {duration:D, delay:L, fill:'both'};
+  const box = s => ({width:s.w + 'px', height:s.h + 'px', borderRadius:s.rad + 'px', background:s.bg, color:s.ink, padding:s.pad, gap:s.gap + 'px'});
+  const anims = [
+    g.animate([{left:a.left + 'px'}, {left:b.left + 'px'}], {...o, easing:E_X}),
+    g.animate([{top:a.top + 'px'}, {top:b.top + 'px'}], {...o, easing:E_Y}),          /* x leads, y lags: the path arcs */
+    g.animate([box(a), box(b)], {...o, easing:E_X}),
+    g.animate(lift
+      ? [{transform:'scale(1)', boxShadow:'0 0 0 rgba(0,0,0,0)'},
+         {offset:.07, transform:'scale(.985)', boxShadow:'0 0 0 rgba(0,0,0,0)'},             /* anticipation */
+         {offset:.22, transform:'translateY(-5px) scale(1.025)', boxShadow:'0 24px 48px rgba(0,0,0,.32)'},
+         {transform:'scale(1)', boxShadow:'0 6px 16px rgba(0,0,0,.22)'}]
+      : [{transform:'scale(1)', boxShadow:'0 6px 16px rgba(0,0,0,.22)'},
+         {offset:.45, transform:'translateY(-4px) scale(1.02)', boxShadow:'0 24px 48px rgba(0,0,0,.28)'},
+         {transform:'scale(1)', boxShadow:'0 0 0 rgba(0,0,0,0)'}],
+      {duration:L + D, easing:'ease-out', fill:'both'}),
+    ic.animate([{width:a.ico + 'px', height:a.ico + 'px', borderRadius:a.icoR + 'px'}, {width:b.ico + 'px', height:b.ico + 'px', borderRadius:b.icoR + 'px'}], {...o, easing:E_X}),
+    name.animate([{fontSize:a.fs + 'px'}, {fontSize:b.fs + 'px'}], {...o, easing:E_X}),
+    when.animate([{opacity:a.meta, width:a.meta ? when.offsetWidth + 'px' : '0px'}, {opacity:b.meta, width:b.meta ? when.offsetWidth + 'px' : '0px'}],
+      {duration:a.meta ? 220 : 320, delay:a.meta ? L : L + D - 320, easing:E_OUT, fill:'both'}),
+    /* the second line folds back like paper, or unfolds on the way home */
+    meta.animate([{height:'18px', opacity:1, transform:'rotateX(0deg)'}, {height:'0px', opacity:0, transform:'rotateX(-90deg)'}],
+      {duration:300, delay:a.meta ? L : L + D - 300, easing:a.meta ? 'cubic-bezier(.5,0,.75,0)' : E_OUT, fill:'both', direction:a.meta ? 'normal' : 'reverse'})
+  ];
+  return Promise.all(anims.map(x => x.finished)).then(() => g);
+}
+
+function del(id){
+  if (busy) return;
+  if (pending) commit();
+  const f = files.find(x => x.id === id), wrap = list.querySelector(`[data-id="${id}"]`);
+  if (!f || !wrap) return;
+  const row = wrap.querySelector('.row'), sw = wrap.querySelector('.swipe'), h = wrap.offsetHeight;
+  const next = (wrap.nextElementSibling || wrap.previousElementSibling)?.querySelector('.del');
+  pending = {f, wrap, h}; sync();
+  say(`${f.name} deleted. Undo available.`);
+  fillToast(f);
+
+  if (RM.matches){
+    row.style.transform = ''; sw.style.opacity = 0;
+    collapse(wrap, h, 0); chip.style.opacity = ''; showToast(); startTimer();
+    if (kb) next?.focus({preventScroll:true}); hap(10); return;
+  }
+
+  busy = true;
+  const r = row.getBoundingClientRect(), from = rowState(row, r);   // includes any swipe offset, so the flight starts under the finger
+  const wasOpen = !toast.hidden && !hideAnim, oldW = wasOpen ? slot.getBoundingClientRect().width : 0;
+  if (hideAnim){ hideAnim.cancel(); hideAnim = null; toast.hidden = true; }
+  chip.getAnimations().forEach(x => x.cancel()); chip.style.opacity = '0';
+  const opening = toast.hidden; toast.hidden = false; toast.style.transform = '';
+  const c = chip.getBoundingClientRect(), newW = slot.offsetWidth;
+  const t = {left:c.left, top:c.top - h, width:c.width, height:c.height};   // the bar rides up with the panel's edge as the gap closes
+  if (opening){ toast.hidden = true; showToast(); }
+  slot.animate([{width:oldW + 'px'}, {width:newW + 'px'}], {duration:560, delay:100, easing:E_OUT, fill:'backwards'});
+  row.style.visibility = 'hidden'; row.style.transform = ''; row.style.transition = '';
+  sw.animate([{opacity:getComputedStyle(sw).opacity}, {opacity:0}], {duration:180, easing:'ease-out', fill:'forwards'});
+  collapse(wrap, h, 170);
+  if (kb) next?.focus({preventScroll:true});
+  fly(f, from, chipState(t), true).then(g => {
+    chip.style.opacity = ''; g.remove(); hap(10);
+    chip.animate([{transform:'scale(1.08)'}, {transform:'scale(1)'}], {duration:320, easing:'cubic-bezier(.3,1.7,.5,1)'});
+    toast.animate([{transform:at(0)}, {transform:at(0, 1.025)}, {transform:at(0)}], {duration:280, easing:'ease-out'});
+    busy = false; startTimer();
+  });
+}
+
+function undo(){
+  if (!pending || busy) return;
+  const {f, wrap, h} = pending; pending = null;
+  const row = wrap.querySelector('.row'), sw = wrap.querySelector('.swipe');
+  sw.getAnimations().forEach(x => x.cancel()); sw.style.opacity = 0;
+  stopTimer(); say(`${f.name} restored.`); sync();
+  const done = () => {
+    row.style.visibility = ''; if (kb) row.querySelector('.del').focus({preventScroll:true}); hap([8, 40, 8]);
+    if (!RM.matches) row.animate([{background:'rgba(59,130,246,.14)'}, {background:css(row, 'backgroundColor')}], {duration:1100, easing:'ease-out'});
+  };
+  if (RM.matches){ row.style.visibility = ''; expand(wrap, h, 0).then(done); hideToast(); return; }
+
+  busy = true;
+  const c = chip.getBoundingClientRect();
+  wrap.style.height = h + 'px';
+  const r = row.getBoundingClientRect();              // where the row sits once its gap reopens
+  wrap.style.height = '0px';
+  const to = rowState(row, r);
+  chip.style.opacity = '0';
+  expand(wrap, h, 60);
+  slot.animate([{width:slot.offsetWidth + 'px'}, {width:'0px'}], {duration:420, delay:80, easing:E_OUT, fill:'forwards'});
+  hideToast(200);
+  fly(f, chipState(c), to, false).then(g => {
+    g.remove(); slot.getAnimations().forEach(x => x.cancel()); chip.style.opacity = '';
+    done(); busy = false;
+  });
+}
+
+function reset(){
+  if (busy) return;
+  pending = null; gone.clear(); hideToast(); render(true);
+}
+
+/* ---------- swipe a row left to delete: tracks 1:1, decides on distance or velocity ---------- */
+let drag = null;
+list.addEventListener('pointerdown', e => {
+  const row = e.target.closest('.row');
+  if (!row || e.target.closest('.del') || busy || e.button > 0) return;
+  drag = {row, sw:row.previousElementSibling, id:row.parentElement.dataset.id, x0:e.clientX, y0:e.clientY, lx:e.clientX, lt:e.timeStamp, vx:0, x:0, axis:null, pid:e.pointerId, armed:false};
+});
+addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+  if (!drag.axis){
+    if (Math.hypot(dx, dy) < 6) return;
+    if (Math.abs(dy) > Math.abs(dx)){ drag = null; return; }
+    drag.axis = 'x'; drag.row.setPointerCapture(drag.pid); drag.row.style.transition = 'none';
+  }
+  const w = drag.row.offsetWidth;
+  const x = dx > 0 ? dx * .18 : dx < -w ? -w + (dx + w) * .2 : dx;      // rubber-band past the edges
+  const dt = Math.max(1, e.timeStamp - drag.lt);
+  drag.vx = drag.vx * .3 + ((e.clientX - drag.lx) / dt) * .7; drag.lx = e.clientX; drag.lt = e.timeStamp; drag.x = x;
+  drag.row.style.transform = `translateX(${x}px)`;
+  drag.sw.style.opacity = Math.min(1, Math.max(0, -x / 48));
+  const armed = -x > w * .38;
+  if (armed !== drag.armed){ drag.armed = armed; drag.sw.classList.toggle('armed', armed); if (armed) hap(6); }
+});
+function endDrag(e){
+  if (!drag || e.pointerId !== drag.pid) return;
+  const d = drag; drag = null;
+  if (!d.axis) return;
+  swallowClick = true; setTimeout(() => swallowClick = false, 0);
+  d.sw.classList.remove('armed');
+  if (e.type !== 'pointercancel' && (d.armed || d.vx < -.55) && d.x < -24){ del(d.id); return; }
+  d.row.style.transition = `transform .4s ${E_SHEET}`; d.row.style.transform = '';
+  d.sw.animate([{opacity:d.sw.style.opacity || 0}, {opacity:0}], {duration:300, easing:'ease-out'}); d.sw.style.opacity = 0;
+}
+addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+
+/* ---------- swipe the bar down to dismiss it ---------- */
+let tdrag = null;
+toast.addEventListener('pointerdown', e => {
+  if (e.target.closest('.undo') || busy) return;
+  tdrag = {y0:e.clientY, ly:e.clientY, lt:e.timeStamp, vy:0, y:0, pid:e.pointerId};
+  toast.setPointerCapture(e.pointerId); paused = true;
+});
+toast.addEventListener('pointermove', e => {
+  if (!tdrag || e.pointerId !== tdrag.pid) return;
+  const dy = e.clientY - tdrag.y0, y = dy > 0 ? dy : dy * .2;
+  const dt = Math.max(1, e.timeStamp - tdrag.lt);
+  tdrag.vy = tdrag.vy * .3 + ((e.clientY - tdrag.ly) / dt) * .7; tdrag.ly = e.clientY; tdrag.lt = e.timeStamp; tdrag.y = y;
+  toast.style.transition = 'none'; toast.style.transform = at(y);
+});
+function endToast(e){
+  if (!tdrag || e.pointerId !== tdrag.pid) return;
+  const d = tdrag; tdrag = null; paused = toast.matches(':hover');
+  if (d.y > 36 || d.vy > .5){ expire(d.y); return; }
+  toast.style.transition = `transform .35s ${E_SHEET}`; toast.style.transform = '';
+  setTimeout(() => toast.style.transition = '', 360);
+}
+toast.addEventListener('pointerup', endToast); toast.addEventListener('pointercancel', endToast);
+
+list.addEventListener('click', e => {
+  if (swallowClick) return;
+  const b = e.target.closest('.del'); if (b) del(b.closest('.wrap').dataset.id);
+});
+undoBtn.addEventListener('click', undo);
+resetBtn.addEventListener('click', reset);
+addEventListener('pointerdown', () => kb = false, true);
+document.addEventListener('keydown', e => {
+  if (['Tab', 'Delete', 'Backspace', 'Enter', ' '].includes(e.key) || e.key.toLowerCase() === 'z') kb = true;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && pending){ e.preventDefault(); undo(); }
+  else if (e.key === 'Escape' && pending && !busy) expire();
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && document.activeElement?.classList.contains('del')){ e.preventDefault(); del(document.activeElement.closest('.wrap').dataset.id); }
+});
+if (!/Mac|iPhone|iPad/.test(navigator.platform)) $('#kbd').textContent = 'Ctrl Z';
+render(true);
+}
+</script>
+</body>
+</html>
