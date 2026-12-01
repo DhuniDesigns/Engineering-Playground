@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Button — Hafsoh Bashar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600&display=swap">
+<style>
+/* One blue button on white. It moves through its states by being used:
+   hover, press, keyboard focus, loading, done, a short disabled cooldown, then ready again.
+   Layer recipe: soft linear fill, white 33% inner highlight, tight brand drop shadow, 1px darker edge. Design and build: Hafsoh Bashar. */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--spring:cubic-bezier(.34,1.45,.64,1)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:grid;place-items:center;min-height:100vh;min-height:100svh;background:#fff;font-family:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+
+.gb{--top:#5b63f1;--bot:#4a4fe6;--edge:#3a3dcc;--drop:rgba(78,86,240,.95);--focus:#7d84f5;
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 28px;border:0;border-radius:16px;overflow:hidden;
+  font-size:19px;font-weight:500;line-height:1;font-family:inherit;letter-spacing:-.01em;color:#fff;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;
+  background:linear-gradient(180deg,var(--top),var(--bot));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.33),0 0 0 1px var(--edge),0 3px 4px -1px var(--drop),0 10px 24px -12px rgba(60,70,230,.55);
+  transition:transform 200ms var(--spring),box-shadow 220ms ease,filter 220ms ease,background 220ms ease,opacity 220ms ease,width 420ms var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.gb:hover{filter:brightness(1.07)}}
+.gb:active{transform:scale(.97);filter:brightness(.93);transition-duration:90ms;
+  box-shadow:inset 0 1px 2px rgba(20,24,120,.35),0 0 0 1px var(--edge),0 1px 2px -1px var(--drop)}
+.gb:focus{outline:none}
+.gb:focus-visible{box-shadow:inset 0 1px 0 rgba(255,255,255,.33),0 0 0 1px var(--edge),0 0 0 4px #fff,0 0 0 6px var(--focus),0 3px 4px -1px var(--drop)}
+
+.gb .lay{display:inline-flex;align-items:center;gap:10px;transition:opacity 200ms ease,transform 360ms var(--ease-out),filter 240ms ease}
+.gb .lay.alt{position:absolute;inset:0;justify-content:center;opacity:0;transform:translateY(8px);filter:blur(4px)}
+.gb[data-s="loading"] .idle,.gb[data-s="done"] .idle{opacity:0;transform:translateY(-8px);filter:blur(4px)}
+.gb[data-s="loading"] .load,.gb[data-s="done"] .ok{opacity:1;transform:none;filter:none}
+.gb[data-s="loading"]{cursor:progress}
+.gb[data-s="loading"]:active{transform:none;filter:none}
+
+/* iOS-style tick spinner */
+.spin{width:22px;height:22px;animation:tick 900ms steps(8,end) infinite}
+.spin line{stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+@keyframes tick{to{transform:rotate(360deg)}}
+.tick{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tick path{stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset 440ms var(--ease-out) 140ms}
+.gb[data-s="done"] .tick path{stroke-dashoffset:0}
+
+/* disabled: a pale tint of the same blue, no shadow */
+.gb:disabled{cursor:not-allowed;transform:none;filter:none;opacity:.42;box-shadow:inset 0 1px 0 rgba(255,255,255,.33),0 0 0 1px var(--edge)}
+.gb.pop{animation:pop 520ms var(--spring)}
+@keyframes pop{0%{transform:scale(.97)}60%{transform:scale(1.02)}100%{transform:none}}
+
+.snd{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));right:calc(18px + env(safe-area-inset-right,0px));width:44px;height:44px;border:0;border-radius:50%;background:none;color:#9a95a6;cursor:pointer;display:grid;place-items:center;transition:color 200ms ease,transform 160ms var(--ease-out)}
+.snd:active{transform:scale(.94)}
+.snd:focus-visible{outline:2px solid #a88cff;outline-offset:3px}
+@media (hover:hover){.snd:hover{color:#3d3850}}
+.snd svg{grid-area:1/1;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:opacity 200ms ease}
+.snd .off{opacity:0}.snd[aria-pressed="false"] .on{opacity:0}.snd[aria-pressed="false"] .off{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;transition-duration:1ms!important}}
+</style>
+</head>
+<body>
+<button class="snd" id="snd" type="button" aria-pressed="true" aria-label="Sound">
+  <svg class="on" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+  <svg class="off" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
+</button>
+
+<button class="gb" id="btn" type="button" data-s="idle">
+  <span class="lay idle">Continue</span>
+  <span class="lay alt load" aria-hidden="true"><svg class="spin" viewBox="0 0 24 24"><line x1="12" y1="3.2" x2="12" y2="7.4" opacity="0.12" transform="rotate(0 12 12)"/><line x1="12" y1="3.2" x2="12" y2="7.4" opacity="0.25" transform="rotate(45 12 12)"/><line x1="12" y1="3.2" x2="12" y2="7.4" opacity="0.38" transform="rotate(90 12 12)"/><line x1="12" y1="3.2" x2="12" y2="7.4" opacity="0.50" transform="rotate(135 12 12)"/><line x1="12" y1="3.2" x2="12" y2="7.4" opacity="0.62" transform="rotate(180 12 12)"/><line x1="12" y1="3.2" x2="12" y2="7.4" opacity="0.75" transform="rotate(225 12 12)"/><line x1="12" y1="3.2" x2="12" y2="7.4" opacity="0.88" transform="rotate(270 12 12)"/><line x1="12" y1="3.2" x2="12" y2="7.4" opacity="1.00" transform="rotate(315 12 12)"/></svg>Loading</span>
+  <span class="lay alt ok" aria-hidden="true"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Done</span>
+</button>
+<span id="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></span>
+
+<script>
+{
+const Sound={ctx:null,out:null,noise:null,on:(()=>{try{return localStorage.getItem('gb1-sound')!=='off'}catch(e){return true}})(),
+  ensure(){try{if(!this.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this.ctx=new C();
+    this.out=this.ctx.createDynamicsCompressor();this.out.threshold.value=-16;this.out.ratio.value=3;this.out.connect(this.ctx.destination);
+    const n=Math.floor(this.ctx.sampleRate*.04);this.noise=this.ctx.createBuffer(1,n,this.ctx.sampleRate);const d=this.noise.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,5);}if(this.ctx.state==='suspended')this.ctx.resume();}catch(e){}},
+  ok(){return this.on&&this.ctx&&this.ctx.state==='running'},
+  burst(f,g,len=.035,at=0){if(!this.ok())return;const c=this.ctx,t=c.currentTime+.002+at,s=c.createBufferSource(),b=c.createBiquadFilter(),G=c.createGain();
+    s.buffer=this.noise;b.type='bandpass';b.frequency.value=f;b.Q.value=2.2;G.gain.setValueAtTime(g,t);G.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(b).connect(G).connect(this.out);s.start(t);s.stop(t+len+.01)},
+  body(f,g,len=.09){if(!this.ok())return;const c=this.ctx,t=c.currentTime+.002,o=c.createOscillator(),G=c.createGain();o.type='sine';
+    o.frequency.setValueAtTime(f*1.4,t);o.frequency.exponentialRampToValueAtTime(f,t+.03);G.gain.setValueAtTime(g,t);G.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(G).connect(this.out);o.start(t);o.stop(t+len+.01)},
+  note(f,g=.14,dur=.4,at=0){if(!this.ok())return;const c=this.ctx,t=c.currentTime+.003+at;[[1,g],[2,g*.2]].forEach(([m,gn])=>{const o=c.createOscillator(),G=c.createGain();o.type='sine';o.frequency.value=f*m;
+    G.gain.setValueAtTime(0,t);G.gain.linearRampToValueAtTime(gn,t+.006);G.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(G).connect(this.out);o.start(t);o.stop(t+dur+.02)})},
+  down(){this.burst(950,.28,.05);this.body(150,.26)}, up(){this.burst(2600,.14,.03)}, hover(){this.burst(5200,.035,.02)}
+};
+window.GBSound=Sound;
+const N=n=>440*Math.pow(2,(n-69)/12), buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>Sound.ensure(),{capture:true}));
+const snd=document.getElementById('snd'),sync=()=>snd.setAttribute('aria-pressed',Sound.on);sync();
+snd.addEventListener('click',()=>{Sound.on=!Sound.on;try{localStorage.setItem('gb1-sound',Sound.on?'on':'off')}catch(e){}sync();if(Sound.on){Sound.ensure();Sound.up()}});
+
+const btn=document.getElementById('btn'),live=document.getElementById('live');
+/* light follows the pointer */
+btn.addEventListener('pointermove',e=>{const r=btn.getBoundingClientRect();btn.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');btn.style.setProperty('--my',(40+(e.clientY-r.top)/r.height*60).toFixed(1)+'%')});
+btn.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!btn.disabled)Sound.hover()});
+btn.addEventListener('pointerleave',()=>{btn.style.removeProperty('--mx');btn.style.removeProperty('--my')});
+const busy=()=>btn.dataset.s!=='idle'||btn.disabled;
+btn.addEventListener('pointerdown',()=>{if(!busy()){Sound.down();buzz(6)}});
+btn.addEventListener('pointerup',()=>{if(!busy())Sound.up()});
+btn.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat&&!busy()){Sound.down();setTimeout(()=>Sound.up(),90)}});
+
+/* width follows the label so nothing jumps */
+const measure=t=>{const s=document.createElement('span');s.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font:500 19px "Geist",ui-sans-serif,system-ui;letter-spacing:-.01em';s.textContent=t;document.body.appendChild(s);const w=s.getBoundingClientRect().width;s.remove();return w};
+const W={idle:()=>measure('Continue')+56,loading:()=>measure('Loading')+56+32,done:()=>measure('Done')+56+32};
+const setW=s=>{btn.style.width=Math.ceil(W[s]())+'px'};
+setW('idle');(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>setW(btn.dataset.s));
+
+btn.addEventListener('click',()=>{
+  if(busy())return;
+  btn.dataset.s='loading';setW('loading');btn.setAttribute('aria-busy','true');live.textContent='Loading';
+  setTimeout(()=>{
+    btn.dataset.s='done';setW('done');btn.removeAttribute('aria-busy');live.textContent='Done';
+    Sound.note(N(76),.14,.45);Sound.note(N(83),.1,.6,.1);Sound.note(N(88),.07,.8,.2);buzz([10,40,14]);
+    setTimeout(()=>{
+      btn.dataset.s='idle';setW('idle');btn.disabled=true;live.textContent='';
+      setTimeout(()=>{btn.disabled=false;btn.classList.remove('pop');void btn.offsetWidth;btn.classList.add('pop');Sound.burst(3600,.06,.025);btn.focus({preventScroll:true})},1400);
+    },1500);
+  },1600);
+});
+}
+</script>
+</body>
+</html>
