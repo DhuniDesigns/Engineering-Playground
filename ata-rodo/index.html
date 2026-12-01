@@ -120,7 +120,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;
 /* ---------- controls ---------- */
 #bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;
   background:rgba(14,20,18,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.3);z-index:2000}
-#bar button{font:600 12px/1 var(--font);letter-spacing:.02em;color:#EDE6D6;background:transparent;border:0;border-radius:999px;height:34px;padding:0 13px;cursor:pointer;
+#bar button{white-space:nowrap;font:600 12px/1 var(--font);letter-spacing:.02em;color:#EDE6D6;background:transparent;border:0;border-radius:999px;height:34px;padding:0 13px;cursor:pointer;
   transition:background .16s ease,transform .14s var(--ease-out),opacity .16s ease}
 #bar button:hover{background:rgba(255,255,255,.08)}
 #bar button:active{transform:scale(.96)}
@@ -131,6 +131,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;
 .dots span.on{background:#EDE6D6;transform:scale(1.25)}
 .sep{width:1px;height:18px;background:rgba(255,255,255,.12);margin:0 2px}
 #snd[aria-pressed=false]{opacity:.55}
+@media (max-width:520px){#bar{gap:2px;padding:4px}#bar button{padding:0 9px;font-size:11px}.dots{display:none}.sep{display:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){.stk.shine .gloss{animation:none}}
 </style>
