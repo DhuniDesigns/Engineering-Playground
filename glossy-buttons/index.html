@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glossy Buttons — Hafsoh Bashar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Glossy buttons. A purple take on Badruddin Tasnim's "Button Breakdown": same layer recipe
+   (linear + radial fill, centre stroke, two inner shadows, blurred text glow), turned into a
+   full system of variants, sizes and states on a black canvas. Design and build: Hafsoh Bashar. */
+:root{
+  color-scheme:dark;
+  --canvas:#050407; --ink:#f1eef8; --ink-2:#a19bb2; --ink-3:#6b6578; --rule:#2a2533; --lead:#4a4356;
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --spring:cubic-bezier(.34,1.4,.64,1);
+}
+*{box-sizing:border-box}
+html{scroll-snap-type:y mandatory;background:var(--canvas)}
+html,body{margin:0}
+body{color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;background:var(--canvas)}
+button{font:inherit}
+.scene{position:relative;min-height:100vh;min-height:100svh;display:grid;place-items:center;scroll-snap-align:start;overflow:hidden;
+  padding:96px max(16px,env(safe-area-inset-left,0px)) 84px}
+.scene::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(60% 50% at 50% 46%,rgba(110,70,230,.10),transparent 70%)}
+.hint{position:absolute;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom,0px));text-align:center;
+  font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.credit{position:fixed;z-index:20;top:calc(28px + env(safe-area-inset-top,0px));left:calc(24px + env(safe-area-inset-left,0px));
+  font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.ctl{position:fixed;z-index:20;top:calc(18px + env(safe-area-inset-top,0px));right:calc(18px + env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;
+  border:0;padding:0;background:none;cursor:pointer;color:var(--ink-2);display:grid;place-items:center;transition:transform 160ms var(--ease-out),color 200ms ease}
+.ctl:active{transform:scale(.94)}
+.ctl:focus-visible{outline:2px solid #9b7ef2;outline-offset:3px}
+.ctl svg{grid-area:1/1;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:opacity 220ms ease}
+.ctl .off{opacity:0}.ctl[aria-pressed="false"] .on{opacity:0}.ctl[aria-pressed="false"] .off{opacity:1}
+
+/* ---------- the button recipe ---------- */
+/* each variant only swaps tokens; the layer stack stays the breakdown's */
+.gb{--c1:#2c1752;--c2:#4b2c8e;--r1:#7b57d9;--r2:rgba(36,19,63,0);--hl:#9b7ef2;--lo:rgba(220,205,255,.25);--ring:#0c0617;--rim:#08040f;
+  --glow:rgba(124,77,255,.5);--txt:#f4f0ff;--txtglow:rgba(244,240,255,.6);--txthalo:rgba(170,130,255,.35);
+  --h:48px;--px:22px;--fs:17px;--rad:15px;--mx:58%;--my:72%;
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;height:var(--h);padding:0 var(--px);border:0;border-radius:var(--rad);
+  font-size:var(--fs);font-weight:500;letter-spacing:-.01em;color:var(--txt);cursor:pointer;white-space:nowrap;isolation:isolate;-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(70% 90% at var(--mx) var(--my),var(--r1),var(--r2) 72%),linear-gradient(180deg,var(--c1),var(--c2));
+  box-shadow:inset 0 2px 2px var(--hl),inset 0 -2px 2px var(--lo),0 0 0 1.5px var(--ring),0 2.5px 0 1.5px var(--rim),0 14px 28px -12px var(--glow);
+  text-shadow:0 0 4px var(--txtglow),0 0 14px var(--txthalo);
+  transition:transform 200ms var(--spring),box-shadow 220ms ease,filter 220ms ease,opacity 200ms ease}
+.gb .gb-label{transition:opacity 180ms ease,filter 220ms ease,transform 260ms var(--ease-out)}
+.gb svg.i{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px var(--txtglow))}
+@media (hover:hover) and (pointer:fine){.gb:hover{filter:brightness(1.08)}}
+.gb.is-hover{filter:brightness(1.08)}
+/* pressed: the top light flips to a shade, the rim collapses, the button sinks a touch */
+.gb:active,.gb.is-press{transform:translateY(1.5px) scale(.985);filter:brightness(.94);transition-duration:90ms;
+  box-shadow:inset 0 2px 3px rgba(0,0,0,.45),inset 0 -1px 2px var(--lo),0 0 0 1.5px var(--ring),0 1px 0 1.5px var(--rim),0 8px 18px -12px var(--glow)}
+.gb:focus-visible,.gb.is-focus{outline:none;box-shadow:inset 0 2px 2px var(--hl),inset 0 -2px 2px var(--lo),0 0 0 1.5px var(--ring),0 2.5px 0 1.5px var(--rim),0 0 0 4px var(--canvas),0 0 0 6px #a88cff}
+.gb:disabled,.gb.is-disabled{cursor:not-allowed;filter:saturate(.35) brightness(.7);opacity:.55;transform:none;text-shadow:none}
+.gb.is-loading{cursor:progress}
+.gb.is-loading .gb-label{opacity:0;filter:blur(3px)}
+.gb .spin{position:absolute;width:1.15em;height:1.15em;opacity:0;transition:opacity 200ms ease}
+.gb.is-loading .spin{opacity:1}
+.gb .spin circle{fill:none;stroke-width:2.4}
+.gb .spin .trk{stroke:currentColor;opacity:.25}
+.gb .spin .arc{stroke:currentColor;stroke-linecap:round;stroke-dasharray:22 60;transform-origin:12px 12px;animation:rot 800ms linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* variants */
+.gb.secondary{--c1:#2a2a2a;--c2:#4e4e4e;--r1:#6f6f6f;--r2:rgba(37,37,37,0);--hl:#6f6f6f;--lo:rgba(173,160,160,.25);--ring:#000;--rim:#000;--glow:rgba(0,0,0,.6);--txt:#f2f2f2;--txthalo:rgba(255,255,255,.12)}
+.gb.danger{--c1:#4a0f1c;--c2:#8e2338;--r1:#e0566f;--r2:rgba(63,12,24,0);--hl:#f08a9c;--lo:rgba(255,205,212,.25);--ring:#16040a;--rim:#0e0306;--glow:rgba(240,70,100,.42);--txt:#fff1f3;--txthalo:rgba(255,120,140,.35)}
+.gb.outline{background:linear-gradient(180deg,rgba(155,126,242,.08),rgba(155,126,242,.02));--txt:#cdbcff;--txtglow:rgba(205,188,255,.45);--txthalo:rgba(150,110,255,.2);
+  box-shadow:inset 0 1px 1px rgba(190,170,255,.28),inset 0 0 0 1.5px rgba(155,126,242,.42),0 0 0 0 transparent}
+.gb.outline:active,.gb.outline.is-press{box-shadow:inset 0 2px 3px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(155,126,242,.5)}
+.gb.outline:focus-visible,.gb.outline.is-focus{box-shadow:inset 0 1px 1px rgba(190,170,255,.28),inset 0 0 0 1.5px rgba(155,126,242,.42),0 0 0 4px var(--canvas),0 0 0 6px #a88cff}
+.gb.ghost{background:transparent;--txt:#b9a2ff;--txtglow:rgba(185,162,255,.4);--txthalo:rgba(150,110,255,.18);box-shadow:none}
+@media (hover:hover) and (pointer:fine){.gb.ghost:hover{background:rgba(124,77,255,.12);filter:none}}
+.gb.ghost.is-hover{background:rgba(124,77,255,.12);filter:none}
+.gb.ghost:active,.gb.ghost.is-press{background:rgba(124,77,255,.18);box-shadow:inset 0 2px 3px rgba(0,0,0,.4)}
+.gb.ghost:focus-visible,.gb.ghost.is-focus{box-shadow:0 0 0 2px #a88cff}
+/* sizes */
+.gb.sm{--h:36px;--px:15px;--fs:14px;--rad:11px}
+.gb.lg{--h:60px;--px:28px;--fs:20px;--rad:19px}
+.gb.icon{padding:0;width:var(--h)}
+.gb.hero{--h:150px;--px:64px;--fs:78px;--rad:48px;letter-spacing:-.03em;
+  box-shadow:inset 0 3px 3px var(--hl),inset 0 -3px 3px var(--lo),0 0 0 2.5px var(--ring),0 6px 0 2.5px var(--rim),0 40px 70px -30px var(--glow);
+  text-shadow:0 0 6px var(--txtglow),0 0 26px var(--txthalo)}
+.gb.hero:active,.gb.hero.is-press{transform:translateY(4px) scale(.985);
+  box-shadow:inset 0 4px 6px rgba(0,0,0,.5),inset 0 -2px 3px var(--lo),0 0 0 2.5px var(--ring),0 2px 0 2.5px var(--rim),0 22px 50px -30px var(--glow)}
+
+/* ---------- scene 1: breakdown ---------- */
+.stage-fit{width:100%;display:grid;place-items:center}
+.stage{position:relative;width:980px;height:660px;flex:none;transform-origin:center}
+.stage h2{position:absolute;left:0;right:0;top:0;margin:0;text-align:center;font:400 30px var(--mono);letter-spacing:.01em;color:var(--ink-2)}
+.stage .gb.hero{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.stage .gb.hero:active,.stage .gb.hero.is-press{transform:translate(-50%,calc(-50% + 4px)) scale(.985)}
+.ln{position:absolute;border:0 solid var(--lead);pointer-events:none}
+.pt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--lead);pointer-events:none;z-index:2}
+.dm{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--lead);transform:rotate(45deg);pointer-events:none}
+.note{position:absolute;font-family:var(--mono);color:var(--ink-2)}
+.note .k{font-size:19px;color:var(--ink-2);margin-bottom:12px}
+.note .h{font-size:17px;color:var(--ink);font-weight:500;margin:0 0 8px}
+.note .sw{display:flex;align-items:baseline;gap:8px;font-size:17px;color:var(--ink);margin:4px 0}
+.note .sw i{width:20px;height:20px;border-radius:5px;align-self:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.note .sw small{font-size:12.5px;color:var(--ink-3)}
+.note .xy{font-size:12.5px;color:var(--ink-3);line-height:1.6;margin-top:6px}
+.note .fx{font-size:17px;color:var(--ink);font-weight:500;margin-top:18px}
+.stage .foot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font:400 15px var(--mono);color:var(--ink-3)}
+
+/* ---------- scene 2: system sheet ---------- */
+.sheet{display:grid;grid-template-columns:120px repeat(6,minmax(0,1fr));gap:22px 18px;align-items:center;width:min(1040px,100%)}
+.sheet .colh,.sheet .rowh{font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.sheet .colh{text-align:center;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+.sheet .cell{display:flex;justify-content:center}
+.sizes{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px;margin-top:22px;padding-top:28px;border-top:1px solid var(--rule)}
+.sizes .lbl{font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-right:6px}
+.sheet-wrap{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%}
+.title{font:400 22px var(--mono);color:var(--ink-2);margin:0}
+
+/* ---------- scene 3: pay ---------- */
+.pay{display:flex;flex-direction:column;align-items:center;gap:26px}
+.card{width:min(420px,100%);padding:26px;border-radius:24px;background:linear-gradient(180deg,#110d19,#0b0910);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 0 0 1px #1d1826,0 30px 60px -30px rgba(0,0,0,.9)}
+.card .row{display:flex;justify-content:space-between;font-size:15px;color:var(--ink-2);padding:7px 0}
+.card .row b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.card .tot{border-top:1px solid var(--rule);margin-top:8px;padding-top:14px;font-size:17px}
+.card .tot b{font-size:22px}
+.card .acts{display:flex;gap:12px;margin-top:22px}
+.card .acts .gb{flex:1}
+.gb.ok{--c1:#0f3d2a;--c2:#1d6d49;--r1:#3fcf8e;--r2:rgba(12,48,32,0);--hl:#7fe3b4;--lo:rgba(200,255,225,.25);--ring:#041309;--rim:#020a05;--glow:rgba(60,210,140,.42);--txthalo:rgba(90,230,160,.35)}
+.gb .ok-ic{position:absolute;opacity:0;transform:scale(.6);transition:opacity 220ms ease,transform 420ms var(--spring)}
+.gb.is-done .gb-label{opacity:0;transform:translateY(-6px)}
+.gb.is-done .ok-ic{opacity:1;transform:none}
+.gb .ok-ic path{stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset 420ms var(--ease-out) 120ms}
+.gb.is-done .ok-ic path{stroke-dashoffset:0}
+.done-msg{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);height:18px;transition:color 300ms ease}
+
+@media (max-width:760px){
+  .sheet{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}
+  .sheet .colh.c4,.sheet .colh.c5,.sheet .colh.c6,.sheet .cell.c4,.sheet .cell.c5,.sheet .cell.c6{display:none}
+  .sheet .colh.c0,.sheet .rowh{display:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;transition-duration:1ms!important}}
+</style>
+</head>
+<body>
+<div class="credit">Glossy buttons · Hafsoh Bashar</div>
+<button class="ctl" id="snd" type="button" aria-pressed="true" aria-label="Sound">
+  <svg class="on" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+  <svg class="off" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
+</button>
+
+<!-- 1: breakdown -->
+<section class="scene" aria-label="Button breakdown">
+  <div class="stage-fit"><div class="stage" id="stage">
+    <h2>Button Breakdown</h2>
+    <button class="gb hero" type="button"><span class="gb-label">Button</span></button>
+
+    <!-- text colour: top left -->
+    <div class="ln" style="left:262px;top:178px;width:208px;height:150px;border-top-width:2px;border-right-width:2px;border-top-right-radius:16px"></div>
+    <i class="dm" style="left:262px;top:179px"></i><i class="pt" style="left:469px;top:330px"></i>
+    <div class="note" style="left:70px;top:150px">
+      <div class="k">Text colour</div>
+      <div class="sw"><i style="background:#f4f0ff"></i>#F4F0FF <small>Opacity 100%</small></div>
+      <div class="k" style="margin-top:20px">Text effect</div>
+      <div class="h">Layer blur: 4</div>
+    </div>
+    <!-- top inner shadow: top right -->
+    <div class="ln" style="left:668px;top:182px;width:64px;height:96px;border-top-width:2px;border-left-width:2px;border-top-left-radius:16px"></div>
+    <i class="dm" style="left:732px;top:183px"></i><i class="pt" style="left:669px;top:279px"></i>
+    <div class="note" style="left:752px;top:150px">
+      <div class="k">Effect</div><div class="h">Inner shadow</div>
+      <div class="sw"><i style="background:#9b7ef2"></i>#9B7EF2 <small>100%</small></div>
+      <div class="xy">X: 0 · Y: 2 · Blur: 2</div>
+    </div>
+    <!-- stroke: bottom left -->
+    <div class="ln" style="left:250px;top:400px;width:180px;height:100px;border-bottom-width:2px;border-right-width:2px;border-bottom-right-radius:16px"></div>
+    <i class="dm" style="left:250px;top:499px"></i><i class="pt" style="left:429px;top:401px"></i>
+    <div class="note" style="left:40px;top:478px">
+      <div class="k">Stroke</div><div class="h">Centre, 1.5</div>
+      <div class="sw"><i style="background:#0c0617"></i>#0C0617 <small>100%</small></div>
+    </div>
+    <!-- fill: bottom centre -->
+    <div class="ln" style="left:519px;top:380px;width:0;height:112px;border-left-width:2px"></div>
+    <i class="pt" style="left:520px;top:380px"></i><i class="dm" style="left:520px;top:493px"></i>
+    <div class="note" style="left:456px;top:510px">
+      <div class="k">Fill</div>
+      <div class="sw"><i style="background:linear-gradient(#2c1752,#4b2c8e)"></i>#2C1752 → #4B2C8E <small>linear</small></div>
+      <div class="sw"><i style="background:radial-gradient(#7b57d9,#24133f)"></i>#7B57D9 → #24133F <small>radial</small></div>
+    </div>
+    <!-- bottom inner shadow: bottom right -->
+    <div class="ln" style="left:668px;top:392px;width:64px;height:108px;border-bottom-width:2px;border-left-width:2px;border-bottom-left-radius:16px"></div>
+    <i class="dm" style="left:732px;top:499px"></i><i class="pt" style="left:669px;top:393px"></i>
+    <div class="note" style="left:752px;top:400px">
+      <div class="k">Effect</div><div class="h">Inner shadow</div>
+      <div class="sw"><i style="background:rgba(220,205,255,.4)"></i>#DCCDFF <small>25%</small></div>
+      <div class="xy">X: 0 · Y: −2 · Blur: 2</div>
+    </div>
+    <div class="foot"><span>After Badruddin Tasnim's breakdown</span><span>Hafsoh Bashar</span></div>
+  </div></div>
+  <div class="hint">Press the button</div>
+</section>
+
+<!-- 2: system -->
+<section class="scene" aria-label="Variants and states">
+  <div class="sheet-wrap">
+    <p class="title">Variants × states</p>
+    <div class="sheet" id="sheet"></div>
+  </div>
+  <div class="hint">Every button here is live, so try them</div>
+</section>
+
+<!-- 3: pay -->
+<section class="scene" aria-label="Pay button">
+  <div class="pay">
+    <div class="card">
+      <div class="row"><span>Studio session, 2 hrs</span><b>₦22,000</b></div>
+      <div class="row"><span>Service fee</span><b>₦3,000</b></div>
+      <div class="row tot"><span>Total</span><b>₦25,000</b></div>
+      <div class="acts">
+        <button class="gb secondary lg" type="button" id="cancel"><span class="gb-label">Cancel</span></button>
+        <button class="gb lg" type="button" id="pay"><span class="gb-label">Pay ₦25,000</span>
+          <svg class="spin" viewBox="0 0 24 24" aria-hidden="true"><circle class="trk" cx="12" cy="12" r="9"/><circle class="arc" cx="12" cy="12" r="9"/></svg>
+          <svg class="ok-ic i" viewBox="0 0 24 24" aria-hidden="true" style="width:1.4em;height:1.4em"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="done-msg" id="msg" aria-live="polite"></div>
+  </div>
+  <div class="hint">Press pay and watch it work</div>
+</section>
+
+<script>
+{
+/* ---------- sound: a soft "thock" on press, a lighter click on release ---------- */
+const Sound={ctx:null,out:null,noise:null,on:(()=>{try{return localStorage.getItem('gb-sound')!=='off'}catch(e){return true}})(),
+  ensure(){try{ if(!this.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this.ctx=new C();
+      this.out=this.ctx.createDynamicsCompressor();this.out.threshold.value=-16;this.out.ratio.value=3;this.out.connect(this.ctx.destination);
+      const n=Math.floor(this.ctx.sampleRate*.04);this.noise=this.ctx.createBuffer(1,n,this.ctx.sampleRate);const d=this.noise.getChannelData(0);
+      for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,5);}
+    if(this.ctx.state==='suspended')this.ctx.resume();}catch(e){}},
+  ok(){return this.on&&this.ctx&&this.ctx.state==='running'},
+  burst(freq,gain,len=.035,at=0,q=2.2){if(!this.ok())return;const c=this.ctx,t=c.currentTime+.002+at;const s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();
+    s.buffer=this.noise;b.type='bandpass';b.frequency.value=freq;b.Q.value=q;g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(b).connect(g).connect(this.out);s.start(t);s.stop(t+len+.01)},
+  body(freq,gain,len=.09,at=0){if(!this.ok())return;const c=this.ctx,t=c.currentTime+.002+at;const o=c.createOscillator(),g=c.createGain();o.type='sine';
+    o.frequency.setValueAtTime(freq*1.4,t);o.frequency.exponentialRampToValueAtTime(freq,t+.03);g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(this.out);o.start(t);o.stop(t+len+.01)},
+  note(freq,gain=.14,dur=.4,at=0){if(!this.ok())return;const c=this.ctx,t=c.currentTime+.003+at;[[1,gain],[2,gain*.2]].forEach(([m,gn])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=freq*m;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gn,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(this.out);o.start(t);o.stop(t+dur+.02)})},
+  down(big){this.burst(big?700:1100,big?.34:.26,.05);this.body(big?120:170,big?.32:.22)},
+  up(big){this.burst(big?2200:2800,big?.16:.13,.03)}
+};
+window.GBSound=Sound;
+const NOTE=n=>440*Math.pow(2,(n-69)/12);
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>Sound.ensure(),{capture:true}));
+const snd=document.getElementById('snd');
+const syncSnd=()=>snd.setAttribute('aria-pressed',Sound.on);syncSnd();
+snd.addEventListener('click',()=>{Sound.on=!Sound.on;try{localStorage.setItem('gb-sound',Sound.on?'on':'off')}catch(e){}syncSnd();if(Sound.on){Sound.ensure();Sound.up()}});
+
+/* ---------- system sheet, built from data ---------- */
+const variants=[['Primary',''],['Secondary','secondary'],['Outline','outline'],['Ghost','ghost'],['Destructive','danger']];
+const states=[['Default',''],['Hover','is-hover'],['Pressed','is-press'],['Focus','is-focus'],['Disabled','is-disabled'],['Loading','is-loading']];
+const SPIN='<svg class="spin" viewBox="0 0 24 24" aria-hidden="true"><circle class="trk" cx="12" cy="12" r="9"/><circle class="arc" cx="12" cy="12" r="9"/></svg>';
+const label=v=>v==='Destructive'?'Delete':v==='Ghost'?'Skip':v==='Outline'?'Details':v==='Secondary'?'Cancel':'Continue';
+let html='<div class="colh c0"></div>'+states.map(([s],k)=>`<div class="colh c${k+1}">${s}</div>`).join('');
+for(const [v,cls] of variants){
+  html+=`<div class="rowh">${v}</div>`;
+  html+=states.map(([s,st],k)=>`<div class="cell c${k+1}"><button class="gb ${cls} ${st}" type="button"${st==='is-disabled'?' disabled':''} aria-label="${v} button, ${s}"><span class="gb-label">${label(v)}</span>${st==='is-loading'?SPIN:''}</button></div>`).join('');
+}
+const ARROW='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const PLUS='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+html+=`<div class="sizes"><span class="lbl">Sizes</span>
+  <button class="gb sm" type="button"><span class="gb-label">Small</span></button>
+  <button class="gb" type="button"><span class="gb-label">Medium</span></button>
+  <button class="gb lg" type="button"><span class="gb-label">Large</span></button>
+  <button class="gb" type="button"><span class="gb-label">Next</span>${ARROW}</button>
+  <button class="gb icon" type="button" aria-label="Add">${PLUS}</button>
+  <button class="gb secondary icon" type="button" aria-label="Add">${PLUS}</button></div>`;
+document.getElementById('sheet').innerHTML=html;
+
+/* ---------- every glossy button: light follows the pointer, press makes a sound ---------- */
+document.addEventListener('pointermove',e=>{const b=e.target.closest&&e.target.closest('.gb');if(!b)return;const r=b.getBoundingClientRect();
+  b.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');b.style.setProperty('--my',(40+(e.clientY-r.top)/r.height*60).toFixed(1)+'%')});
+document.addEventListener('pointerout',e=>{const b=e.target.closest&&e.target.closest('.gb');if(b&&!b.contains(e.relatedTarget)){b.style.removeProperty('--mx');b.style.removeProperty('--my')}});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.gb');if(!b||b.disabled||b.classList.contains('is-loading'))return;Sound.down(b.classList.contains('hero'));buzz(6)});
+document.addEventListener('pointerup',e=>{const b=e.target.closest&&e.target.closest('.gb');if(!b||b.disabled||b.classList.contains('is-loading'))return;Sound.up(b.classList.contains('hero'))});
+document.addEventListener('keydown',e=>{const b=document.activeElement;if((e.key===' '||e.key==='Enter')&&b&&b.classList&&b.classList.contains('gb')&&!e.repeat){Sound.down(b.classList.contains('hero'));setTimeout(()=>Sound.up(),90)}});
+
+/* ---------- breakdown stage scales to fit ---------- */
+const stage=document.getElementById('stage');
+const fit=()=>{const k=Math.min(1,(innerWidth-32)/980,(innerHeight-150)/660);stage.style.transform=`scale(${k})`;stage.parentElement.style.height=(660*k)+'px'};
+fit();addEventListener('resize',fit);
+
+/* ---------- pay: press, load, succeed, reset ---------- */
+const pay=document.getElementById('pay'),msg=document.getElementById('msg');let busy=false;
+pay.addEventListener('click',()=>{ if(busy)return; busy=true;
+  pay.style.width=pay.getBoundingClientRect().width+'px'; pay.classList.add('is-loading'); pay.setAttribute('aria-busy','true'); msg.textContent='Processing payment';
+  setTimeout(()=>{ pay.classList.remove('is-loading'); pay.classList.add('ok','is-done'); pay.removeAttribute('aria-busy'); msg.textContent='Paid · receipt sent';
+    Sound.note(NOTE(76),.14,.45);Sound.note(NOTE(83),.1,.6,.1);Sound.note(NOTE(88),.07,.8,.2);buzz([10,40,14]);
+    setTimeout(()=>{pay.classList.remove('ok','is-done');pay.style.width='';msg.textContent='';busy=false},2600);
+  },1500);
+});
+document.getElementById('cancel').addEventListener('click',()=>{msg.textContent='Nothing was charged';setTimeout(()=>{if(!busy)msg.textContent=''},1600)});
+}
+</script>
+</body>
+</html>
