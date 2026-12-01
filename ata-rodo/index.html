@@ -11,7 +11,7 @@
 :root{
   --paper:#F4EDDF; --paper-2:#EFE6D4; --ink:#2B1510; --ink-2:rgba(43,21,16,.62);
   --red:#D9381E; --green:#1F5A3A; --mat:#1F2B26;
-  --PW:420px; --PH:580px; --gap:10px;
+  --PW:420px; --PH:580px; --gap:0px;
   --ease-out:cubic-bezier(.23,1,.32,1);
   --font:'Bricolage Grotesque',system-ui,sans-serif; --hand:'Gochi Hand','Comic Sans MS',cursive;
   --e1:#efe6d4; --e2:#cbbda2; --e3:#c2b396; --edge1:#e9dfcb; --edge2:#d6c9b0; --hole:#16201c; --grain:.5; --under:#e8dcc5; --g1:rgba(50,24,6,.30); --g2:rgba(50,24,6,.10); --g3:rgba(255,255,255,.22);
@@ -44,6 +44,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;
 .under{position:absolute;top:0;width:calc(var(--PW) - var(--gap));height:var(--PH);border-radius:4px;opacity:0;background:var(--under)}
 .under.r{left:calc(var(--PW) + var(--gap));box-shadow:1.5px 1.5px 0 var(--e1),2.5px 2.5px 0 var(--e2),4px 3.5px 0 var(--e1),5px 4.5px 0 var(--e3),6px 6px 8px -2px rgba(0,0,0,.35),0 34px 60px -18px rgba(0,0,0,.6)}
 .under.l{left:0;box-shadow:-1.5px 1.5px 0 var(--e1),-2.5px 2.5px 0 var(--e2),-4px 3.5px 0 var(--e1),-5px 4.5px 0 var(--e3),-6px 6px 8px -2px rgba(0,0,0,.35),0 34px 60px -18px rgba(0,0,0,.6)}
+.curl{position:absolute;left:calc(var(--PW) + var(--gap));top:0;width:calc(var(--PW) - var(--gap));height:var(--PH);transform-origin:calc(var(--gap) * -1) 50%;transform-style:preserve-3d;z-index:300;pointer-events:none}
 .strip{position:absolute;top:0;height:100%;transform-origin:0 50%;transform-style:preserve-3d}
 .sl{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .sl.b{transform:rotateY(180deg)}
@@ -63,6 +64,11 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;
 .back .gut{right:0;width:58px;background:linear-gradient(270deg,var(--g1),var(--g2) 22%,var(--g3) 46%,transparent)}
 .front::before,.back::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;border-radius:inherit}
 .front::before{background:linear-gradient(90deg,transparent 80%,rgba(60,30,8,.07))}.back::before{background:linear-gradient(270deg,transparent 80%,rgba(60,30,8,.07))}
+.crease{position:absolute;left:calc(var(--PW) - 22px);width:44px;top:0;height:var(--PH);z-index:200;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(20,8,0,.10) 30%,rgba(20,8,0,.28) 47%,rgba(20,8,0,.42) 50%,rgba(20,8,0,.28) 53%,rgba(20,8,0,.10) 70%,transparent)}
+[data-theme=dark] .crease{background:linear-gradient(90deg,transparent,rgba(0,0,0,.25) 30%,rgba(0,0,0,.5) 47%,rgba(0,0,0,.7) 50%,rgba(0,0,0,.5) 53%,rgba(0,0,0,.25) 70%,transparent)}
+.face[data-face="0f"]::before{background:linear-gradient(90deg,rgba(0,0,0,.30),rgba(0,0,0,.06) 9px,rgba(255,255,255,.16) 13px,rgba(0,0,0,.10) 16px,transparent 26px)}
+.face[data-face="3b"]::before{background:linear-gradient(270deg,rgba(0,0,0,.30),rgba(0,0,0,.06) 9px,rgba(255,255,255,.16) 13px,rgba(0,0,0,.10) 16px,transparent 26px)}
 .cast{position:absolute;top:0;height:var(--PH);width:var(--PW);pointer-events:none;z-index:250;opacity:0}
 .cast.l{left:0}.cast.r{left:var(--PW)}
 .stack{position:absolute;top:0;height:var(--PH);width:var(--PW);border-radius:4px;pointer-events:none}
@@ -70,14 +76,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;
 .shade{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:6}
 .front .shade{background:linear-gradient(90deg,rgba(20,8,0,.34),rgba(20,8,0,.06) 60%,rgba(255,255,255,.18))}
 .back .shade{background:linear-gradient(270deg,rgba(20,8,0,.30),rgba(20,8,0,.05) 60%,rgba(255,255,255,.14))}
-.hole{position:absolute;width:10px;height:13px;border-radius:5px;background:var(--hole);z-index:4;
-  box-shadow:inset 0 2px 2px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.55),0 -1px 0 rgba(0,0,0,.08)}
-.front .hole{left:11px}.back .hole{right:11px}
-.h1{top:124px}.h2{top:284px}.h3{top:444px}
 
 /* rings */
-.ring{position:absolute;left:calc(var(--PW) - 38px);width:76px;height:40px;z-index:400;pointer-events:none;overflow:visible}
-.ring.r1{top:104.5px}.ring.r2{top:264.5px}.ring.r3{top:424.5px}
 
 /* ---------- page content ---------- */
 .pg{position:absolute;inset:0;padding:42px 40px 34px 56px;z-index:2}
@@ -145,7 +145,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;
 <body>
 <div id="stage">
   <div id="book" aria-label="Ata Rodo menu" role="region">
-    <div class="under l"></div><div class="under r"></div><div class="cast l"></div><div class="cast r"></div>
+    <div class="under l"></div><div class="under r"></div><div class="cast l"></div><div class="cast r"></div><div class="crease"></div>
 
     <!-- Leaf 0: cover / welcome -->
     <div class="leaf" data-i="0"><i class="edge"></i>
@@ -157,7 +157,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;
           <div class="word">ATA<br>RODO<small>Lagos kitchen</small></div>
           <div class="meta">Menu<br>Pull up a chair</div>
         </div>
-        <span class="hole h1"></span><span class="hole h2"></span><span class="hole h3"></span>
         <div class="shade"></div>
       </div>
       <div class="face back" data-face="0b">
@@ -170,7 +169,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;
         <img class="doodle" src="img/pot.webp" alt="" style="width:132px;left:40px;bottom:46px">
         <div class="foot">Ata Rodo, Lagos</div>
         <div class="gut"></div>
-        <span class="hole h1"></span><span class="hole h2"></span><span class="hole h3"></span>
         <div class="shade"></div>
       </div>
     </div>
@@ -193,7 +191,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;
         <img class="doodle" src="img/danfo.webp" alt="" style="width:150px;right:30px;bottom:44px">
         <div class="foot">Prices in naira · 01</div>
         <div class="gut"></div>
-        <span class="hole h1"></span><span class="hole h2"></span><span class="hole h3"></span>
         <div class="shade"></div>
       </div>
       <div class="face back" data-face="1b">
@@ -211,7 +208,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;
         <img class="doodle" src="img/palm.webp" alt="" style="width:104px;left:44px;bottom:44px">
         <div class="foot">02 · Prices in naira</div>
         <div class="gut"></div>
-        <span class="hole h1"></span><span class="hole h2"></span><span class="hole h3"></span>
         <div class="shade"></div>
       </div>
     </div>
@@ -234,7 +230,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;
         <img class="doodle" src="img/calabash.webp" alt="" style="width:126px;right:32px;bottom:46px">
         <div class="foot">Prices in naira · 03</div>
         <div class="gut"></div>
-        <span class="hole h1"></span><span class="hole h2"></span><span class="hole h3"></span>
         <div class="shade"></div>
       </div>
       <div class="face back" data-face="2b">
@@ -253,7 +248,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;
         <img class="doodle" src="img/cutlery.webp" alt="" style="width:112px;left:44px;bottom:44px">
         <div class="foot">04 · Prices in naira</div>
         <div class="gut"></div>
-        <span class="hole h1"></span><span class="hole h2"></span><span class="hole h3"></span>
         <div class="shade"></div>
       </div>
     </div>
@@ -274,7 +268,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;
         <img class="doodle" src="img/chairs.webp" alt="" style="width:190px;right:34px;bottom:46px">
         <div class="foot">Prices in naira · 05</div>
         <div class="gut"></div>
-        <span class="hole h1"></span><span class="hole h2"></span><span class="hole h3"></span>
         <div class="shade"></div>
       </div>
       <div class="face back" data-face="3b">
@@ -286,14 +279,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;
           <div class="t">Pull up<br>a chair.</div>
           <div class="c">Ata Rodo, Lagos<br>Menu designed and built<br>by Hafsoh Bashar</div>
         </div>
-        <span class="hole h1"></span><span class="hole h2"></span><span class="hole h3"></span>
         <div class="shade"></div>
       </div>
     </div>
-
-    <svg class="ring r1" viewBox="0 0 76 40" aria-hidden="true"><use href="#ringShape"/></svg>
-    <svg class="ring r2" viewBox="0 0 76 40" aria-hidden="true"><use href="#ringShape"/></svg>
-    <svg class="ring r3" viewBox="0 0 76 40" aria-hidden="true"><use href="#ringShape"/></svg>
   </div>
   <div id="table"></div>
   <div id="drag"></div>
@@ -328,7 +316,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;
 
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const GAP=10, PW=420, PH=580, SW=1280, SH=800, BOOK_L=220, BOOK_T=96;
+const GAP=0, PW=420, PH=580, SW=1280, SH=800, BOOK_L=220, BOOK_T=96;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const stage=$('#stage'), book=$('#book'), leaves=$$('.leaf'), N=leaves.length;
 
@@ -395,7 +383,7 @@ function buildCurl(i){
     const of=document.createElement('i');of.className='lt';sf.appendChild(of);const ob=document.createElement('i');ob.className='lt';sb.appendChild(ob);
     st.append(sf,sb);parent.appendChild(st);parent=st;strips.push({st,of,ob});
   }
-  book.insertBefore(root,book.querySelector('.ring'));leaves[i].style.visibility='hidden';curl={i,root,strips};
+  book.insertBefore(root,book.querySelector('.crease'));leaves[i].style.visibility='hidden';curl={i,root,strips};
 }
 function dropCurl(){if(!curl)return;leaves[curl.i].style.visibility='';curl.root.remove();curl=null}
 function lightOf(a){const dk=root.dataset.theme==='dark',flat=Math.cos(28*Math.PI/180),d=Math.cos((a-28)*Math.PI/180)-flat;
@@ -442,6 +430,7 @@ function render(){
   else{castL.style.opacity=0;castR.style.opacity=0}
   const off=pos<1?-PW/2*(1-pos):pos>N-1?PW/2*(pos-(N-1)):0;
   book.style.transform=`translateX(${off}px)`;
+  $('.crease').style.opacity=(Math.min(1,pos)*Math.min(1,N-pos)).toFixed(3);
   under[0].style.opacity=Math.min(1,pos).toFixed(3);under[1].style.opacity=Math.min(1,N-pos).toFixed(3);
   bookOff=off;
 }
