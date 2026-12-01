@@ -517,8 +517,11 @@ const START=[
   {id:'moimoi',w:140,x:236,y:676,r:-4},
 ];
 const table=$('#table'),dragL=$('#drag');
+const SKEY='atarodo-stickers';
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(stickers.map(s=>({id:s.d.id,face:s.parent,x:parseFloat(s.el.style.left),y:parseFloat(s.el.style.top),r:s.d.r}))))}catch(e){}}
+let SAVED={};try{(JSON.parse(localStorage.getItem(SKEY))||[]).forEach(o=>SAVED[o.id]=o)}catch(e){}
 const faceEl=id=>document.querySelector(`[data-face="${id}"]`);
-const stickers=START.map(d0=>{const d={...d0};
+const stickers=START.map(d0=>{const d={...d0};const sv=SAVED[d.id];if(sv){d.face=sv.face||null;d.x=sv.x;d.y=sv.y;d.r=sv.r}
   const el=document.createElement('div');el.className='stk';el.style.width=d.w+'px';
   el.innerHTML=`<div class="lift"><img src="img/${d.id}.webp" alt="${d.id} sticker" draggable="false"><span class="gloss" style="-webkit-mask-image:url(img/${d.id}.webp);mask-image:url(img/${d.id}.webp)"></span></div>`;
   const s={d,el,lift:el.firstChild,rot:{x:d.r,v:0,target:d.r},sc:{x:1,v:0,target:1},tilt:0,parent:null};
@@ -534,6 +537,7 @@ let dragS=null;
 function pick(s,e){
   if(e.button!==0)return;e.stopPropagation();e.preventDefault();
   if(act&&!act.drag)settleActive();
+  hover={i:-1,x:0,v:0,target:0};dropCurl();
   const p=stagePos(s),m=toStage(e.clientX,e.clientY);
   dragL.appendChild(s.el);s.parent=null;s.el.style.left=p.x+'px';s.el.style.top=p.y+'px';
   dragS={s,ox:m.x-p.x,oy:m.y-p.y,lx:m.x,lt:performance.now(),vx:0};
@@ -549,20 +553,20 @@ function visibleFaces(){const out=[];if(k<N)out.push(String(k)+'f');if(k>0)out.p
 function onDrop(e){
   removeEventListener('pointermove',onDrag);if(!dragS)return;const s=dragS.s;dragS=null;
   s.el.classList.remove('dragging');
-  const cx=e.clientX,cy=e.clientY;let host=null;
+  const sr0=s.lift.getBoundingClientRect(),cx=sr0.left+sr0.width/2,cy=sr0.top+sr0.height/2;let host=null;
   for(const id of visibleFaces()){const r=faceEl(id).getBoundingClientRect();if(cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom){host=id;break}}
   const p={x:parseFloat(s.el.style.left),y:parseFloat(s.el.style.top)};
   if(host){const fr=faceEl(host).getBoundingClientRect(),sr=stage.getBoundingClientRect();
     place(s,host,p.x-(fr.left-sr.left)/S,p.y-(fr.top-sr.top)/S)}else place(s,null,p.x,p.y);
   // press it down: settle to a calm angle with a small squash
   const rest=s.d.r+(s.rot.x-s.d.r)*.35;s.d.r=rest;s.rot.target=rest;
-  s.sc.x=reduce?1:.965;s.sc.v=0;s.sc.target=1;Sound.tap();buzz(5)}
+  s.sc.x=reduce?1:.965;s.sc.v=0;s.sc.target=1;Sound.tap();buzz(5);save()}
 function stickerLoop(dt){for(const s of stickers){
   springStep(s.rot,dt,reduce?.001:.42,.8);springStep(s.sc,dt,reduce?.001:.3,.62);
   s.lift.style.transform=`rotate(${s.rot.x.toFixed(2)}deg) scale(${s.sc.x.toFixed(4)})`}}
 
 $('#reset').onclick=()=>{stickers.forEach(s=>{const o=START.find(q=>q.id===s.d.id);s.d.r=o.r;
-  place(s,o.face||null,o.x,o.y);s.rot.target=o.r;s.sc.x=.9;s.sc.target=1})};
+  place(s,o.face||null,o.x,o.y);s.rot.target=o.r;s.sc.x=.9;s.sc.target=1});try{localStorage.removeItem(SKEY)}catch(e){}};
 </script>
 </body>
 </html>
