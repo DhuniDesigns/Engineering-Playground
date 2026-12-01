@@ -9,6 +9,24 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
+## Phoenix: My Journal
+
+The journal home screen from the Phoenix app, built from the Figma file and brought to life. The date strip works like a picker wheel turned on its side: drag or flick it and it carries your momentum, lands on a day and clicks softly as each date passes the black pill. Swipe an entry right to reveal delete, left to reveal edit. Delete and the entry tips up, then drops off the bottom of the screen behind the glass nav while the entries below slide up to close the gap.
+
+![Phoenix journal](media/phoenix-journal.gif)
+
+- **Dates:** soft synthesised ticks (no audio files), a white number that shows only inside the pill, momentum projection on release, rubber-band ends, tap, trackpad and arrow-key support. Days without entries show an empty state.
+- **Entries:** 1:1 swipe with springs that carry your release speed, a long swipe right deletes straight away, the word count rolls down as entries go, and Undo (or ⌘Z) brings the entry back up from the bottom into its slot.
+- **Small things:** bookmark pop, a playable voice note, the nav pill slides between tabs, staggered entrance with counting stats, haptics on Android.
+
+Apple-style springs (damping and response) · velocity hand-off · FLIP list reflow · gravity only on the falling entry · reduced-motion fallback · full screen on phones · Sound on/off and **H** to hide controls
+
+Design from the Phoenix Figma file (node 72:6806).
+
+[Live demo](https://dhunidesigns.github.io/Engineering-Playground/phoenix-journal/) · [Source](phoenix-journal/index.html) · [Video](media/phoenix-journal.mp4)
+
+---
+
 ## Delete with Undo
 
 A reimagined undo toast. Instead of a "File deleted · Undo" line, the deleted row lifts off the list, its second line folds back like paper, and it flies on a curve into the undo bar docked under the panel, shrinking into a small chip. Press Undo and the chip unfolds back into the exact spot it left while the gap reopens to catch it.
