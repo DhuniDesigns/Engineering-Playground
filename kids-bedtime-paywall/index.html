@@ -23,7 +23,7 @@ body{background:radial-gradient(55% 45% at 50% 50%,rgba(140,90,200,.25),transpar
 .caption ul{padding-left:18px;margin:8px 0 16px}
 .caption button{font:inherit;font-weight:700;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:22px;padding:10px 16px;cursor:pointer}
 body.hide .caption{display:none}
-@media (max-width:700px){body{display:block;background:#FCFBFE}.stage{display:block}.caption{display:none}
+@media (max-width:500px) and (pointer:coarse){body{display:block;background:#FCFBFE}.stage{display:block}.caption{display:none}
   .phone{width:100vw;height:100dvh;border-radius:0;padding:0;box-shadow:none;background:none;transform:none!important}
   .screen{width:100%;height:100%;border-radius:0}}
 
@@ -32,6 +32,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 .press{transition:transform 160ms var(--out),box-shadow 200ms ease,background-color 200ms ease,border-color 200ms ease}
 .press:active{transform:scale(.97)}
 button:focus-visible,a:focus-visible{outline:3px solid #F2569E;outline-offset:2px}
+@media (max-width:900px){.caption{display:none}}
 @media (hover:hover) and (pointer:fine){.press:hover{filter:brightness(1.04)}}
 .scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;scroll-padding-bottom:200px}
 .scroll::-webkit-scrollbar{display:none}
@@ -227,7 +228,7 @@ const closeScrim=()=>{$('scrim').classList.remove('on');lastFocus&&lastFocus.foc
 $('reopen').addEventListener('click',closeScrim);
 $('reset').addEventListener('click',()=>{Object.assign(S,{plan:'annual',free:false,choice:null});closeScrim();$('scroll').scrollTop=0;render();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('scrim').classList.contains('on'))closeScrim();if((e.key==='h'||e.key==='H')&&!e.target.closest('input,textarea'))document.body.classList.toggle('hide');});
-function fit(){const ph=$('phone');if(innerWidth<=700){ph.style.transform='';return;}const s=Math.min(1,(innerHeight-40)/864);ph.style.transform=`scale(${s})`;}
+function fit(){const ph=$('phone');if(matchMedia('(max-width:500px) and (pointer:coarse)').matches){ph.style.transform='';ph.style.margin='';return;}const s=Math.min(1,(innerHeight-40)/864,(innerWidth-32)/410);ph.style.transform=`scale(${s})`;ph.style.margin=`${-(864*(1-s))/2}px ${-(410*(1-s))/2}px`;}
 addEventListener('resize',fit);fit();render();
 </script>
 </body>
