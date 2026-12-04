@@ -9,6 +9,20 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
+## Kids Bedtime Add-on · Paywall
+
+A colourful paywall for a parenting app’s bedtime companion for kids. The parent pays, the child uses it, so the screen shows the child’s night instead of listing features: a night-sky hero, a debate the parent can try (tap a choice and the companion replies), bright cards for what happens each night, and a short “for you, the parent” block that answers the AI and screen-time worries up front.
+
+- **Honest pricing:** the billed amount is the big number, the weekly price sits under it, and the plan that matches the parent’s main plan is picked by default.
+- **Try tonight free:** a real switch that opens a three-step timeline (free tonight, a reminder tomorrow morning, charged tomorrow night unless turned off), the honest-paywall pattern.
+- **Small things:** a 44 pt close button that is never hidden, press feedback on every button, a frosted bottom bar that content scrolls under, radio and switch semantics with arrow keys, a focus ring, reduced-motion and reduced-transparency fallbacks, full screen on phones.
+
+Brand mascot and photos are placeholders in this public version.
+
+[Live demo](https://dhunidesigns.github.io/Engineering-Playground/kids-bedtime-paywall/) · [Source](kids-bedtime-paywall/index.html)
+
+---
+
 ## Phoenix: My Journal
 
 The journal home screen from the Phoenix app, built from the Figma file and brought to life. The date strip works like a picker wheel turned on its side: drag or flick it and it carries your momentum, lands on a day and clicks softly as each date passes the black pill. Swipe an entry right to reveal delete, left to reveal edit. Delete and the entry tips up, then drops off the bottom of the screen behind the glass nav while the entries below slide up to close the gap.

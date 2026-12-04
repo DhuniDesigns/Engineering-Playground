@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kids Add-on Paywall · Hafsoh Bashar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
+<style>
+/* Stage: one phone on a dark studio stage; on a real phone the screen goes full screen */
+:root{--ink:#3E3849;--sub:#5C5670;--muted:#6E6980;--lilac:#E6DCF0;--line:#EFEAF4;--purple:#6A3E90;--purple2:#4E2A6B;--link:#593578;
+  --out:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(55% 45% at 50% 50%,rgba(140,90,200,.25),transparent 70%),#0F0D14;font-family:Quicksand,system-ui,sans-serif;color:var(--ink);
+  display:grid;place-items:center;overflow:hidden;-webkit-font-smoothing:antialiased}
+.stage{display:flex;gap:40px;align-items:center}
+.phone{width:410px;height:864px;border-radius:62px;padding:10px;background:linear-gradient(145deg,#F4F4F4,#D6D6D6);
+  box-shadow:inset 0 0 0 2px #CFCFCF,0 60px 120px -20px rgba(0,0,0,.7);transform-origin:center}
+.screen{position:relative;width:390px;height:844px;border-radius:52px;overflow:hidden;background:#FCFBFE;isolation:isolate}
+.caption{width:260px;color:#E9E3F2;font-size:14px;line-height:1.5}
+.caption h2{font-size:18px;margin:0 0 8px;color:#fff}
+.caption ul{padding-left:18px;margin:8px 0 16px}
+.caption button{font:inherit;font-weight:700;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:22px;padding:10px 16px;cursor:pointer}
+body.hide .caption{display:none}
+@media (max-width:700px){body{display:block;background:#FCFBFE}.stage{display:block}.caption{display:none}
+  .phone{width:100vw;height:100dvh;border-radius:0;padding:0;box-shadow:none;background:none;transform:none!important}
+  .screen{width:100%;height:100%;border-radius:0}}
+
+/* Screen */
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.press{transition:transform 160ms var(--out),box-shadow 200ms ease,background-color 200ms ease,border-color 200ms ease}
+.press:active{transform:scale(.97)}
+button:focus-visible,a:focus-visible{outline:3px solid #F2569E;outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.press:hover{filter:brightness(1.04)}}
+.scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;scroll-padding-bottom:200px}
+.scroll::-webkit-scrollbar{display:none}
+.hero{position:relative;padding:14px 20px 26px;background:linear-gradient(172deg,#2E1850 0%,#4E2A6B 42%,#6A3E90 76%,#7E4FA8 100%);border-radius:0 0 34px 34px;color:#fff;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.star{position:absolute;animation:tw 2.8s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}
+.bob{animation:bob 3.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.in{animation:rise 340ms var(--out) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.star,.bob{animation:none}.in{animation:fadein 200ms ease both}.press:active{transform:none}}
+@keyframes fadein{from{opacity:0}}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.card{border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.ic{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.ct{font-size:14px;font-weight:700;line-height:1.2}.cs{font-size:12px;font-weight:600}
+.tick{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;font-weight:500}
+.tick i{width:22px;height:22px;border-radius:50%;background:#E7F6ED;display:flex;align-items:center;justify-content:center;flex:none}
+.ph{display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+.plan{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left;border-radius:18px;padding:12px 14px;background:#fff;border:1px solid var(--lilac);color:var(--ink)}
+.plan[aria-checked="true"]{background:linear-gradient(105deg,#FFFBEA 0%,#FFE8FB 50%,#E1DEFD 100%);border:2px solid #BB9FCD;box-shadow:0 12px 26px -16px rgba(120,90,150,.5)}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid #B4ADBE;display:flex;align-items:center;justify-content:center;flex:none}
+.radio span{width:12px;height:12px;border-radius:50%;background:transparent;transition:transform 200ms var(--out);transform:scale(.4)}
+.plan[aria-checked="true"] .radio{border-color:var(--purple)}
+.plan[aria-checked="true"] .radio span{background:var(--purple);transform:scale(1)}
+.badge{position:absolute;top:-9px;left:46px;background:linear-gradient(135deg,#D93E86,#D9890F);color:#fff;font-size:10px;font-weight:700;border-radius:10px;padding:3px 9px}
+.choice{min-height:48px;border-radius:16px;padding:10px;font-size:13px;font-weight:700;background:#fff;border:2px solid var(--lilac);color:var(--ink)}
+.choice[aria-pressed="true"]{background:#EDE4FF;border-color:#7A5AA0;color:var(--purple2)}
+.switch{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1.5px solid var(--lilac);border-radius:18px;padding:12px 14px;width:100%;min-height:60px;color:var(--ink)}
+.switch[aria-checked="true"]{background:#E7F6ED;border-color:#59A87C}
+.track{width:50px;height:30px;border-radius:15px;background:#B4ADBE;position:relative;flex:none;transition:background-color 220ms ease}
+.knob{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform 220ms var(--out)}
+.switch[aria-checked="true"] .track{background:#2F7D53}.switch[aria-checked="true"] .knob{transform:translateX(20px)}
+.timeline{display:none}.timeline.on{display:flex}
+.bar{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.82);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);border-top:1px solid rgba(230,220,240,.9);padding:12px 20px max(6px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:6px}
+@media (prefers-reduced-transparency:reduce){.bar{background:#fff;backdrop-filter:none}}
+.cta{width:100%;height:56px;border:0;border-radius:28px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;font-size:15px;font-weight:700;box-shadow:0 14px 28px -10px rgba(74,40,104,.5);display:flex;align-items:center;justify-content:center;gap:8px;font-variant-numeric:tabular-nums}
+.scrim{position:absolute;inset:0;background:rgba(46,24,80,.55);display:none;align-items:center;justify-content:center;padding:24px;z-index:5}
+.scrim.on{display:flex}
+.dialog{background:#fff;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;max-width:300px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="phone" id="phone">
+<div class="screen">
+<div class="scroll" id="scroll">
+  <div class="hero">
+    <svg class="star" aria-hidden="true" style="left:30px;top:96px" width="12" height="12" viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" fill="#FBB43C"/></svg>
+    <svg class="star" aria-hidden="true" style="right:46px;top:166px;animation-delay:.9s" width="16" height="16" viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" fill="#FFD9F0"/></svg>
+    <svg class="star" aria-hidden="true" style="left:150px;top:200px;animation-delay:1.6s" width="9" height="9" viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" fill="#9FD3E6"/></svg>
+    <div aria-hidden="true" style="position:absolute;right:-36px;top:46px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle at 42% 42%,#FFF4D6 0%,#FBD58A 34%,rgba(251,180,60,0) 70%);opacity:.5"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:15px;padding:0 10px">
+      <span>9:41</span>
+      <svg aria-hidden="true" width="64" height="12" viewBox="0 0 66 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="6" width="3" height="6" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/><rect x="42.5" y=".5" width="20" height="11" rx="3" stroke="#fff" stroke-opacity=".5" fill="none"/><rect x="44.5" y="2.5" width="16" height="7" rx="1.5" fill="#fff"/></svg>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;position:relative">
+      <div style="display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:22px;padding:4px 12px 4px 4px">
+        <span class="ph" aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:#F2569E;font-size:13px">J</span>
+        <span style="font-size:13px;font-weight:700">For Jiyu</span>
+      </div>
+      <button class="press" id="close" aria-label="Close and go back to your plan" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;padding:0">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;position:relative">
+      <div class="bob ph" aria-label="Mascot placeholder" role="img" style="width:92px;height:92px;border-radius:50%;border:2px dashed rgba(255,255,255,.55);background:rgba(255,255,255,.1);font-size:12px;text-align:center;line-height:1.2">Mascot<br>here</div>
+      <div id="says" role="status" aria-live="polite" style="background:#fff;color:var(--ink);border-radius:18px 18px 18px 6px;padding:10px 14px;font-size:14px;font-weight:700;line-height:1.3;max-width:220px;box-shadow:0 10px 22px -10px rgba(20,0,40,.5)">Psst, Jiyu… story time?</div>
+    </div>
+    <div style="position:relative;display:flex;flex-direction:column;gap:8px">
+      <span class="eyebrow" style="color:#FFD9F0">New · Kids add-on</span>
+      <h1 style="margin:0;font-size:29px;line-height:1.1;font-weight:700;letter-spacing:-.02em;text-wrap:balance">Make bedtime the best part of Jiyu’s day</h1>
+      <p style="margin:0;font-size:14px;line-height:1.45;font-weight:500;color:#F3E9FF;text-wrap:pretty">A story about his day, a 1-minute choice, then a calm goodnight. Built on your <b style="color:#fff">Sleep on time</b> goal.</p>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:20px;padding:0 20px 230px">
+    <div class="in" style="margin-top:-14px;position:relative;background:#fff;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 4px 12px rgba(91,52,117,.06),0 28px 54px -18px rgba(91,52,117,.28)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="eyebrow" style="color:#773F9B">Try what Jiyu sees tonight</span>
+        <span style="font-size:11px;font-weight:700;color:#2F7D53;background:#E7F6ED;border-radius:10px;padding:3px 8px">1-min debate</span>
+      </div>
+      <span style="font-size:16px;font-weight:700;line-height:1.25">Keep playing, or rest up for tomorrow’s adventure?</span>
+      <div role="group" aria-label="Pick what Jiyu might choose" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+        <button class="press choice" data-choice="play" aria-pressed="false">Keep playing</button>
+        <button class="press choice" data-choice="rest" aria-pressed="false">Rest up</button>
+      </div>
+      <span style="font-size:12px;font-weight:600;color:var(--muted)">The companion answers either way, gently steering toward your goal.</span>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <h2 style="margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em">Every night</h2>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+        <div class="card in" style="animation-delay:40ms;background:#EDE4FF"><div class="ic" style="background:#7A5AA0"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20"/></svg></div><span class="ct">A story starring Jiyu</span><span class="cs" style="color:#4E4766">6 min, audio-first</span></div>
+        <div class="card in" style="animation-delay:80ms;background:#DDF4E6"><div class="ic" style="background:#2F7D53"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></div><span class="ct">A small choice</span><span class="cs" style="color:#2F4A3B">Builds the habit you picked</span></div>
+        <div class="card in" style="animation-delay:120ms;background:#FFE6D6"><div class="ic" style="background:#C4573F"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></svg></div><span class="ct">Chat about his day</span><span class="cs" style="color:#5E3428">Then a calm goodnight</span></div>
+        <div class="card in" style="animation-delay:160ms;background:#FFF1C2"><div class="ic" style="background:#A86F06"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></div><span class="ct">Moon stickers</span><span class="cs" style="color:#5A4410">5 small wins to collect</span></div>
+      </div>
+    </div>
+
+    <div style="background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+      <span class="eyebrow" style="color:var(--muted)">For you, the parent</span>
+      <div class="tick"><i><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2F7D53" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></i><span><b>A note after every night:</b> what Jiyu chose and why.</span></div>
+      <div class="tick"><i><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2F7D53" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></i><span><b>Calm and safe:</b> no ads, bedtime topics only.</span></div>
+      <div style="display:flex;gap:10px;align-items:center;padding-top:2px">
+        <div style="display:flex;flex:none" aria-hidden="true">
+          <span class="ph" style="width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#9F8DC0;font-size:10px">E</span>
+          <span class="ph" style="width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#59A87C;font-size:10px;margin-left:-8px">E</span>
+          <span class="ph" style="width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#E4735C;font-size:10px;margin-left:-8px">E</span>
+        </div>
+        <span style="font-size:12px;font-weight:600;color:var(--sub)">Built with child experts</span>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <h2 style="margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em">Add to your plan</h2>
+        <span style="font-size:11px;font-weight:600;color:var(--muted)">Member price</span>
+      </div>
+      <div role="radiogroup" aria-label="Billing" id="plans" style="display:flex;flex-direction:column;gap:8px;padding-top:6px"></div>
+    </div>
+
+    <button class="press switch" id="free" role="switch" aria-checked="false">
+      <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:700">Not sure yet? Try tonight free</span><span style="font-size:12px;font-weight:600;color:var(--sub)">Hear Jiyu’s first story before you pay</span></span>
+      <span class="track" aria-hidden="true"><span class="knob"></span></span>
+    </button>
+    <div class="timeline in" id="timeline" style="background:#fff;border:1px solid var(--lilac);border-radius:20px;padding:14px 16px;flex-direction:column">
+      <span class="eyebrow" style="color:var(--muted);margin-bottom:10px">How your free night works</span>
+      <div id="steps"></div>
+    </div>
+  </div>
+</div>
+
+<div class="bar">
+  <button class="press cta" id="cta"><span id="ctaText">Add for Jiyu · $69.99/yr</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FBB43C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <span id="fine" style="font-size:12px;font-weight:600;color:var(--sub);text-align:center">Billed separately · turn off anytime</span>
+  <button class="press" id="notnow" style="border:0;background:none;color:var(--link);font-size:13px;font-weight:700;min-height:44px;padding:0 12px">Not now, keep my plan</button>
+  <div style="display:flex;gap:4px;font-size:11px;font-weight:600"><a href="#" style="padding:6px 8px;color:var(--link)">Terms</a><a href="#" style="padding:6px 8px;color:var(--link)">Privacy</a><a href="#" style="padding:6px 8px;color:var(--link)">Restore</a></div>
+  <div aria-hidden="true" style="width:134px;height:5px;border-radius:3px;background:#000;margin:4px 0 2px"></div>
+</div>
+
+<div class="scrim" id="scrim">
+  <div class="dialog in" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+    <span id="dlgT" style="font-size:16px;font-weight:700">Back to your plan</span>
+    <span style="font-size:13px;font-weight:500;color:var(--sub)">In the app, this returns to the parent plan with every choice kept.</span>
+    <button class="press" id="reopen" style="border:0;border-radius:22px;background:var(--lilac);color:var(--purple2);font-weight:700;font-size:13px;min-height:44px;padding:0 18px">Show the paywall again</button>
+  </div>
+</div>
+</div>
+</div>
+
+<aside class="caption">
+  <h2>Kids add-on paywall</h2>
+  <p>A colourful paywall for a parenting app’s bedtime companion for kids. Try:</p>
+  <ul>
+    <li>Tap a debate choice and the companion replies</li>
+    <li>Switch plans</li>
+    <li>Turn on the free night to see the honest timeline</li>
+    <li>Tap the X</li>
+  </ul>
+  <button id="reset">Start over</button>
+  <p style="opacity:.6;font-size:12px;margin-top:14px">Press H to hide this panel. Brand mascot and photos are placeholders.</p>
+</aside>
+</div>
+
+<script>
+const S={plan:'annual',free:false,choice:null};
+const P=[{id:'annual',name:'Annual',price:'$69.99/yr',week:'$1.35 a week',badge:'Matches your plan'},{id:'monthly',name:'Monthly',price:'$11.99/mo',week:'$2.77 a week'},{id:'weekly',name:'Weekly',price:'$3.99/wk',week:'billed weekly'}];
+const $=id=>document.getElementById(id);
+const plansEl=$('plans');
+plansEl.innerHTML=P.map(p=>`<button class="press plan" role="radio" data-plan="${p.id}" aria-checked="false"><span class="radio" aria-hidden="true"><span></span></span><span style="flex:1;min-width:0;font-size:15px;font-weight:700">${p.name}</span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-variant-numeric:tabular-nums"><span style="font-size:16px;font-weight:700">${p.price}</span><span style="font-size:11px;font-weight:600;color:var(--muted)">${p.week}</span></span>${p.badge?`<span class="badge">${p.badge}</span>`:''}</button>`).join('');
+const says={null:'Psst, Jiyu… story time?',rest:'Great choice! Rested heroes have the best adventures.',play:'Fair! Your body’s sleepy though. Play first thing tomorrow?'};
+function render(){
+  const cur=P.find(p=>p.id===S.plan);
+  plansEl.querySelectorAll('.plan').forEach(b=>b.setAttribute('aria-checked',b.dataset.plan===S.plan));
+  document.querySelectorAll('.choice').forEach(b=>b.setAttribute('aria-pressed',b.dataset.choice===S.choice));
+  $('says').textContent=says[S.choice];
+  $('free').setAttribute('aria-checked',S.free);
+  $('timeline').classList.toggle('on',S.free);
+  $('steps').innerHTML=[['Tonight','Jiyu’s first story and debate, free','#59A87C'],['Tomorrow morning','We remind you before anything is charged','#9F8DC0'],['Tomorrow night',cur.price+' starts, unless you turn it off','#6A3E90']].map((t,i,a)=>`<div style="display:flex;gap:12px"><div style="display:flex;flex-direction:column;align-items:center"><span style="width:26px;height:26px;border-radius:50%;background:${t[2]};display:flex;align-items:center;justify-content:center"><span style="width:8px;height:8px;border-radius:50%;background:#fff"></span></span>${i<a.length-1?'<span style="width:2px;flex:1;min-height:14px;background:#E6DCF0"></span>':''}</div><div style="display:flex;flex-direction:column;gap:1px;padding-bottom:12px"><span style="font-size:13px;font-weight:700">${t[0]}</span><span style="font-size:12px;font-weight:600;color:var(--sub)">${t[1]}</span></div></div>`).join('');
+  $('ctaText').textContent=S.free?'Start tonight free':'Add for Jiyu · '+cur.price;
+  $('fine').textContent=S.free?'$0 today, then '+cur.price+' · turn off anytime':'Billed separately · turn off anytime';
+}
+plansEl.addEventListener('click',e=>{const b=e.target.closest('.plan');if(b){S.plan=b.dataset.plan;render();}});
+plansEl.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const i=P.findIndex(p=>p.id===S.plan);const n=(i+(e.key==='ArrowDown'?1:-1)+P.length)%P.length;S.plan=P[n].id;render();plansEl.children[n].focus();});
+document.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>{S.choice=b.dataset.choice;render();if(navigator.vibrate)navigator.vibrate(10);}));
+$('free').addEventListener('click',()=>{S.free=!S.free;render();if(S.free)setTimeout(()=>$('timeline').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'}),60);});
+let lastFocus=null;
+const openScrim=()=>{lastFocus=document.activeElement;$('scrim').classList.add('on');$('reopen').focus();};
+const closeScrim=()=>{$('scrim').classList.remove('on');lastFocus&&lastFocus.focus();};
+['close','cta','notnow'].forEach(id=>$(id).addEventListener('click',openScrim));
+$('reopen').addEventListener('click',closeScrim);
+$('reset').addEventListener('click',()=>{Object.assign(S,{plan:'annual',free:false,choice:null});closeScrim();$('scroll').scrollTop=0;render();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('scrim').classList.contains('on'))closeScrim();if((e.key==='h'||e.key==='H')&&!e.target.closest('input,textarea'))document.body.classList.toggle('hide');});
+function fit(){const ph=$('phone');if(innerWidth<=700){ph.style.transform='';return;}const s=Math.min(1,(innerHeight-40)/864);ph.style.transform=`scale(${s})`;}
+addEventListener('resize',fit);fit();render();
+</script>
+</body>
+</html>
