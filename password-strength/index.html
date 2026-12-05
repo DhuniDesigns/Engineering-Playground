@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f8fa">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0c10">
+<title>Glass Password Strength</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
+<script>
+/* Same theme key as the Glass Slider, set before first paint so there is no flash. */
+(function(){var t;try{t=localStorage.getItem('gs-theme')}catch(e){}
+if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+document.documentElement.dataset.theme=t;})();
+</script>
+<style>
+/* Glass Slider family. The field is the glass object: as the password gets stronger its rim brightens,
+   a glow gathers behind the glass, the field lifts off the page and the letters gain weight.
+   --s (0–1) is driven by a spring, so the build-up breathes instead of stepping. */
+@property --done{syntax:'<number>';inherits:true;initial-value:0}
+:root{
+  color-scheme:light;
+  --ink:#15171c; --ink-2:#5b6070; --ink-3:#9aa0ad; --tick:#c6c9d2;
+  --ground:#f8f8fa;
+  --glass:rgba(255,255,255,.62); --glass-edge:rgba(255,255,255,.9); --glass-hi:rgba(255,255,255,1);
+  --groove:inset 0 1.5px 2.5px rgba(10,15,30,.08),inset 0 -1px 0 rgba(255,255,255,.75);
+  --cast:rgba(20,30,60,.22); --btn-off:rgba(20,24,40,.06);
+  --blue-1:#4f8dfd; --blue-2:#2563eb; --violet-1:#a78bfa; --green-1:#34d399; --green-2:#16a34a; --amber:#f59e0b;
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease-out:cubic-bezier(.23,1,.32,1); --sheet:cubic-bezier(.32,.72,0,1);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark; --ink:#f2f3f6; --ink-2:#a4a9b7; --ink-3:#6e7486; --tick:rgba(255,255,255,.16); --ground:#0b0c10;
+  --glass:rgba(28,31,42,.55); --glass-edge:rgba(255,255,255,.14); --glass-hi:rgba(255,255,255,.22);
+  --groove:inset 0 1.5px 3px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.04); --cast:rgba(0,0,0,.55); --btn-off:rgba(255,255,255,.06);
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark; --ink:#f2f3f6; --ink-2:#a4a9b7; --ink-3:#6e7486; --tick:rgba(255,255,255,.16); --ground:#0b0c10;
+  --glass:rgba(28,31,42,.55); --glass-edge:rgba(255,255,255,.14); --glass-hi:rgba(255,255,255,.22);
+  --groove:inset 0 1.5px 3px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.04); --cast:rgba(0,0,0,.55); --btn-off:rgba(255,255,255,.06);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;background:var(--ground);transition:background-color .3s ease}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.scene{position:relative;min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;overflow:hidden;background:var(--ground);
+  padding:88px max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+.card{position:relative;z-index:1;width:min(440px,100%)}
+.hint{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom,0px));text-align:center;z-index:1;margin:0;
+  font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.hint b{font-weight:500;color:var(--ink-2)}
+.hint button{border:0;background:none;padding:6px 4px;margin:-6px -4px;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--tick)}
+.clean .hint,.clean .theme,.clean .sound{visibility:hidden}
+
+/* theme + sound, exactly as the Glass Slider */
+.theme,.sound{position:fixed;z-index:20;top:calc(18px + env(safe-area-inset-top,0px));right:calc(18px + env(safe-area-inset-right,0px));
+  width:44px;height:44px;border-radius:50%;border:0;padding:0;cursor:pointer;color:var(--ink-2);display:grid;place-items:center;background:none;transition:transform 160ms var(--ease-out),color 200ms ease}
+.sound{right:calc(66px + env(safe-area-inset-right,0px))}
+.theme:active,.sound:active{transform:scale(.94)}
+.theme svg,.sound svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme svg{grid-area:1/1;transition:transform 420ms var(--ease-out),opacity 260ms ease}
+.theme .sun{opacity:0;transform:rotate(-70deg) scale(.6)}
+:root[data-theme="dark"] .theme .sun{opacity:1;transform:none}
+:root[data-theme="dark"] .theme .moon{opacity:0;transform:rotate(70deg) scale(.6)}
+.sound .off{display:none}.sound[aria-pressed="false"] .on{display:none}.sound[aria-pressed="false"] .off{display:block}
+.theme:focus-visible,.sound:focus-visible{outline:2px solid var(--blue-1);outline-offset:3px}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:2}
+
+/* heading */
+.head{margin-bottom:22px}
+h1{margin:0;font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
+.sub{margin:6px 0 0;color:var(--ink-2);font-size:15px}
+.flabel{display:block;font-size:13px;font-weight:500;color:var(--ink-2);letter-spacing:.01em;margin-bottom:10px}
+
+/* ---------- the field ---------- */
+.field{--s:0;--acc:color-mix(in oklch,var(--blue-1),var(--green-1) calc(var(--done) * 100%));--acc-2:color-mix(in oklch,var(--violet-1),var(--green-2) calc(var(--done) * 100%));
+  position:relative;transition:--done 700ms var(--ease-out)}
+.field.done{--done:1}
+.aura{position:absolute;inset:-6px 6px;border-radius:30px;pointer-events:none;filter:blur(22px);
+  background:radial-gradient(60% 80% at 30% 50%,var(--acc),transparent 70%),radial-gradient(60% 80% at 75% 50%,var(--acc-2),transparent 70%);
+  opacity:calc(var(--s) * .75);transform:scale(calc(.82 + var(--s) * .2),calc(.7 + var(--s) * .4))}
+.cast{position:absolute;left:8%;right:8%;bottom:-10px;height:22px;border-radius:50%;pointer-events:none;filter:blur(6px);
+  background:radial-gradient(closest-side,var(--cast),transparent);opacity:calc(.35 + var(--s) * .65);transform:translateY(calc(var(--s) * 6px)) scaleX(calc(.9 + var(--s) * .12))}
+.glass{position:relative;display:flex;align-items:center;gap:6px;height:64px;padding:0 8px 0 16px;border-radius:20px;cursor:text;
+  background-color:var(--glass);
+  background-image:linear-gradient(180deg,rgba(255,255,255,calc(.22 - var(--s) * .12)),rgba(255,255,255,0) 60%);
+  -webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);
+  transform:translateY(calc(var(--s) * -3px));
+  box-shadow:
+    inset 0 0 0 1px var(--glass-edge),
+    inset 0 10px 16px -10px var(--glass-hi),
+    inset 0 0 0 calc(var(--s) * 4px) rgba(255,255,255,calc(var(--s) * .08)),
+    inset 5px 0 8px -5px rgba(255,70,110,calc(var(--s) * .22)),
+    inset -5px 0 8px -5px rgba(60,150,255,calc(var(--s) * .3)),
+    inset 0 -12px 20px -12px rgba(40,70,150,calc(.06 + var(--s) * .12)),
+    0 1px 2px rgba(15,23,42,.10)}
+.rim{position:absolute;inset:0;border-radius:20px;pointer-events:none;transform:translateY(calc(var(--s) * -3px));
+  padding:calc(1px + var(--s) * 1.25px);opacity:calc(.12 + var(--s) * .88);
+  background:linear-gradient(100deg,color-mix(in srgb,var(--acc-2) 80%,#fff) 0%,rgba(255,255,255,.9) 38%,rgba(255,255,255,.35) 68%,color-mix(in srgb,var(--acc) 60%,#fff) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.sheen{position:absolute;inset:0;border-radius:20px;pointer-events:none;overflow:hidden;transform:translateY(calc(var(--s) * -3px))}
+.sheen i{position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-120%) skewX(-18deg)}
+.field:focus-within .glass{box-shadow:
+    inset 0 0 0 1px color-mix(in srgb,var(--acc) calc(30% + var(--s) * 40%),var(--glass-edge)),
+    inset 0 10px 16px -10px var(--glass-hi),
+    inset 0 0 0 calc(var(--s) * 4px) rgba(255,255,255,calc(var(--s) * .08)),
+    inset 5px 0 8px -5px rgba(255,70,110,calc(.06 + var(--s) * .2)),
+    inset -5px 0 8px -5px rgba(60,150,255,calc(.08 + var(--s) * .26)),
+    inset 0 -12px 20px -12px rgba(40,70,150,calc(.08 + var(--s) * .12)),
+    0 0 0 4px color-mix(in srgb,var(--acc) 14%,transparent),
+    0 1px 2px rgba(15,23,42,.10)}
+
+.lock{flex:none;width:22px;height:22px;color:color-mix(in srgb,var(--acc) calc(var(--s) * 100%),var(--ink-3));overflow:visible}
+.lock path,.lock rect{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lock .shackle{transform-origin:16.5px 11px;transform-box:view-box}
+input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--ink);padding:0 4px;
+  font-family:var(--sans);font-size:20px;letter-spacing:.01em;font-weight:calc(380 + var(--s) * 260);font-variant-ligatures:none;
+  caret-color:color-mix(in srgb,var(--acc) calc(40% + var(--s) * 60%),var(--ink))}
+input[type="password"]{letter-spacing:.14em;font-size:22px}
+input::placeholder{color:var(--ink-3);font-weight:400;letter-spacing:.01em;font-size:16px}
+.word{flex:none;height:18px;overflow:hidden;font:500 11px/18px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--acc) calc(var(--s) * 100%),var(--ink-3));text-align:right;min-width:52px}
+.word span{display:block;transition:opacity 180ms ease,filter 180ms ease,transform 260ms var(--ease-out)}
+.word span.out{opacity:0;filter:blur(3px);transform:translateY(-6px)}
+.eye{flex:none;width:44px;height:44px;border:0;border-radius:14px;background:none;cursor:pointer;display:grid;place-items:center;color:var(--ink-3);transition:color .2s ease,background-color .2s ease,transform 160ms var(--ease-out)}
+.eye:active{transform:scale(.92)}
+.eye:focus-visible{outline:2px solid var(--blue-1);outline-offset:-2px}
+.eye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.eye .slash{stroke-dasharray:24;stroke-dashoffset:0;transition:stroke-dashoffset 260ms var(--ease-out)}
+.eye[aria-pressed="true"] .slash{stroke-dashoffset:24}
+@media (hover:hover) and (pointer:fine){.eye:hover{color:var(--ink);background:var(--btn-off)}.theme:hover,.sound:hover{color:var(--ink)}}
+
+.meta{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:20px;margin:14px 4px 0;font:500 12px var(--mono);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.crack{transition:color .3s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crack b{font-weight:500;color:var(--ink-2)}
+.caps{flex:none;display:inline-flex;align-items:center;gap:6px;color:var(--amber);opacity:0;transform:translateY(3px);transition:opacity .18s ease,transform .26s var(--ease-out)}
+.caps.on{opacity:1;transform:none}
+.caps svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- rules ---------- */
+.rules{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:2px}
+.rule{display:flex;align-items:center;gap:12px;min-height:34px;padding:0 4px;color:var(--ink-3);transition:color 220ms ease}
+.rule.met{color:var(--ink)}
+.tick{flex:none;position:relative;width:20px;height:20px}
+.tick svg{position:absolute;inset:0;width:20px;height:20px;overflow:visible}
+.tick .ring{fill:none;stroke:var(--tick);stroke-width:1.6;transition:stroke 200ms ease}
+.tick .disc{fill:url(#acc);opacity:0;transform-origin:10px 10px;transform:scale(.6);transition:opacity 160ms ease,transform 160ms var(--ease-out)}
+.tick .chk{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:12;stroke-dashoffset:12;transition:stroke-dashoffset 140ms ease}
+.rule.met .ring{stroke:transparent}
+.card.done .disc{fill:url(#accg)}
+.rule.met .disc{opacity:1;transform:none;transition:opacity 120ms ease,transform 420ms cubic-bezier(.3,1.5,.5,1)}
+.rule.met .chk{stroke-dashoffset:0;transition:stroke-dashoffset 300ms var(--ease-out) 90ms}
+.rt{flex:1;font-size:15px;letter-spacing:-.005em}
+.cnt{font:500 12px var(--mono);color:var(--ink-3);font-variant-numeric:tabular-nums;transition:color .2s ease}
+.rule.met .cnt{color:var(--ink-2)}
+.rule.bad .rt{color:var(--amber)}
+
+/* ---------- continue ---------- */
+.go{position:relative;width:100%;height:52px;margin-top:24px;border:0;border-radius:16px;cursor:pointer;font-size:15px;font-weight:600;letter-spacing:-.005em;overflow:hidden;
+  color:var(--ink-3);background:var(--btn-off);box-shadow:var(--groove);transition:transform 160ms var(--ease-out),color .3s ease,box-shadow .4s ease}
+.go::before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .4s ease;
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%,rgba(0,0,0,.1)),linear-gradient(90deg,var(--green-1),var(--green-2))}
+.go span{position:relative;display:inline-flex;align-items:center;gap:8px}
+.go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.go:not([aria-disabled="true"]){color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 22px -10px color-mix(in srgb,var(--green-2) 80%,transparent)}
+.go:not([aria-disabled="true"])::before{opacity:1}
+.go:not([aria-disabled="true"]):active{transform:scale(.98)}
+.go[aria-disabled="true"]{cursor:default}
+.go:focus-visible{outline:2px solid var(--blue-1);outline-offset:3px}
+
+@media (prefers-reduced-motion:reduce){
+  .aura{transform:none}.glass,.rim,.sheen{transform:none}.cast{transform:none}
+  .rule .disc,.rule.met .disc{transform:none}.word span{transform:none}.theme svg{transition:none}
+}
+@media (prefers-reduced-transparency:reduce){.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:var(--ground)}}
+@media (max-width:420px){h1{font-size:25px}.word{min-width:44px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="acc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8dfd"/><stop offset="1" stop-color="#7c3aed"/></linearGradient><linearGradient id="accg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#16a34a"/></linearGradient></defs></svg>
+<button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Sounds">
+  <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3l4.5-4v13L7 14.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18 7a7 7 0 0 1 0 10"/></svg>
+  <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3l4.5-4v13L7 14.5H4z"/><path d="m16 10 4 4M20 10l-4 4"/></svg>
+</button>
+<button class="theme" id="theme" type="button" aria-label="Switch to dark mode">
+  <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+</button>
+
+<main class="scene">
+  <form class="card" id="form" novalidate>
+    <div class="head">
+      <h1>Create a Password</h1>
+      <p class="sub">You’ll use it to sign in on any device.</p>
+    </div>
+    <input type="email" name="email" autocomplete="username" value="hafsoh@studio.design" hidden>
+    <label class="flabel" for="pw">Password</label>
+    <div class="field" id="field">
+      <span class="aura" aria-hidden="true"></span><span class="cast" aria-hidden="true"></span>
+      <div class="glass" id="glass">
+        <svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3"/><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M12 15v2"/></svg>
+        <input id="pw" name="password" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"
+          placeholder="Type a password…" aria-describedby="rules crack" maxlength="128">
+        <span class="word" id="word" aria-hidden="true"><span></span></span>
+        <button class="eye" id="eye" type="button" aria-pressed="false" aria-label="Show password" aria-controls="pw">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg>
+        </button>
+      </div>
+      <span class="rim" aria-hidden="true"></span><span class="sheen" aria-hidden="true"><i></i></span>
+    </div>
+    <div class="meta">
+      <span class="crack" id="crack">Use 8+ characters with a mix of types.</span>
+      <span class="caps" id="caps" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 8 8h-4.5v4h-7v-4H4z"/><path d="M8.5 20h7"/></svg><span>Caps Lock on</span></span>
+    </div>
+    <ul class="rules" id="rules" aria-label="Password requirements">
+      <li class="rule" data-r="len"><span class="tick"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring" cx="10" cy="10" r="8.2"/><circle class="disc" cx="10" cy="10" r="9"/><path class="chk" d="M6.2 10.3l2.5 2.5 5-5.3"/></svg></span><span class="rt">At least 8 characters</span><span class="cnt" id="cnt">0/8</span></li>
+      <li class="rule" data-r="case"><span class="tick"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring" cx="10" cy="10" r="8.2"/><circle class="disc" cx="10" cy="10" r="9"/><path class="chk" d="M6.2 10.3l2.5 2.5 5-5.3"/></svg></span><span class="rt">Upper and lowercase letters</span></li>
+      <li class="rule" data-r="num"><span class="tick"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring" cx="10" cy="10" r="8.2"/><circle class="disc" cx="10" cy="10" r="9"/><path class="chk" d="M6.2 10.3l2.5 2.5 5-5.3"/></svg></span><span class="rt">A number</span></li>
+      <li class="rule" data-r="sym"><span class="tick"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring" cx="10" cy="10" r="8.2"/><circle class="disc" cx="10" cy="10" r="9"/><path class="chk" d="M6.2 10.3l2.5 2.5 5-5.3"/></svg></span><span class="rt">A symbol, like ! or #</span></li>
+      <li class="rule" data-r="common"><span class="tick"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring" cx="10" cy="10" r="8.2"/><circle class="disc" cx="10" cy="10" r="9"/><path class="chk" d="M6.2 10.3l2.5 2.5 5-5.3"/></svg></span><span class="rt" id="commonT">Not a common password</span></li>
+    </ul>
+    <button class="go" id="go" type="submit" aria-disabled="true"><span id="goT">Continue</span></button>
+    <p class="sr" aria-live="polite" id="live"></p>
+  </form>
+  <p class="hint"><b>Type</b> a password · <button type="button" id="demo">Watch a demo</button></p>
+</main>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const field = $('#field'), pw = $('#pw'), word = $('#word'), crack = $('#crack'), caps = $('#caps'), go = $('#go'), goT = $('#goT'), live = $('#live'), eye = $('#eye');
+const rules = [...document.querySelectorAll('.rule')];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* Apple-style spring: damping ratio + response (seconds). */
+const TAU = Math.PI * 2;
+class Spring {
+  constructor(x, d = .8, r = .5){ this.x = x; this.v = 0; this.t = x; this.d = d; this.r = r; }
+  step(dt){
+    if (REDUCED){ this.x = this.t; this.v = 0; return true; }
+    const k = (TAU / this.r) ** 2, c = 4 * Math.PI * this.d / this.r, n = 4, h = dt / n;
+    for (let i = 0; i < n; i++){ this.v += (-k * (this.x - this.t) - c * this.v) * h; this.x += this.v * h; }
+    if (Math.abs(this.v) < .002 && Math.abs(this.x - this.t) < .0005){ this.x = this.t; this.v = 0; return true; }
+    return false;
+  }
+}
+const S = new Spring(0, .78, .55);
+let raf = 0, last = 0;
+function loop(t){
+  const dt = Math.min(.032, (t - (last || t)) / 1000 || .016); last = t;
+  const done = S.step(dt);
+  field.style.setProperty('--s', Math.max(0, S.x).toFixed(4));
+  raf = done ? (last = 0, 0) : requestAnimationFrame(loop);
+}
+const drive = v => { S.t = v; if (!raf) raf = requestAnimationFrame(loop); };
+
+/* Sound, Glass Slider style: filtered noise clicks, plus soft glassy tones for rules. Opt-in by first touch. */
+const Sound = {
+  ctx:null, buf:null, out:null, on:(() => { try { return localStorage.getItem('gs-sound') !== 'off'; } catch (e) { return true; } })(),
+  ensure(){ try {
+    if (!this.ctx){ const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      this.ctx = new C(); const n = Math.floor(this.ctx.sampleRate * .03);
+      this.buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate); const d = this.buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6);
+      this.out = this.ctx.createDynamicsCompressor(); this.out.threshold.value = -18; this.out.ratio.value = 3; this.out.connect(this.ctx.destination); }
+    if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
+  ok(){ return this.on && this.ctx && this.ctx.state === 'running'; },
+  click(gain = .12, freq = 3000, at = 0){ if (!this.ok()) return; const c = this.ctx, t = c.currentTime + .002 + at;
+    const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.buf; bp.type = 'bandpass'; bp.frequency.value = freq * (.94 + Math.random() * .12); bp.Q.value = 3;
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + .03);
+    s.connect(bp).connect(g).connect(this.out); s.start(t); s.stop(t + .035); },
+  tone(f, gain = .05, dur = .32, at = 0){ if (!this.ok()) return; const c = this.ctx, t = c.currentTime + .002 + at;
+    [1, 2.01].forEach((m, i) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f * m;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain / (i ? 4 : 1), t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g).connect(this.out); o.start(t); o.stop(t + dur + .02); }); }
+};
+addEventListener('pointerdown', () => Sound.ensure(), true);
+addEventListener('keydown', () => Sound.ensure(), true);
+const NOTES = [523.25, 587.33, 659.25, 783.99, 880];                  // C D E G A — every rule a step up the scale
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+/* ---------- rules ---------- */
+const COMMON = ['password','passw0rd','123456','12345678','qwerty','letmein','welcome','admin','iloveyou','abc123','111111','monkey','dragon','football','sunshine','princess','000000','login','master'];
+const LABEL = {len:'At least 8 characters', case:'Upper and lowercase letters', num:'A number', sym:'A symbol', common:'Not a common password'};
+function check(v){
+  const lower = v.toLowerCase();
+  const isCommon = v.length > 0 && COMMON.some(w => lower.includes(w));
+  return {
+    len: v.length >= 8,
+    case: /[a-z]/.test(v) && /[A-Z]/.test(v),
+    num: /\d/.test(v),
+    sym: /[^A-Za-z0-9\s]/.test(v),
+    common: v.length >= 6 && !isCommon,
+    isCommon
+  };
+}
+/* A rough offline estimate: charset ^ length guesses at ten billion a second, halved for the average case. */
+function crackTime(v, r){
+  if (!v) return null;
+  if (r.isCommon) return 'Instantly — it’s on every list';
+  let set = 0; if (/[a-z]/.test(v)) set += 26; if (/[A-Z]/.test(v)) set += 26; if (/\d/.test(v)) set += 10; if (/[^A-Za-z0-9]/.test(v)) set += 33;
+  const secs = Math.pow(set, v.length) / 2 / 1e10;
+  const nf = new Intl.NumberFormat('en-GB', {maximumFractionDigits:0});
+  const units = [[1, 'second'], [60, 'minute'], [3600, 'hour'], [86400, 'day'], [31557600, 'year'], [3155760000, 'century']];
+  if (secs < 1) return 'Instantly';
+  if (secs > 3155760000 * 1e4) return 'Longer than the universe has existed';
+  let u = units[0]; for (const x of units) if (secs >= x[0]) u = x;
+  const n = Math.round(secs / u[0]);
+  const name = u[1] === 'century' ? (n === 1 ? 'century' : 'centuries') : u[1] + (n === 1 ? '' : 's');
+  return `About ${n === 1 ? (u[1] === 'hour' ? 'an' : 'a') : nf.format(n)} ${name}`;
+}
+
+let prev = {len:false, case:false, num:false, sym:false, common:false}, prevWord = '', wasDone = false, submitted = false;
+function update(fromUser = true){
+  const v = pw.value, r = check(v);
+  const keys = ['len', 'case', 'num', 'sym', 'common'];
+  const met = keys.filter(k => r[k]).length;
+  const gained = [], lost = [];
+  rules.forEach(li => {
+    const k = li.dataset.r, on = r[k];
+    if (on !== prev[k]) (on ? gained : lost).push(k);
+    li.classList.toggle('met', on);
+    li.setAttribute('aria-label', `${LABEL[k]}: ${on ? 'met' : 'not met'}`);
+  });
+  $('[data-r="common"]').classList.toggle('bad', r.isCommon);
+  $('#commonT').textContent = r.isCommon ? 'That’s a common password' : 'Not a common password';
+  $('#cnt').textContent = v.length >= 8 ? `${Math.min(v.length, 128)}` : `${v.length}/8`;
+
+  /* sound + haptics: one rising note per rule met, a soft low click when one is lost */
+  gained.forEach((k, i) => { Sound.tone(NOTES[Math.min(met - gained.length + i, 4)], .045, .34, i * .06); buzz(8); });
+  if (lost.length) Sound.click(.1, 900);
+
+  /* strength: mostly rules met, a little for length beyond the minimum */
+  const s = v.length ? clamp(met / 5 * .86 + Math.min(v.length, 16) / 16 * .14, .04, 1) : 0;
+  drive(s);
+  const done = met === 5;
+  const w = !v.length ? '' : done ? 'Strong' : met >= 4 ? 'Good' : met >= 3 ? 'Fair' : 'Weak';
+  if (w !== prevWord) swapWord(w);
+  field.classList.toggle('done', done); $('#form').classList.toggle('done', done);
+  if (done && !wasDone) celebrate();
+  if (!done && wasDone) lockOpen();
+  go.setAttribute('aria-disabled', String(!done));
+  if (submitted){ submitted = false; goT.textContent = 'Continue'; }
+
+  const t = crackTime(v, r);
+  crack.innerHTML = t ? `<b>${t}</b> to crack` : 'Use 8+ characters with a mix of types.';
+  if (t && t.startsWith('Instantly')) crack.innerHTML = `<b>${t}</b>`;
+
+  if (fromUser && (gained.length || lost.length)) live.textContent = [...gained.map(k => `${LABEL[k]}, met.`), ...lost.map(k => `${LABEL[k]}, not met.`)].join(' ') + (w ? ` Strength: ${w}.` : '');
+  prev = r; prevWord = w; wasDone = done;
+}
+function swapWord(w){
+  const old = word.firstElementChild, nu = document.createElement('span');
+  nu.textContent = w || ' ';
+  if (REDUCED){ word.replaceChildren(nu); return; }
+  nu.className = 'out'; nu.style.transform = 'translateY(6px)';
+  old.classList.add('out'); old.style.position = 'absolute';
+  word.style.position = 'relative'; word.append(nu);
+  requestAnimationFrame(() => requestAnimationFrame(() => { nu.classList.remove('out'); nu.style.transform = ''; }));
+  setTimeout(() => old.remove(), 260);
+}
+const shackle = document.querySelector('.lock .shackle');
+function lockOpen(){ if (!REDUCED) shackle.animate([{transform:'translateY(0)'}, {transform:'translateY(-2.5px) rotate(-14deg)'}], {duration:240, easing:'cubic-bezier(.23,1,.32,1)', fill:'forwards'}); }
+function celebrate(){
+  if (!REDUCED){
+    shackle.animate([{transform:'translateY(-2.5px) rotate(-14deg)'}, {transform:'translateY(1.2px) rotate(0deg)', offset:.7}, {transform:'translateY(0)'}], {duration:420, easing:'cubic-bezier(.3,1.4,.5,1)', fill:'forwards'});
+    document.querySelector('.sheen i').animate([{transform:'translateX(-120%) skewX(-18deg)'}, {transform:'translateX(300%) skewX(-18deg)'}], {duration:900, delay:120, easing:'cubic-bezier(.23,1,.32,1)'});
+  }
+  Sound.click(.18, 2400, .12); Sound.tone(1046.5, .04, .5, .16); Sound.tone(1318.5, .03, .6, .22); buzz([10, 40, 12]);
+}
+lockOpen();
+
+pw.addEventListener('input', () => update(true));
+const capsCheck = e => { if (e.getModifierState) caps.classList.toggle('on', e.getModifierState('CapsLock')); };
+pw.addEventListener('keydown', capsCheck); pw.addEventListener('keyup', capsCheck);
+pw.addEventListener('blur', () => caps.classList.remove('on'));
+$('#glass').addEventListener('pointerdown', e => { if (!e.target.closest('button, input')){ e.preventDefault(); pw.focus(); } });
+eye.addEventListener('click', () => {
+  const show = pw.type === 'password', a = pw.selectionStart, b = pw.selectionEnd;
+  pw.type = show ? 'text' : 'password';
+  eye.setAttribute('aria-pressed', String(show)); eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  pw.focus({preventScroll:true}); try { pw.setSelectionRange(a, b); } catch (e) {}
+  Sound.click(.1, 2600);
+});
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  if (go.getAttribute('aria-disabled') === 'true'){
+    const first = rules.find(li => !li.classList.contains('met'));
+    if (first && !REDUCED) first.animate([{transform:'translateX(0)'}, {transform:'translateX(-4px)'}, {transform:'translateX(3px)'}, {transform:'translateX(0)'}], {duration:280, easing:'ease-out'});
+    pw.focus(); return;
+  }
+  submitted = true;
+  goT.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Password saved';
+  live.textContent = 'Password saved.'; Sound.tone(880, .04, .3); Sound.tone(1318.5, .03, .45, .08); buzz(12);
+});
+
+/* ---------- theme switch: the new theme grows out of the switch ---------- */
+(() => {
+  const root = document.documentElement, btn = $('#theme');
+  const label = () => btn.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+  const apply = t => { root.dataset.theme = t; try { localStorage.setItem('gs-theme', t); } catch (e) {} label(); };
+  label();
+  btn.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    if (!document.startViewTransition || REDUCED){ apply(next); return; }
+    const b = btn.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const vt = document.startViewTransition(() => apply(next));
+    vt.ready.then(() => root.animate({clipPath:[`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`]},
+      {duration:620, easing:'cubic-bezier(.32,.72,0,1)', pseudoElement:'::view-transition-new(root)'})).catch(() => {});
+  });
+})();
+(() => {
+  const b = $('#sound'), paint = () => { b.setAttribute('aria-pressed', String(Sound.on)); b.setAttribute('aria-label', Sound.on ? 'Turn sounds off' : 'Turn sounds on'); };
+  paint();
+  b.addEventListener('click', () => { Sound.on = !Sound.on; try { localStorage.setItem('gs-sound', Sound.on ? 'on' : 'off'); } catch (e) {} paint(); if (Sound.on){ Sound.ensure(); setTimeout(() => Sound.click(.2, 3000), 40); } });
+})();
+
+/* ---------- demo + H to hide the chrome for recording ---------- */
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let demoing = false;
+async function typeText(s, gap = 140){ for (const ch of s){ pw.value += ch; update(true); await wait(gap + Math.random() * 60); } }
+$('#demo').addEventListener('click', async () => {
+  if (demoing) return; demoing = true; Sound.ensure();
+  pw.value = ''; update(false); pw.focus(); await wait(500);
+  await typeText('password', 110); await wait(700);
+  while (pw.value){ pw.value = pw.value.slice(0, -1); update(true); await wait(45); }
+  await wait(300);
+  await typeText('Sunrise', 150); await wait(350);
+  await typeText('2026', 170); await wait(450);
+  await typeText('!', 0); await wait(900);
+  eye.click(); await wait(1400); eye.click();
+  demoing = false;
+});
+addEventListener('keydown', e => {
+  if (e.key.toLowerCase() === 'h' && !e.metaKey && !e.ctrlKey && document.activeElement !== pw) document.body.classList.toggle('clean');
+});
+update(false);
+})();
+</script>
+</body>
+</html>
