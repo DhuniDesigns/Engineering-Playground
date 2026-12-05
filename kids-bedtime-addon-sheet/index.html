@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kids Add-on Sheet · Hafsoh Bashar</title>
+<title>TinyPal Kids · Add-on sheet (v3) · Hafsoh Bashar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
 <style>
@@ -46,9 +46,7 @@ body.open .sheet{transform:none}
 .grab{position:absolute;left:50%;top:6px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:rgba(255,255,255,.35)}
 .star{position:absolute;animation:tw 2.8s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.35}50%{opacity:1}}
-.mascot{position:absolute;left:50%;top:-44px;margin-left:-62px;width:124px;height:124px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#fff 0%,#F3ECFA 55%,#E2D4F2 100%);box-shadow:0 18px 28px -10px rgba(27,10,50,.5),inset 0 -6px 14px rgba(106,62,144,.15);
-  display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;color:#7A5AA0;line-height:1.2;pointer-events:none;animation:bob 3.6s ease-in-out infinite}
+.mascot{position:absolute;left:50%;top:-44px;margin-left:-66px;width:132px;height:132px;object-fit:contain;filter:drop-shadow(0 16px 20px rgba(27,10,50,.45));pointer-events:none;animation:bob 3.6s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .body{flex:1;display:flex;flex-direction:column;padding:6px 22px 8px;gap:14px}
 .tile{width:40px;height:40px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 12px -6px var(--sh)}
@@ -82,7 +80,7 @@ body.open .sheet{transform:none}
       <h2 style="margin:0;font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-.02em">Calmer bedtimes for Jiyu, in 5 small wins.</h2>
       <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;border:1.5px solid #BB9FCD;background:linear-gradient(105deg,#FFFBEA 0%,#FFE8FB 50%,#E1DEFD 100%)">
         <span style="width:22px;height:22px;border-radius:50%;background:#59A87C;display:flex;align-items:center;justify-content:center;flex:none"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
-        <span style="flex:1;display:flex;flex-direction:column;gap:1px"><span style="font-size:13px;font-weight:700">Family Annual · $1.54/wk</span><span style="font-size:11px;font-weight:600;color:var(--muted)">$79.99 billed yearly · cancel anytime</span></span>
+        <span style="flex:1;display:flex;flex-direction:column;gap:1px"><span style="font-size:13px;font-weight:700">TinyPal Family Annual · $1.54/wk</span><span style="font-size:11px;font-weight:600;color:var(--muted)">$79.99 billed yearly · cancel anytime</span></span>
         <span style="font-size:13px;font-weight:700;color:var(--muted)">Change</span>
       </div>
     </div>
@@ -90,9 +88,9 @@ body.open .sheet{transform:none}
       <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:17px;font-weight:700">Jiyu’s team</span><span id="teamCount" style="font-size:12px;font-weight:600;color:var(--muted)">None added</span></div>
       <span style="font-size:13px;font-weight:500;color:var(--muted)">Who else should help?</span>
       <div style="margin-top:12px;background:#fff;border-radius:20px;box-shadow:0 4px 12px rgba(91,52,117,.05),0 22px 44px -18px rgba(91,52,117,.16);padding:0 14px">
-        <div class="row" style="padding:14px 0"><span class="av" style="background:#CEBEDD">M</span><span class="rt" style="flex:1">Companion for Jiyu</span><span style="font-size:11px;font-weight:700;color:#2F7D53;background:#E7F6ED;border-radius:10px;padding:4px 9px">In your plan</span></div>
-        <div class="row" style="padding:14px 0"><span class="av" style="background:#9F8DC0">M</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="rt">Companion on WhatsApp</span><span style="font-size:12px;font-weight:700">+$0.77/wk <span style="font-weight:600;color:var(--muted)">$39.99/yr</span></span></span><span class="get" style="cursor:default">+ Add</span></div>
-        <div class="row" style="padding:14px 0"><span class="av" style="background:#59A87C">E</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="rt">A child specialist</span><span style="font-size:12px;font-weight:700">+$9.23/wk <span style="font-weight:600;color:var(--muted)">$479.88/yr</span></span></span><span class="get" style="cursor:default">+ Add</span></div>
+        <div class="row" style="padding:14px 0"><img src="../kids-bedtime-assets/tinu.png" alt="" width="40" height="40" style="width:40px;height:40px;flex:none;object-fit:contain"><span class="rt" style="flex:1">Tinu for Jiyu</span><span style="font-size:11px;font-weight:700;color:#2F7D53;background:#E7F6ED;border-radius:10px;padding:4px 9px">In your plan</span></div>
+        <div class="row" style="padding:14px 0"><img src="../kids-bedtime-assets/tinu.png" alt="" width="40" height="40" style="width:40px;height:40px;flex:none;object-fit:contain"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="rt">Tinu on WhatsApp</span><span style="font-size:12px;font-weight:700">+$0.77/wk <span style="font-weight:600;color:var(--muted)">$39.99/yr</span></span></span><span class="get" style="cursor:default">+ Add</span></div>
+        <div class="row" style="padding:14px 0"><img src="../kids-bedtime-assets/expert-1.jpg" alt="" width="40" height="40" style="width:40px;height:40px;flex:none;object-fit:cover;border-radius:50%"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="rt">A child specialist</span><span style="font-size:12px;font-weight:700">+$9.23/wk <span style="font-weight:600;color:var(--muted)">$479.88/yr</span></span></span><span class="get" style="cursor:default">+ Add</span></div>
         <div class="row" style="padding:14px 0"><span class="av" style="background:#E6F0F5"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4F7D96" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4a7 7 0 1 0 4 11.5A6 6 0 0 1 16 4z"/><path d="M4 20c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0"/></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="rt">Jiyu’s bedtime partner</span><span style="font-size:12px;font-weight:700">+$1.35/wk <span style="font-weight:600;color:var(--muted)">$69.99/yr</span></span></span><button class="press get" id="get">Get</button></div>
       </div>
     </div>
@@ -142,7 +140,7 @@ body.open .sheet{transform:none}
         </div>
       </div>
     </div>
-    <div class="mascot" role="img" aria-label="Mascot placeholder">Mascot<br>here</div>
+    <img class="mascot" src="../kids-bedtime-assets/tinu.png" alt="Tinu" width="132" height="132">
     <button class="press" id="close" aria-label="Close" style="position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0">
       <span style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
     </button>
@@ -151,8 +149,8 @@ body.open .sheet{transform:none}
 </div>
 
 <aside class="caption">
-  <h2>Kids add-on sheet</h2>
-  <p>An add-on paywall that slides up over a parenting app’s plan screen. One screen, no scroll. Try:</p>
+  <h2>TinyPal Kids · add-on sheet</h2>
+  <p>An add-on paywall that slides up over TinyPal’s “Jiyu’s team” plan screen. One screen, no scroll. Try:</p>
   <ul>
     <li>Play the 20-second sample</li>
     <li>Switch Annual and Monthly</li>
@@ -160,7 +158,7 @@ body.open .sheet{transform:none}
     <li>Drag the sheet down, tap outside or press Esc to close; tap Get to reopen</li>
   </ul>
   <button id="reset">Start over</button>
-  <p style="opacity:.6;font-size:12px;margin-top:14px">Press H to hide this panel. Brand mascot and photos are placeholders.</p>
+  <p style="opacity:.6;font-size:12px;margin-top:14px">Press H to hide this panel. Built for TinyPal’s design task, using TinyPal’s own brand assets.</p>
 </aside>
 </div>
 

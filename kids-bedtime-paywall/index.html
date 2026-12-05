@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kids Add-on Paywall · Hafsoh Bashar</title>
+<title>TinyPal Kids · Paywall (v2) · Hafsoh Bashar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
 <style>
@@ -92,7 +92,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #F2569E;outline-offset:2p
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;position:relative">
       <div style="display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:22px;padding:4px 12px 4px 4px">
-        <span class="ph" aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:#F2569E;font-size:13px">J</span>
+        <img src="../kids-bedtime-assets/jiyu.png" alt="" width="28" height="28" style="width:28px;height:28px;border-radius:50%;background:#FFF3F9;object-fit:cover">
         <span style="font-size:13px;font-weight:700">For Jiyu</span>
       </div>
       <button class="press" id="close" aria-label="Close and go back to your plan" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;padding:0">
@@ -100,11 +100,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #F2569E;outline-offset:2p
       </button>
     </div>
     <div style="display:flex;align-items:center;gap:10px;position:relative">
-      <div class="bob ph" aria-label="Mascot placeholder" role="img" style="width:92px;height:92px;border-radius:50%;border:2px dashed rgba(255,255,255,.55);background:rgba(255,255,255,.1);font-size:12px;text-align:center;line-height:1.2">Mascot<br>here</div>
+      <img class="bob" src="../kids-bedtime-assets/tinu.png" alt="Tinu" width="92" height="92" style="width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(20,0,40,.35))">
       <div id="says" role="status" aria-live="polite" style="background:#fff;color:var(--ink);border-radius:18px 18px 18px 6px;padding:10px 14px;font-size:14px;font-weight:700;line-height:1.3;max-width:220px;box-shadow:0 10px 22px -10px rgba(20,0,40,.5)">Psst, Jiyu… story time?</div>
     </div>
     <div style="position:relative;display:flex;flex-direction:column;gap:8px">
-      <span class="eyebrow" style="color:#FFD9F0">New · Kids add-on</span>
+      <span class="eyebrow" style="color:#FFD9F0">New · TinyPal Kids add-on</span>
       <h1 style="margin:0;font-size:29px;line-height:1.1;font-weight:700;letter-spacing:-.02em;text-wrap:balance">Make bedtime the best part of Jiyu’s day</h1>
       <p style="margin:0;font-size:14px;line-height:1.45;font-weight:500;color:#F3E9FF;text-wrap:pretty">A story about his day, a 1-minute choice, then a calm goodnight. Built on your <b style="color:#fff">Sleep on time</b> goal.</p>
     </div>
@@ -121,7 +121,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #F2569E;outline-offset:2p
         <button class="press choice" data-choice="play" aria-pressed="false">Keep playing</button>
         <button class="press choice" data-choice="rest" aria-pressed="false">Rest up</button>
       </div>
-      <span style="font-size:12px;font-weight:600;color:var(--muted)">The companion answers either way, gently steering toward your goal.</span>
+      <span style="font-size:12px;font-weight:600;color:var(--muted)">Tinu answers either way, gently steering toward your goal.</span>
     </div>
 
     <div style="display:flex;flex-direction:column;gap:10px">
@@ -140,11 +140,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #F2569E;outline-offset:2p
       <div class="tick"><i><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2F7D53" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></i><span><b>Calm and safe:</b> no ads, bedtime topics only.</span></div>
       <div style="display:flex;gap:10px;align-items:center;padding-top:2px">
         <div style="display:flex;flex:none" aria-hidden="true">
-          <span class="ph" style="width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#9F8DC0;font-size:10px">E</span>
-          <span class="ph" style="width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#59A87C;font-size:10px;margin-left:-8px">E</span>
-          <span class="ph" style="width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#E4735C;font-size:10px;margin-left:-8px">E</span>
+          <img src="../kids-bedtime-assets/expert-1.jpg" alt="" width="26" height="26" style="width:26px;height:26px;border-radius:50%;border:2px solid #fff;object-fit:cover">
+          <img src="../kids-bedtime-assets/expert-2.jpg" alt="" width="26" height="26" style="width:26px;height:26px;border-radius:50%;border:2px solid #fff;object-fit:cover;margin-left:-8px">
+          <img src="../kids-bedtime-assets/expert-3.jpg" alt="" width="26" height="26" style="width:26px;height:26px;border-radius:50%;border:2px solid #fff;object-fit:cover;margin-left:-8px">
         </div>
-        <span style="font-size:12px;font-weight:600;color:var(--sub)">Built with child experts</span>
+        <span style="font-size:12px;font-weight:600;color:var(--sub)">Built by 6+ child experts, tested with 1K+ parents</span>
       </div>
     </div>
 
@@ -186,16 +186,16 @@ button:focus-visible,a:focus-visible{outline:3px solid #F2569E;outline-offset:2p
 </div>
 
 <aside class="caption">
-  <h2>Kids add-on paywall</h2>
-  <p>A colourful paywall for a parenting app’s bedtime companion for kids. Try:</p>
+  <h2>TinyPal Kids · paywall</h2>
+  <p>A colourful paywall for TinyPal Kids: Tinu, the bedtime partner for Jiyu. Try:</p>
   <ul>
-    <li>Tap a debate choice and the companion replies</li>
+    <li>Tap a debate choice and Tinu replies</li>
     <li>Switch plans</li>
     <li>Turn on the free night to see the honest timeline</li>
     <li>Tap the X</li>
   </ul>
   <button id="reset">Start over</button>
-  <p style="opacity:.6;font-size:12px;margin-top:14px">Press H to hide this panel. Brand mascot and photos are placeholders.</p>
+  <p style="opacity:.6;font-size:12px;margin-top:14px">Press H to hide this panel. Built for TinyPal’s design task, using TinyPal’s own brand assets.</p>
 </aside>
 </div>
 

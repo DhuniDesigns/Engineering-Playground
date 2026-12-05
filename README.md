@@ -18,7 +18,7 @@ The next version of the kids paywall: instead of a full page, the add-on slides 
 - **Feels native:** drag the sheet down from the night band (1:1 tracking, a quick flick also closes it, rubber-band upward), tap outside or press Esc, Apple’s drawer curve, focus returns to the button that opened it.
 - **Small things:** billed price first with the weekly price under it, radio semantics with arrow keys, 44 pt close target, reduced-motion fallback, full screen on phones.
 
-Brand mascot and photos are placeholders in this public version.
+Made for TinyPal’s UI/UX design task, with TinyPal’s own brand assets (Tinu, Jiyu, experts).
 
 [Live demo](https://dhunidesigns.github.io/Engineering-Playground/kids-bedtime-addon-sheet/) · [Source](kids-bedtime-addon-sheet/index.html)
 
@@ -32,7 +32,7 @@ A colourful paywall for a parenting app’s bedtime companion for kids. The pare
 - **Try tonight free:** a real switch that opens a three-step timeline (free tonight, a reminder tomorrow morning, charged tomorrow night unless turned off), the honest-paywall pattern.
 - **Small things:** a 44 pt close button that is never hidden, press feedback on every button, a frosted bottom bar that content scrolls under, radio and switch semantics with arrow keys, a focus ring, reduced-motion and reduced-transparency fallbacks, full screen on phones.
 
-Brand mascot and photos are placeholders in this public version.
+Made for TinyPal’s UI/UX design task, with TinyPal’s own brand assets (Tinu, Jiyu, experts).
 
 [Live demo](https://dhunidesigns.github.io/Engineering-Playground/kids-bedtime-paywall/) · [Source](kids-bedtime-paywall/index.html)
 
