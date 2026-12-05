@@ -9,6 +9,21 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
+## Kids Bedtime Add-on · Sheet
+
+The next version of the kids paywall: instead of a full page, the add-on slides up as an iOS-style sheet over the parent’s existing plan screen, and everything fits on one screen with no scroll. A short night-sky band with the mascot breaking out of the sheet, three benefit rows with glossy 3D icon tiles, two plans side by side and one button.
+
+- **Stays in context:** the plan screen shrinks back behind the sheet, and after Add the sheet closes, the row turns to Added and the Today total updates.
+- **Try before you buy, in one tap:** a small “Hear a 20-second sample” button with a progress bar.
+- **Feels native:** drag the sheet down from the night band (1:1 tracking, a quick flick also closes it, rubber-band upward), tap outside or press Esc, Apple’s drawer curve, focus returns to the button that opened it.
+- **Small things:** billed price first with the weekly price under it, radio semantics with arrow keys, 44 pt close target, reduced-motion fallback, full screen on phones.
+
+Brand mascot and photos are placeholders in this public version.
+
+[Live demo](https://dhunidesigns.github.io/Engineering-Playground/kids-bedtime-addon-sheet/) · [Source](kids-bedtime-addon-sheet/index.html)
+
+---
+
 ## Kids Bedtime Add-on · Paywall
 
 A colourful paywall for a parenting app’s bedtime companion for kids. The parent pays, the child uses it, so the screen shows the child’s night instead of listing features: a night-sky hero, a debate the parent can try (tap a choice and the companion replies), bright cards for what happens each night, and a short “for you, the parent” block that answers the AI and screen-time worries up front.
