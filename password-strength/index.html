@@ -60,7 +60,7 @@ h1{margin:0;font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.1
 .field.done{--done:1}
 .aura{position:absolute;inset:-6px 6px;border-radius:30px;pointer-events:none;filter:blur(22px);
   background:radial-gradient(60% 80% at 30% 50%,var(--acc),transparent 70%),radial-gradient(60% 80% at 75% 50%,var(--acc-2),transparent 70%);
-  opacity:calc(var(--s) * .75);transform:scale(calc(.82 + var(--s) * .2),calc(.7 + var(--s) * .4))}
+  opacity:calc(var(--s) * (.6 - var(--done) * .38));transform:scale(calc(.82 + var(--s) * .16),calc(.7 + var(--s) * .3))}
 .cast{position:absolute;left:8%;right:8%;bottom:-10px;height:22px;border-radius:50%;pointer-events:none;filter:blur(6px);
   background:radial-gradient(closest-side,var(--cast),transparent);opacity:calc(.35 + var(--s) * .65);transform:translateY(calc(var(--s) * 6px)) scaleX(calc(.9 + var(--s) * .12))}
 .glass{position:relative;display:flex;align-items:center;gap:6px;height:64px;padding:0 8px 0 16px;border-radius:20px;cursor:text;
@@ -77,7 +77,7 @@ h1{margin:0;font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.1
     inset 0 -12px 20px -12px rgba(40,70,150,calc(.06 + var(--s) * .12)),
     0 1px 2px rgba(15,23,42,.10)}
 .rim{position:absolute;inset:0;border-radius:20px;pointer-events:none;transform:translateY(calc(var(--s) * -3px));
-  padding:calc(1px + var(--s) * 1.25px);opacity:calc(.12 + var(--s) * .88);
+  padding:calc(1px + var(--s) * 1.1px);opacity:calc(.12 + var(--s) * (.88 - var(--done) * .3));
   background:linear-gradient(100deg,color-mix(in srgb,var(--acc-2) 80%,#fff) 0%,rgba(255,255,255,.9) 38%,rgba(255,255,255,.35) 68%,color-mix(in srgb,var(--acc) 60%,#fff) 100%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .sheen{position:absolute;inset:0;border-radius:20px;pointer-events:none;overflow:hidden;transform:translateY(calc(var(--s) * -3px))}
@@ -142,7 +142,7 @@ input::placeholder{color:var(--ink-3);font-weight:400;letter-spacing:.01em;font-
   background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%,rgba(0,0,0,.1)),linear-gradient(90deg,var(--green-1),var(--green-2))}
 .go span{position:relative;display:inline-flex;align-items:center;gap:8px}
 .go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.go:not([aria-disabled="true"]){color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 22px -10px color-mix(in srgb,var(--green-2) 80%,transparent)}
+.go:not([aria-disabled="true"]){color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -12px color-mix(in srgb,var(--green-2) 55%,transparent)}
 .go:not([aria-disabled="true"])::before{opacity:1}
 .go:not([aria-disabled="true"]):active{transform:scale(.98)}
 .go[aria-disabled="true"]{cursor:default}
@@ -328,7 +328,8 @@ function update(fromUser = true){
   prev = r; prevWord = w; wasDone = done;
 }
 function swapWord(w){
-  const old = word.firstElementChild, nu = document.createElement('span');
+  [...word.children].slice(0, -1).forEach(c => c.remove());           // drop any label still fading out
+  const old = word.lastElementChild, nu = document.createElement('span');
   nu.textContent = w || ' ';
   if (REDUCED){ word.replaceChildren(nu); return; }
   nu.className = 'out'; nu.style.transform = 'translateY(6px)';
@@ -360,13 +361,23 @@ eye.addEventListener('click', () => {
   pw.focus({preventScroll:true}); try { pw.setSelectionRange(a, b); } catch (e) {}
   Sound.click(.1, 2600);
 });
+/* Trying to continue too early: a damped head-shake on the button and field, the missing tags flash red. */
+function nudge(){
+  const missing = rules.filter(li => !li.classList.contains('met'));
+  missing.forEach(li => li.classList.add('miss'));
+  if (!REDUCED){
+    const shake = [0, -9, 8, -6, 4, -2, 0].map(x => ({transform:`translateX(${x}px)`}));
+    go.animate(shake, {duration:460, easing:'cubic-bezier(.36,.07,.19,.97)'});
+    field.animate(shake.map(k => ({transform:k.transform.replace(/-?\d+px/, m => parseInt(m) * .6 + 'px')})), {duration:460, easing:'cubic-bezier(.36,.07,.19,.97)'});
+    missing.forEach((li, i) => li.animate([{transform:'scale(1)'}, {transform:'scale(1.08)'}, {transform:'scale(1)'}], {duration:320, delay:80 + i * 50, easing:'cubic-bezier(.3,1.5,.5,1)'}));
+  }
+  Sound.click(.16, 520); Sound.click(.12, 440, .09); buzz([14, 40, 14]);
+  live.textContent = `Still needed: ${missing.map(li => LABEL[li.dataset.r]).join(', ')}.`;
+  pw.focus({preventScroll:true});
+}
 $('#form').addEventListener('submit', e => {
   e.preventDefault();
-  if (go.getAttribute('aria-disabled') === 'true'){
-    const first = rules.find(li => !li.classList.contains('met'));
-    if (first && !REDUCED) first.animate([{transform:'translateX(0)'}, {transform:'translateX(-4px)'}, {transform:'translateX(3px)'}, {transform:'translateX(0)'}], {duration:280, easing:'ease-out'});
-    pw.focus(); return;
-  }
+  if (go.getAttribute('aria-disabled') === 'true'){ nudge(); return; }
   submitted = true;
   goT.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Password saved';
   live.textContent = 'Password saved.'; Sound.tone(880, .04, .3); Sound.tone(1318.5, .03, .45, .08); buzz(12);
@@ -389,7 +400,8 @@ $('#demo').addEventListener('click', async () => {
   while (pw.value){ pw.value = pw.value.slice(0, -1); update(true); await wait(45); }
   await wait(300);
   await typeText('Sunrise', 150); await wait(350);
-  await typeText('2026', 170); await wait(450);
+  await typeText('2026', 170); await wait(500);
+  go.animate([{transform:'scale(1)'}, {transform:'scale(.98)'}, {transform:'scale(1)'}], {duration:160}); nudge(); await wait(1000);
   await typeText('!', 0); await wait(900);
   eye.click(); await wait(1400); eye.click();
   demoing = false;

@@ -45,6 +45,7 @@ A reimagined password strength meter in the Glass Slider style. Instead of a bar
 ![Glass password strength](media/password-strength.gif)
 
 - **Rules:** 8+ characters (with a live count), upper and lowercase, a number, a symbol, and not a common password, which says so plainly if you type one.
+- **Not finished yet?** Pressing Continue early shakes the button and field, flashes the missing tags red, plays a low double click and tells screen readers what's still needed.
 - **Feedback you can use:** a rough time-to-crack estimate, a Caps Lock warning, and a show/hide toggle that keeps your cursor where it was.
 
 Spring-driven glow, lift and variable font weight · rising notes per rule, glassy chime when strong (sound toggle shared with the Glass Slider) · screen-reader announcements for each rule · autocomplete and paste friendly · reduced-motion and reduced-transparency support · **H** hides the controls for recording
