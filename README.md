@@ -40,14 +40,14 @@ Made for TinyPal’s UI/UX design task, with TinyPal’s own brand assets (Tinu,
 
 ## Glass Password Strength
 
-A reimagined password strength meter in the Glass Slider style. Instead of a bar that turns from red to green, the field itself gets stronger. As you type, a glow gathers behind the glass, the rim brightens and thickens, the field lifts off the page and the characters gain weight, all driven by a spring so it builds smoothly rather than in steps. Each rule ticks off with a drawn checkmark and a soft note one step higher than the last. When every rule is met, the lock closes, light sweeps across the glass and Continue comes alive.
+A reimagined password strength meter in the Glass Slider style. Instead of a bar that turns from red to green, the field itself gets stronger. As you type, a glow gathers behind the glass, the rim brightens and thickens, the field lifts off the page and the characters gain weight, all driven by a spring so it builds smoothly rather than in steps. The rules sit underneath as pill tags: grey before you start, red while a rule is missing, blue with a drawn checkmark once it's met (each with a soft note one step higher than the last), and all green when the password is strong. When every rule is met, the lock closes, light sweeps across the glass and Continue comes alive.
 
 ![Glass password strength](media/password-strength.gif)
 
-- **Rules:** length (with a live count), upper and lowercase, a number, a symbol, and not a common password, which turns amber and says so plainly if you type one.
+- **Rules:** 8+ characters (with a live count), upper and lowercase, a number, a symbol, and not a common password, which says so plainly if you type one.
 - **Feedback you can use:** a rough time-to-crack estimate, a Caps Lock warning, and a show/hide toggle that keeps your cursor where it was.
 
-Spring-driven glow, lift and variable font weight · rising notes per rule, glassy chime when strong (sound toggle shared with the Glass Slider) · screen-reader announcements for each rule · autocomplete and paste friendly · light and dark mode with the circular theme reveal · reduced-motion and reduced-transparency support · **H** hides the controls for recording
+Spring-driven glow, lift and variable font weight · rising notes per rule, glassy chime when strong (sound toggle shared with the Glass Slider) · screen-reader announcements for each rule · autocomplete and paste friendly · reduced-motion and reduced-transparency support · **H** hides the controls for recording
 
 [Live demo](https://dhunidesigns.github.io/Engineering-Playground/password-strength/) · [Source](password-strength/index.html) · [Video](media/password-strength.mp4)
 
