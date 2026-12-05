@@ -298,7 +298,7 @@ function update(fromUser = true){
     const k = li.dataset.r, on = r[k];
     if (on !== prev[k]) (on ? gained : lost).push(k);
     if (on && !prev[k] && !REDUCED) li.animate([{transform:'scale(1)'}, {transform:'scale(1.07)'}, {transform:'scale(1)'}], {duration:360, easing:'cubic-bezier(.3,1.5,.5,1)'});
-    li.classList.toggle('met', on); li.classList.toggle('miss', !on && v.length > 0);
+    li.classList.toggle('met', on); li.classList.toggle('miss', !on && (k === 'common' ? (r.isCommon || v.length >= 6) : v.length > 0));
     li.setAttribute('aria-label', `${LABEL[k]}: ${on ? 'met' : 'not met'}`);
   });
   $('#commonT').textContent = r.isCommon ? 'That’s a common password' : 'Not a common password';
