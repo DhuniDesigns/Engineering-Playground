@@ -40,14 +40,14 @@ Made for TinyPal’s UI/UX design task, with TinyPal’s own brand assets (Tinu,
 
 ## Glass Order Tracking
 
-A reimagined delivery tracker in the Glass Slider style. Instead of a vertical list of steps, there is one glass pill that changes shape and label at every stage: a slim "Order confirmed", a cooking timer with a filling ring, the courier's name with a call button, a wide card with a live ETA and route bar while he rides, "Tunde is outside" with a Coming button, then "Delivered". Behind it, a soft pastel map of Lagos shows the courier riding from Ikoyi over the Lekki–Ikoyi Link Bridge to Lekki, and the headline above follows him in plain language.
+A reimagined delivery tracker in the Glass Slider style, living in the Dynamic Island. Instead of a vertical list of steps, the island shows a compact live tracker (an icon on one side, the stage or minutes left on the other) and springs open into a modal. Inside: a tilted 3D map of Lagos with raised buildings, where the courier rides from Ikoyi over the Lekki–Ikoyi Link Bridge to Lekki while the camera follows him, and one glass pill that changes shape and label at every stage: confirmed, cooking with a filling ring, picked up with a call button, on the way with a live ETA and progress line, outside with a Coming button, then delivered.
 
 ![Glass order tracking](media/order-tracking.gif)
 
-- **Lock screen:** switch to the lock screen and the same pill glides down and turns into a dark-glass Live Activity, over the blurred map.
-- **Details on demand:** tap the pill to unfold all six steps beneath it, so the old list is still there when you want it.
+- **Island first:** tap the island to open it, tap outside (or Esc) to tuck it back. While it's closed, each stage gives the island a small bump, and it opens by itself when the courier is outside and when the food arrives.
+- **3D map you can handle:** drag to turn and tilt it, with momentum; markers and labels always stand upright and face you; double-click to reset.
 
-Spring-driven shape morphs with a slight Dynamic Island bounce · blur crossfades between labels · live ETA, distance and route progress · rising notes per stage and a chime on delivery (shared sound toggle) · ← → to step through stages, L for lock screen · hand-drawn vector map, no tiles · reduced-motion and reduced-transparency support · full screen on phones · **H** hides the controls for recording
+Spring-driven island and pill morphs with a slight bounce · blur crossfades between labels · CSS 3D buildings placed only on land, kept off the route · live ETA, distance and route progress · rising notes per stage and a chime on delivery (shared sound toggle) · ← → to step through stages · reduced-motion support · full screen on phones · **H** hides the controls for recording
 
 [Live demo](https://dhunidesigns.github.io/Engineering-Playground/order-tracking/) · [Source](order-tracking/index.html) · [Video](media/order-tracking.mp4)
 
