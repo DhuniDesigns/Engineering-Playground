@@ -38,6 +38,21 @@ Made for TinyPal’s UI/UX design task, with TinyPal’s own brand assets (Tinu,
 
 ---
 
+## Glass Order Tracking
+
+A reimagined delivery tracker in the Glass Slider style. Instead of a vertical list of steps, there is one glass pill that changes shape and label at every stage: a slim "Order confirmed", a cooking timer with a filling ring, the courier's name with a call button, a wide card with a live ETA and route bar while he rides, "Tunde is outside" with a Coming button, then "Delivered". Behind it, a soft pastel map of Lagos shows the courier riding from Ikoyi over the Lekki–Ikoyi Link Bridge to Lekki, and the headline above follows him in plain language.
+
+![Glass order tracking](media/order-tracking.gif)
+
+- **Lock screen:** switch to the lock screen and the same pill glides down and turns into a dark-glass Live Activity, over the blurred map.
+- **Details on demand:** tap the pill to unfold all six steps beneath it, so the old list is still there when you want it.
+
+Spring-driven shape morphs with a slight Dynamic Island bounce · blur crossfades between labels · live ETA, distance and route progress · rising notes per stage and a chime on delivery (shared sound toggle) · ← → to step through stages, L for lock screen · hand-drawn vector map, no tiles · reduced-motion and reduced-transparency support · full screen on phones · **H** hides the controls for recording
+
+[Live demo](https://dhunidesigns.github.io/Engineering-Playground/order-tracking/) · [Source](order-tracking/index.html) · [Video](media/order-tracking.mp4)
+
+---
+
 ## Glass Password Strength
 
 A reimagined password strength meter in the Glass Slider style. Instead of a bar that turns from red to green, the field itself gets stronger. As you type, a glow gathers behind the glass, the rim brightens and thickens, the field lifts off the page and the characters gain weight, all driven by a spring so it builds smoothly rather than in steps. The rules sit underneath as pill tags: grey before you start, red while a rule is missing, blue with a drawn checkmark once it's met (each with a soft note one step higher than the last), and all green when the password is strong. When every rule is met, the lock closes, light sweeps across the glass and Continue comes alive.
