@@ -91,7 +91,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .compact .cl svg{width:13px;height:13px;stroke-width:2.2}
 .compact .cr{font:600 13.5px var(--sans);letter-spacing:-.01em;color:var(--c,#fff);font-variant-numeric:tabular-nums;white-space:nowrap;transition:opacity .2s ease,filter .2s ease}
 .compact .cr.swap{opacity:0;filter:blur(4px)}
-.xc{position:absolute;left:50%;top:0;width:370px;height:526px;margin-left:-185px;padding:18px;display:flex;flex-direction:column;pointer-events:none;transform-origin:50% 0;outline:none}
+.xc{position:absolute;left:50%;top:0;width:370px;height:534px;margin-left:-185px;padding:18px;display:flex;flex-direction:column;pointer-events:none;transform-origin:50% 0;outline:none}
 .isopen .xc{pointer-events:auto}
 /* the content is scaled and faded by the island's own size every frame, so it grows out of and shrinks into the island;
    on open the rows also arrive one after another */
@@ -112,7 +112,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .hdr .eta span{font-size:12px;color:rgba(255,255,255,.55);white-space:nowrap}
 
 /* ---------- 3D map ---------- */
-.mapcard{position:relative;flex:none;height:262px;margin-top:12px;border-radius:28px;overflow:hidden;background:#a9d8f7;cursor:grab;touch-action:none;
+.mapcard{position:relative;flex:none;height:252px;margin-top:12px;border-radius:28px;overflow:hidden;background:#a9d8f7;cursor:grab;touch-action:none;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 .mapcard.grab{cursor:grabbing}
 .view{position:absolute;inset:0;perspective:720px;perspective-origin:50% 18%}
@@ -171,23 +171,33 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .recenter svg{width:14px;height:14px;stroke-width:2.2}
 
 /* ---------- status pill (morphs per stage) ---------- */
-.pillrow{flex:none;height:60px;margin-top:12px;display:flex;justify-content:center;align-items:center}
-.pill{position:relative;height:60px;overflow:hidden;border-radius:30px;color:#fff;
-  background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 10px 16px -10px rgba(255,255,255,.16),inset 5px 0 8px -5px rgba(255,70,110,.22),inset -5px 0 8px -5px rgba(60,150,255,.28);will-change:width}
-.pc{position:absolute;left:50%;top:0;height:100%;transform:translateX(-50%);display:flex;align-items:center;gap:11px;padding:0 14px 0 9px;
+.pillrow{flex:none;margin-top:12px}
+.pill{position:relative;width:100%;height:66px;overflow:hidden;border-radius:16px;color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.05));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.11),inset 0 10px 16px -10px rgba(255,255,255,.14),inset 5px 0 8px -5px rgba(255,70,110,.2),inset -5px 0 8px -5px rgba(60,150,255,.26);will-change:height}
+.pc{position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:0 14px 0 12px;
   transition:opacity .26s ease .07s,filter .26s ease .07s,transform .34s var(--ease-out) .05s}
-.pc.enter{opacity:0;filter:blur(6px);transform:translateX(-50%) scale(1.05)}
-.pc.leave{opacity:0;filter:blur(6px);transform:translateX(-50%) scale(.94);transition:opacity .14s ease,filter .14s ease,transform .2s ease}
-.lead{position:relative;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--c,#fff);background:color-mix(in srgb,var(--c,#fff) 22%,rgba(255,255,255,.04))}
-.lead svg.ring{position:absolute;inset:-3px;width:46px;height:46px;transform:rotate(-90deg)}
-.lead svg.ring circle{fill:none;stroke-width:2.4;stroke-linecap:round}
-.av{font:600 13px var(--sans);color:#fff;background:linear-gradient(160deg,#60a5fa,#2563eb)}
+.pc.enter{opacity:0;filter:blur(6px);transform:translateY(8px) scale(1.02)}
+.pc.leave{opacity:0;filter:blur(6px);transform:translateY(-8px) scale(.97);transition:opacity .14s ease,filter .14s ease,transform .2s ease}
+/* 3D icon tiles: a glossy gradient body, a highlight cap, an inner shade and a coloured cast shadow */
+.lead{position:relative;flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;overflow:hidden;
+  background:linear-gradient(160deg,var(--c1,#93c5fd),var(--c2,#1d4ed8));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 6px rgba(0,0,0,.22),0 8px 14px -6px color-mix(in srgb,var(--c2,#1d4ed8) 85%,transparent),0 1px 2px rgba(0,0,0,.45)}
+.lead::after{content:"";position:absolute;left:0;right:0;top:0;height:52%;border-radius:13px 13px 50% 50%/13px 13px 6px 6px;background:linear-gradient(rgba(255,255,255,.44),rgba(255,255,255,.04));pointer-events:none}
+.lead svg{position:relative;z-index:1;width:21px;height:21px;stroke-width:2.1;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.3))}
+.lead .fill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,.16));box-shadow:0 -1px 0 rgba(255,255,255,.5)}
+.av{font:650 14px var(--sans);letter-spacing:-.01em}
+.av span{position:relative;z-index:1;text-shadow:0 1px 1px rgba(0,0,0,.3)}
 .txt{flex:1;min-width:0}
 .ttl{font-size:15px;font-weight:600;letter-spacing:-.015em;white-space:nowrap;line-height:1.2}
 .sub{font-size:12.5px;color:rgba(255,255,255,.58);white-space:nowrap;margin-top:1px}
 .trail{flex:none;font:500 13px var(--mono);color:rgba(255,255,255,.7);font-variant-numeric:tabular-nums}
-.prog{position:absolute;left:60px;right:18px;bottom:8px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
-.prog i{position:absolute;inset:0 auto 0 0;width:0;border-radius:2px;background:linear-gradient(90deg,#60a5fa,#2f7cf6)}
+.prog{position:absolute;left:66px;right:16px;bottom:10px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+.prog i{position:absolute;inset:0 auto 0 0;width:0;border-radius:2px;background:linear-gradient(90deg,#60a5fa,#2f7cf6);box-shadow:0 0 6px rgba(96,165,250,.7)}
+.ro{display:inline-grid;overflow:hidden;vertical-align:bottom}
+.ro i{grid-area:1/1;font-style:normal}
+.moving .mk.cour{animation:bob .6s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-3px)}}
 
 .steps{flex:none;display:flex;justify-content:space-between;margin-top:12px;padding:0 4px}
 .st{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10.5px;font-weight:500;color:rgba(255,255,255,.36);position:relative;white-space:nowrap;transition:color .3s}
@@ -210,6 +220,43 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .act span{transition:opacity .2s ease,filter .2s ease}
 .act.swap span,.act.swap svg{opacity:0;filter:blur(4px)}
 @media (hover:hover) and (pointer:fine){.act:not(.primary):hover{background:rgba(255,255,255,.12)}}
+
+/* ---------- delivered screen ---------- */
+.fin .mapcard,.fin .pillrow,.fin .steps,.fin .acts{opacity:0;transform:scale(.97);filter:blur(6px);pointer-events:none;transition:opacity .25s ease,transform .35s var(--ease-out),filter .25s ease}
+.donep{position:absolute;left:18px;right:18px;top:74px;bottom:18px;display:flex;flex-direction:column;align-items:center;text-align:center;opacity:0;pointer-events:none}
+.fin .donep{opacity:1;pointer-events:auto}
+.donep>*{opacity:0;transform:translateY(10px);transition:opacity .35s ease,transform .5s var(--ease-out)}
+.fin .donep>*{opacity:1;transform:none}
+.fin .donep>:nth-child(3){transition-delay:.1s}.fin .donep>:nth-child(4){transition-delay:.14s}.fin .donep>:nth-child(5){transition-delay:.2s}
+.fin .donep>:nth-child(6){transition-delay:.26s}.fin .donep>:nth-child(7){transition-delay:.32s}.fin .donep>:nth-child(8){transition-delay:.38s}
+.donep>.confetti{position:absolute;left:-18px;top:-74px;width:370px;height:320px;opacity:1;transform:none;pointer-events:none}
+.badge{position:relative;width:76px;height:76px;margin-top:8px;border-radius:24px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(160deg,#86efac,#16a34a);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -5px 10px rgba(0,0,0,.22),0 18px 30px -12px rgba(22,163,74,.75)}
+.badge::after{content:"";position:absolute;left:0;right:0;top:0;height:50%;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.04));border-radius:24px 24px 50% 50%/24px 24px 8px 8px}
+.badge svg{position:relative;z-index:1;width:38px;height:38px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
+.badge path{stroke-dasharray:24;stroke-dashoffset:24}
+.fin .badge path{stroke-dashoffset:0;transition:stroke-dashoffset .5s var(--ease-out) .35s}
+.dt{margin-top:14px;font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1.15}
+.ds{margin-top:4px;font-size:13px;color:rgba(255,255,255,.55)}
+.rcpt{width:100%;margin-top:16px;padding:10px 14px;border-radius:16px;text-align:left;font-size:13px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+.rcpt div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;color:rgba(255,255,255,.62)}
+.rcpt b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+.rcpt .tot{margin-top:5px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);color:#fff;font-weight:600}
+.rate{width:100%;margin-top:12px;display:flex;align-items:center;gap:10px;text-align:left}
+.rate .lead{width:38px;height:38px;border-radius:12px;font-size:13px}
+.rq{flex:1;min-width:0;font-size:13.5px;font-weight:600;line-height:1.25}
+.rq span{display:block;font-size:12px;font-weight:400;color:rgba(255,255,255,.55);transition:opacity .18s ease,filter .18s ease}
+.rq span.swap{opacity:0;filter:blur(3px)}
+.stars{display:flex}
+.star{width:30px;height:36px;display:grid;place-items:center;color:rgba(255,255,255,.2);transition:color .2s ease}
+.star svg{width:22px;height:22px;fill:currentColor;stroke:none;transition:filter .2s ease}
+.star.on{color:#fbbf24}.star.on svg{filter:drop-shadow(0 2px 5px rgba(251,191,36,.55))}
+.tips{position:relative;width:100%;margin-top:12px;display:flex;padding:4px;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.tips button{position:relative;z-index:1;flex:1;height:34px;border-radius:10px;font-size:13px;font-weight:600;color:rgba(255,255,255,.62);transition:color .25s ease}
+.tips button[aria-pressed="true"]{color:#111}
+.tips i{position:absolute;top:4px;bottom:4px;left:0;border-radius:10px;background:#fff;box-shadow:0 4px 10px -4px rgba(0,0,0,.4);transition:transform .45s var(--sheet),width .45s var(--sheet)}
+.dacts{width:100%;display:flex;gap:10px;margin-top:auto}
+.ended .compact>*{opacity:0;transition:opacity .25s ease}
 
 @media (max-width:500px){
   body{padding:0;gap:18px;justify-content:flex-start}
@@ -267,6 +314,16 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
       <div class="pillrow"><div class="pill" id="pill"></div></div>
       <div class="steps" id="steps"></div>
       <div class="acts"><button class="act" id="act1" type="button"></button><button class="act primary" id="act2" type="button"></button></div>
+      <div class="donep" id="donep">
+        <canvas class="confetti" id="confetti" width="740" height="640" aria-hidden="true"></canvas>
+        <div class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <div class="dt">Enjoy your jollof!</div>
+        <div class="ds">Delivered at 12:44 · 24 minutes door to door</div>
+        <div class="rcpt"><div><span>Jollof rice &amp; chicken × 1</span><b>₦6,500</b></div><div><span>Delivery</span><b>₦1,200</b></div><div class="tot"><span>Total paid</span><b id="tot">₦7,700</b></div></div>
+        <div class="rate"><span class="lead av"><span>TA</span></span><div class="rq">Rate Tunde<span id="rateL">How was your delivery?</span></div><div class="stars" id="stars" role="group" aria-label="Rate Tunde"><button class="star" type="button" aria-label="1 star"><svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button><button class="star" type="button" aria-label="2 stars"><svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button><button class="star" type="button" aria-label="3 stars"><svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button><button class="star" type="button" aria-label="4 stars"><svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button><button class="star" type="button" aria-label="5 stars"><svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button></div></div>
+        <div class="tips" id="tips" role="group" aria-label="Add a tip for Tunde"><i id="tipT"></i><button type="button" data-v="0" aria-pressed="true">No tip</button><button type="button" data-v="300" aria-pressed="false">₦300</button><button type="button" data-v="500" aria-pressed="false">₦500</button><button type="button" data-v="1000" aria-pressed="false">₦1,000</button></div>
+        <div class="dacts"><button class="act" id="help2" type="button"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg><span>Get help</span></button><button class="act primary" id="doneBtn" type="button"><span>Done</span></button></div>
+      </div>
     </div>
   </div>
   <div class="homebar"></div>
@@ -301,10 +358,10 @@ class Spring{
     return false;
   }
 }
-const OPEN_W = 370, OPEN_H = 526;
-const IW = new Spring(124, .74, .52), IH = new Spring(36, .74, .52), PW = new Spring(240, .76, .48);
+const OPEN_W = 370, OPEN_H = 534;
+const IW = new Spring(124, .74, .52), IH = new Spring(36, .74, .52), PH = new Spring(66, .76, .48);
 const CX = new Spring(190, 1, .95), CY = new Spring(668, 1, .95), HDG = new Spring(-24, .95, 1.1), TILT = new Spring(54, .95, .9), ZOOM = new Spring(.9, 1, .9);
-const islandSprings = [IW, IH, PW], camSprings = [CX, CY, HDG, TILT, ZOOM];
+const islandSprings = [IW, IH, PH], camSprings = [CX, CY, HDG, TILT, ZOOM];
 let raf = 0, last = 0, holdH = false;
 function frame(t){
   const dt = Math.min(.032, last ? (t - last) / 1000 : .016); last = t;
@@ -316,7 +373,7 @@ function frame(t){
   xc.style.transform = `scale(${clamp(IW.x / OPEN_W, .34, 1.04).toFixed(4)},${(.6 + .4 * grow).toFixed(4)})`;
   xc.style.opacity = clamp((IH.x - 110) / 230, 0, 1).toFixed(3);
   compact.style.opacity = clamp((84 - IH.x) / 34, 0, 1).toFixed(3);
-  pill.style.width = PW.x + 'px';
+  pill.style.height = PH.x + 'px';
   if (IH.x > 80) paintCamera();
   raf = (still && !drag && !holdH && !following) ? (last = 0, 0) : requestAnimationFrame(frame);
 }
@@ -481,7 +538,7 @@ const mkBB = html => { const b = document.createElement('div'); b.className = 'b
 const start = P(0), end = P(LEN);
 const bbRest = mkBB(`<div class="mk pinR">${ic('fork')}</div><div class="stem"></div>`);
 const bbHome = mkBB(`<div class="mk pinH" id="pinH">${ic('home')}</div><div class="stem"></div>`);
-const bbCour = mkBB(`<div class="mk">${ic('scooter')}</div><div class="stem" style="height:9px"></div>`);
+const bbCour = mkBB(`<div class="mk cour">${ic('scooter')}</div><div class="stem" style="height:9px"></div>`);
 const labels = [['Ikoyi', 60, 304, ''], ['Lekki Phase 1', 330, 520, ''], ['Victoria Island', 74, 598, ''], ['Banana Island', 214, 286, 'sm'], ['Oniru', 150, 690, 'sm'], ['Obalende', 50, 222, 'sm']]
   .map(([t, x, y, c]) => ({el:mkBB(`<span class="lbl ${c}">${t}</span>`), x:x * 2, y:y * 2}));
 
@@ -506,22 +563,22 @@ const DUR = [2800, 4200, 3200, 9500, 3800, 0];
 const stages = [
   {name:'Confirmed', w:232, c:'#4ade80', icon:'receipt', compact:() => 'Confirmed', banner:['receipt', () => 'The kitchen has your order'],
     acts:[['phone', 'Call kitchen'], ['list', 'Order details']],
-    html:() => `<span class="lead" style="--c:#4ade80">${ic('receipt')}</span><div class="txt"><div class="ttl">Order confirmed</div><div class="sub">Mama Put has it</div></div>`},
+    html:() => `<span class="lead" style="--c1:#86efac;--c2:#16a34a">${ic('receipt')}</span><div class="txt"><div class="ttl">Order confirmed</div><div class="sub">Mama Put has it</div></div>`},
   {name:'Cooking', w:282, c:'#fbbf24', icon:'pot', compact:() => `${Math.max(1, Math.round(12 * (1 - prepP)))} min`, banner:['pot', () => 'Cooking · Mama Put, Ikoyi'],
     acts:[['phone', 'Call kitchen'], ['list', 'Order details']],
-    html:() => `<span class="lead" style="--c:#fbbf24">${ic('pot')}<svg class="ring" viewBox="0 0 46 46"><circle cx="23" cy="23" r="21" stroke="currentColor" opacity=".2"/><circle id="prep" cx="23" cy="23" r="21" stroke="currentColor" stroke-dasharray="132" stroke-dashoffset="132"/></svg></span><div class="txt"><div class="ttl">Cooking</div><div class="sub">Jollof rice &amp; chicken</div></div><span class="trail" id="prepT">~12 min</span>`},
+    html:() => `<span class="lead" style="--c1:#fde68a;--c2:#d97706"><i class="fill" id="prep"></i>${ic('pot')}</span><div class="txt"><div class="ttl">Cooking</div><div class="sub">Jollof rice &amp; chicken</div></div><span class="trail" id="prepT">~12 min</span>`},
   {name:'Picked up', w:276, c:'#60a5fa', icon:'scooter', compact:() => 'Picked up', banner:['scooter', () => 'Tunde is leaving Ikoyi'],
     acts:[['chat', 'Message'], ['phone', 'Call Tunde']],
-    html:() => `<span class="lead av">TA</span><div class="txt"><div class="ttl">Tunde picked it up</div><div class="sub">Scooter · LAG 482 KJ</div></div>`},
+    html:() => `<span class="lead av"><span>TA</span></span><div class="txt"><div class="ttl">Tunde picked it up</div><div class="sub">★ 4.9 · Scooter · LAG 482 KJ</div></div>`},
   {name:'En route', w:318, c:'#60a5fa', icon:'scooter', compact:() => `${eta()} min`, banner:[() => prog < .78 ? 'bridge' : 'pin', () => where(prog)],
     acts:[['chat', 'Message'], ['phone', 'Call Tunde']],
-    html:() => `<span class="lead" style="--c:#60a5fa">${ic('scooter')}</span><div class="txt"><div class="ttl">On the way · <span id="pMin">6</span> min</div><div class="sub" id="pSub">2.1 km away</div></div><span class="trail">12:46</span><span class="prog"><i id="pBar"></i></span>`},
+    html:() => `<span class="lead" style="--c1:#93c5fd;--c2:#2563eb">${ic('scooter')}</span><div class="txt"><div class="ttl">On the way · <span id="pMin">6</span> min</div><div class="sub" id="pSub">2.1 km away</div></div><span class="trail">12:46</span><span class="prog"><i id="pBar"></i></span>`},
   {name:'Outside', w:276, c:'#60a5fa', icon:'home', compact:() => 'Outside', banner:['pin', () => 'Outside · Gate 2, Admiralty Way'],
     acts:[['chat', 'Message'], ['check', 'I’m coming']],
-    html:() => `<span class="lead" style="--c:#60a5fa">${ic('home')}</span><div class="txt"><div class="ttl">Tunde is outside</div><div class="sub">Gate 2, Admiralty Way</div></div>`},
+    html:() => `<span class="lead" style="--c1:#c4b5fd;--c2:#6d28d9">${ic('home')}</span><div class="txt"><div class="ttl">Tunde is outside</div><div class="sub">Gate 2, Admiralty Way</div></div>`},
   {name:'Delivered', w:258, c:'#4ade80', icon:'check', compact:() => 'Delivered', banner:['check', () => 'Delivered · 24 minutes'],
     acts:[['help', 'Get help'], ['star', 'Rate order']],
-    html:() => `<span class="lead" style="--c:#4ade80">${ic('check')}</span><div class="txt"><div class="ttl">Delivered</div><div class="sub">24 min · enjoy your meal</div></div>`}
+    html:() => `<span class="lead" style="--c1:#86efac;--c2:#16a34a">${ic('check')}</span><div class="txt"><div class="ttl">Delivered</div><div class="sub">24 min · enjoy your meal</div></div>`}
 ];
 let stage = -1, open = false, playing = true, prog = 0, prepP = 0, timer = 0, animRaf = 0, tStart = 0, following = false, userCam = false;
 const eta = () => Math.max(1, Math.ceil(6 * (1 - prog) - .001));
@@ -529,7 +586,8 @@ const where = p => p < .28 ? 'Heading for the Link Bridge' : p < .78 ? 'Crossing
 
 /* ---------- island ---------- */
 const COMPACT_W = [200, 182, 204, 182, 194, 204];
-function sizeIsland(){ if (open){ IW.t = OPEN_W; IH.t = OPEN_H; } else { IW.t = stage < 0 ? 124 : COMPACT_W[stage]; IH.t = 36; } kick(); }
+let ended = false;
+function sizeIsland(){ if (open){ IW.t = OPEN_W; IH.t = OPEN_H; } else { IW.t = stage < 0 || ended ? 124 : COMPACT_W[stage]; IH.t = 36; } kick(); }
 function paintCompact(swap){
   const s = stages[stage], cl = $('#cl'), cr = $('#cr');
   cl.style.setProperty('--c', s.c); cr.style.setProperty('--c', s.c);
@@ -550,7 +608,7 @@ function setOpen(v, opts = {}){
   else if (opts.byKey) setTimeout(() => { if (!open) island.focus({preventScroll:true}); }, 480);   // focus once the island has settled
 }
 let swallow = false;
-island.addEventListener('click', () => { if (!open && !swallow) setOpen(true); });
+island.addEventListener('click', e => { if (e.target.closest('#xc')) return; if (!open && !swallow){ if (ended){ ended = false; island.classList.remove('ended'); } setOpen(true); } });
 island.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !open){ e.preventDefault(); setOpen(true); } });
 $('#scrim').addEventListener('click', () => setOpen(false));
 
@@ -579,16 +637,20 @@ xc.addEventListener('pointerup', swEnd); xc.addEventListener('pointercancel', sw
 
 /* ---------- pill, steps, actions, banner ---------- */
 function renderPill(){
-  const nu = document.createElement('div'), w = stages[stage].w;
-  nu.className = 'pc'; nu.style.width = w + 'px'; nu.innerHTML = stages[stage].html();
+  const nu = document.createElement('div');
+  nu.className = 'pc'; nu.innerHTML = stages[stage].html();
   const olds = [...pill.querySelectorAll('.pc')];
   if (!REDUCED){ olds.forEach(o => { o.classList.add('leave'); setTimeout(() => o.remove(), 220); }); nu.classList.add('enter'); pill.append(nu);
     requestAnimationFrame(() => requestAnimationFrame(() => nu.classList.remove('enter'))); }
   else { olds.forEach(o => o.remove()); pill.append(nu); }
-  PW.t = w; kick();
+  PH.t = stage === 3 ? 74 : 66; kick();
   const steps = $('#steps');
   if (!steps.children.length) steps.innerHTML = STEP_NAMES.map(n => `<span class="st"><b></b>${n}</span>`).join('');
-  [...steps.children].forEach((el, k) => { el.classList.toggle('done', k < stage); el.classList.toggle('now', k === stage); });
+  [...steps.children].forEach((el, k) => {
+    const was = el.classList.contains('now');
+    el.classList.toggle('done', k < stage); el.classList.toggle('now', k === stage);
+    if (k === stage && !was && !REDUCED) el.querySelector('b').animate([{transform:'scale(.5)'}, {transform:'scale(1.45)'}, {transform:'scale(1)'}], {duration:460, easing:'cubic-bezier(.3,1.5,.5,1)'});
+  });
   steps.classList.toggle('delivered', stage === 5);
   stages[stage].acts.forEach(([icon, label], k) => {
     const b = $('#act' + (k + 1)), html = `${ic(icon)}<span>${label}</span>`;
@@ -605,6 +667,18 @@ function setBanner(iconToo){
   if (t === bannerText) return; bannerText = t;
   if (REDUCED || !el.textContent){ el.textContent = t; return; }
   el.classList.add('swap'); setTimeout(() => { el.textContent = t; el.classList.remove('swap'); }, 170);
+}
+
+/* numbers roll to their next value instead of snapping */
+function roll(el, text){
+  text = String(text);
+  if (el.dataset.v === text) return;
+  const old = el.dataset.v; el.dataset.v = text;
+  if (old == null || REDUCED){ el.textContent = text; return; }
+  el.innerHTML = `<span class="ro"><i>${old}</i><i>${text}</i></span>`;
+  const [o, n] = el.querySelectorAll('.ro i');
+  o.animate([{transform:'translateY(0)', opacity:1, filter:'blur(0)'}, {transform:'translateY(-65%)', opacity:0, filter:'blur(2px)'}], {duration:280, easing:'cubic-bezier(.23,1,.32,1)', fill:'forwards'});
+  n.animate([{transform:'translateY(65%)', opacity:0, filter:'blur(2px)'}, {transform:'translateY(0)', opacity:1, filter:'blur(0)'}], {duration:340, easing:'cubic-bezier(.23,1,.32,1)'});
 }
 
 /* ---------- camera ---------- */
@@ -628,13 +702,13 @@ function paintRoute(){
   bbCour.style.opacity = stage >= 2 && stage < 5 ? 1 : 0; beam.style.opacity = stage === 3 ? 1 : 0;
   plane.classList.toggle('moving', stage === 3); plane.classList.toggle('arrive', stage === 4);
   const q = s => pill.querySelector(s);
-  if (q('#pMin')){ q('#pMin').textContent = eta(); q('#pSub').textContent = `${(2.1 * (1 - p)).toFixed(1)} km away`; q('#pBar').style.width = p * 100 + '%'; }
+  if (q('#pMin')){ roll(q('#pMin'), eta()); q('#pSub').textContent = `${(2.1 * (1 - p)).toFixed(1)} km away`; q('#pBar').style.width = p * 100 + '%'; }
   if (stage === 3){ $('#cr').textContent = `${eta()} min`; setBanner(false); }
-  $('#etaBig').textContent = stage >= 5 ? '12:44' : stage === 3 ? `${eta()} min` : stage === 4 ? 'Now' : '12:46';
+  roll($('#etaBig'), stage >= 5 ? '12:44' : stage === 3 ? `${eta()} min` : stage === 4 ? 'Now' : '12:46');
   $('#etaSub').textContent = stage >= 5 ? 'Delivered at' : stage === 3 ? 'Arriving 12:46' : stage === 4 ? 'Tunde is outside' : 'Arriving by';
   aimCamera();
 }
-function paintPrep(){ const c = pill.querySelector('#prep'), t = pill.querySelector('#prepT'); if (c) c.style.strokeDashoffset = 132 * (1 - prepP); if (t) t.textContent = `~${Math.max(1, Math.round(12 * (1 - prepP)))} min`; if (stage === 1) $('#cr').textContent = stages[1].compact(); }
+function paintPrep(){ const c = pill.querySelector('#prep'), t = pill.querySelector('#prepT'); if (c) c.style.height = (prepP * 100).toFixed(1) + '%'; if (t) t.textContent = `~${Math.max(1, Math.round(12 * (1 - prepP)))} min`; if (stage === 1) $('#cr').textContent = stages[1].compact(); }
 
 /* drag to turn and tilt the map, with momentum; leaving the camera shows Re-center */
 let drag = null;
@@ -657,7 +731,69 @@ mapcard.addEventListener('pointerup', endDrag); mapcard.addEventListener('pointe
 function setUserCam(v){ userCam = v; $('#recenter').classList.toggle('on', v); if (!v) aimCamera(); }
 $('#recenter').addEventListener('click', () => { setUserCam(false); Sound.click(.1, 2600); buzz(5); });
 $('#compass').addEventListener('click', () => { HDG.t = -24; TILT.t = 54; kick(); Sound.click(.1, 2600); });
-['act1', 'act2'].forEach(id => $('#' + id).addEventListener('click', () => { Sound.click(.12, 2600); buzz(6); }));
+['act1', 'act2', 'help2'].forEach(id => $('#' + id).addEventListener('click', e => {
+  Sound.click(.12, 2600); buzz(6);
+  const svg = e.currentTarget.querySelector('svg'); if (!svg || REDUCED) return;
+  const ring = e.currentTarget.textContent.includes('Call');            // the phone rings, everything else gives a little pop
+  svg.animate(ring ? [{transform:'rotate(0)'}, {transform:'rotate(-16deg)'}, {transform:'rotate(14deg)'}, {transform:'rotate(-10deg)'}, {transform:'rotate(6deg)'}, {transform:'rotate(0)'}]
+                   : [{transform:'scale(1)'}, {transform:'scale(1.25)'}, {transform:'scale(1)'}], {duration:ring ? 520 : 320, easing:'ease-out'});
+}));
+
+/* ---------- delivered screen ---------- */
+const TIPS = {0:'No tip', 300:'₦300', 500:'₦500', 1000:'₦1,000'};
+const RATE_WORDS = ['How was your delivery?', 'Sorry it wasn’t great', 'Thanks, we’ll pass it on', 'Glad it was good', 'Great, Tunde will love that', 'Brilliant, thank you!'];
+let rating = 0, tip = 0;
+function showDone(){
+  if (stage !== 5) return;
+  if (!open) setOpen(true, {quiet:true});
+  xc.classList.add('fin'); confetti();
+  Sound.tone(1046.5, .035, .5, .1); Sound.tone(1568, .025, .6, .18); buzz([8, 30, 8]);
+  live.textContent = 'Delivered. Enjoy your jollof. You can rate Tunde and add a tip.';
+}
+function hideDone(){
+  xc.classList.remove('fin'); setRating(0, true); setTip(0, true);
+}
+function setRating(r, quiet){
+  rating = r;
+  [...$('#stars').children].forEach((b, k) => {
+    const on = k < r, was = b.classList.contains('on');
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(k === r - 1));
+    if (on && !quiet && !REDUCED) b.animate([{transform:'scale(.6) rotate(-12deg)'}, {transform:'scale(1.3) rotate(6deg)'}, {transform:'scale(1)'}], {duration:420, delay:was ? 0 : k * 45, easing:'cubic-bezier(.3,1.5,.5,1)', fill:'backwards'});
+    if (on && !was && !quiet) Sound.tone(NOTES[k], .03, .25, k * .045);
+  });
+  const l = $('#rateL'), t = RATE_WORDS[r];
+  if (quiet || REDUCED){ l.textContent = t; return; }
+  l.classList.add('swap'); setTimeout(() => { l.textContent = t; l.classList.remove('swap'); }, 150); buzz(r >= 4 ? [6, 30, 6] : 6);
+}
+function setTip(v, quiet){
+  tip = v;
+  const btns = [...$('#tips').querySelectorAll('button')], b = btns.find(x => +x.dataset.v === v), t = $('#tipT');
+  btns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  t.style.width = b.offsetWidth + 'px'; t.style.transform = `translateX(${b.offsetLeft}px)`;
+  roll($('#tot'), `₦${(7700 + v).toLocaleString('en-GB')}`);
+  if (!quiet){ Sound.click(.12, 2800); buzz(5); }
+}
+$('#stars').addEventListener('click', e => { const b = e.target.closest('.star'); if (b) setRating([...$('#stars').children].indexOf(b) + 1); });
+$('#tips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTip(+b.dataset.v); });
+$('#doneBtn').addEventListener('click', () => {
+  Sound.click(.14, 2400); setOpen(false);
+  setTimeout(() => { if (!open){ ended = true; island.classList.add('ended'); sizeIsland(); Sound.tone(784, .025, .3); } }, 1700);   // the Live Activity ends
+});
+function confetti(){
+  if (REDUCED) return;
+  const cv = $('#confetti'), cx = cv.getContext('2d'), W = cv.width, H = cv.height, S = W / 370;
+  const cols = ['#4ade80', '#60a5fa', '#fbbf24', '#f472b6', '#ffffff', '#a78bfa'];
+  const ps = Array.from({length:80}, () => { const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, sp = (5 + Math.random() * 8) * S;
+    return {x:185 * S, y:122 * S, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp, r:Math.random() * 6.28, vr:(Math.random() - .5) * .4, w:(4 + Math.random() * 5) * S, h:(7 + Math.random() * 6) * S, c:cols[Math.random() * cols.length | 0]}; });
+  const t0 = performance.now();
+  const tick = now => {
+    const t = (now - t0) / 1000; cx.clearRect(0, 0, W, H);
+    for (const p of ps){ p.vy += .32 * S; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      cx.save(); cx.globalAlpha = Math.max(0, 1 - t / 1.9); cx.translate(p.x, p.y); cx.rotate(p.r); cx.scale(1, Math.cos(p.r * 2.4)); cx.fillStyle = p.c; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore(); }
+    if (t < 1.9) requestAnimationFrame(tick); else cx.clearRect(0, 0, W, H);
+  };
+  requestAnimationFrame(tick);
+}
 
 /* ---------- driving the stages ---------- */
 const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
@@ -665,6 +801,8 @@ function setStage(i, opts = {}){
   i = clamp(i, 0, 5); if (i === stage && !opts.force) return;
   stage = i; prog = i < 3 ? 0 : i > 3 ? 1 : 0; prepP = i > 1 ? 1 : 0;
   $('#pinH').classList.toggle('done', i === 5);
+  if (i === 5 && !REDUCED) $('#pinH').animate([{transform:'translateY(-16px) scale(1.12)'}, {transform:'translateY(0) scale(.94)', offset:.6}, {transform:'translateY(0) scale(1)'}], {duration:620, easing:'cubic-bezier(.3,1.3,.5,1)'});
+  if (i < 5) hideDone();
   renderPill(); paintCompact(true); paintRoute(); sizeIsland();
   if (!opts.silent){
     if (i === 5){ Sound.tone(880, .04, .4); Sound.tone(1318.5, .035, .6, .09); Sound.tone(1760, .02, .7, .18); buzz([10, 40, 14]); }
@@ -689,8 +827,9 @@ function schedule(){
     animRaf = requestAnimationFrame(run); kick();
   }
   if (stage < 5) timer = setTimeout(() => setStage(stage + 1), DUR[stage]);
+  else timer = setTimeout(showDone, 2300);
 }
-$('#replay').addEventListener('click', () => { playing = true; setUserCam(false); setOpen(false, {quiet:true}); setStage(0, {force:true, silent:true}); setTimeout(() => setOpen(true), 700); });
+$('#replay').addEventListener('click', () => { ended = false; island.classList.remove('ended'); playing = true; setUserCam(false); setOpen(false, {quiet:true}); setStage(0, {force:true, silent:true}); setTimeout(() => setOpen(true), 700); });
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'ArrowRight'){ playing = false; setStage(stage + 1); }
