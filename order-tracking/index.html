@@ -85,18 +85,22 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .island:not(.isopen):active{transform:translateX(-50%) scale(.95)}
 .isopen{cursor:default;background:linear-gradient(180deg,#141519,#060607 46%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 34px 70px -26px rgba(0,0,0,.6),0 10px 26px -14px rgba(0,0,0,.35)}
-.compact{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 7px;transition:opacity .16s ease,filter .16s ease}
-.isopen .compact{opacity:0;filter:blur(4px)}
+.compact{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 7px;will-change:opacity}
+
 .compact .cl{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;color:var(--c,#fff);background:color-mix(in srgb,var(--c,#fff) 24%,transparent)}
 .compact .cl svg{width:13px;height:13px;stroke-width:2.2}
 .compact .cr{font:600 13.5px var(--sans);letter-spacing:-.01em;color:var(--c,#fff);font-variant-numeric:tabular-nums;white-space:nowrap;transition:opacity .2s ease,filter .2s ease}
 .compact .cr.swap{opacity:0;filter:blur(4px)}
-.xc{position:absolute;left:0;top:0;width:370px;height:526px;padding:18px;display:flex;flex-direction:column;pointer-events:none;transform-origin:50% 0;outline:none}
+.xc{position:absolute;left:50%;top:0;width:370px;height:526px;margin-left:-185px;padding:18px;display:flex;flex-direction:column;pointer-events:none;transform-origin:50% 0;outline:none}
 .isopen .xc{pointer-events:auto}
-.xc>*{opacity:0;transform:translateY(-6px) scale(.98);filter:blur(4px);transition:opacity .12s ease,transform .18s ease,filter .12s ease}
-.isopen .xc>*{opacity:1;transform:none;filter:none;transition:opacity .32s ease,transform .5s var(--ease-out),filter .32s ease}
-.isopen .xc>:nth-child(1){transition-delay:.10s}.isopen .xc>:nth-child(2){transition-delay:.15s}.isopen .xc>:nth-child(3){transition-delay:.2s}
-.isopen .xc>:nth-child(4){transition-delay:.24s}.isopen .xc>:nth-child(5){transition-delay:.28s}
+/* the content is scaled and faded by the island's own size every frame, so it grows out of and shrinks into the island;
+   on open the rows also arrive one after another */
+.xc{opacity:0;will-change:transform,opacity}
+.xc.pre>*{opacity:0;transform:translateY(-8px) scale(.98);filter:blur(4px)}
+.xc.stag>*{transition:opacity .34s ease,transform .5s var(--ease-out),filter .34s ease}
+.xc.stag>:nth-child(1){transition-delay:.06s}.xc.stag>:nth-child(2){transition-delay:.11s}.xc.stag>:nth-child(3){transition-delay:.16s}
+.xc.stag>:nth-child(4){transition-delay:.2s}.xc.stag>:nth-child(5){transition-delay:.24s}
+.isopen:focus-visible{outline:none}
 .hdr{display:flex;align-items:center;gap:12px;height:44px;flex:none}
 .logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#fdba74,#ea580c);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .logo svg{width:22px;height:22px}
@@ -280,7 +284,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 (() => {
 const $ = s => document.querySelector(s);
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const screen = $('#screen'), island = $('#island'), xc = $('#xc'), pill = $('#pill'), plane = $('#plane'), mapcard = $('#mapcard'), live = $('#live');
+const screen = $('#screen'), island = $('#island'), xc = $('#xc'), compact = $('#compact'), pill = $('#pill'), plane = $('#plane'), mapcard = $('#mapcard'), live = $('#live');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const rubber = (o, dim = 160, c = .55) => (o * dim * c) / (dim + c * Math.abs(o));
@@ -308,6 +312,10 @@ function frame(t){
   for (const s of islandSprings){ if (s === IH && holdH) continue; still = s.step(dt) && still; }
   for (const s of camSprings) still = s.step(dt) && still;
   island.style.cssText = `width:${IW.x}px;height:${IH.x}px;border-radius:${Math.min(IH.x / 2, 46)}px`;
+  const grow = clamp((IH.x - 36) / (OPEN_H - 36), 0, 1);
+  xc.style.transform = `scale(${clamp(IW.x / OPEN_W, .34, 1.04).toFixed(4)},${(.6 + .4 * grow).toFixed(4)})`;
+  xc.style.opacity = clamp((IH.x - 110) / 230, 0, 1).toFixed(3);
+  compact.style.opacity = clamp((84 - IH.x) / 34, 0, 1).toFixed(3);
   pill.style.width = PW.x + 'px';
   if (IH.x > 80) paintCamera();
   raf = (still && !drag && !holdH && !following) ? (last = 0, 0) : requestAnimationFrame(frame);
@@ -535,8 +543,11 @@ function setOpen(v, opts = {}){
   if (opts.v != null) IH.v = opts.v;
   sizeIsland();
   if (!opts.quiet){ Sound.click(.12, v ? 2200 : 2800); if (v) Sound.tone(659.25, .03, .3, .04); buzz(v ? [6, 30, 6] : 6); }
-  if (v){ setTimeout(() => xc.focus({preventScroll:true}), 60); paintCamera(); }
-  else if (opts.byKey) island.focus({preventScroll:true});
+  if (v){
+    if (!REDUCED){ xc.classList.remove('stag'); xc.classList.add('pre'); void xc.offsetWidth; xc.classList.add('stag'); xc.classList.remove('pre'); clearTimeout(xc._t); xc._t = setTimeout(() => xc.classList.remove('stag'), 900); }
+    setTimeout(() => xc.focus({preventScroll:true}), 60); paintCamera();
+  }
+  else if (opts.byKey) setTimeout(() => { if (!open) island.focus({preventScroll:true}); }, 480);   // focus once the island has settled
 }
 let swallow = false;
 island.addEventListener('click', () => { if (!open && !swallow) setOpen(true); });
@@ -556,11 +567,10 @@ xc.addEventListener('pointermove', e => {
   const now = performance.now(); sw.v = (e.clientY - sw.ly) / Math.max(1, now - sw.lt) * 1000; sw.ly = e.clientY; sw.lt = now;
   IH.x = dy < 0 ? Math.max(140, OPEN_H + dy * 1.1) : OPEN_H + rubber(dy, 120);
   IW.x = OPEN_W - clamp(-dy, 0, 400) * .12;
-  xc.style.opacity = dy < 0 ? clamp(1 + dy / 260, .2, 1) : 1;
 });
 const swEnd = e => {
   if (!sw || e.pointerId !== sw.id) return;
-  const s = sw; sw = null; holdH = false; xc.style.opacity = '';
+  const s = sw; sw = null; holdH = false;
   if (!s.moved) return;
   swallow = true; setTimeout(() => swallow = false, 0);
   if (e.clientY - s.y < -70 || s.v < -650) setOpen(false, {v:s.v}); else { IH.v = s.v; sizeIsland(); }
