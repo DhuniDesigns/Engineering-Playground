@@ -40,14 +40,14 @@ Made for TinyPal’s UI/UX design task, with TinyPal’s own brand assets (Tinu,
 
 ## Glass Order Tracking
 
-A reimagined delivery tracker in the Glass Slider style, living in the Dynamic Island. Instead of a vertical list of steps, the island shows a compact live tracker (an icon on one side, the stage or minutes left on the other) and springs open into a modal. Inside: a tilted 3D map of Lagos with raised buildings, where the courier rides from Ikoyi over the Lekki–Ikoyi Link Bridge to Lekki while the camera follows him, and one glass pill that changes shape and label at every stage: confirmed, cooking with a filling ring, picked up with a call button, on the way with a live ETA and progress line, outside with a Coming button, then delivered.
+A reimagined delivery tracker in the Glass Slider style, living in the Dynamic Island. Instead of a vertical list of steps, the island shows a compact live tracker (an icon on one side, the stage or minutes left on the other) and springs open into a modal. Inside: a tilted 3D map of Lagos in an Apple Maps style, with natural coastlines, a street grid, parks with trees, buildings that cast soft shadows and the Link Bridge's tall pylon. The courier rides from Ikoyi over the bridge to Lekki while the camera eases into a navigation view, with the direction of travel pointing up. Under the map, one glass pill changes shape and label at every stage, and the two buttons change with it: call the kitchen, message or call Tunde, "I'm coming", then rate the order.
 
 ![Glass order tracking](media/order-tracking.gif)
 
-- **Island first:** tap the island to open it, tap outside (or Esc) to tuck it back. While it's closed, each stage gives the island a small bump, and it opens by itself when the courier is outside and when the food arrives.
-- **3D map you can handle:** drag to turn and tilt it, with momentum; markers and labels always stand upright and face you; double-click to reset.
+- **Island first:** tap the island to open it. Swipe up (it follows your finger and keeps your speed), tap outside or press Esc to tuck it back. While it's closed, each stage gives the island a small bump, and it opens by itself when the courier is outside and when the food arrives.
+- **A map you can handle:** drag to turn and tilt it with momentum and soft limits. Moving it yourself brings up Re-center, and the compass resets the direction. A live banner on the map says where he is, from "Heading for the Link Bridge" to "Almost at your door", and the camera pulls back to show the whole trip once it's delivered.
 
-Spring-driven island and pill morphs with a slight bounce · blur crossfades between labels · CSS 3D buildings placed only on land, kept off the route · live ETA, distance and route progress · rising notes per stage and a chime on delivery (shared sound toggle) · ← → to step through stages · reduced-motion support · full screen on phones · **H** hides the controls for recording
+Spring-driven island and pill morphs with a slight bounce · staggered entrance · blur crossfades for labels · base map drawn once into a single image so only transforms move per frame · live ETA, distance and route progress · rising notes per stage and a chime on delivery (shared sound toggle) · ← → to step through stages · reduced-motion support · full screen on phones · **H** hides the controls for recording
 
 [Live demo](https://dhunidesigns.github.io/Engineering-Playground/order-tracking/) · [Source](order-tracking/index.html) · [Video](media/order-tracking.mp4)
 
