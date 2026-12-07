@@ -11,7 +11,7 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 
 ## Glass Fabric Sheet
 
-A bottom sheet that arrives like a tablecloth being spread, in the Glass Slider style. Verify the code and the sheet is flicked up from the bottom edge: it swings forward about its bottom hem, billows on a cushion of air (the middle falls slower than the edges), flips its top hem over and floats down flat. Once it lands, the real, crisp sheet takes over on the same frame and its contents animate in: the app icon springs in with a shine, the title words blur in, then the text and button.
+A bottom sheet that arrives like a tablecloth being spread, in the Glass Slider style, on Sello's "Verify your email" screen. Type the code (a full code submits itself, the button shows a short loading state and a check, and 000000 shows the error state) and the sheet is flicked up from the bottom edge: it swings forward about its bottom hem, billows on a cushion of air (the middle falls slower than the edges), flips its top hem over and floats down flat. Once it lands, the real, crisp sheet takes over on the same frame and its contents animate in: the app icon springs in with a shine, the title words blur in, then the text and button.
 
 ![Glass fabric sheet](media/fabric-sheet.gif)
 
@@ -19,7 +19,7 @@ A bottom sheet that arrives like a tablecloth being spread, in the Glass Slider 
 - **Grab it:** press anywhere on the sheet and it turns back into cloth under your finger, carrying the sheet's real content. Tug and it bunches and drapes. Pulling up meets resistance. Let go and it settles flat again, or pull down far or fast and it's whisked away.
 - **Dismiss:** "Set up your shop", tapping outside or Esc yanks the cloth off from the bottom, like whipping a tablecloth off a table, and the screen underneath comes back into focus.
 
-A whoosh as it's thrown and a soft fwump when it lands (shared sound toggle) · haptics on throw and landing · keyboard: type the code and press Enter · reduced motion skips the cloth and shows the sheet directly · **H** hides the controls for recording
+Real one-time-code input (numeric keypad and autofill on phones) with a caret and quiet dots for the digits left · resend countdown · the step line moves on when you're verified · a whoosh as it's thrown and a soft fwump when it lands (shared sound toggle) · haptics on throw and landing · reduced motion skips the cloth and shows the sheet directly · **H** hides the controls for recording
 
 [Live demo](https://dhunidesigns.github.io/Engineering-Playground/fabric-sheet/) · [Source](fabric-sheet/index.html) · [Video](media/fabric-sheet.mp4)
 
