@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ececee">
+<title>Glass Fabric Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
+<!-- Phosphor Icons 2.1.1 (MIT), vendored in the agent-cards folder -->
+<link rel="stylesheet" href="../agent-cards/vendor/phosphor.css">
+<link rel="stylesheet" href="../agent-cards/vendor/phosphor-fill.css">
+<style>
+/* Glass Slider family. A bottom sheet that arrives like a tablecloth being spread: flung up from the bottom edge,
+   billowing on a cushion of air, then floating down flat. The cloth is a small Verlet simulation drawn with WebGL;
+   once it lands, the real (crisp, clickable) sheet takes its place and its contents animate in.
+   Grab the sheet and it turns back into cloth under your finger. */
+:root{
+  color-scheme:light;
+  --ink:#111214; --ink-2:#5b6070; --ink-3:#9aa0ad; --tick:#c6c9d2; --ground:#ececee; --or:#f26a2e;
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;background:var(--ground)}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #4f8dfd;outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.scene{position:relative;min-height:100vh;min-height:100dvh;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(110% 70% at 50% 0%,#fafafb 0%,var(--ground) 62%)}
+.hint{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));text-align:center;margin:0;padding:0 16px;
+  font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.hint b{font-weight:500;color:var(--ink-2)}
+.hint button{border:0;background:none;padding:6px 4px;margin:-6px -4px;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--tick)}
+.clean .hint,.clean .sound{visibility:hidden}
+.sound{position:fixed;z-index:20;top:calc(18px + env(safe-area-inset-top,0px));right:calc(18px + env(safe-area-inset-right,0px));
+  width:44px;height:44px;border-radius:50%;border:0;padding:0;cursor:pointer;color:var(--ink-2);display:grid;place-items:center;background:none;font-size:22px;transition:transform 160ms var(--ease-out)}
+.sound:active{transform:scale(.94)}
+.sound .off{display:none}.sound[aria-pressed="false"] .on{display:none}.sound[aria-pressed="false"] .off{display:block}
+
+/* phone */
+.phone{position:relative;width:402px;height:859px;border-radius:58px;padding:0;transform:scale(var(--k,1));transform-origin:50% 50%;
+  background:linear-gradient(180deg,#f7f7f8,#e9e9ec);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),inset 0 0 0 7px #f2f2f4,0 50px 80px -40px rgba(20,30,60,.35),0 0 0 1px rgba(20,30,60,.08)}
+.screen{position:absolute;inset:0;border-radius:58px;overflow:hidden;background:#e6e6e6}
+.page{position:absolute;inset:0;transition:filter .5s ease,transform .6s var(--ease-out)}
+.page.dim{filter:blur(9px) saturate(.9);transform:scale(.985)}
+.veil{position:absolute;inset:0;background:rgba(230,230,232,.35);opacity:0;transition:opacity .45s ease;pointer-events:none}
+.veil.on{opacity:1;pointer-events:auto}
+.sb{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 40px;font-weight:600;font-size:16px}
+.sb .ic{display:flex;gap:6px;font-size:17px}
+.island{position:absolute;left:50%;top:12px;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#0c0c0d}
+.back{position:absolute;left:22px;top:66px;width:42px;height:42px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;font-size:18px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.prog{position:absolute;left:50%;top:84px;transform:translateX(-50%);display:flex;gap:6px}
+.prog i{width:28px;height:5px;border-radius:3px;background:#cfcfd2}
+.prog i.on{background:#2a2b2f}
+.tag{position:absolute;left:28px;top:128px;padding:4px 10px;border-radius:999px;background:#fde3d6;color:#e2581d;font-size:12.5px;font-weight:600}
+.h1{position:absolute;left:28px;right:28px;top:160px;font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.p{position:absolute;left:28px;right:40px;top:196px;font-size:14.5px;color:var(--ink-2);line-height:1.45}
+.code{position:absolute;left:28px;top:240px;display:flex;gap:8px}
+.cell{width:46px;height:56px;border-radius:14px;background:#fff;display:grid;place-items:center;font:600 26px var(--sans);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);transition:box-shadow .2s ease}
+.cell.cur{box-shadow:inset 0 0 0 2px var(--ink)}
+.cell:nth-child(3){margin-right:10px}
+.verify{position:absolute;left:20px;right:20px;bottom:46px;height:52px;border:0;border-radius:999px;background:#111214;color:#fff;font-size:17px;font-weight:500;cursor:pointer;transition:transform 160ms var(--ease-out),opacity .2s ease}
+.verify:active{transform:scale(.97)}
+.verify[aria-disabled="true"]{opacity:.35}
+.home{position:absolute;left:50%;bottom:9px;width:136px;height:5px;margin-left:-68px;border-radius:3px;background:#111214;opacity:.85;z-index:5}
+
+/* cloth canvases */
+.cv{position:absolute;inset:0;width:402px;height:859px;pointer-events:none;display:none}
+.cv.shadow{filter:blur(9px);opacity:.9}
+.cv.on{display:block}
+
+/* the real sheet (geometry shared with the cloth texture) */
+.sheet{position:absolute;left:25px;top:447px;width:351px;height:388px;border-radius:30px;background:#fff;display:none;touch-action:none;cursor:grab;
+  box-shadow:0 10px 28px -10px rgba(0,0,0,.2)}
+.sheet.on{display:block}
+.sheet>*{position:absolute}
+.s-icon{left:116px;top:50px;width:119px;height:119px;border-radius:28px;overflow:hidden}
+.s-icon img{width:100%;height:100%;display:block}
+.s-icon::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%)}
+.s-icon.shine::after{transition:transform .9s cubic-bezier(.4,0,.2,1) .25s;transform:translateX(120%)}
+.s-title{left:0;right:0;top:206px;text-align:center;font:700 29px/36px var(--sans);letter-spacing:-.035em}
+.s-title span{display:inline-block;white-space:pre}
+.s-sub{left:0;right:0;top:250px;text-align:center;font:400 15.5px/20px var(--sans);color:#6a6e78;letter-spacing:-.01em}
+.s-btn{left:20px;top:316px;width:311px;height:50px;border:0;border-radius:999px;background:#111214;color:#fff;font:500 17px var(--sans);cursor:pointer;overflow:hidden;
+  box-shadow:0 0 0 2px #d4d4d6;transition:transform 160ms var(--ease-out)}
+.s-btn:active{transform:scale(.97)}
+.s-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-110%)}
+.s-btn.shine::after{transition:transform 1s cubic-bezier(.4,0,.2,1);transform:translateX(110%)}
+@media (prefers-reduced-motion:reduce){.page{transition:filter .2s ease}}
+</style>
+</head>
+<body>
+<button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Sounds"><i class="ph ph-speaker-high on"></i><i class="ph ph-speaker-slash off"></i></button>
+
+<main class="scene">
+  <div class="phone" id="phone">
+    <div class="screen" id="screen">
+      <div class="page" id="page">
+        <div class="sb"><span>9:41</span><span class="ic"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-full"></i></span></div>
+        <button class="back" type="button" aria-label="Back"><i class="ph ph-caret-left"></i></button>
+        <div class="prog" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></div>
+        <span class="tag">Almost there</span>
+        <div class="h1">Verify your phone number</div>
+        <div class="p">Enter the 6-digit code we sent to +44 7700 900 412</div>
+        <div class="code" id="code" aria-label="Verification code"></div>
+        <button class="verify" id="verify" type="button">Verify</button>
+      </div>
+      <div class="island" aria-hidden="true"></div>
+      <div class="veil" id="veil"></div>
+      <canvas class="cv shadow" id="cvS" aria-hidden="true"></canvas>
+      <canvas class="cv" id="cvC" aria-hidden="true"></canvas>
+      <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+        <div class="s-icon" id="sIcon"><img src="data:image/webp;base64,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" alt="" id="iconImg"></div>
+        <div class="s-title" id="sTitle">You’re in !</div>
+        <div class="s-sub" id="sSub">Now let’s teach Sello about your<br>shop. It takes less than 5 minutes.</div>
+        <button class="s-btn" id="sBtn" type="button">Set up your shop</button>
+      </section>
+      <div class="home" aria-hidden="true"></div>
+    </div>
+  </div>
+  <p class="hint"><b>Verify</b> to spread the sheet · grab it to tug the cloth · <button type="button" id="demo">Watch a demo</button></p>
+  <p class="sr" aria-live="polite" id="live"></p>
+</main>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const page = $('#page'), veil = $('#veil'), sheet = $('#sheet'), live = $('#live'), screen = $('#screen');
+
+/* ---------- sound ---------- */
+const Sound = {
+  ctx:null, buf:null, nbuf:null, out:null, on:(() => { try { return localStorage.getItem('gs-sound') !== 'off'; } catch (e) { return true; } })(),
+  ensure(){ try {
+    if (!this.ctx){ const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      this.ctx = new C(); const sr = this.ctx.sampleRate, n = Math.floor(sr * .03);
+      this.buf = this.ctx.createBuffer(1, n, sr); const d = this.buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6);
+      this.nbuf = this.ctx.createBuffer(1, sr, sr); const e = this.nbuf.getChannelData(0); for (let i = 0; i < sr; i++) e[i] = Math.random() * 2 - 1;
+      this.out = this.ctx.createDynamicsCompressor(); this.out.threshold.value = -18; this.out.ratio.value = 3; this.out.connect(this.ctx.destination); }
+    if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
+  ok(){ return this.on && this.ctx && this.ctx.state === 'running'; },
+  click(gain = .12, freq = 3000, at = 0){ if (!this.ok()) return; const c = this.ctx, t = c.currentTime + .002 + at;
+    const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.buf; bp.type = 'bandpass'; bp.frequency.value = freq * (.94 + Math.random() * .12); bp.Q.value = 3;
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + .03);
+    s.connect(bp).connect(g).connect(this.out); s.start(t); s.stop(t + .035); },
+  // cloth: a filtered noise "whoosh" that sweeps up, and a soft low "fwump" when it lands
+  whoosh(dur = .45, f0 = 300, f1 = 1600, gain = .09){ if (!this.ok()) return; const c = this.ctx, t = c.currentTime + .002;
+    const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.nbuf; bp.type = 'bandpass'; bp.Q.value = .9; bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + dur * .6); bp.frequency.exponentialRampToValueAtTime(f0 * 1.4, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + dur * .25); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(bp).connect(g).connect(this.out); s.start(t); s.stop(t + dur + .05); },
+  fwump(gain = .16){ if (!this.ok()) return; const c = this.ctx, t = c.currentTime + .002;
+    const s = c.createBufferSource(), lp = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.nbuf; lp.type = 'lowpass'; lp.frequency.setValueAtTime(520, t); lp.frequency.exponentialRampToValueAtTime(120, t + .18);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + .22);
+    s.connect(lp).connect(g).connect(this.out); s.start(t); s.stop(t + .25); },
+  tone(f, gain = .05, dur = .32, at = 0){ if (!this.ok()) return; const c = this.ctx, t = c.currentTime + .002 + at;
+    [1, 2.01].forEach((m, i) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f * m;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain / (i ? 4 : 1), t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g).connect(this.out); o.start(t); o.stop(t + dur + .02); }); }
+};
+addEventListener('pointerdown', () => Sound.ensure(), true);
+addEventListener('keydown', () => Sound.ensure(), true);
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+/* ---------- geometry ---------- */
+const PW = 402, PH = 859, SX = 25, SY = 447, W = 351, H = 388, RAD = 30;
+const COLS = 31, ROWS = 34, N = COLS * ROWS, DX = W / (COLS - 1), DY = H / (ROWS - 1);
+const VPX = PW / 2, VPY = PH * .52, CAM = 1000;       // perspective: vanishing point and camera distance
+
+/* ---------- cloth: Verlet particles with structural + shear links ---------- */
+const px = new Float32Array(N), py = new Float32Array(N), pz = new Float32Array(N);
+const ox = new Float32Array(N), oy = new Float32Array(N), oz = new Float32Array(N);
+const tx = new Float32Array(N), ty = new Float32Array(N), inner = new Float32Array(N);
+for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++){
+  const k = j * COLS + i; tx[k] = i * DX; ty[k] = j * DY;
+  inner[k] = Math.sin(Math.PI * i / (COLS - 1)) * Math.sin(Math.PI * j / (ROWS - 1));   // 0 at the hem, 1 in the middle
+}
+const links = [];
+const link = (a, b) => links.push(a, b, Math.hypot(tx[a] - tx[b], ty[a] - ty[b]));
+for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++){
+  const k = j * COLS + i;
+  if (i < COLS - 1) link(k, k + 1);
+  if (j < ROWS - 1) link(k, k + COLS);
+  if (i < COLS - 1 && j < ROWS - 1){ link(k, k + COLS + 1); link(k + 1, k + COLS); }
+  if (i < COLS - 2) link(k, k + 2);                                   // light bending resistance
+  if (j < ROWS - 2) link(k, k + 2 * COLS);
+}
+const L = new Float32Array(links);
+
+const sim = {mode:'off', t:0, attract:0, gravY:0, grab:-1, gx:0, gy:0, gz:0, landed:false};
+const STEP = 1 / 120;
+function integrate(){
+  const dt2 = STEP * STEP, damp = sim.mode === 'yank' ? .995 : (sim.mode === 'spread' || sim.mode === 'settle') && sim.t > .6 ? .955 : .985;   // extra calm once it's down, so it comes to rest instead of creeping
+  const K = sim.attract;
+  for (let k = 0; k < N; k++){
+    const vx = (px[k] - ox[k]) * damp, vy = (py[k] - oy[k]) * damp; let vz = (pz[k] - oz[k]) * damp;
+    // air under the cloth: falling is resisted more in the middle than at the hem, so the edges land first
+    if (vz < 0) vz *= 1 - .055 * inner[k];
+    ox[k] = px[k]; oy[k] = py[k]; oz[k] = pz[k];
+    let ax = K * (tx[k] - px[k]), ay = K * (ty[k] - py[k]) + sim.gravY, az = -2400 - K * .6 * pz[k];
+    px[k] += vx + ax * dt2; py[k] += vy + ay * dt2; pz[k] += vz + az * dt2;
+    if (pz[k] < 0){ pz[k] = 0; oz[k] = 0; ox[k] += (px[k] - ox[k]) * .05; oy[k] += (py[k] - oy[k]) * .05; }   // the table, with a little friction
+  }
+  for (let it = 0; it < 4; it++){
+    for (let l = 0; l < L.length; l += 3){
+      const a = L[l], b = L[l + 1], r = L[l + 2];
+      const dx = px[b] - px[a], dy = py[b] - py[a], dz = pz[b] - pz[a], d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+      const f = (d - r) / d * .5;
+      px[a] += dx * f; py[a] += dy * f; pz[a] += dz * f; px[b] -= dx * f; py[b] -= dy * f; pz[b] -= dz * f;
+    }
+    if (sim.grab >= 0){ const g = sim.grab; px[g] = ox[g] = sim.gx; py[g] = oy[g] = sim.gy; pz[g] = oz[g] = sim.gz; }
+  }
+}
+function energy(){ let e = 0, d = 0; for (let k = 0; k < N; k++){ e = Math.max(e, Math.abs(px[k] - ox[k]) + Math.abs(py[k] - oy[k]) + Math.abs(pz[k] - oz[k]));
+  d = Math.max(d, Math.abs(px[k] - tx[k]) + Math.abs(py[k] - ty[k]) + pz[k]); } return [e, d]; }
+
+/* ---------- WebGL renderer (one per canvas: the cloth, and its blurred shadow) ---------- */
+const VS = `attribute vec2 aPos; attribute vec3 aNor; attribute vec2 aUV; attribute float aZ;
+uniform vec2 uRes; varying vec3 vN; varying vec2 vUV; varying float vZ;
+void main(){ vN = aNor; vUV = aUV; vZ = aZ; vec2 c = aPos / uRes * 2.0 - 1.0; gl_Position = vec4(c.x, -c.y, 0.0, 1.0); }`;
+const FS = `precision mediump float; varying vec3 vN; varying vec2 vUV; varying float vZ;
+uniform sampler2D uTex; uniform float uContent, uShadow, uMotion; uniform vec2 uSize; uniform float uRad;
+float sdRR(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+void main(){
+  vec2 p = vUV * uSize - uSize * .5; float d = sdRR(p, uSize * .5, uRad); float a = clamp(.5 - d, 0.0, 1.0);
+  if (uShadow > .5){ gl_FragColor = vec4(0.0, 0.0, 0.0, a * .2 * (1.0 - clamp(vZ / 260.0, 0.0, .75))); return; }
+  vec3 n = normalize(vN); vec3 Lt = normalize(vec3(-.35, -.55, 1.0));
+  float base = Lt.z, sh = clamp(.35 + .65 * dot(n, Lt) / base, .7, 1.06);
+  vec2 q = vUV * uSize; float weave = 1.0 - uMotion * .018 * (.5 + .5 * sin(q.x * 2.4) * sin(q.y * 2.4));
+  vec3 col = mix(vec3(1.0), texture2D(uTex, vUV).rgb, uContent);
+  vec3 lit = col * min(sh, 1.0) * weave + vec3(max(sh - 1.0, 0.0) * .0);
+  gl_FragColor = vec4(lit * a, a);
+}`;
+function makeGL(canvas, shadow){
+  const gl = canvas.getContext('webgl', {premultipliedAlpha:true, antialias:true, alpha:true});
+  if (!gl) return null;
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o)); return o; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+  const loc = n => gl.getAttribLocation(pr, n), u = n => gl.getUniformLocation(pr, n);
+  const mk = (n, size, data) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); const l = loc(n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); return b; };
+  const uv = new Float32Array(N * 2); for (let k = 0; k < N; k++){ uv[k * 2] = tx[k] / W; uv[k * 2 + 1] = ty[k] / H; }
+  const idx = []; for (let j = 0; j < ROWS - 1; j++) for (let i = 0; i < COLS - 1; i++){ const k = j * COLS + i; idx.push(k, k + 1, k + COLS, k + 1, k + COLS + 1, k + COLS); }
+  const r = {gl, pos:new Float32Array(N * 2), nor:new Float32Array(N * 3), z:new Float32Array(N), count:idx.length};
+  r.bPos = mk('aPos', 2, r.pos); r.bNor = mk('aNor', 3, r.nor); mk('aUV', 2, uv); r.bZ = mk('aZ', 1, r.z);
+  const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  r.uRes = u('uRes'); r.uContent = u('uContent'); r.uShadow = u('uShadow'); r.uMotion = u('uMotion');
+  gl.uniform2f(u('uSize'), W, H); gl.uniform1f(u('uRad'), RAD); gl.uniform1f(r.uShadow, shadow ? 1 : 0);
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
+  r.setTex = c => { gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); };
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  r.shadow = shadow; r.canvas = canvas;
+  return r;
+}
+const DPR = Math.min(2, devicePixelRatio || 1);
+const cvC = $('#cvC'), cvS = $('#cvS');
+cvC.width = PW * DPR; cvC.height = PH * DPR; cvS.width = PW / 2; cvS.height = PH / 2;
+const RC = makeGL(cvC, false), RS = makeGL(cvS, true);
+
+let content = 0, motion = 1;
+function draw(){
+  // project the 3D cloth into the phone; normals from neighbouring particles
+  for (const r of [RC, RS]){
+    if (!r) continue;
+    const s = r.shadow ? .5 : DPR;
+    for (let k = 0; k < N; k++){
+      const z = pz[k], f = CAM / (CAM - Math.min(z, CAM * .8));
+      let X = VPX + (SX + px[k] - VPX) * f, Y = VPY + (SY + py[k] - VPY) * f;
+      if (r.shadow){ X = SX + px[k] + 4 + z * .25; Y = SY + py[k] + 10 + z * .55; }
+      r.pos[k * 2] = X * s; r.pos[k * 2 + 1] = Y * s; r.z[k] = z;
+    }
+    if (!r.shadow){
+      for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++){
+        const k = j * COLS + i, l = j * COLS + Math.max(0, i - 2), rr = j * COLS + Math.min(COLS - 1, i + 2), u = Math.max(0, j - 2) * COLS + i, d = Math.min(ROWS - 1, j + 2) * COLS + i;
+        const ax = px[rr] - px[l], ay = py[rr] - py[l], az = pz[rr] - pz[l], bx = px[d] - px[u], by = py[d] - py[u], bz = pz[d] - pz[u];
+        // y runs down the screen, so flip to keep the normal pointing at the viewer
+        let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx; const m = Math.hypot(nx, ny, nz) || 1;
+        r.nor[k * 3] = nx / m; r.nor[k * 3 + 1] = ny / m; r.nor[k * 3 + 2] = nz / m;
+      }
+    }
+    const gl = r.gl; gl.viewport(0, 0, r.canvas.width, r.canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(r.uRes, r.canvas.width, r.canvas.height); gl.uniform1f(r.uContent, content); gl.uniform1f(r.uMotion, motion);
+    gl.bindBuffer(gl.ARRAY_BUFFER, r.bPos); gl.bufferSubData(gl.ARRAY_BUFFER, 0, r.pos);
+    gl.bindBuffer(gl.ARRAY_BUFFER, r.bNor); gl.bufferSubData(gl.ARRAY_BUFFER, 0, r.nor);
+    gl.bindBuffer(gl.ARRAY_BUFFER, r.bZ); gl.bufferSubData(gl.ARRAY_BUFFER, 0, r.z);
+    gl.drawElements(gl.TRIANGLES, r.count, gl.UNSIGNED_SHORT, 0);
+  }
+}
+
+/* the sheet's contents, painted into the cloth texture so a grabbed or pulled sheet keeps its face */
+const FALL = ', ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
+function paintTexture(){
+  const S = 2, c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
+  const x = c.getContext('2d'); x.scale(S, S); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  const img = $('#iconImg');
+  x.save(); x.beginPath(); x.roundRect ? x.roundRect(116, 50, 119, 119, 28) : x.rect(116, 50, 119, 119); x.clip(); x.drawImage(img, 116, 50, 119, 119); x.restore();
+  x.fillStyle = '#111214'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  x.font = '700 29px Geist' + FALL; try { x.letterSpacing = '-1px'; } catch (e) {} x.fillText('You’re in !', W / 2, 206 + 27);
+  x.font = '400 15.5px Geist' + FALL; try { x.letterSpacing = '-0.15px'; } catch (e) {} x.fillStyle = '#6a6e78';
+  x.fillText('Now let’s teach Sello about your', W / 2, 250 + 15); x.fillText('shop. It takes less than 5 minutes.', W / 2, 270 + 15);
+  x.fillStyle = '#d4d4d6'; x.beginPath(); x.roundRect(18, 314, 315, 54, 27); x.fill();
+  x.fillStyle = '#111214'; x.beginPath(); x.roundRect(20, 316, 311, 50, 25); x.fill();
+  x.fillStyle = '#fff'; x.font = '500 17px Geist' + FALL; try { x.letterSpacing = '0px'; } catch (e) {} x.fillText('Set up your shop', W / 2, 316 + 31);
+  RC && RC.setTex(c);
+}
+
+/* ---------- loop ---------- */
+let raf = 0, last = 0, acc = 0, onSettle = null;
+function frame(t){
+  const dt = Math.min(.05, (t - (last || t)) / 1000); last = t; acc += dt;
+  while (acc >= STEP){ sim.t += STEP; tune(); integrate(); acc -= STEP; }
+  draw();
+  const [e, d] = energy();
+  if (sim.mode === 'spread' && !sim.landed && sim.t > .55){ let lowest = 1e9; for (let k = 0; k < N; k++) lowest = Math.min(lowest, pz[k]); }
+  if ((sim.mode === 'spread' || sim.mode === 'settle') && sim.t > .85 && e < .15 && d < 1.6){ finishFlat(); return; }
+  if (sim.mode === 'yank'){ let top = 1e9; for (let k = 0; k < N; k++) top = Math.min(top, SY + py[k]); if (top > PH + 30){ finishGone(); return; } }
+  raf = requestAnimationFrame(frame);
+}
+const run = () => { if (!raf){ last = 0; acc = 0; raf = requestAnimationFrame(frame); } };
+function tune(){
+  const t = sim.t;
+  if (sim.mode === 'spread'){
+    // a gentle pull at first so the throw can carry, then the cloth is guided home
+    sim.attract = 18 + smooth(.12, 1.0, t) * 150 + smooth(.8, 1.2, t) * 160;
+    if (!sim.landed && t > .62){ let lift = 0; for (let k = 0; k < N; k++) lift += pz[k]; if (lift / N < 3){ sim.landed = true; Sound.fwump(); buzz(8); } }
+  }
+  if (sim.mode === 'settle') sim.attract = 120 + smooth(0, .5, t) * 140;
+  if (sim.mode === 'grab') sim.attract = 26;
+  if (sim.mode === 'yank'){ sim.attract = 0; sim.gravY = 6500; }
+}
+
+/* ---------- moves ---------- */
+const show = (el, on) => el.classList.toggle('on', on);
+function spread(){
+  stopLoop(); sim.mode = 'spread'; sim.t = 0; sim.gravY = 0; sim.grab = -1; sim.landed = false; content = 0; motion = 1;
+  // The cloth starts as if just flicked: standing up off the bottom edge, its top hem curling back towards you.
+  // It then falls forward onto the screen, swinging about the bottom hem, while air under the middle holds it up.
+  const cx = W / 2, v = 1 / STEP, TH = 1.25, CURL = .9, W0 = 3.4;
+  for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++){
+    const k = j * COLS + i, sd = H - ty[k], q = sd / H, side = (tx[k] - cx) / cx;
+    const th = TH + CURL * q * q;                                   // angle up from the screen, more at the top hem
+    const narrow = .82 + .18 * (1 - q);                             // gathered a little at the top, wider at the bottom
+    px[k] = cx + (tx[k] - cx) * narrow; py[k] = H - sd * Math.cos(th) * .92; pz[k] = sd * Math.sin(th) * .55;
+    const w = W0 * (1 + .35 * q);                                   // the throw: rotate forward about the bottom hem
+    const vy = -w * sd * Math.sin(th) * .92 - 260 * q, vz = -w * sd * Math.cos(th) * .55 * .4 + 340 * Math.sin(Math.PI * q) * (.7 + .3 * Math.cos(side * 1.4));
+    const vx = (tx[k] - cx) * (1 - narrow) * 4.5;
+    ox[k] = px[k] - vx / v; oy[k] = py[k] - vy / v; oz[k] = pz[k] - vz / v;
+  }
+  show(cvC, true); show(cvS, true); show(sheet, false);
+  Sound.whoosh(.55, 260, 1500, .1); buzz(6);
+  run();
+}
+function finishFlat(){
+  stopLoop();
+  for (let k = 0; k < N; k++){ px[k] = ox[k] = tx[k]; py[k] = oy[k] = ty[k]; pz[k] = oz[k] = 0; }
+  draw();
+  // the crisp sheet takes over on the same frame the cloth lies flat
+  show(sheet, true); requestAnimationFrame(() => { show(cvC, false); show(cvS, false); });
+  const wasSpread = sim.mode === 'spread'; sim.mode = 'flat';
+  if (wasSpread) revealContent(); else showContent(true);
+  if (onSettle){ const f = onSettle; onSettle = null; f(); }
+}
+function finishGone(){
+  stopLoop(); sim.mode = 'off'; show(cvC, false); show(cvS, false);
+  page.classList.remove('dim'); veil.classList.remove('on');
+  resetCode();
+  live.textContent = 'Sheet dismissed.';
+  if (onSettle){ const f = onSettle; onSettle = null; f(); }
+}
+function stopLoop(){ if (raf){ cancelAnimationFrame(raf); raf = 0; } }
+
+/* contents animate in once the cloth has landed */
+const kids = () => [$('#sIcon'), $('#sTitle'), $('#sSub'), $('#sBtn')];
+function showContent(on){ kids().forEach(k => { k.style.opacity = on ? '' : '0'; }); }
+function revealContent(){
+  const [ic, ti, su, bt] = kids();
+  showContent(true);
+  if (REDUCED) return;
+  ic.classList.remove('shine'); bt.classList.remove('shine');
+  ic.animate([{transform:'scale(.4) rotate(-14deg)', opacity:0}, {transform:'scale(1.1) rotate(4deg)', opacity:1, offset:.55}, {transform:'scale(.97) rotate(-1deg)', offset:.8}, {transform:'none', opacity:1}], {duration:720, easing:'cubic-bezier(.3,1.2,.5,1)', fill:'backwards'});
+  setTimeout(() => ic.classList.add('shine'), 300);
+  ti.innerHTML = 'You’re in !'.split(/(\s+)/).map(w => w.trim() ? `<span>${w}</span>` : w).join('');
+  [...ti.children].forEach((s, i) => s.animate([{opacity:0, transform:'translateY(10px)', filter:'blur(6px)'}, {opacity:1, transform:'none', filter:'blur(0)'}], {duration:520, delay:180 + i * 70, easing:'cubic-bezier(.23,1,.32,1)', fill:'backwards'}));
+  su.animate([{opacity:0, transform:'translateY(8px)'}, {opacity:1, transform:'none'}], {duration:520, delay:380, easing:'cubic-bezier(.23,1,.32,1)', fill:'backwards'});
+  bt.animate([{opacity:0, transform:'translateY(14px) scale(.97)'}, {opacity:1, transform:'none'}], {duration:560, delay:470, easing:'cubic-bezier(.23,1,.32,1)', fill:'backwards'});
+  setTimeout(() => bt.classList.add('shine'), 900);
+  setTimeout(() => { Sound.tone(659.25, .04, .3); Sound.tone(987.77, .03, .45, .09); }, 200);
+  live.textContent = 'You’re in. Now let’s teach Sello about your shop.';
+}
+/* the sheet becomes cloth again: for a tug, or to be whisked away */
+function toCloth(){
+  for (let k = 0; k < N; k++){ px[k] = ox[k] = tx[k]; py[k] = oy[k] = ty[k]; pz[k] = oz[k] = 0; }
+  content = 1; motion = 1; draw(); show(cvC, true); show(cvS, true);
+  requestAnimationFrame(() => show(sheet, false));
+}
+function yank(withVel = true){
+  if (sim.mode !== 'grab') toCloth();
+  sim.mode = 'yank'; sim.t = 0; sim.grab = -1;
+  if (withVel){ const v = 1 / STEP;
+    for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++){ const k = j * COLS + i, u = j / (ROWS - 1);
+      // whisked off from the bottom: the bottom hem goes first and drags the rest, which lifts as it goes
+      const vy = 1100 * u ** 2 + 160, vz = 520 * Math.sin(Math.PI * u) * Math.sin(Math.PI * i / (COLS - 1));
+      oy[k] = py[k] - vy / v; oz[k] = pz[k] - vz / v; } }
+  page.classList.remove('dim'); veil.classList.remove('on');
+  Sound.whoosh(.4, 1400, 380, .09); buzz(6);
+  run();
+}
+
+/* ---------- grab the sheet ---------- */
+let drag = null;
+sheet.addEventListener('pointerdown', e => {
+  if (e.target.closest('#sBtn') || sim.mode !== 'flat') return;
+  e.preventDefault(); sheet.setPointerCapture(e.pointerId);
+  const p = toPhone(e), lx = p.x - SX, ly = p.y - SY;
+  let best = 0, bd = 1e9; for (let k = 0; k < N; k++){ const d = (tx[k] - lx) ** 2 + (ty[k] - ly) ** 2; if (d < bd){ bd = d; best = k; } }
+  toCloth(); sim.mode = 'grab'; sim.t = 0; sim.grab = best; sim.gx = tx[best]; sim.gy = ty[best]; sim.gz = 0; sim.gravY = 0;
+  drag = {k:best, x0:lx - tx[best], y0:ly - ty[best], hist:[{t:performance.now(), y:ly}], start:ly};
+  Sound.click(.08, 1800); buzz(4); run();
+});
+sheet.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const p = toPhone(e), lx = p.x - SX - drag.x0, ly = p.y - SY - drag.y0;
+  // pulling up meets resistance; pulling down is free
+  const dy = ly - ty[drag.k], ry = dy < 0 ? -40 * (1 - Math.exp(dy / 40)) : dy;
+  sim.gx = tx[drag.k] + (lx - tx[drag.k]) * .8; sim.gy = ty[drag.k] + ry; sim.gz = 26 + Math.min(40, Math.abs(ry) * .15);
+  drag.hist.push({t:performance.now(), y:ly}); if (drag.hist.length > 6) drag.hist.shift();
+});
+const release = () => {
+  if (!drag) return;
+  const a = drag.hist[0], b = drag.hist[drag.hist.length - 1], vel = (b.y - a.y) / Math.max(.016, (b.t - a.t) / 1000), pulled = b.y - drag.start;
+  drag = null; sim.grab = -1;
+  if (pulled > 120 || vel > 900){ yank(false); live.textContent = 'Sheet dismissed.'; }
+  else { sim.mode = 'settle'; sim.t = 0; Sound.fwump(.1); }
+};
+sheet.addEventListener('pointerup', release); sheet.addEventListener('pointercancel', release);
+function toPhone(e){ const r = screen.getBoundingClientRect(), k = r.width / PW; return {x:(e.clientX - r.left) / k, y:(e.clientY - r.top) / k}; }
+
+$('#sBtn').addEventListener('click', () => { Sound.click(.12, 2600); buzz(6); setTimeout(() => yank(true), 120); });
+veil.addEventListener('click', () => { if (sim.mode === 'flat') yank(true); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && sim.mode === 'flat') yank(true); });
+
+/* ---------- the screen underneath: enter the code, verify ---------- */
+const codeEl = $('#code'), verify = $('#verify'), CODE = '482716';
+codeEl.innerHTML = Array.from({length:6}, () => '<span class="cell"></span>').join('');
+const cells = [...codeEl.children];
+let typed = '';
+function paintCode(){ cells.forEach((c, i) => { c.textContent = typed[i] || ''; c.classList.toggle('cur', i === typed.length && typed.length < 6); }); verify.setAttribute('aria-disabled', String(typed.length < 6)); }
+function resetCode(){ typed = ''; paintCode(); }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function typeCode(){ for (const d of CODE.slice(typed.length)){ typed += d; paintCode(); const c = cells[typed.length - 1];
+  if (!REDUCED) c.animate([{transform:'scale(.85)', opacity:.4}, {transform:'scale(1.06)'}, {transform:'none', opacity:1}], {duration:260, easing:'cubic-bezier(.3,1.4,.5,1)'});
+  Sound.click(.07, 3200); await wait(110); } }
+let busy = false;
+async function doVerify(){
+  if (busy || sim.mode !== 'off') return; busy = true;
+  if (typed.length < 6) await typeCode();
+  await wait(220); Sound.click(.12, 2400); buzz(6);
+  page.classList.add('dim'); veil.classList.add('on'); showContent(false);
+  await wait(REDUCED ? 0 : 260);
+  if (REDUCED || !RC){ show(sheet, true); sim.mode = 'flat'; showContent(true); live.textContent = 'You’re in.'; busy = false; return; }
+  spread(); busy = false;
+}
+verify.addEventListener('click', doVerify);
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey) return;
+  if (/^[0-9]$/.test(e.key) && sim.mode === 'off' && typed.length < 6){ typed += e.key; paintCode(); Sound.click(.07, 3200); }
+  if (e.key === 'Backspace' && sim.mode === 'off'){ typed = typed.slice(0, -1); paintCode(); }
+  if (e.key === 'Enter' && sim.mode === 'off') doVerify();
+  if (e.key.toLowerCase() === 'h') document.body.classList.toggle('clean');
+});
+
+/* sound toggle + fit */
+(() => {
+  const b = $('#sound'), paint = () => { b.setAttribute('aria-pressed', String(Sound.on)); b.setAttribute('aria-label', Sound.on ? 'Turn sounds off' : 'Turn sounds on'); };
+  paint();
+  b.addEventListener('click', () => { Sound.on = !Sound.on; try { localStorage.setItem('gs-sound', Sound.on ? 'on' : 'off'); } catch (e) {} paint(); if (Sound.on){ Sound.ensure(); setTimeout(() => Sound.click(.2, 3000), 40); } });
+})();
+const fit = () => $('#phone').style.setProperty('--k', Math.min(1, (innerHeight - 70) / PH, (innerWidth - 24) / PW).toFixed(3));
+addEventListener('resize', fit); fit();
+
+/* ---------- demo ---------- */
+let demoing = false;
+$('#demo').addEventListener('click', async () => {
+  if (demoing) return; demoing = true; Sound.ensure();
+  if (sim.mode === 'flat'){ await new Promise(r => { onSettle = r; yank(true); }); await wait(500); }
+  resetCode(); await wait(400);
+  await new Promise(r => { onSettle = r; doVerify(); });
+  await wait(2200);
+  // tug the sheet a little, let it settle back
+  await tug(160, 210, 70, 900); await wait(1300);
+  await new Promise(r => { onSettle = r; $('#sBtn').click(); });
+  demoing = false;
+});
+async function tug(gxStart, gyStart, dy, ms){
+  const best = (() => { let b = 0, bd = 1e9; for (let k = 0; k < N; k++){ const d = (tx[k] - gxStart) ** 2 + (ty[k] - gyStart) ** 2; if (d < bd){ bd = d; b = k; } } return b; })();
+  toCloth(); sim.mode = 'grab'; sim.t = 0; sim.grab = best; sim.gx = tx[best]; sim.gy = ty[best]; sim.gz = 0; run(); Sound.click(.08, 1800);
+  const t0 = performance.now();
+  while (performance.now() - t0 < ms){ const p = (performance.now() - t0) / ms, e = Math.sin(Math.PI * Math.min(1, p * 1.2)) ;
+    sim.gx = tx[best] + 26 * Math.sin(p * Math.PI); sim.gy = ty[best] + dy * e; sim.gz = 30 * e + 4; await wait(16); }
+  sim.grab = -1; sim.mode = 'settle'; sim.t = 0; Sound.fwump(.1);
+  await new Promise(r => { onSettle = r; });
+}
+
+paintCode();
+// canvas text only uses a web font once it has been loaded for that exact weight and size
+const fontsReady = document.fonts ? Promise.all(['700 29px Geist', '400 15.5px Geist', '500 17px Geist'].map(f => document.fonts.load(f))).catch(() => {}) : Promise.resolve();
+const imgReady = new Promise(r => { const img = $('#iconImg'); img.complete ? r() : img.addEventListener('load', r); });
+Promise.all([fontsReady, imgReady]).then(paintTexture);
+window.__fs = {get mode(){ return sim.mode; },
+  // test hooks: start a throw without the loop and step it by hand, so frames can be inspected at exact times
+  dbg(){ page.classList.add('dim'); veil.classList.add('on'); spread(); stopLoop(); },
+  adv(sec){ const n = Math.round(sec / STEP); for (let i = 0; i < n; i++){ sim.t += STEP; tune(); integrate(); } draw(); const [e, d] = energy(); return [sim.t.toFixed(2), e.toFixed(3), d.toFixed(2)]; }};
+})();
+</script>
+</body>
+</html>
