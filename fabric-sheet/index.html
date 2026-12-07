@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ececee">
+<meta name="theme-color" content="#ECEAE5">
 <title>Glass Fabric Sheet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 .scene{position:relative;min-height:100vh;min-height:100dvh;display:grid;place-items:center;overflow:hidden;
-  background:radial-gradient(110% 70% at 50% 0%,#fafafb 0%,var(--ground) 62%)}
+  background:radial-gradient(55% 45% at 50% 44%,#FFFFFF 0%,#F6F5F2 55%,#ECEAE5 100%)}
 .hint{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));text-align:center;margin:0;padding:0 16px;
   font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
 .hint b{font-weight:500;color:var(--ink-2)}
@@ -43,12 +43,13 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .sound .off{display:none}.sound[aria-pressed="false"] .on{display:none}.sound[aria-pressed="false"] .off{display:block}
 
 /* phone */
-.phone{position:relative;flex:none;width:426px;height:883px;border-radius:70px;padding:12px;background:#0d0d0f;transform:scale(var(--k,1));transform-origin:50% 50%;
-  box-shadow:0 0 0 1.5px #2a2a2e,inset 0 0 0 1.5px #3a3a40,0 50px 90px -40px rgba(20,25,45,.45),0 18px 40px -20px rgba(20,25,45,.25)}
-.phone::before,.phone::after{content:"";position:absolute;width:4px;border-radius:2px;background:#1c1c20}
-.phone::before{left:-4px;top:176px;height:64px;box-shadow:0 86px 0 #1c1c20}
-.phone::after{right:-4px;top:236px;height:98px}
-.screen{position:absolute;left:12px;top:12px;width:402px;height:859px;border-radius:58px;overflow:hidden;isolation:isolate;background:#f7f7f7}
+.phone{position:relative;flex:none;width:422px;height:879px;border-radius:64px;transform:scale(var(--k,1));transform-origin:50% 50%;
+  background:linear-gradient(150deg,#3A3A3E 0%,#1C1C1F 35%,#0D0D0F 100%);
+  box-shadow:inset 0 0 0 1.5px #55555A,inset 0 0 0 3px #161618,inset 0 0 0 7px #0A0A0B,0 50px 80px -34px rgba(30,25,15,.38),0 24px 40px -28px rgba(30,25,15,.3)}
+.hw{position:absolute;width:4px;border-radius:2px 0 0 2px;background:linear-gradient(90deg,#2A2A2D,#4A4A4F 60%,#1D1D20);left:-3.5px}
+.hw.p{left:auto;right:-3.5px;border-radius:0 2px 2px 0;background:linear-gradient(270deg,#2A2A2D,#4A4A4F 60%,#1D1D20)}
+.hw.a{top:150px;height:30px}.hw.v1{top:210px;height:60px}.hw.v2{top:282px;height:60px}.hw.p{top:238px;height:94px}
+.screen{position:absolute;left:10px;top:10px;width:402px;height:859px;border-radius:54px;overflow:hidden;isolation:isolate;background:#f7f7f7;box-shadow:0 0 0 1px #000}
 ::selection{background:rgba(242,106,46,.22)}
 .page{position:absolute;inset:0;transition:filter .5s ease,transform .6s var(--ease-out)}
 .page.dim{filter:blur(9px) saturate(.9);transform:scale(.985)}
@@ -125,7 +126,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 <button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Sounds"><i class="ph ph-speaker-high on"></i><i class="ph ph-speaker-slash off"></i></button>
 
 <main class="scene">
-  <div class="phone" id="phone">
+  <div class="phone" id="phone"><i class="hw a"></i><i class="hw v1"></i><i class="hw v2"></i><i class="hw p"></i>
     <div class="screen" id="screen">
       <div class="page" id="page">
         <div class="sb"><span>9:41</span><span class="ic"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-full"></i></span></div>
@@ -291,7 +292,7 @@ function makeGL(canvas, shadow){
   r.shadow = shadow; r.canvas = canvas;
   return r;
 }
-const DPR = Math.min(2, devicePixelRatio || 1);
+const DPR = /[?&]rec\b/.test(location.search) ? 1.4 : Math.min(2, devicePixelRatio || 1);
 const cvC = $('#cvC'), cvS = $('#cvS');
 cvC.width = PW * DPR; cvC.height = PH * DPR; cvS.width = PW / 2; cvS.height = PH / 2;
 const RC = makeGL(cvC, false), RS = makeGL(cvS, true);
@@ -548,7 +549,8 @@ addEventListener('keydown', e => {
   paint();
   b.addEventListener('click', () => { Sound.on = !Sound.on; try { localStorage.setItem('gs-sound', Sound.on ? 'on' : 'off'); } catch (e) {} paint(); if (Sound.on){ Sound.ensure(); setTimeout(() => Sound.click(.2, 3000), 40); } });
 })();
-const fit = () => $('#phone').style.setProperty('--k', Math.min(1, (innerHeight - 110) / (PH + 24), (innerWidth - 24) / (PW + 24)).toFixed(3));
+const REC = /[?&]rec\b/.test(location.search);
+const fit = () => $('#phone').style.setProperty('--k', (REC ? innerHeight * .889 / (PH + 20) : Math.min(1, (innerHeight - 110) / (PH + 20), (innerWidth - 24) / (PW + 20))).toFixed(3));
 addEventListener('resize', fit); fit();
 
 /* ---------- demo ---------- */
