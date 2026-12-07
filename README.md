@@ -9,6 +9,22 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
+## Glass Brew Timer
+
+A shot timer and a milestone card in the Glass Slider style, inspired by a tick-ruler espresso timer and a rolling odometer milestone. One white glass widget holds both. Press play and a ruler of ticks fills in orange second by second while it scrolls under you, its ends blurring away like a drum. The target is a small orange dot. Ticks past it turn rose so you can see the shot running long. Stop, and you get a verdict ("Nice shot", "Ran quick", "Ran long"). When that shot is a milestone, the widget reshapes into a square card and the odometer rolls from 099 to 100.
+
+![Glass brew timer](media/brew-timer.gif)
+
+- **Set the shot:** drag the ruler to pick a time from 12 to 42 seconds (it clicks on every second), or tap the brew name to switch between Ristretto, Espresso and Lungo. The big number rolls to match.
+- **While it runs:** the ticks ripple when you press play, the live tick swells as it fills, the 10s labels light up as you pass them, and the stop button pulses once a second. A chime and a haptic mark the moment you reach the target.
+- **Milestone:** the card springs to its new shape and the drums spin up with motion blur, landing from right to left. The ones spin the most and the hundreds turn last, with a click for each digit that passes.
+
+Spring-driven card morph and ruler camera · digits that roll with blur · soft noise clicks every second and glassy tones (shared sound toggle) · Space to start and stop · ← → to adjust the target · reduced-motion support · scales to fit phones · **H** hides the controls for recording
+
+[Live demo](https://dhunidesigns.github.io/Engineering-Playground/brew-timer/) · [Source](brew-timer/index.html) · [Video](media/brew-timer.mp4)
+
+---
+
 ## Kids Bedtime Add-on · Sheet
 
 The next version of the kids paywall: instead of a full page, the add-on slides up as an iOS-style sheet over the parent’s existing plan screen, and everything fits on one screen with no scroll. A short night-sky band with the mascot breaking out of the sheet, three benefit rows with glossy 3D icon tiles, two plans side by side and one button.
