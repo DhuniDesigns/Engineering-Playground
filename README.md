@@ -9,6 +9,22 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
+## Glass Agent Cards
+
+A component study for non-conversational agent UI, in the Glass Slider style, inspired by Raksha T's agent card study. There's no chat log. The agent says one line, shows one card with just enough to decide, and offers two buttons. Acting condenses the card into a one-line receipt. Three cards, switched with the tabs:
+
+![Glass agent cards](media/agent-cards.gif)
+
+- **Top-up:** "Your meter is running low." A 20-day gauge shows the 2 days you have left in amber. Picking $20, $40 or $60 springs the extra days in from where they end, the day count rolls, and the button label follows. Paying fills the button, then the 20-digit token spins into place digit by digit, with Copy and Done.
+- **Reschedule:** your design sync clashes with the dentist. Drag the meeting along the afternoon: it tracks your finger, clicks on every 15 minutes, carries your speed when you let go and snaps to the nearest slot, with soft resistance at the ends. The time label follows the block, each person's free or busy tick updates, and a status line explains why a time won't work. A dashed outline marks the slot the agent would pick, and the first press of Move takes it.
+- **Reply:** Ada asks for a review. Switch the tone between Warm, Brief and Decline and the draft rewrites itself, the old words blurring out and the new ones streaming in. Edit lets you change it yourself. Sending lifts the draft away and leaves a receipt with a 5-second Undo ring.
+
+Spring-sized card that grows and shrinks with its content · word-by-word agent line · receipts with a check that springs in · Phosphor icons (vendored) · soft clicks and tones (shared sound toggle) · arrow keys move the meeting and switch tabs · reduced-motion support · **H** hides the controls for recording
+
+[Live demo](https://dhunidesigns.github.io/Engineering-Playground/agent-cards/) · [Source](agent-cards/index.html) · [Video](media/agent-cards.mp4)
+
+---
+
 ## Glass Jelly Keyboard
 
 A phone keyboard made of jelly, in the Glass Slider style. The keycaps are translucent and you can see the stem through them. They sit in a white glass tray lit from below, and each key casts a coloured glow onto it. Press a key and it squashes, wobbles back and gives its neighbours a small nudge. Pick a flavour and the whole board melts into it while a wave runs through the keys.
