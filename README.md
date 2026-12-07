@@ -9,6 +9,22 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
+## Glass Jelly Keyboard
+
+A phone keyboard made of jelly, in the Glass Slider style. The keycaps are translucent and you can see the stem through them. They sit in a white glass tray lit from below, and each key casts a coloured glow onto it. Press a key and it squashes, wobbles back and gives its neighbours a small nudge. Pick a flavour and the whole board melts into it while a wave runs through the keys.
+
+![Glass jelly keyboard](media/jelly-keyboard.gif)
+
+- **Flavours:** Honey (clear amber with the stems showing), Strawberry milk (milky and soft) and Blue soda. The colours are registered CSS properties, so they melt from one to the next instead of snapping.
+- **Jelly physics:** every key runs on an underdamped spring. A press squashes it shorter and wider, and the rebound stretches it taller and thinner, keeping the volume. The shine slides down the cap as it squashes and the glow underneath tightens. Nearby keys dip a little, less the further away they are.
+- **A real keyboard:** suggestions as you type, with a tap to finish the word. Shift auto-capitalises at the start of a sentence, a double tap turns on caps lock, and a double space adds a full stop. There's a 123 layer with a ripple when you switch, and holding delete speeds up. The emoji key adds the flavour (🍯 🍓 🫧). Each letter drops into the message with a little squish.
+
+Soft noise clicks with a small "bloop" pitched by where the key sits · reacts on press, not release · click the message field to type with your own keyboard · reduced-motion support · scales to fit phones · **H** hides the controls for recording
+
+[Live demo](https://dhunidesigns.github.io/Engineering-Playground/jelly-keyboard/) · [Source](jelly-keyboard/index.html) · [Video](media/jelly-keyboard.mp4)
+
+---
+
 ## Glass Brew Timer
 
 A shot timer and a milestone card in the Glass Slider style, inspired by a tick-ruler espresso timer and a rolling odometer milestone. One white glass widget holds both. Press play and a ruler of ticks fills in orange second by second while it scrolls under you, its ends blurring away like a drum. The target is a small orange dot. Ticks past it turn rose so you can see the shot running long. Stop, and you get a verdict ("Nice shot", "Ran quick", "Ran long"). When that shot is a milestone, the widget reshapes into a square card and the odometer rolls from 099 to 100.

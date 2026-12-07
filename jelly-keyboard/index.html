@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f4f6">
+<title>Glass Jelly Keyboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Glass Slider family. A phone keyboard made of jelly: translucent keycaps with the stem showing through,
+   a white glass tray lit from below, and keys that squash, wobble and nudge their neighbours when pressed.
+   The flavour (honey, strawberry milk, soda) lives in a few registered colour properties so it can melt between them. */
+@property --j{syntax:'<color>';inherits:true;initial-value:rgba(255,170,30,.86)}
+@property --j2{syntax:'<color>';inherits:true;initial-value:rgba(214,110,0,.95)}
+@property --jl{syntax:'<color>';inherits:true;initial-value:rgba(255,226,140,.9)}
+@property --glow{syntax:'<color>';inherits:true;initial-value:rgba(255,160,20,.55)}
+@property --lg{syntax:'<color>';inherits:true;initial-value:#fff}
+@property --stem{syntax:'<number>';inherits:true;initial-value:1}
+:root{
+  color-scheme:light;
+  --ink:#15171c; --ink-2:#5b6070; --ink-3:#9aa0ad; --tick:#c6c9d2; --ground:#f4f4f6;
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+}
+body[data-f="honey"]{--j:rgba(255,170,30,.86);--j2:rgba(214,110,0,.95);--jl:rgba(255,226,140,.9);--glow:rgba(255,160,20,.55);--lg:#fff;--stem:1}
+body[data-f="milk"]{--j:rgba(246,182,206,.96);--j2:rgba(222,128,166,.98);--jl:rgba(255,232,240,.98);--glow:rgba(240,140,180,.45);--lg:rgba(255,255,255,.95);--stem:.25}
+body[data-f="soda"]{--j:rgba(120,196,255,.72);--j2:rgba(40,128,230,.9);--jl:rgba(214,240,255,.9);--glow:rgba(70,160,255,.5);--lg:#fff;--stem:1}
+body{transition:--j .7s ease,--j2 .7s ease,--jl .7s ease,--glow .7s ease,--lg .7s ease,--stem .7s ease}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;background:var(--ground)}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid #4f8dfd;outline-offset:3px}
+
+.scene{position:relative;min-height:100vh;min-height:100svh;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(110% 70% at 50% 0%,#fefefe 0%,var(--ground) 60%)}
+.hint{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom,0px));text-align:center;margin:0;padding:0 16px;
+  font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.hint b{font-weight:500;color:var(--ink-2)}
+.hint button{border:0;background:none;padding:6px 4px;margin:-6px -4px;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--tick)}
+.clean .hint,.clean .sound{visibility:hidden}
+.sound{position:fixed;z-index:20;top:calc(18px + env(safe-area-inset-top,0px));right:calc(18px + env(safe-area-inset-right,0px));
+  width:44px;height:44px;border-radius:50%;border:0;padding:0;cursor:pointer;color:var(--ink-2);display:grid;place-items:center;background:none;transition:transform 160ms var(--ease-out)}
+.sound:active{transform:scale(.94)}
+.sound svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sound .off{display:none}.sound[aria-pressed="false"] .on{display:none}.sound[aria-pressed="false"] .off{display:block}
+
+.stage{display:flex;flex-direction:column;align-items:center;gap:16px;transform:scale(var(--k,1));transform-origin:50% 50%}
+
+/* flavours */
+.flav{display:flex;align-items:center;gap:10px}
+.sw{position:relative;width:30px;height:30px;border-radius:50%;border:0;padding:0;cursor:pointer;transition:transform .25s var(--ease-out)}
+.sw::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,transparent 30%),linear-gradient(160deg,var(--a),var(--b));
+  box-shadow:inset 0 -3px 5px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.7),0 4px 10px -3px var(--b)}
+.sw::after{content:"";position:absolute;inset:-5px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(20,24,40,.0);transition:box-shadow .25s ease}
+.sw[aria-pressed="true"]::after{box-shadow:0 0 0 1.5px rgba(20,24,40,.32)}
+.sw:active{transform:scale(.9)}
+.fname{min-width:118px;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);transition:opacity .18s ease,filter .18s ease}
+.fname.swap{opacity:0;filter:blur(3px)}
+
+/* message field */
+.field{position:relative;width:390px;min-height:108px;padding:16px 18px 44px;border-radius:26px;cursor:text;
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.72));
+  box-shadow:inset 0 1px 0 #fff,inset 6px 0 9px -6px rgba(255,80,120,.18),inset -6px 0 9px -6px rgba(60,150,255,.24),0 18px 36px -22px rgba(20,30,60,.3),0 0 0 1px rgba(20,30,60,.05)}
+.field:focus-visible{outline-offset:4px}
+.txt{font-size:21px;line-height:1.35;letter-spacing:-.015em;white-space:pre-wrap;word-break:break-word;min-height:28px}
+.txt .c{display:inline-block;white-space:pre}
+.txt .ph{color:var(--ink-3)}
+.caret{display:inline-block;width:2px;height:24px;margin-left:1px;vertical-align:-4px;border-radius:1px;background:var(--j2);animation:blink 1.05s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.meta{position:absolute;left:18px;right:14px;bottom:10px;display:flex;justify-content:space-between;align-items:center;font:500 11px var(--mono);letter-spacing:.05em;color:var(--ink-3);text-transform:uppercase}
+.kbd{display:inline-flex;align-items:center;gap:6px}
+.kbd i{width:6px;height:6px;border-radius:50%;background:var(--tick);transition:background .2s ease,box-shadow .2s ease}
+.field.focus .kbd i{background:var(--j2);box-shadow:0 0 6px var(--glow)}
+
+/* ---------- the keyboard case ---------- */
+.case{position:relative;width:390px;padding:0 8px 6px;border-radius:34px;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  background:linear-gradient(180deg,#fdfdfe,#f2f2f5);
+  box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.9),inset 7px 0 10px -7px rgba(255,80,120,.2),inset -7px 0 10px -7px rgba(60,150,255,.26),
+    0 40px 70px -34px rgba(20,30,60,.38),0 12px 24px -16px rgba(20,30,60,.16),0 1px 3px rgba(20,30,60,.06)}
+.sugg{display:grid;grid-template-columns:1fr 1fr 1fr;height:44px;align-items:center}
+.sg{position:relative;height:30px;border:0;background:none;cursor:pointer;font-size:15.5px;color:#3a3d46;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;border-radius:10px;transition:background .15s ease,opacity .18s ease,filter .18s ease}
+.sg+.sg::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:1px;background:rgba(20,30,60,.1)}
+.sg:active{background:rgba(20,30,60,.05)}
+.sg.mid{font-weight:600;color:var(--ink)}
+.sugg.swap .sg{opacity:0;filter:blur(3px)}
+/* the tray: keys sit in a shallow well lit from beneath */
+.tray{position:relative;padding:9px 6px 8px;border-radius:24px;background:linear-gradient(180deg,#f7f7f9,#ffffff);
+  box-shadow:inset 0 2px 5px rgba(20,30,60,.09),inset 0 -1px 0 #fff,0 1px 0 rgba(255,255,255,.9)}
+.row{display:flex;gap:5px;justify-content:center}
+.row+.row{margin-top:11px}
+.k{--p:0;position:relative;flex:none;width:32.4px;height:44px;border:0;padding:0;border-radius:11px;cursor:pointer;transform-origin:50% 100%;will-change:transform;
+  color:var(--lg);font:600 15px/1 var(--sans);letter-spacing:-.01em;
+  background:
+    radial-gradient(70% 45% at 50% 92%,var(--jl) 0%,transparent 70%),
+    linear-gradient(180deg,var(--jl) 0%,var(--j) 38%,var(--j2) 100%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),inset 0 0 0 1px rgba(255,255,255,.22),inset 0 -5px 7px -2px var(--j2),inset 0 6px 8px -4px rgba(255,255,255,.35),
+    0 calc(3.5px - var(--p) * 2.5px) 0 -.5px var(--j2),0 calc(9px - var(--p) * 5px) calc(13px - var(--p) * 4px) calc(-4px + var(--p) * 1px) var(--glow),0 calc(4px - var(--p) * 2px) 2px rgba(40,20,0,.12)}
+/* specular: the bright streak across the top of the jelly, it slides down as the key squashes */
+.k::before{content:"";position:absolute;left:5px;right:42%;top:3.5px;height:4.5px;border-radius:3px;pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,255,255,.15));transform:translateY(calc(var(--p) * 1.6px)) scaleX(calc(1 + var(--p) * .25));transform-origin:0 50%}
+/* the stem, seen through the cap */
+.k::after{content:"";position:absolute;left:50%;top:64%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;pointer-events:none;opacity:calc(var(--stem) * .8);filter:blur(1px);
+  background:radial-gradient(circle,var(--jl) 0 28%,transparent 30%),linear-gradient(var(--jl),var(--jl)) 50% 50%/2px 10px no-repeat,linear-gradient(var(--jl),var(--jl)) 50% 50%/10px 2px no-repeat}
+.k span{position:relative;z-index:1;display:block;text-shadow:0 1px 1.5px var(--j2),0 0 6px rgba(255,255,255,.25)}
+.k svg{position:relative;z-index:1;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px var(--j2))}
+.k.w{width:44px}.k.m{width:40px}.k.ret{width:82px}.k.sp{flex:1}
+.k.sp span{font-size:13px;font-weight:500;opacity:.85}
+.k.on{background:radial-gradient(70% 45% at 50% 92%,#fff 0%,transparent 70%),linear-gradient(180deg,#fff 0%,var(--jl) 45%,var(--j) 100%);color:var(--j2)}
+.k.on svg{filter:none}
+.k.on svg path{fill:currentColor}
+.bot{display:flex;justify-content:space-between;align-items:center;height:42px;padding:0 18px}
+.bot button{border:0;background:none;padding:6px;margin:-6px;cursor:pointer;color:#2a2c33}
+.bot svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+@media (prefers-reduced-motion:reduce){.caret{animation:none}}
+@media (prefers-reduced-transparency:reduce){body[data-f]{--j:rgb(255,175,50);--j2:rgb(200,105,0)}}
+</style>
+</head>
+<body data-f="honey">
+<button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Sounds">
+  <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3l4.5-4v13L7 14.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18 7a7 7 0 0 1 0 10"/></svg>
+  <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3l4.5-4v13L7 14.5H4z"/><path d="m16 10 4 4M20 10l-4 4"/></svg>
+</button>
+
+<main class="scene">
+  <div class="stage" id="stage">
+    <div class="flav" role="group" aria-label="Jelly flavour">
+      <button class="sw" type="button" data-f="honey" aria-pressed="true" aria-label="Honey" style="--a:#ffd36b;--b:#e08a00"></button>
+      <button class="sw" type="button" data-f="milk" aria-pressed="false" aria-label="Strawberry milk" style="--a:#ffe1ec;--b:#e58bb0"></button>
+      <button class="sw" type="button" data-f="soda" aria-pressed="false" aria-label="Blue soda" style="--a:#c9ecff;--b:#2f86ea"></button>
+      <span class="fname" id="fname" aria-hidden="true">Honey</span>
+    </div>
+    <div class="field" id="field" tabindex="0" role="textbox" aria-multiline="true" aria-label="Message">
+      <div class="txt" id="txt"></div>
+      <div class="meta"><span class="kbd"><i></i><span id="kbdT">Click here to use your keyboard</span></span><span id="count">0</span></div>
+    </div>
+    <div class="case" id="case">
+      <div class="sugg" id="sugg"><button class="sg" type="button"></button><button class="sg mid" type="button"></button><button class="sg" type="button"></button></div>
+      <div class="tray" id="tray"></div>
+      <div class="bot">
+        <button type="button" aria-label="Switch keyboard"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg></button>
+        <button type="button" aria-label="Dictate"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <p class="hint"><b>Tap</b> the jelly · pick a flavour · <button type="button" id="demo">Watch a demo</button></p>
+  <p class="sr" aria-live="polite" id="live"></p>
+</main>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const tray = $('#tray'), txtEl = $('#txt'), field = $('#field'), sugg = $('#sugg'), live = $('#live');
+
+/* Apple-style spring: damping ratio + response (seconds). Jelly runs underdamped on purpose. */
+const TAU = Math.PI * 2;
+class Spring {
+  constructor(x, d = .4, r = .34){ this.x = x; this.v = 0; this.t = x; this.d = d; this.r = r; }
+  step(dt){
+    if (REDUCED){ this.x = this.t; this.v = 0; return true; }
+    const k = (TAU / this.r) ** 2, c = 4 * Math.PI * this.d / this.r, n = 4, h = dt / n;
+    for (let i = 0; i < n; i++){ this.v += (-k * (this.x - this.t) - c * this.v) * h; this.x += this.v * h; }
+    if (Math.abs(this.v) < .004 && Math.abs(this.x - this.t) < .002){ this.x = this.t; this.v = 0; return true; }
+    return false;
+  }
+}
+
+/* Sound: a soft noise click with a tiny "bloop" under it, pitched by the key's place on the board. */
+const Sound = {
+  ctx:null, buf:null, out:null, on:(() => { try { return localStorage.getItem('gs-sound') !== 'off'; } catch (e) { return true; } })(),
+  ensure(){ try {
+    if (!this.ctx){ const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      this.ctx = new C(); const n = Math.floor(this.ctx.sampleRate * .03);
+      this.buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate); const d = this.buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6);
+      this.out = this.ctx.createDynamicsCompressor(); this.out.threshold.value = -18; this.out.ratio.value = 3; this.out.connect(this.ctx.destination); }
+    if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
+  ok(){ return this.on && this.ctx && this.ctx.state === 'running'; },
+  click(gain = .12, freq = 3000, at = 0){ if (!this.ok()) return; const c = this.ctx, t = c.currentTime + .002 + at;
+    const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.buf; bp.type = 'bandpass'; bp.frequency.value = freq * (.94 + Math.random() * .12); bp.Q.value = 3;
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + .03);
+    s.connect(bp).connect(g).connect(this.out); s.start(t); s.stop(t + .035); },
+  bloop(f, gain = .045, at = 0){ if (!this.ok()) return; const c = this.ctx, t = c.currentTime + .002 + at;
+    const o = c.createOscillator(), g = c.createGain(); o.type = 'sine';
+    o.frequency.setValueAtTime(f * 1.25, t); o.frequency.exponentialRampToValueAtTime(f * .7, t + .09);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + .12);
+    o.connect(g).connect(this.out); o.start(t); o.stop(t + .14); },
+  tone(f, gain = .05, dur = .32, at = 0){ if (!this.ok()) return; const c = this.ctx, t = c.currentTime + .002 + at;
+    [1, 2.01].forEach((m, i) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f * m;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain / (i ? 4 : 1), t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g).connect(this.out); o.start(t); o.stop(t + dur + .02); }); }
+};
+addEventListener('pointerdown', () => Sound.ensure(), true);
+addEventListener('keydown', () => Sound.ensure(), true);
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+/* ---------- build the board ---------- */
+const ICON = {
+  shift:'<svg viewBox="0 0 24 24"><path d="M12 4.5 4.5 12.5H9V19h6v-6.5h4.5z"/></svg>',
+  del:'<svg viewBox="0 0 24 24"><path d="M9 5.5h10.5a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H9L3 12z"/><path d="m11.5 9.5 5 5M16.5 9.5l-5 5"/></svg>',
+  ret:'<svg viewBox="0 0 24 24"><path d="M19 6v5a2 2 0 0 1-2 2H6"/><path d="m9.5 9.5-3.5 3.5 3.5 3.5"/></svg>',
+  emoji:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4 4 0 0 0 7 0M9.5 9.8h.01M14.5 9.8h.01"/></svg>'
+};
+const LAYERS = {
+  abc:[['Q','W','E','R','T','Y','U','I','O','P'], ['A','S','D','F','G','H','J','K','L'], ['Z','X','C','V','B','N','M']],
+  num:[['1','2','3','4','5','6','7','8','9','0'], ['-','/',':',';','(',')','₦','&','@'], ['.',',','?','!','\'','"','#']]
+};
+const keys = [];                                   // {el, s, x, y, ch}
+function mk(row, cls, html, data){
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'k ' + (cls || ''); b.innerHTML = html;
+  Object.assign(b.dataset, data); row.appendChild(b);
+  const k = {el:b, s:new Spring(0), x:0, y:0, ...data}; keys.push(k); b._k = k; return b;
+}
+const rows = [0, 1, 2, 3].map(() => { const r = document.createElement('div'); r.className = 'row'; tray.appendChild(r); return r; });
+const letterKeys = [];
+LAYERS.abc[0].forEach((c, i) => letterKeys.push(mk(rows[0], '', `<span>${c}</span>`, {act:'ch', i:'0' + i})));
+LAYERS.abc[1].forEach((c, i) => letterKeys.push(mk(rows[1], '', `<span>${c}</span>`, {act:'ch', i:'1' + i})));
+const shiftK = mk(rows[2], 'w', ICON.shift, {act:'shift'}); shiftK.setAttribute('aria-label', 'Shift'); shiftK.style.marginRight = '6px';
+LAYERS.abc[2].forEach((c, i) => letterKeys.push(mk(rows[2], '', `<span>${c}</span>`, {act:'ch', i:'2' + i})));
+const delK = mk(rows[2], 'w', ICON.del, {act:'del'}); delK.setAttribute('aria-label', 'Delete'); delK.style.marginLeft = '6px';
+const layerK = mk(rows[3], 'w', '<span>123</span>', {act:'layer'}); layerK.setAttribute('aria-label', 'Numbers');
+const emoK = mk(rows[3], 'm', ICON.emoji, {act:'emoji'}); emoK.setAttribute('aria-label', 'Add a flavour emoji');
+const spK = mk(rows[3], 'sp', '<span>space</span>', {act:'space'}); spK.setAttribute('aria-label', 'Space');
+const retK = mk(rows[3], 'ret', ICON.ret, {act:'ret'}); retK.setAttribute('aria-label', 'Return');
+
+let layer = 'abc', shift = 1, caps = false, text = '';
+function paintLegends(){
+  const L = LAYERS[layer];
+  letterKeys.forEach(b => { const [r, i] = [+b.dataset.i[0], +b.dataset.i.slice(1)]; const c = L[r][i];
+    b._k.ch = c; b.firstChild.textContent = layer === 'abc' && !shift ? c.toLowerCase() : c; b.setAttribute('aria-label', c); });
+  layerK.firstChild.textContent = layer === 'abc' ? '123' : 'ABC';
+  layerK.setAttribute('aria-label', layer === 'abc' ? 'Numbers and symbols' : 'Letters');
+  shiftK.classList.toggle('on', layer === 'abc' && !!shift); shiftK.setAttribute('aria-pressed', String(!!shift));
+}
+function measure(){ keys.forEach(k => { k.x = k.el.offsetLeft + k.el.offsetWidth / 2; k.y = k.el.parentNode.offsetTop + k.el.offsetHeight / 2; }); }
+
+/* ---------- jelly physics ---------- */
+let raf = 0, lastT = 0;
+const active = new Set();
+function frame(t){
+  const dt = Math.min(.032, (t - (lastT || t)) / 1000 || .016); lastT = t;
+  for (const k of active){
+    const settled = k.s.step(dt), p = k.s.x;
+    // squash keeps volume: shorter and wider when pressed, taller and thinner on the rebound
+    k.el.style.transform = p === 0 ? '' : `translateY(${(p * 2.6).toFixed(2)}px) scale(${(1 + p * .07).toFixed(4)},${(1 - p * .13).toFixed(4)})`;
+    k.el.style.setProperty('--p', p.toFixed(3));
+    if (settled && !k.held) active.delete(k);
+  }
+  raf = active.size ? requestAnimationFrame(frame) : (lastT = 0, 0);
+}
+const wake = k => { active.add(k); if (!raf) raf = requestAnimationFrame(frame); };
+function squash(k, amt = 1){
+  k.held = true; k.s.t = amt; k.s.v += 6 * amt; wake(k);
+  // nearby keys feel it too: a small dip that fades with distance
+  for (const n of keys){ if (n === k) continue;
+    const d = Math.hypot(n.x - k.x, (n.y - k.y) * 1.2); if (d > 90) continue;
+    n.s.v += 2.6 * amt * (1 - d / 90) ** 2; wake(n); }
+}
+function release(k){ k.held = false; k.s.t = 0; k.s.v -= 2; wake(k); }
+function wave(fromX, fromY, amt = .8){
+  for (const n of keys){ const d = Math.hypot(n.x - fromX, n.y - fromY);
+    setTimeout(() => { n.s.v += 7 * amt; wake(n); }, REDUCED ? 0 : d * 1.6); }
+}
+
+/* ---------- text ---------- */
+const WORDS = ('i the i\'m it is and to you that was for on are with be this have but not what all were we when your can there they an which do how if will up other about out many then them these so some her would make like him into time has look two more go see number no way could people my than first been call who its now find long down day did get come made may part jelly keys keyboard feel feels so good soft squishy sweet honey strawberry milk soda love lovely little typing type tap just really nice hello hey thanks thank today tomorrow tonight morning night yes okay ok sure maybe great awesome amazing beautiful better best design designer delight').split(' ');
+const EMO = {honey:'🍯', milk:'🍓', soda:'🫧'};
+function render(popLast){
+  if (!text){ txtEl.innerHTML = '<span class="ph">Type something sweet…</span><span class="caret"></span>'; }
+  else {
+    txtEl.innerHTML = [...text].map(c => c === '\n' ? '<br>' : `<span class="c">${c === ' ' ? ' ' : c.replace(/[<&]/g, m => m === '<' ? '&lt;' : '&amp;')}</span>`).join('') + '<span class="caret"></span>';
+    if (popLast && !REDUCED){ const cs = txtEl.querySelectorAll('.c'), l = cs[cs.length - 1];
+      l && l.animate([{transform:'translateY(6px) scale(1.25,.6)', opacity:0}, {transform:'translateY(-2px) scale(.92,1.12)', opacity:1, offset:.55}, {transform:'none', opacity:1}], {duration:300, easing:'cubic-bezier(.3,1.3,.5,1)'}); }
+  }
+  $('#count').textContent = [...text].length;
+  suggest();
+}
+const curWord = () => (text.match(/[A-Za-z']+$/) || [''])[0];
+let suggKey = '';
+function suggest(){
+  const w = curWord(), lw = w.toLowerCase();
+  let s;
+  if (!w){ const after = /[.!?]\s*$/.test(text) || !text.trim(); s = after ? ['I', 'The', 'I’m'] : ['and', 'the', 'so']; }
+  else { const m = WORDS.filter(x => x.startsWith(lw) && x !== lw).sort((a, b) => a.length - b.length);
+    const cap = x => x && w[0] === w[0].toUpperCase() ? x[0].toUpperCase() + x.slice(1) : x;
+    s = [`“${w}”`, cap(m[0] || lw), cap(m[1] || (m[0] ? lw : ''))]; }
+  const key = s.join('|'); if (key === suggKey) return; suggKey = key;
+  const bs = sugg.querySelectorAll('.sg');
+  sugg.classList.add('swap');
+  setTimeout(() => { bs.forEach((b, i) => { b.textContent = s[i].replace('I’m', 'I’m'); b.dataset.w = s[i]; }); sugg.classList.remove('swap'); }, REDUCED ? 0 : 110);
+}
+function insert(c){
+  if ([...text].length >= 180) return;
+  text += c; render(true);
+}
+function autoShift(){ if (layer !== 'abc' || caps) return; shift = (!text.trim() || /[.!?]\s$/.test(text) || /\n$/.test(text)) ? 1 : 0; paintLegends(); }
+
+/* ---------- key actions ---------- */
+const NOTE = k => 380 + (k.x / 374) * 220 - (k.y / 180) * 60;
+function act(k){
+  const a = k.el.dataset.act;
+  if (a === 'ch'){ const c = layer === 'abc' && !shift ? k.ch.toLowerCase() : k.ch; insert(c); Sound.click(.06, 3200); Sound.bloop(NOTE(k)); if (shift && !caps){ shift = 0; paintLegends(); } }
+  else if (a === 'space'){
+    // double space makes a full stop, as on a phone
+    if (/[A-Za-z0-9] $/.test(text)){ text = text.slice(0, -1) + '. '; render(true); } else insert(' ');
+    Sound.click(.07, 2200); Sound.bloop(260); autoShift();
+  }
+  else if (a === 'del'){ if (text){ text = [...text].slice(0, -1).join(''); render(false); } Sound.click(.06, 2600); Sound.bloop(330, .035); autoShift(); }
+  else if (a === 'ret'){ insert('\n'); Sound.click(.08, 2400); Sound.bloop(300); autoShift(); }
+  else if (a === 'shift'){ if (layer !== 'abc') return; const now = performance.now();
+    if (shift && now - (k.lastTap || 0) < 320){ caps = true; shift = 1; } else { caps = false; shift = shift ? 0 : 1; }
+    k.lastTap = now; paintLegends(); Sound.click(.08, 2800); Sound.bloop(480, .03); }
+  else if (a === 'layer'){ layer = layer === 'abc' ? 'num' : 'abc'; caps = false; paintLegends(); autoShift(); wave(k.x, k.y, .5); Sound.bloop(360); }
+  else if (a === 'emoji'){ insert(EMO[document.body.dataset.f]); Sound.bloop(620); Sound.bloop(820, .03, .06); }
+  buzz(4);
+}
+
+/* pointer: squash on down, act on down (keyboards should feel instant), spring back on up */
+let repeatT = 0;
+tray.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.k'); if (!b) return; e.preventDefault();
+  const k = b._k; squash(k, b.classList.contains('sp') ? .8 : 1); try { act(k); } catch (err) { console.warn(err); }
+  if (b.dataset.act === 'del'){ let gap = 110, n = 0; const rep = () => { act(k); squash(k, .6); n++; gap = Math.max(40, gap * .9); repeatT = setTimeout(rep, gap); }; repeatT = setTimeout(rep, 420); }
+  b.setPointerCapture(e.pointerId);
+  const up = () => { release(k); clearTimeout(repeatT); b.removeEventListener('pointerup', up); b.removeEventListener('pointercancel', up); };
+  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+});
+tray.addEventListener('click', e => { const b = e.target.closest('.k'); if (b && e.detail === 0){ squash(b._k); act(b._k); setTimeout(() => release(b._k), 90); } });   // keyboard-activated buttons
+sugg.addEventListener('click', e => {
+  const b = e.target.closest('.sg'); if (!b || !b.dataset.w) return;
+  const w = b.dataset.w.replace(/[“”]/g, '');
+  text = text.slice(0, text.length - curWord().length) + w + ' '; render(true);
+  Sound.click(.08, 3000); Sound.bloop(560); buzz(5); autoShift();
+  b.animate([{transform:'scale(1)'}, {transform:'scale(.94)'}, {transform:'scale(1)'}], {duration:220, easing:'ease-out'});
+});
+
+/* physical keyboard, once the field has focus */
+const byChar = c => keys.find(k => k.el.dataset.act === 'ch' && k.ch === c.toUpperCase());
+field.addEventListener('focus', () => { field.classList.add('focus'); $('#kbdT').textContent = 'Your keyboard is on'; });
+field.addEventListener('blur', () => { field.classList.remove('focus'); $('#kbdT').textContent = 'Click here to use your keyboard'; });
+field.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  let k = null;
+  if (e.key === 'Backspace') k = delK._k; else if (e.key === ' ') k = spK._k; else if (e.key === 'Enter') k = retK._k;
+  else if (e.key.length === 1){
+    if (/[a-z]/i.test(e.key)){ if (layer !== 'abc'){ layer = 'abc'; paintLegends(); } k = byChar(e.key); if (k){ const want = e.key === e.key.toUpperCase() ? 1 : 0; if (shift !== want && !caps){ shift = want; paintLegends(); } } }
+    else { k = keys.find(x => x.el.dataset.act === 'ch' && LAYERS.num.flat().includes(e.key) && x.ch === e.key);
+      if (!k && LAYERS.num.flat().includes(e.key)){ layer = 'num'; paintLegends(); k = keys.find(x => x.el.dataset.act === 'ch' && x.ch === e.key); } }
+  }
+  if (!k) return; e.preventDefault();
+  if (e.repeat && k !== delK._k) return;
+  squash(k); act(k); setTimeout(() => release(k), 80);
+});
+
+/* flavours melt between each other, and a wave runs through the jelly */
+const FN = {honey:'Honey', milk:'Strawberry milk', soda:'Blue soda'};
+function setFlavour(f, from){
+  if (document.body.dataset.f === f) return;
+  document.body.dataset.f = f;
+  document.querySelectorAll('.sw').forEach(s => s.setAttribute('aria-pressed', String(s.dataset.f === f)));
+  const n = $('#fname'); n.classList.add('swap'); setTimeout(() => { n.textContent = FN[f]; n.classList.remove('swap'); }, 160);
+  wave(from === 'left' ? 0 : 187, -20, .9);
+  [0, 1, 2].forEach(i => Sound.bloop([520, 660, 780][i], .03, i * .07)); buzz([4, 30, 4]);
+  live.textContent = FN[f] + ' jelly.';
+}
+document.querySelector('.flav').addEventListener('click', e => { const s = e.target.closest('.sw'); if (s) setFlavour(s.dataset.f); });
+
+/* sound toggle, fit, H */
+(() => {
+  const b = $('#sound'), paint = () => { b.setAttribute('aria-pressed', String(Sound.on)); b.setAttribute('aria-label', Sound.on ? 'Turn sounds off' : 'Turn sounds on'); };
+  paint();
+  b.addEventListener('click', () => { Sound.on = !Sound.on; try { localStorage.setItem('gs-sound', Sound.on ? 'on' : 'off'); } catch (e) {} paint(); if (Sound.on){ Sound.ensure(); setTimeout(() => Sound.click(.2, 3000), 40); } });
+})();
+const fit = () => $('#stage').style.setProperty('--k', Math.min(1, (innerWidth - 24) / 390, (innerHeight - 90) / 560).toFixed(3));
+addEventListener('resize', fit); fit();
+addEventListener('keydown', e => { if (document.activeElement === field || e.metaKey || e.ctrlKey) return; if (e.key.toLowerCase() === 'h') document.body.classList.toggle('clean'); });
+
+/* ---------- demo ---------- */
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let demoing = false;
+async function tapKey(k, hold = 70){ squash(k, k.el.classList.contains('sp') ? .8 : 1); try { act(k); } finally { await wait(hold); release(k); } }
+async function typeS(s){
+  for (const c of s){
+    let k = c === ' ' ? spK._k : byChar(c);
+    if (!k) continue;
+    if (/[A-Z]/.test(c) && !shift){ await tapKey(shiftK._k); await wait(90); }
+    await tapKey(k); await wait(75 + Math.random() * 70);
+  }
+}
+$('#demo').addEventListener('click', async () => {
+  if (demoing) return; demoing = true; Sound.ensure();
+  text = ''; layer = 'abc'; caps = false; render(false); autoShift(); setFlavour('honey'); await wait(600);
+  await typeS('Jelly keys feel so '); await wait(250);
+  await typeS('go'); await wait(450);
+  sugg.querySelector('.mid').click(); await wait(500);
+  await tapKey(emoK._k); await wait(900);
+  setFlavour('milk'); await wait(1300);
+  await tapKey(delK._k); await wait(260); await tapKey(emoK._k); await wait(1000);
+  setFlavour('soda'); await wait(1300);
+  await tapKey(delK._k); await wait(260); await tapKey(emoK._k); await wait(600);
+  demoing = false;
+});
+
+paintLegends(); measure(); render(false); addEventListener('resize', measure);
+document.fonts && document.fonts.ready.then(measure);
+})();
+</script>
+</body>
+</html>
