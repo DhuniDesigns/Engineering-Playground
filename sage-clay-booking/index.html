@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sage &amp; Clay Booking</title>
+<meta name="claude:search" content="A working mobile appointment booking prototype for a skincare clinic, shown inside a phone frame. Visitors pick a date from a scrolling day strip or a month calendar, choose a time slot, enter their name, phone and email, and book a facial. Soft sage, cream and clay colours, like a polished iOS app mock-up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@700&family=Manrope:wght@600&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, tactile, a shipped iOS booking screen.
+   IDEA: the phone itself on a quiet studio table, as a designer presents a prototype.
+   PICTURE: the working app, 1:1 with the Figma frame, in a titanium phone.
+   COLOUR and TYPE: the Flexisaf palette (#CCD5AE #E9EDC9 #FEFAE0 #FAEDCD #D4A373), text #2B2B2B; Manrope + Montserrat as in Figma.
+   LAYOUT: phone centred, short caption under it; on a real phone the app fills the screen. */
+:root{color-scheme:light dark;--bg:light-dark(#e9e9ec,#121212);--ink:light-dark(#3A372F,#E8E4D2);--sub:light-dark(#6E6A5D,#A9A592)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Montserrat,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.stage{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg)}
+.wrap{display:flex;flex-direction:column;align-items:center;gap:22px;transform-origin:center;transform:scale(var(--s,1))}
+.device{position:relative;width:383px;height:820px;border:4px solid #e4deb6;border-radius:54px;background:#fefae0;overflow:hidden;box-shadow:0 40px 80px -30px rgba(80,70,30,.3),0 8px 24px -12px rgba(0,0,0,.12)}
+.cap{text-align:center;max-width:420px}
+.cap b{display:block;font:600 15px/1.3 Manrope,sans-serif;color:var(--ink)}
+.cap span{font-size:13px;color:var(--sub)}
+@media (max-width:520px){
+  .stage{background:#FEFAE0}
+  .device{padding:0;background:none;box-shadow:none;border-radius:0}
+  .device{border:0;box-shadow:none;overflow:visible;background:none}
+  .cap,.island,.status{display:none}
+  .screen{border-radius:0!important}
+}
+</style>
+<div class="stage">
+<div class="wrap" id="wrap">
+<div class="device">
+
+<style>
+.screen{position:relative;width:375px;height:812px;border-radius:50px;overflow:hidden;color:#2b2b2b;
+  background:linear-gradient(180.03deg,#CCD5AE 6.33%,#E9EDC9 6.43%,#FEFAE0 22.38%,#FEFAE0 100%);font-family:Montserrat,system-ui,sans-serif;isolation:isolate}
+.abs{position:absolute}
+.island{left:50%;top:12px;width:120px;height:30px;margin-left:-59px;border-radius:160px;background:#171717;z-index:30}
+.status{left:0;top:0;width:375px;height:54px;z-index:29;pointer-events:none}
+.status .t{position:absolute;left:36px;top:19.75px;width:40.6px;text-align:center;font:700 13px/16.5px Inter,sans-serif;letter-spacing:-.31px;color:#171717}
+.status img{position:absolute;left:280.76px;top:22.75px;width:58.24px;height:9.77px}
+.back{left:16px;top:66px;width:36px;height:36px;border-radius:10px;border:1px solid #ffffdc;background:rgba(254,250,224,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;cursor:pointer;padding:0;transition:transform 140ms cubic-bezier(.23,1,.32,1)}
+.back::after{content:"";position:absolute;inset:-4px}
+.back:active{transform:scale(.94)}
+.back img{width:20px;height:20px}
+h1.title{left:16px;top:118px;width:343px;margin:0;font:600 24px/normal Manrope,sans-serif;color:#2b2b2b}
+.desc{left:16px;top:157px;width:343px;margin:0;font:500 13px/17px Montserrat,sans-serif;letter-spacing:-.26px;color:#5e5a4f;opacity:.9}
+.pills{left:16px;top:197px;display:flex;gap:8px}
+.pill{display:flex;gap:4px;align-items:center;padding:4px 6px;border-radius:20px;background:#faedcd;border:1px solid #ecdfbe;font:600 11px/normal Montserrat,sans-serif;letter-spacing:-.22px;color:#121212}
+.pill>*{opacity:.8}
+.pill img{width:13px;height:13px;padding:.5px}
+.lbl{margin:0;font:600 14px/normal Manrope,sans-serif;letter-spacing:-.28px;color:#5e5a4f;opacity:.9}
+:focus-visible{outline:2px solid #8a5a2b;outline-offset:2px}
+</style>
+<div class="screen" id="screen">
+  <div class="abs island" aria-hidden="true"></div>
+  <div class="abs status" aria-hidden="true"><span class="t">9:41</span><img src="assets/status-right.svg" alt=""></div>
+
+  <button class="abs back" type="button" aria-label="Go back" id="back"><img src="assets/arrow-left.svg" alt=""></button>
+
+  <h1 class="abs title">Deep Cleanse Facial</h1>
+  <p class="abs desc">A gentle 45 minute facial that clears pores, calms irritation and leaves your skin soft and refreshed.</p>
+  <div class="abs pills">
+    <span class="pill"><img src="assets/clock.svg" alt=""><span>45 mins</span></span>
+    <span class="pill"><span><span class="sr">Price </span>₦ 18,500</span></span>
+  </div>
+
+<style>
+.dhead{left:16px;top:240px;width:343px;display:flex;justify-content:space-between;align-items:center}
+.month{display:flex;align-items:center;gap:3px;border:0;background:none;padding:12px 0 12px 16px;margin:-12px 0;cursor:pointer;font:600 14px/normal Manrope,sans-serif;letter-spacing:-.28px;color:#2b2b2b;opacity:.9}
+.month img{width:14px;height:14px;transform:rotate(180deg);transition:transform 200ms cubic-bezier(.23,1,.32,1)}
+.month[aria-expanded=true] img{transform:rotate(0deg)}
+.strip-box{left:0;top:271px;width:375px;height:44px}
+.strip{display:flex;gap:8px;height:44px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.strip::-webkit-scrollbar{display:none}
+.day{flex:none;width:40px;height:44px;scroll-snap-align:start;border:0;background:none;padding:1px 6px 2px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:#171717;transition:opacity 160ms ease}
+.day .w{font:500 11px/normal Montserrat,sans-serif;letter-spacing:-.22px;white-space:nowrap}
+.day .n{display:flex;justify-content:center;min-width:23px;padding:2px 4px;border-radius:6px;font:600 18px/normal Montserrat,sans-serif;letter-spacing:-.36px;transition:background-color 180ms ease,box-shadow 180ms ease,transform 160ms cubic-bezier(.23,1,.32,1)}
+.day.fut{opacity:.8}
+.day.past{opacity:.3;cursor:default}
+.day.today .w{font-weight:600;color:#2b2b2b}
+.day.today,.day.sel{opacity:1;gap:2px}
+.day.sel .n{background:#d4a373;color:#2b2b2b;padding:3px 5px;font-weight:500;letter-spacing:-.18px;box-shadow:0 2px 1px rgba(122,122,122,.05),0 0 1px rgba(180,190,147,.5)}
+.day:not(.past):active .n{transform:scale(.92)}
+.fade-l,.fade-r{position:absolute;bottom:0;height:44px;pointer-events:none}
+.fade-l{left:0;width:44px;background:linear-gradient(90deg,#fefae0,#fefae0 50%,rgba(254,250,224,0))}
+.fade-r{right:0;width:26px;background:linear-gradient(90deg,rgba(254,250,224,0),#fefae0 50%,#fdf9df)}
+</style>
+  <div class="abs dhead">
+    <p class="lbl" id="dlbl">Select date</p>
+    <button class="month" id="monthBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="cal"><span id="monthTxt">March</span><img src="assets/chevron.svg" alt=""></button>
+  </div>
+  <div class="abs strip-box">
+    <div class="strip" id="strip" role="radiogroup" aria-labelledby="dlbl"></div>
+    <div class="fade-l"></div><div class="fade-r"></div>
+  </div>
+
+<style>
+.tsec{left:16px;top:335px;width:343px;display:flex;flex-direction:column;gap:12px}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.slot{height:45.5px;border-radius:12px;border:1px solid rgba(204,213,174,.5);background:rgba(233,237,201,.1);font:500 16px/normal Montserrat,sans-serif;letter-spacing:-.32px;color:rgba(23,23,23,.8);cursor:pointer;padding:0 10px;white-space:nowrap;transition:background-color 180ms ease,border-color 180ms ease,transform 140ms cubic-bezier(.23,1,.32,1)}
+.slot:active:not(:disabled){transform:scale(.97)}
+.slot[aria-checked=true]{background:#d4a373;border-color:#ca9b6c;color:#2b2b2b;filter:drop-shadow(0 2px 1.5px rgba(208,185,162,.2))}
+.slot:disabled{background:transparent;border-style:dashed;color:rgba(67,67,60,.4);text-decoration:line-through;cursor:not-allowed}
+@media (hover:hover) and (pointer:fine){.slot:hover:not(:disabled):not([aria-checked=true]){background:rgba(233,237,201,.55)}}
+</style>
+  <div class="abs tsec">
+    <p class="lbl" id="tlbl">Select time</p>
+    <div class="slots" id="slots" role="radiogroup" aria-labelledby="tlbl"></div>
+  </div>
+
+<style>
+.fsec{left:16px;top:486px;width:343px;display:flex;flex-direction:column;gap:12px}
+.fields{display:flex;flex-direction:column;gap:10px}
+.in{width:100%;height:44px;border-radius:12px;border:1px solid rgba(204,213,174,.5);background:rgba(233,237,201,.1);padding:0 16px;font:500 14px/normal Montserrat,sans-serif;color:#2b2b2b;outline:none;transition:border-color 160ms ease,box-shadow 160ms ease}
+.in::placeholder{color:rgba(67,67,60,.4)}
+.in:focus{border-color:#d4a373;box-shadow:0 0 0 1px #dbc4ae}
+.in.bad{border-color:#d47573;box-shadow:0 0 0 1px #dbbcae}
+</style>
+  <form class="abs fsec" id="form" novalidate>
+    <p class="lbl" id="ylbl">Your details</p>
+    <div class="fields" role="group" aria-labelledby="ylbl">
+      <input class="in" id="name" type="text" autocomplete="name" placeholder="Enter full name" aria-label="Full name" aria-describedby="e-name">
+      <input class="in" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Enter phone number" aria-label="Phone number" aria-describedby="e-phone">
+      <input class="in" id="email" type="email" inputmode="email" autocomplete="email" placeholder="Enter email address" aria-label="Email address" aria-describedby="e-email">
+    </div>
+    <span class="sr" id="e-name" aria-live="polite"></span><span class="sr" id="e-phone" aria-live="polite"></span><span class="sr" id="e-email" aria-live="polite"></span>
+  </form>
+
+<style>
+.rule{left:0;top:689px;width:375px;height:2px;border-bottom:1px solid #ccd5ae}
+.sum{margin:0;left:16px;top:705px;display:flex;align-items:center;gap:6px;font:500 14px/16px Montserrat,sans-serif;letter-spacing:-.28px;color:rgba(43,43,43,.8);white-space:nowrap}
+.sum i{width:4px;height:4px;border-radius:40px;background:rgba(43,43,43,.2)}
+.cta{left:16px;top:735px;width:343px;height:45px;border-radius:12px;border:1.5px solid #ce9863;background:linear-gradient(180deg,#d4a373 10.7%,#ca9663 113%);box-shadow:0 0 0 2px rgba(216,169,123,.4),0 4px 4px rgba(20,19,19,.1);font:500 14px/normal Montserrat,sans-serif;color:#2b2b2b;text-shadow:0 2px 4px rgba(151,175,255,.24);cursor:pointer;display:grid;place-items:center;transition:transform 140ms cubic-bezier(.23,1,.32,1),filter 160ms ease}
+.cta:active{transform:scale(.97);border-color:#a3774c;background:linear-gradient(180deg,#b7824f 10.7%,#a87646 113%)}
+.cta[aria-disabled=true]{border-color:#dee2b7;background:linear-gradient(180deg,#ebeecb 10.7%,#d9ddaf 113%);box-shadow:none;color:rgba(43,43,43,.5);cursor:pointer}
+.cta[aria-disabled=true]:active{transform:scale(.99)}
+.cta.busy{pointer-events:none}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(43,43,43,.25);border-top-color:#2b2b2b;animation:sp .6s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.shake{animation:sh 320ms cubic-bezier(.36,.07,.19,.97)}
+@keyframes sh{20%,60%{translate:-4px 0}40%,80%{translate:4px 0}}
+.home{left:50%;bottom:7px;width:117.4px;height:4.4px;margin-left:-58.7px;border-radius:88px;background:#000;z-index:40}
+</style>
+  <div class="abs rule" aria-hidden="true"></div>
+  <p class="abs sum" id="sum" aria-live="polite"></p>
+  <button class="abs cta" id="cta" type="button" aria-disabled="true"><span id="ctaTxt">Book Appointment for ₦18,500</span></button>
+  <div class="abs home" aria-hidden="true"></div>
+
+<style>
+.cal{right:16px;top:264px;width:250px;z-index:20;background:#ebeecb;border:.9px solid #d9dda7;border-radius:17.86px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1.8px 2.2px rgba(204,204,204,.05),0 18px 36px -16px rgba(110,100,60,.35);transform-origin:top right;transition:opacity 180ms cubic-bezier(.23,1,.32,1),transform 180ms cubic-bezier(.23,1,.32,1)}
+.cal[hidden]{display:flex!important;opacity:0;transform:scale(.95) translateY(-4px);pointer-events:none;visibility:hidden;transition:opacity 120ms ease,transform 120ms ease,visibility 0s 120ms}
+.ch{display:flex;justify-content:space-between;align-items:center;height:25px}
+.ch b{display:flex;align-items:center;gap:2px;font:500 10.7px/normal Montserrat,sans-serif;color:#2b2b2b}
+.ch b img{width:14px;height:14px;transform:rotate(90deg)}
+.nav{display:flex;gap:2px}
+.nav button{width:30px;height:30px;margin:-4px -3px;border:0;background:none;border-radius:8px;display:grid;place-items:center;cursor:pointer}
+.nav button:disabled{opacity:.3;cursor:default}
+.nav img{width:14px;height:14px}
+.nav .p img{transform:rotate(-90deg)}.nav .n img{transform:rotate(90deg)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:2px;text-align:center}
+.grid .wk{font:500 9.8px/normal Montserrat,sans-serif;color:rgba(94,90,79,.75);padding-bottom:5px}
+.cd{height:25px;border:0;background:none;padding:0;font:500 12.5px/normal Montserrat,sans-serif;color:#2b2b2b;cursor:pointer;display:grid;place-items:center}
+.cd span{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;transition:background-color 160ms ease}
+.cd:hover:not(:disabled) span{background:rgba(212,163,115,.25)}
+.cd[aria-pressed=true] span{background:#d4a373;font-size:11px}
+.cd:disabled{color:rgba(43,43,43,.28);cursor:default}
+.cd.out{visibility:hidden}
+.scrim{inset:0;z-index:15;display:none}
+.scrim.on{display:block}
+</style>
+  <div class="abs scrim" id="calScrim"></div>
+  <div class="abs cal" id="cal" role="dialog" aria-label="Choose a date" hidden>
+    <div class="ch"><b><span id="calTitle">March 2027</span><img src="assets/cal-chev-a.svg" alt=""></b>
+      <div class="nav"><button class="p" id="prevM" type="button" aria-label="Previous month"><img src="assets/cal-chev-b.svg" alt=""></button><button class="n" id="nextM" type="button" aria-label="Next month"><img src="assets/cal-chev-c.svg" alt=""></button></div></div>
+    <div class="grid" id="calGrid"></div>
+  </div>
+
+<style>
+.veil{inset:0;z-index:50;background:rgba(43,43,43,.32);opacity:0;pointer-events:none;transition:opacity 260ms ease}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{left:0;right:0;bottom:0;z-index:60;background:#fefae0;border-radius:28px 28px 0 0;padding:10px 20px 34px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;transform:translateY(105%);transition:transform 420ms cubic-bezier(.32,.72,0,1);box-shadow:0 -10px 40px -20px rgba(60,50,20,.4)}
+.sheet.on{transform:none}
+.grab{width:36px;height:5px;border-radius:3px;background:#ccd5ae;margin-bottom:14px}
+.tick{width:56px;height:56px;border-radius:50%;background:#e9edc9;border:1px solid #ccd5ae;display:grid;place-items:center;margin-bottom:8px}
+.tick path{stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset 420ms 220ms cubic-bezier(.23,1,.32,1)}
+.sheet.on .tick path{stroke-dashoffset:0}
+.sheet h2{margin:0;font:600 20px/1.2 Manrope,sans-serif}
+.sheet p{margin:0;font:500 13px/18px Montserrat,sans-serif;color:#5e5a4f}
+.card{width:100%;margin:14px 0 16px;border-radius:14px;background:#faedcd;border:1px solid #ecdfbe;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;text-align:left;font:500 13px/18px Montserrat,sans-serif}
+.card dt{color:#5e5a4f}.card dd{margin:0;text-align:right;color:#2b2b2b;font-weight:600}
+.done{position:static!important;width:100%!important}
+</style>
+  <div class="abs veil" id="veil"></div>
+  <div class="abs sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="okT" aria-hidden="true">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="tick" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M6 13.5l4.5 4.5L20 8.5" stroke="#2b2b2b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h2 id="okT">You're booked</h2>
+    <p id="okP">A confirmation is on its way to your email.</p>
+    <dl class="card" id="okCard"></dl>
+    <button class="cta done" id="done" type="button">Done</button>
+  </div>
+</div>
+
+</div>
+<div class="cap"><b>Sage &amp; Clay booking prototype</b><span>Pick a date and time, fill in your details, then book. Sample clinic and dates.</span></div>
+</div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const TIMES=['9:00 AM','10:00 AM','11:00 AM','12:00 PM','2:00 PM','3:00 PM'];
+const TODAY=new Date(2027,2,29);           /* sample "today": Mon 29 March 2027 */
+const START=new Date(2027,2,22), END=new Date(2027,4,31);
+const key=d=>d.getFullYear()*10000+d.getMonth()*100+d.getDate();
+const same=(a,b)=>key(a)===key(b);
+const ord=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
+const fmt=d=>`${WD[d.getDay()]}, ${ord(d.getDate())} of ${MON[d.getMonth()].slice(0,3)}`;
+const booked=d=>same(d,TODAY)?['2:00 PM']:[TIMES[(d.getDate()*5+d.getMonth())%6]].concat(d.getDay()===6?[TIMES[(d.getDate()+2)%6]]:[]);
+
+const days=[];for(let d=new Date(START);d<=END;d.setDate(d.getDate()+1))days.push(new Date(d));
+let sel=new Date(TODAY), time='11:00 AM', calMonth=new Date(2027,2,1);
+
+/* ---------- day strip ---------- */
+const strip=$('strip');
+function drawStrip(){
+  strip.innerHTML=days.map((d,i)=>{
+    const past=d<TODAY, today=same(d,TODAY), s=same(d,sel);
+    const cls=['day',past?'past':'fut',today?'today':'',s?'sel':''].join(' ');
+    const label=`${WD[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}${today?', today':''}`;
+    return `<button type="button" class="${cls}" role="radio" aria-checked="${s}" aria-label="${label}" ${past?'aria-disabled="true" tabindex="-1"':''} data-i="${i}"><span class="w">${today?'Today':WD[d.getDay()]}</span><span class="n">${d.getDate()}</span></button>`;
+  }).join('');
+}
+function scrollToSel(smooth){
+  const i=days.findIndex(d=>same(d,sel));
+  strip.scrollTo({left:Math.max(0,i*48-96),behavior:smooth?'smooth':'auto'});
+}
+strip.addEventListener('click',e=>{
+  const b=e.target.closest('.day');if(!b||b.classList.contains('past'))return;
+  pickDate(days[+b.dataset.i],false);
+});
+strip.addEventListener('keydown',e=>{
+  if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+  e.preventDefault();
+  const i=days.findIndex(d=>same(d,sel))+(e.key==='ArrowRight'?1:-1);
+  if(days[i]&&days[i]>=TODAY){pickDate(days[i],true);strip.querySelector('.sel').focus();}
+});
+
+function pickDate(d,scroll){
+  sel=new Date(d);
+  if(booked(sel).includes(time))time=null;
+  drawStrip();drawSlots();drawSum();$('monthTxt').textContent=MON[sel.getMonth()];
+  if(scroll)scrollToSel(true);
+}
+
+/* ---------- time slots ---------- */
+function drawSlots(){
+  const b=booked(sel);
+  $('slots').innerHTML=TIMES.map(t=>{
+    const off=b.includes(t);
+    return `<button type="button" class="slot" role="radio" aria-checked="${t===time}" ${off?'disabled aria-label="'+t+', booked"':''} data-t="${t}">${t}</button>`;
+  }).join('');
+}
+$('slots').addEventListener('click',e=>{
+  const b=e.target.closest('.slot');if(!b||b.disabled)return;
+  time=b.dataset.t;drawSlots();drawSum();
+});
+
+/* ---------- summary + validity ---------- */
+function drawSum(){
+  $('sum').innerHTML=`<span>${fmt(sel)}</span><i aria-hidden="true"></i><span>${time||'Pick a time'}</span>`;
+  check();
+}
+const F={
+  name:v=>v.trim().length>=2?'':'Enter your full name',
+  phone:v=>/^(\+?234|0)[789][01]\d{8}$/.test(v.replace(/[\s-]/g,''))?'':'Enter a valid phone number, e.g. 0803 123 4567',
+  email:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())?'':'Enter a valid email address'
+};
+const touched={};
+function check(){
+  const ok=time&&Object.keys(F).every(k=>!F[k]($(k).value));
+  $('cta').setAttribute('aria-disabled',ok?'false':'true');
+  return ok;
+}
+function mark(k){
+  const msg=F[k]($(k).value);
+  $(k).classList.toggle('bad',!!msg);$(k).setAttribute('aria-invalid',!!msg);$('e-'+k).textContent=msg;
+  return !msg;
+}
+for(const k of Object.keys(F)){
+  const el=$(k);
+  el.addEventListener('input',()=>{if(touched[k])mark(k);check();});
+  el.addEventListener('blur',()=>{if(el.value){touched[k]=true;mark(k);}});
+}
+$('form').addEventListener('submit',e=>{e.preventDefault();book();});
+for(const k of ['name','phone','email'])$(k).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const n={name:'phone',phone:'email'}[k];n?$(n).focus():book();}});
+
+/* ---------- book ---------- */
+const cta=$('cta');
+function book(){
+  if(!check()){
+    let first=null;
+    for(const k of Object.keys(F)){touched[k]=true;if(!mark(k)&&!first)first=$(k);}
+    if(!time){first=first||$('slots').querySelector('.slot:not(:disabled)');}
+    cta.classList.remove('shake');void cta.offsetWidth;cta.classList.add('shake');
+    if(first)first.focus({preventScroll:true});
+    return;
+  }
+  cta.classList.add('busy');$('ctaTxt').innerHTML='<span class="spin" role="status" aria-label="Booking"></span>';
+  setTimeout(()=>{
+    cta.classList.remove('busy');$('ctaTxt').textContent='Book Appointment for ₦18,500';
+    const rows=[['Service','Deep Cleanse Facial'],['Date',fmt(sel)],['Time',time],['Name',$('name').value.trim()],['Fee','₦18,500']];
+    $('okCard').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd></dd>`).join('');
+    [...$('okCard').querySelectorAll('dd')].forEach((dd,i)=>dd.textContent=rows[i][1]);
+    $('okP').textContent=`A confirmation is on its way to ${$('email').value.trim()}.`;
+    openSheet(true);
+  },700);
+}
+cta.addEventListener('click',book);
+function openSheet(on){
+  $('veil').classList.toggle('on',on);$('sheet').classList.toggle('on',on);$('sheet').setAttribute('aria-hidden',!on);
+  if(on)setTimeout(()=>$('done').focus({preventScroll:true}),300);
+}
+$('done').addEventListener('click',()=>{
+  openSheet(false);
+  for(const k of Object.keys(F)){$(k).value='';$(k).classList.remove('bad');$(k).removeAttribute('aria-invalid');touched[k]=false;}
+  sel=new Date(TODAY);time='11:00 AM';pickDate(sel,true);cta.focus({preventScroll:true});
+});
+$('veil').addEventListener('click',()=>openSheet(false));
+cta.addEventListener('animationend',()=>cta.classList.remove('shake'));
+$('back').addEventListener('click',()=>{const s=$('screen');s.animate([{transform:'translateX(0)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:260,easing:'cubic-bezier(.23,1,.32,1)'});});
+
+/* ---------- month calendar ---------- */
+const cal=$('cal'), mb=$('monthBtn');
+function drawCal(){
+  const y=calMonth.getFullYear(), m=calMonth.getMonth();
+  $('calTitle').textContent=`${MON[m]} ${y}`;
+  const first=new Date(y,m,1), lead=(first.getDay()+6)%7, n=new Date(y,m+1,0).getDate();
+  let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<span class="wk">${w}</span>`).join('');
+  for(let i=0;i<lead;i++)h+='<button class="cd out" type="button" tabindex="-1" aria-hidden="true"></button>';
+  for(let d=1;d<=n;d++){
+    const dt=new Date(y,m,d), dis=dt<TODAY||dt>END, s=same(dt,sel);
+    h+=`<button class="cd" type="button" data-d="${d}" ${dis?'disabled':''} aria-pressed="${s}" aria-label="${WD[dt.getDay()]} ${d} ${MON[m]}"><span>${String(d).padStart(2,'0')}</span></button>`;
+  }
+  $('calGrid').innerHTML=h;
+  $('prevM').disabled=m<=TODAY.getMonth()&&y<=TODAY.getFullYear();
+  $('nextM').disabled=m>=END.getMonth()&&y>=END.getFullYear();
+}
+function openCal(on){
+  cal.hidden=!on;mb.setAttribute('aria-expanded',on);$('calScrim').classList.toggle('on',on);
+  if(on){calMonth=new Date(sel.getFullYear(),sel.getMonth(),1);drawCal();setTimeout(()=>(cal.querySelector('[aria-pressed=true]')||$('nextM')).focus({preventScroll:true}),30);}
+}
+mb.addEventListener('click',()=>openCal(cal.hidden));
+$('calScrim').addEventListener('click',()=>openCal(false));
+$('prevM').addEventListener('click',()=>{calMonth.setMonth(calMonth.getMonth()-1);drawCal();});
+$('nextM').addEventListener('click',()=>{calMonth.setMonth(calMonth.getMonth()+1);drawCal();});
+$('calGrid').addEventListener('click',e=>{
+  const b=e.target.closest('.cd');if(!b||b.disabled||!b.dataset.d)return;
+  pickDate(new Date(calMonth.getFullYear(),calMonth.getMonth(),+b.dataset.d),true);
+  openCal(false);mb.focus({preventScroll:true});
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!cal.hidden){openCal(false);mb.focus();}else if($('sheet').classList.contains('on'))openSheet(false);}});
+
+/* ---------- fit the device to the window ---------- */
+const wrap=$('wrap');
+function fit(){
+  const w=innerWidth,h=innerHeight;
+  const s=w<=520?Math.min(w/375,h/812):Math.min(1,(h-40)/(820+22+60),(w-32)/420);
+  wrap.style.setProperty('--s',s.toFixed(3));
+}
+const ro=new ResizeObserver(fit);ro.observe(document.documentElement);fit();
+
+drawStrip();drawSlots();drawSum();
+requestAnimationFrame(()=>{strip.scrollLeft=days.findIndex(d=>same(d,new Date(2027,2,27)))*48;});
+}
+</script>
+</body>
+</html>
