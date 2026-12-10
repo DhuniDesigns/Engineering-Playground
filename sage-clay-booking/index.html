@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#fefae0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sage &amp; Clay">
 <title>Sage &amp; Clay Booking</title>
 <meta name="claude:search" content="A working mobile appointment booking prototype for a skincare clinic, shown inside a phone frame. Visitors drag or scroll a day strip, open a month calendar, choose a time slot, enter their name, phone and email, and book a facial. Soft sage, cream and clay colours in a clean, flat style, like a polished iOS app mock-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,10 +42,16 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 .cap b{display:block;font:600 15px/1.3 Manrope,sans-serif;color:var(--ink)}
 .cap span{font-size:13px;color:var(--sub)}
 @media (max-width:520px){
-  .stage{background:#fefae0}
-  .device{border:0;border-radius:0;box-shadow:none;overflow:visible;background:none}
-  .cap,.island,.status{display:none}
-  .screen{border-radius:0!important}
+  .stage{display:block;background:#fefae0;top:var(--vvt,0px);bottom:auto;height:var(--vvh,100dvh)}
+  .stage{place-items:normal}
+  .wrap{display:block;width:100%;height:100%;transform:none!important}
+  .device{width:100%;height:100%;border:0;border-radius:0;box-shadow:none;background:none}
+  .cap,.island,.status,.home{display:none}
+  .screen{width:100%!important;height:100%!important;border-radius:0!important}
+  .scroll{padding-top:calc(env(safe-area-inset-top) + 20px)!important;padding-left:max(16px,env(safe-area-inset-left))!important;padding-right:max(16px,env(safe-area-inset-right))!important}
+  .foot{padding-bottom:calc(env(safe-area-inset-bottom) + 14px)!important}
+  .in{font-size:16px!important}
+  .sheet{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)!important}
 }
 </style>
 <div class="stage">
@@ -48,21 +59,23 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 <div class="device">
 
 <style>
-.screen{position:relative;width:375px;height:812px;border-radius:50px;overflow:hidden;color:#2b2b2b;isolation:isolate;
-  background:linear-gradient(180deg,#eef0d2 0%,#f5f5d8 9%,#fcf9df 20%,#fefae0 28%,#fefae0 100%);font-family:Montserrat,system-ui,sans-serif}
+.screen{position:relative;width:375px;height:812px;border-radius:50px;overflow:hidden;color:#2b2b2b;isolation:isolate;display:flex;flex-direction:column;
+  background:#fefae0;font-family:Montserrat,system-ui,sans-serif}
 .abs{position:absolute}
+.scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:66px 16px 16px;background:linear-gradient(180deg,#eef0d2 0,#f5f5d8 70px,#fcf9df 160px,#fefae0 225px) local no-repeat,#fefae0;display:flex;flex-direction:column;align-items:stretch;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{display:none}
 .island{left:50%;top:12px;width:120px;height:30px;margin-left:-59px;border-radius:160px;background:#171717;z-index:30}
 .status{left:0;top:0;width:375px;height:54px;z-index:29;pointer-events:none}
 .status .t{position:absolute;left:36px;top:19.75px;width:40.6px;text-align:center;font:700 13px/16.5px Inter,sans-serif;letter-spacing:-.31px;color:#171717}
 .status img{position:absolute;left:280.76px;top:22.75px;width:58.24px;height:9.77px}
-.back{left:16px;top:66px;width:36px;height:36px;border-radius:10px;padding:0;cursor:pointer;display:grid;place-items:center;
+.back{position:relative;flex:none;align-self:flex-start;width:36px;height:36px;border-radius:10px;padding:0;cursor:pointer;display:grid;place-items:center;
   border:1px solid #ffffdc;background:rgba(254,250,224,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:transform 160ms var(--out)}
 .back::after{content:"";position:absolute;inset:-4px}
 .back:active{transform:scale(.94)}
 .back img{width:20px;height:20px}
-h1.title{left:16px;top:118px;width:343px;margin:0;font:600 24px/normal Manrope,sans-serif;letter-spacing:-.48px;color:#2b2b2b}
-.desc{left:16px;top:157px;width:343px;margin:0;font:500 13px/17px Montserrat,sans-serif;letter-spacing:-.26px;color:#5e5a4f;text-wrap:pretty}
-.pills{left:16px;top:197px;display:flex;gap:8px}
+h1.title{margin:16px 0 0;font:600 24px/normal Manrope,sans-serif;letter-spacing:-.48px;color:#2b2b2b}
+.desc{margin:6px 0 0;font:500 13px/17px Montserrat,sans-serif;letter-spacing:-.26px;color:#5e5a4f;text-wrap:pretty}
+.pills{margin-top:6px;display:flex;gap:8px;flex-wrap:wrap}
 .pill{display:flex;gap:4px;align-items:center;padding:4px 6px;border-radius:20px;background:#faedcd;border:1px solid #ecdfbe;font:600 11px/normal Montserrat,sans-serif;letter-spacing:-.22px;color:#2b2b2b}
 .pill img{width:13px;height:13px;padding:.5px}
 .lbl{margin:0;font:600 14px/normal Manrope,sans-serif;letter-spacing:-.28px;color:#5e5a4f}
@@ -76,21 +89,23 @@ h1.title{left:16px;top:118px;width:343px;margin:0;font:600 24px/normal Manrope,s
   <div class="abs island" aria-hidden="true"></div>
   <div class="abs status" aria-hidden="true"><span class="t">9:41</span><img src="assets/status-right.svg" alt=""></div>
 
-  <button class="abs back rise" style="--i:0" type="button" aria-label="Go back" id="back"><img src="assets/arrow-left.svg" alt=""></button>
+  <main class="scroll" id="scroll">
+  <button class="back rise" style="--i:0" type="button" aria-label="Go back" id="back"><img src="assets/arrow-left.svg" alt=""></button>
 
-  <h1 class="abs title rise" style="--i:1">Deep Cleanse Facial</h1>
-  <p class="abs desc rise" style="--i:2">A gentle 45 minute facial that clears pores, calms irritation and leaves your skin soft and refreshed.</p>
-  <div class="abs pills rise" style="--i:3">
+  <h1 class="title rise" style="--i:1">Deep Cleanse Facial</h1>
+  <p class="desc rise" style="--i:2">A gentle 45 minute facial that clears pores, calms irritation and leaves your skin soft and refreshed.</p>
+  <div class="pills rise" style="--i:3">
     <span class="pill"><img src="assets/clock.svg" alt=""><span>45 mins</span></span>
     <span class="pill"><span><span class="sr">Price </span>₦ 18,500</span></span>
   </div>
 
 <style>
-.dhead{left:16px;top:240px;width:343px;display:flex;justify-content:space-between;align-items:center}
+.dsec{position:relative;margin-top:22px}
+.dhead{display:flex;justify-content:space-between;align-items:center}
 .month{display:flex;align-items:center;gap:3px;border:0;background:none;padding:12px 2px 12px 16px;margin:-12px -2px -12px 0;cursor:pointer;font:600 14px/normal Manrope,sans-serif;letter-spacing:-.28px;color:#2b2b2b}
 .month img{width:14px;height:14px;transform:rotate(180deg);transition:transform 220ms var(--out)}
 .month[aria-expanded=true] img{transform:rotate(0deg)}
-.strip-box{left:0;top:269px;width:375px;height:50px}
+.strip-box{position:relative;margin:10px -16px 0;height:50px}
 .strip{display:flex;gap:8px;height:50px;padding:0 0 4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;cursor:grab;user-select:none;-webkit-user-select:none}
 .strip.drag{cursor:grabbing;scroll-snap-type:none}
 .strip::-webkit-scrollbar{display:none}
@@ -113,17 +128,24 @@ h1.title{left:16px;top:118px;width:343px;margin:0;font:600 24px/normal Manrope,s
 .fade-r{right:0;width:36px;background:linear-gradient(90deg,rgba(254,250,224,0),rgba(254,250,224,.85) 65%,#fefae0)}
 .fade-l.off,.fade-r.off{opacity:0}
 </style>
-  <div class="abs dhead rise" style="--i:4">
+  <section class="dsec">
+  <div class="dhead rise" style="--i:4">
     <p class="lbl" id="dlbl">Select date</p>
     <button class="month" id="monthBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="cal"><span id="monthTxt">March</span><img src="assets/chevron.svg" alt=""></button>
   </div>
-  <div class="abs strip-box rise" style="--i:5">
+  <div class="strip-box rise" style="--i:5">
     <div class="strip" id="strip" role="radiogroup" aria-labelledby="dlbl"></div>
     <div class="fade-l" id="fadeL"></div><div class="fade-r" id="fadeR"></div>
   </div>
+  <div class="cal" id="cal" role="dialog" aria-label="Choose a date" hidden>
+    <div class="ch"><b><span id="calTitle">March 2027</span><img src="assets/cal-chev-a.svg" alt=""></b>
+      <div class="nav"><button class="p" id="prevM" type="button" aria-label="Previous month"><img src="assets/cal-chev-b.svg" alt=""></button><button class="n" id="nextM" type="button" aria-label="Next month"><img src="assets/cal-chev-c.svg" alt=""></button></div></div>
+    <div class="grid" id="calGrid"></div>
+  </div>
+  </section>
 
 <style>
-.tsec{left:16px;top:337px;width:343px;display:flex;flex-direction:column;gap:12px}
+.tsec{margin-top:18px;display:flex;flex-direction:column;gap:12px}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .slot{position:relative;height:45.5px;border-radius:12px;padding:0 10px;white-space:nowrap;cursor:pointer;
   border:1px solid rgba(204,213,174,.5);background:rgba(233,237,201,.1);
@@ -134,13 +156,13 @@ h1.title{left:16px;top:118px;width:343px;margin:0;font:600 24px/normal Manrope,s
 .slot:disabled{background:transparent;border:1px dashed rgba(204,213,174,.5);color:rgba(67,67,60,.4);text-decoration:line-through;cursor:not-allowed}
 @media (hover:hover) and (pointer:fine){.slot:hover:not(:disabled):not([aria-checked=true]){background:rgba(233,237,201,.45)}}
 </style>
-  <div class="abs tsec rise" style="--i:6">
+  <div class="tsec rise" style="--i:6">
     <p class="lbl" id="tlbl">Select time</p>
     <div class="slots" id="slots" role="radiogroup" aria-labelledby="tlbl"></div>
   </div>
 
 <style>
-.fsec{left:16px;top:493px;width:343px;display:flex;flex-direction:column;gap:12px}
+.fsec{margin:22px 0 0;display:flex;flex-direction:column;gap:12px}
 .fields{display:flex;flex-direction:column;gap:10px}
 .in{width:100%;height:44px;border-radius:12px;padding:0 16px;outline:none;caret-color:#b98654;
   border:1px solid rgba(204,213,174,.5);background:rgba(233,237,201,.1);
@@ -149,7 +171,7 @@ h1.title{left:16px;top:118px;width:343px;margin:0;font:600 24px/normal Manrope,s
 .in:focus{border-color:#d4a373;box-shadow:0 0 0 1px #dbc4ae}
 .in.bad{border-color:#d47573;box-shadow:0 0 0 1px #dbbcae}
 </style>
-  <form class="abs fsec rise" style="--i:7" id="form" novalidate>
+  <form class="fsec rise" style="--i:7" id="form" novalidate>
     <p class="lbl" id="ylbl">Your details</p>
     <div class="fields" role="group" aria-labelledby="ylbl">
       <input class="in" id="name" type="text" autocomplete="name" placeholder="Enter full name" aria-label="Full name" aria-describedby="e-name">
@@ -158,13 +180,14 @@ h1.title{left:16px;top:118px;width:343px;margin:0;font:600 24px/normal Manrope,s
     </div>
     <span class="sr" id="e-name" aria-live="polite"></span><span class="sr" id="e-phone" aria-live="polite"></span><span class="sr" id="e-email" aria-live="polite"></span>
   </form>
+</main>
 
 <style>
-.foot{left:0;top:689px;width:375px;height:123px;z-index:5;border-top:1px solid #ccd5ae;
+.foot{position:relative;flex:none;z-index:5;padding:15px 16px 31px;display:flex;flex-direction:column;gap:14px;border-top:1px solid #ccd5ae;
   background:#fefae0}
-.sum{margin:0;left:16px;top:705px;z-index:6;display:flex;align-items:center;gap:6px;font:500 14px/16px Montserrat,sans-serif;letter-spacing:-.28px;color:#3d3b33;white-space:nowrap}
+.sum{margin:0;display:flex;align-items:center;gap:6px;font:500 14px/16px Montserrat,sans-serif;letter-spacing:-.28px;color:#3d3b33;white-space:nowrap}
 .sum i{width:4px;height:4px;border-radius:40px;background:rgba(43,43,43,.25)}
-.cta{left:16px;top:735px;width:343px;height:45px;border-radius:12px;z-index:6;cursor:pointer;display:grid;place-items:center;
+.cta{position:relative;width:100%;height:45px;border-radius:12px;cursor:pointer;display:grid;place-items:center;
   border:1.5px solid #ce9863;background:linear-gradient(180deg,#d4a373 10.7%,#ca9663 113%);
   box-shadow:0 0 0 2px rgba(216,169,123,.4),0 4px 4px rgba(20,19,19,.1);
   font:500 14px/normal Montserrat,sans-serif;color:#2b2b2b;
@@ -179,13 +202,14 @@ h1.title{left:16px;top:118px;width:343px;margin:0;font:600 24px/normal Manrope,s
 @keyframes sh{20%,60%{translate:-4px 0}40%,80%{translate:4px 0}}
 .home{left:50%;bottom:7px;width:117.4px;height:4.4px;margin-left:-58.7px;border-radius:88px;background:#000;z-index:70}
 </style>
-  <div class="abs foot" aria-hidden="true"></div>
-  <p class="abs sum" id="sum" aria-live="polite"></p>
-  <button class="abs cta" id="cta" type="button" aria-disabled="true"><span id="ctaTxt">Book Appointment for ₦18,500</span></button>
+  <footer class="foot">
+    <p class="sum" id="sum" aria-live="polite"></p>
+    <button class="cta" id="cta" type="button" aria-disabled="true"><span id="ctaTxt">Book Appointment for ₦18,500</span></button>
+  </footer>
   <div class="abs home" aria-hidden="true"></div>
 
 <style>
-.cal{right:16px;top:264px;width:250px;z-index:20;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;
+.cal{position:absolute;right:0;top:28px;width:250px;z-index:20;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;
   background:#ebeecb;border:.9px solid #d9dda7;
   box-shadow:0 1.8px 2.2px rgba(204,204,204,.05),0 16px 32px -18px rgba(110,100,50,.3);
   transform-origin:top right;transition:opacity 200ms var(--out),transform 220ms var(--out)}
@@ -213,11 +237,6 @@ h1.title{left:16px;top:118px;width:343px;margin:0;font:600 24px/normal Manrope,s
 .scrim.on{display:block}
 </style>
   <div class="abs scrim" id="calScrim"></div>
-  <div class="abs cal" id="cal" role="dialog" aria-label="Choose a date" hidden>
-    <div class="ch"><b><span id="calTitle">March 2027</span><img src="assets/cal-chev-a.svg" alt=""></b>
-      <div class="nav"><button class="p" id="prevM" type="button" aria-label="Previous month"><img src="assets/cal-chev-b.svg" alt=""></button><button class="n" id="nextM" type="button" aria-label="Next month"><img src="assets/cal-chev-c.svg" alt=""></button></div></div>
-    <div class="grid" id="calGrid"></div>
-  </div>
 
 <style>
 .veil{inset:0;z-index:50;background:rgba(43,43,43,.3);opacity:0;pointer-events:none;transition:opacity 260ms ease}
@@ -237,7 +256,7 @@ h1.title{left:16px;top:118px;width:343px;margin:0;font:600 24px/normal Manrope,s
 .card{width:100%;margin:14px 0 18px;border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:7px 12px;text-align:left;
   background:#faedcd;border:1px solid #ecdfbe;font:500 13px/18px Montserrat,sans-serif}
 .card dt{color:#5e5a4f}.card dd{margin:0;text-align:right;color:#2b2b2b;font-weight:600}
-.done{position:relative!important;left:auto!important;top:auto!important;width:100%!important}
+.done{width:100%}
 </style>
   <div class="abs veil" id="veil"></div>
   <div class="abs sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="okT" aria-hidden="true">
@@ -251,7 +270,7 @@ h1.title{left:16px;top:118px;width:343px;margin:0;font:600 24px/normal Manrope,s
 </div>
 
 </div>
-<div class="cap"><b>Sage &amp; Clay booking prototype</b><span>Drag the dates, pick a time, fill in your details, then book. Sample clinic and dates.</span></div>
+<div class="cap"><b>Sage &amp; Clay booking prototype</b><span>Drag the dates, pick a time, fill in your details, then book. Open it on your phone for the full-screen app. Sample clinic and dates.</span></div>
 </div>
 </div>
 
@@ -438,6 +457,7 @@ function reset(){
   openSheet(false);
   for(const k of Object.keys(F)){$(k).value='';$(k).classList.remove('bad');$(k).removeAttribute('aria-invalid');touched[k]=false;}
   time='11:00 AM';pickDate(new Date(TODAY),true);
+  $('scroll').scrollTo({top:0,behavior:'smooth'});
 }
 $('done').addEventListener('click',()=>{reset();cta.focus({preventScroll:true});});
 $('veil').addEventListener('click',reset);
@@ -476,11 +496,21 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!cal.hidden){ope
 
 /* ---------- fit the device to the window ---------- */
 const wrap=$('wrap');
+const mobile=()=>innerWidth<=520;
 function fit(){
   const w=innerWidth,h=innerHeight;
-  const s=w<=520?Math.min(w/375,h/812):Math.min(1,(h-40)/(820+22+60),(w-32)/420);
+  const s=mobile()?1:Math.min(1,(h-40)/(820+22+60),(w-32)/420);
   wrap.style.setProperty('--s',s.toFixed(3));
 }
+/* phones: size the app to the visible area so the Book button stays above the keyboard */
+const vv=window.visualViewport, root=document.documentElement;
+function vvFit(){
+  if(!vv||!mobile()){root.style.removeProperty('--vvh');root.style.removeProperty('--vvt');return;}
+  root.style.setProperty('--vvh',vv.height+'px');root.style.setProperty('--vvt',vv.offsetTop+'px');
+}
+if(vv){vv.addEventListener('resize',vvFit);vv.addEventListener('scroll',vvFit);}
+addEventListener('resize',vvFit);vvFit();
+for(const k of ['name','phone','email'])$(k).addEventListener('focus',e=>{if(mobile())setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),280);});
 const ro=new ResizeObserver(fit);ro.observe(document.documentElement);fit();
 
 drawStrip(-1);drawSlots();drawSum();
