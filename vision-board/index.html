@@ -560,7 +560,10 @@ async function exportPNG(){select(null);const f=fmt(),[OW,OH]=f.out,k=OW/f.w;con
       const lines=[];el.innerText.split('\n').forEach(l=>{if(it.style!=='note'){lines.push(l);return}let cur='';l.split(' ').forEach(wd=>{const t=cur?cur+' '+wd:wd;if(x.measureText(t).width>w-pl*2&&cur){lines.push(cur);cur=wd}else cur=t});lines.push(cur)});
       lines.forEach((l,i)=>x.fillText(l,-w/2+pl,-h/2+pt+lh*(i+.5)))}
     x.restore()}
-  const a=document.createElement('a');a.download=`soon-2027-${S.board.format}.png`;a.href=c.toDataURL('image/png');a.click();toast(S.board.format==='phone'?'Saved. Set it as your phone wallpaper':'Saved. Set it as your desktop wallpaper');Sound.tap(560)}
+  const name=`soon-2027-${S.board.format}.png`,ok=()=>{toast(S.board.format==='phone'?'Saved. Set it as your phone wallpaper':'Saved. Set it as your desktop wallpaper');Sound.tap(560)};
+  if(DL){const blob=await new Promise(r=>c.toBlob(r,'image/png'));try{await DL.save({filename:name,data:blob});ok()}catch(e){toast(e&&e.code==='declined'?'Not saved':'Could not save here. Try in a browser')}return}
+  const a=document.createElement('a');a.download=name;a.href=c.toDataURL('image/png');a.click();ok()}
+let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
 $('#exportBtn').onclick=exportPNG;
 
 /* ---------- coach ---------- */
