@@ -49,7 +49,12 @@ button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
   background:rgba(255,255,255,.6);box-shadow:inset 0 1px 0 #fff,0 0 0 1px var(--line),0 8px 20px -14px rgba(20,30,60,.3)}
 .tab{position:relative;z-index:1;height:38px;border:0;background:none;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;
   font-size:13.5px;font-weight:500;color:var(--ink-2);transition:color .25s ease}
-.tab i{font-size:17px}
+.tab i{position:relative;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:13px;color:#fff;overflow:hidden;
+  background:linear-gradient(160deg,#d3d6dd,#aab0bc);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 3px rgba(0,0,0,.08);transition:background .3s ease,box-shadow .3s ease}
+.tab i::after{content:"";position:absolute;left:0;right:0;top:0;height:50%;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,0))}
+.tab[aria-selected="true"][data-v="plan"] i{background:linear-gradient(160deg,#b7a6ff,#7c5cff);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 8px -3px rgba(124,92,255,.6)}
+.tab[aria-selected="true"][data-v="stop"] i{background:linear-gradient(160deg,#ffae8a,#f2622a);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 8px -3px rgba(242,98,42,.6)}
+.tab[aria-selected="true"][data-v="check"] i{background:linear-gradient(160deg,#9cc2ff,#2f7bf5);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 8px -3px rgba(47,123,245,.6)}
 .tab[aria-selected="true"]{color:var(--ink)}
 .tab:active{transform:scale(.97)}
 .thumb{position:absolute;top:4px;bottom:4px;left:0;border-radius:999px;background:#fff;
@@ -88,7 +93,7 @@ button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 
 /* receipt */
 .rcpt{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:rgba(20,30,60,.035)}
-.rcpt>i{font-size:26px;color:var(--ok);flex:none}
+.rcpt>i{font-size:26px;color:var(--h,var(--ok));flex:none}
 .rcpt>i.muted{color:var(--ink-3)}
 .rcpt .t{flex:1;min-width:0}
 .rcpt b{display:block;font-weight:600;font-size:14.5px;letter-spacing:-.01em}
@@ -100,26 +105,34 @@ button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .link rect{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round}
 
 /* ---------- shared: dot-grid panels and pills (light take on dark data-viz dashboards) ---------- */
-.panel.dots{background-color:#fafafa;background-image:radial-gradient(circle,rgba(20,30,60,.13) .9px,transparent 1.3px);background-size:11px 11px;background-position:5px 5px}
-.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:#fff;font-size:12px;font-weight:500;color:var(--ink-2);white-space:nowrap;box-shadow:0 0 0 1px var(--line),0 2px 6px -4px rgba(20,30,60,.25)}
+.panel.dots{position:relative;isolation:isolate;background:#fff;box-shadow:inset 0 0 0 1px rgba(20,30,60,.06)}
+.panel.dots::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(var(--h3),var(--h3)) 0 0/100% 100%;opacity:.55}
+.panel.dots::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+  background-image:linear-gradient(rgba(20,30,60,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(20,30,60,.055) 1px,transparent 1px);background-size:14px 14px;background-position:-1px -1px;
+  -webkit-mask:radial-gradient(120% 90% at 50% 40%,#000 30%,transparent 85%);mask:radial-gradient(120% 90% at 50% 40%,#000 30%,transparent 85%)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:#fff;font-size:12px;font-weight:500;color:var(--ink-2);white-space:nowrap;box-shadow:0 0 0 1px color-mix(in srgb,var(--h,#000) 18%,rgba(20,30,60,.06)),0 2px 6px -4px rgba(20,30,60,.25)}
 .pill b{color:var(--ink);font-weight:600}
 .pill.dark{background:var(--ink);color:#fff;box-shadow:0 6px 14px -8px rgba(20,23,28,.6)}
 .pill.dark b{color:#fff}
-.dotg{width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,#3ddc84,var(--acc))}
+.view{--h:#7c5cff;--h2:#b7a6ff;--h3:#f4f1ff;--hs:rgba(124,92,255,.35)}
+.v-stop{--h:#f2622a;--h2:#ffae8a;--h3:#fff3ee;--hs:rgba(242,98,42,.35)}
+.v-check{--h:#2f7bf5;--h2:#9cc2ff;--h3:#eef5ff;--hs:rgba(47,123,245,.35)}
+.dotg{width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,var(--h2),var(--h))}
 .totals{display:flex;gap:6px;flex-wrap:wrap}
 
 /* ---------- 1. plan approval ---------- */
 .plan{position:relative;margin-top:12px}
 .spine{position:absolute;left:19px;width:2px;border-radius:1px;background:repeating-linear-gradient(180deg,rgba(20,30,60,.18) 0 4px,transparent 4px 8px)}
-.spine i{position:absolute;inset:0 0 auto 0;height:100%;transform-origin:0 0;transform:scaleY(0);border-radius:1px;background:linear-gradient(180deg,#3ddc84,var(--acc));box-shadow:0 0 6px rgba(47,107,255,.45);transition:transform .7s cubic-bezier(.4,0,.2,1)}
+.spine i{position:absolute;inset:0 0 auto 0;height:100%;transform-origin:0 0;transform:scaleY(0);border-radius:1px;background:linear-gradient(180deg,var(--h2),var(--h));box-shadow:0 0 6px var(--hs);transition:transform .7s cubic-bezier(.4,0,.2,1)}
 .step{position:absolute;left:0;right:0;height:50px;display:flex;align-items:center;gap:10px;padding:0 6px 0 9px;border-radius:14px;will-change:transform;touch-action:none;transition:background .2s ease,box-shadow .2s ease,opacity .25s ease}
 .step.lift{background:#fff;box-shadow:0 14px 28px -14px rgba(20,30,60,.45),0 0 0 1px var(--line);z-index:3}
 .node{position:relative;flex:none;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(20,30,60,.25);display:grid;place-items:center;font-size:12px;color:#fff;transition:background .25s ease,box-shadow .25s ease}
-.node::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid transparent;border-top-color:var(--acc);opacity:0}
-.step.run .node{box-shadow:0 0 0 1.5px var(--acc)}
+.node::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid transparent;border-top-color:var(--h);opacity:0}
+.step.run .node{box-shadow:0 0 0 1.5px var(--h)}
 .step.run .node::after{opacity:1;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.step.done .node{background:linear-gradient(135deg,#3ddc84,var(--acc));box-shadow:none}
+.step.done .node{background:linear-gradient(135deg,var(--h2),var(--h));box-shadow:0 3px 8px -2px var(--hs)}
 .step.skip{opacity:.45}
 .step.skip .node{box-shadow:0 0 0 1.5px rgba(20,30,60,.15);background:transparent}
 .st-t{flex:1;min-width:0;cursor:pointer}
@@ -127,7 +140,7 @@ button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .step.skip .st-t b{text-decoration:line-through;text-decoration-color:rgba(20,30,60,.4)}
 .st-t small{display:block;font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .16s ease,filter .16s ease}
 .st-t small.swap{opacity:0;filter:blur(3px)}
-.step.done .st-t small{color:var(--ok)}
+.step.done .st-t small{color:var(--h)}
 .grip{flex:none;width:32px;height:40px;border:0;background:none;border-radius:10px;display:grid;place-items:center;color:var(--ink-3);font-size:18px;cursor:grab;touch-action:none}
 .grip:active{cursor:grabbing}
 .running .grip{opacity:.25;pointer-events:none}
@@ -136,32 +149,34 @@ button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .chart{position:relative;height:168px;margin-top:10px}
 .chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .guide{position:absolute;top:0;bottom:0;width:1px;background:rgba(20,30,60,.22)}
-.head{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--acc),0 0 12px rgba(47,107,255,.6)}
-.head.stopped{box-shadow:0 0 0 3px var(--bad),0 0 12px rgba(229,72,77,.5)}
+.head{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--h),0 0 12px var(--hs)}
+.head.stopped{box-shadow:0 0 0 3px var(--ink),0 0 0 7px rgba(20,23,28,.1)}
 .flag{position:absolute;transform:translate(-50%,-140%);white-space:nowrap;transition:opacity .2s ease}
 .axis{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px}
 .ax{height:26px;border-radius:999px;display:grid;place-items:center;font-size:11.5px;font-weight:500;color:var(--ink-3);background:rgba(20,30,60,.045);transition:background .25s ease,color .25s ease}
 .ax.done{color:var(--ink-2);background:#fff;box-shadow:0 0 0 1px var(--line)}
-.ax.now{color:#fff;background:var(--ink)}
-.ax.cut{color:var(--bad);background:rgba(229,72,77,.08)}
+.ax.now{color:#fff;background:var(--h);box-shadow:0 4px 10px -4px var(--hs)}
+.ax.cut{color:var(--h);background:var(--h3);box-shadow:inset 0 0 0 1px var(--hs)}
 .btn.stop{background:linear-gradient(180deg,#2a2d35,#15171c);color:#fff}
-.btn.stop i{color:#ff6b6f}
+.btn.stop i{color:var(--h2)}
 .left{margin-top:12px;display:grid;gap:6px}
 .lr{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--line);font-size:13px}
 .lr i{font-size:17px;flex:none}
-.lr .y{color:var(--ok)}.lr .n{color:var(--ink-3)}.lr .h{color:var(--amber)}
+.lr .y{color:var(--h)}.lr .n{color:var(--tick)}.lr .h{color:var(--h2)}
 .lr span{flex:1;min-width:0}
 .lr em{font-style:normal;font-size:12px;color:var(--ink-3)}
 
 /* ---------- 3. confidence ---------- */
-.conf{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
-.big{font-size:40px;font-weight:600;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
-.big small{font-size:18px;color:var(--ink-3);letter-spacing:-.02em}
-.matrix{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;margin-top:12px}
-.matrix i{aspect-ratio:1;border-radius:50%;background:rgba(20,30,60,.1);transition:background .3s ease,transform .3s ease}
-.matrix i.on{background:var(--c,#3d8bff)}
-.matrix i.warn{background:rgba(229,72,77,.55)}
-.mx{display:flex;justify-content:space-between;margin-top:6px;font:500 10.5px var(--mono);color:var(--ink-3)}
+.meter{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0 4px;height:84px}
+.big{font-size:52px;font-weight:600;letter-spacing:-.055em;line-height:1;font-variant-numeric:tabular-nums;min-width:118px;text-align:center}
+.big small{font-size:22px;color:var(--ink-3);letter-spacing:-.02em;margin-left:1px}
+/* dotted level bars either side of the number: lit in the card colour up to how sure the agent is */
+.cols{display:flex;align-items:center;gap:3px}
+.col{display:flex;flex-direction:column;gap:3px}
+.col i{width:5px;height:5px;border-radius:50%;background:rgba(20,30,60,.09);transition:background .35s ease,box-shadow .35s ease}
+.col i.on{background:var(--h);box-shadow:0 0 5px var(--hs)}
+.col i.dim{background:var(--h2);opacity:.55}
+.col i.doubt{background:#f3b54a}
 .why{margin-top:12px;border:0;background:none;padding:6px 0;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:5px}
 .why i{transition:transform .35s var(--ease-out)}
 .why[aria-expanded="true"] i{transform:rotate(180deg)}
@@ -170,13 +185,13 @@ button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .evs{display:grid;gap:6px;padding:6px 0 4px}
 .e{position:relative;display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--line);font-size:12.5px;line-height:1.3;border:0;text-align:left;width:100%}
 .e i{font-size:15px;flex:none}
-.e.pro i{color:var(--ok)}
-.e.con{cursor:pointer;box-shadow:0 0 0 1px rgba(229,72,77,.3)}
-.e.con i{color:var(--bad)}
+.e.pro i{color:var(--h)}
+.e.con{cursor:pointer;background:#fffaf0;box-shadow:0 0 0 1px rgba(217,138,11,.35)}
+.e.con i{color:var(--amber)}
 .e.con.ok{box-shadow:0 0 0 1px var(--line)}
-.e.con.ok i{color:var(--ok)}
-.e small{display:block;color:var(--bad);font-size:11.5px;font-weight:500}
-.e.con.ok small{color:var(--ok)}
+.e.con.ok{background:#fff}.e.con.ok i{color:var(--h)}
+.e small{display:block;color:var(--amber);font-size:11.5px;font-weight:500}
+.e.con.ok small{color:var(--h)}
 .sink{align-self:center;height:72px;border-radius:16px;display:grid;place-items:center;font-size:17px;font-weight:600;letter-spacing:-.03em;background:#fff;box-shadow:0 0 0 1px var(--line),0 8px 18px -12px rgba(20,30,60,.4)}
 
 /* ask bar */
@@ -201,9 +216,9 @@ button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
   <div class="stage" id="stage">
     <div class="tabs" role="tablist" aria-label="Agent cards" id="tabs">
       <span class="thumb" id="thumb"></span>
-      <button class="tab" role="tab" type="button" aria-selected="true" data-v="plan"><i class="ph ph-list-checks"></i>Plan</button>
-      <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1" data-v="stop"><i class="ph ph-hand-palm"></i>Stop</button>
-      <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1" data-v="check"><i class="ph ph-gauge"></i>Confidence</button>
+      <button class="tab" role="tab" type="button" aria-selected="true" data-v="plan"><i class="ph-fill ph-list-checks"></i>Plan</button>
+      <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1" data-v="stop"><i class="ph-fill ph-hand-palm"></i>Stop</button>
+      <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1" data-v="check"><i class="ph-fill ph-gauge"></i>Confidence</button>
     </div>
     <section class="shell" aria-live="polite">
       <div class="vp" id="vp"></div>
@@ -437,7 +452,7 @@ function cardPlan(){
 
 /* ================= 2. STOP MID-TASK ================= */
 function cardStop(){
-  const v = shell('Booking your flights to Lisbon for Friday. Stop me at any point and I’ll tell you exactly where things stand.');
+  const v = shell('Booking your flights to Lisbon for Friday. Stop me at any point and I’ll tell you exactly where things stand.'); v.classList.add('v-stop');
   const NAMES = ['Search', 'Seats', 'Bags', 'Pay', 'Confirm'];
   const LIVE = ['Comparing 214 flights', 'Holding 14A and 14B', 'Adding 2 checked bags', 'Paying $612', 'Getting your tickets'];
   const DUR = [1.7, 1.6, 1.4, 1.5, 1.2];
@@ -445,8 +460,8 @@ function cardStop(){
     <div class="panel dots">
       <div class="row"><span class="pill"><span class="dotg"></span>Flight 1350 · Fri 9 Jan</span><span class="pill"><span><b class="pc">0</b>%</span></span></div>
       <div class="chart"><svg viewBox="0 0 330 168" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#3ddc84"/><stop offset="1" stop-color="#2f6bff"/></linearGradient>
-        <linearGradient id="la" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2f6bff" stop-opacity=".14"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></linearGradient>
+        <defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" style="stop-color:var(--h2)"/><stop offset="1" style="stop-color:var(--h)"/></linearGradient>
+        <linearGradient id="la" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--h);stop-opacity:.16"/><stop offset="1" style="stop-color:var(--h);stop-opacity:0"/></linearGradient>
         <clipPath id="cp"><rect class="cpr" x="0" y="0" width="0" height="168"/></clipPath></defs>
         <path class="track" fill="none" stroke="rgba(20,30,60,.22)" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round"/>
         <path class="area" fill="url(#la)" clip-path="url(#cp)"/>
@@ -527,7 +542,7 @@ function cardStop(){
 
 /* ================= 3. CONFIDENCE ================= */
 function cardCheck(){
-  const v = shell('Your rent is due. I’m about to pay $1,240 to J. Okafor Properties, and I’m fairly sure that’s your landlord.');
+  const v = shell('Your rent is due. I’m about to pay $1,240 to J. Okafor Properties, and I’m fairly sure that’s your landlord.'); v.classList.add('v-check');
   const EV = [
     {pro:true, w:34, t:'Same name as your last 11 rent payments'},
     {pro:true, w:26, t:'Same amount as every month since March'},
@@ -536,29 +551,29 @@ function cardCheck(){
   ];
   $('.body', v).innerHTML = `
     <div class="panel dots">
-      <div class="conf"><div><div class="lbl">How sure I am</div><div class="big"><span class="pv">0</span><small>%</small></div></div><span class="pill vt"><b>Likely</b> your landlord</span></div>
-      <div class="matrix" aria-hidden="true">${'<i></i>'.repeat(150)}</div>
-      <div class="mx"><span>Unsure</span><span>Certain</span></div>
+      <div class="row"><span class="lbl">How sure I am</span><span class="pill vt"><b>Likely</b> your landlord</span></div>
+      <div class="meter" aria-hidden="true"><div class="cols l"></div><div class="big"><span class="pv">0</span><small>%</small></div><div class="cols r"></div></div>
       <button class="why" type="button" aria-expanded="false">Show why <i class="ph ph-caret-down"></i></button>
       <div class="ev" aria-hidden="true"><svg></svg><div class="evs">${EV.map((e, i) => e.pro
         ? `<div class="e pro"><i class="ph-fill ph-check-circle"></i><span>${e.t}</span></div>`
         : `<button class="e con" type="button" aria-pressed="false"><i class="ph-fill ph-warning-circle"></i><span>${e.t}<small>${e.s}</small></span></button>`).join('')}</div><div class="sink"><span class="sv">82%</span></div></div>
     </div>
     <div class="acts"><button class="btn g" type="button"><span>Pay anyway</span></button><button class="btn p" type="button"><span>Ask them to confirm</span></button></div>`;
-  const dots = [...v.querySelectorAll('.matrix i')], pv = $('.pv', v), sv = $('.sv', v), vt = $('.vt', v), why = $('.why', v), ev = $('.ev', v), evs = $('.evs', v), sink = $('.sink', v), svg = $('.ev svg', v);
+  // 2 × 8 columns of dots; taller in the middle so the bars swell towards the number
+  const NC = 8, H8 = [4, 5, 6, 7, 8, 9, 10, 11];
+  const mk = (el, hs) => hs.forEach(h => { const c = document.createElement('span'); c.className = 'col'; c.innerHTML = '<i></i>'.repeat(h); el.appendChild(c); });
+  mk($('.cols.l', v), H8); mk($('.cols.r', v), H8.slice().reverse());
+  const columns = [...v.querySelectorAll('.col')];
+  const pv = $('.pv', v), sv = $('.sv', v), vt = $('.vt', v), why = $('.why', v), ev = $('.ev', v), evs = $('.evs', v), sink = $('.sink', v), svg = $('.ev svg', v);
   const con = $('.e.con', v), [aux, main] = v.querySelectorAll('.acts .btn');
   let known = false, pct = 0, shownPct = 0;
   const target = () => known ? 97 : 82;
-  // the matrix fills column by column; a few dots near the edge stay red while there's a doubt
+  // columns light up left to right; the column where certainty runs out shows the doubt
   function paintMatrix(animate){
-    const n = Math.round(pct / 100 * 30);
-    dots.forEach((d, k) => { const col = k % 30, on = col < n;
-      const warn = !known && col >= n && col < n + 4 && (k * 7) % 5 === 0;
-      const c = `hsl(${148 + col * 2.5} 72% ${50 + col * .15}%)`;   // green to blue, like the line on the Stop card
-      d.style.setProperty('--c', c);
-      if (on !== d.classList.contains('on')){ d.classList.toggle('on', on); if (animate && !REDUCED) d.animate([{transform:'scale(.3)'}, {transform:'scale(1.25)'}, {transform:'none'}], {duration:320, delay:col * 18, easing:'cubic-bezier(.3,1.4,.5,1)'}); }
-      d.classList.toggle('warn', warn);
-    });
+    const lit = pct / 100 * columns.length, full = Math.floor(lit);
+    columns.forEach((c, k) => { const dots = [...c.children], state = k < full ? 'on' : (k === full && !known ? 'doubt' : (k === full ? 'dim' : ''));
+      dots.forEach((d, j) => { const was = d.className; d.className = state === 'doubt' ? (j % 2 ? 'doubt' : 'dim') : state;
+        if (animate && !REDUCED && d.className !== was && state) d.animate([{transform:'scale(.2)'}, {transform:'scale(1.35)'}, {transform:'none'}], {duration:300, delay:k * 28 + j * 12, easing:'cubic-bezier(.3,1.4,.5,1)'}); }); });
   }
   function setPct(p, animate = true){
     const from = pct; pct = p; paintMatrix(animate);
@@ -577,11 +592,11 @@ function cardCheck(){
     const box = ev.getBoundingClientRect(), k = box.width / ev.offsetWidth, sb = sink.getBoundingClientRect();
     const sx = (sb.left - box.left) / k, sy0 = (sb.top - box.top) / k, sh = sb.height / k;
     let acc = 0; const tot = EV.reduce((a, e) => a + e.w, 0);
-    svg.innerHTML = `<defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#3ddc84" stop-opacity=".55"/><stop offset="1" stop-color="#2f6bff" stop-opacity=".55"/></linearGradient></defs>` +
+    svg.innerHTML = `<defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" style="stop-color:var(--h2);stop-opacity:.6"/><stop offset="1" style="stop-color:var(--h);stop-opacity:.6"/></linearGradient></defs>` +
       [...evs.children].map((el, i) => {
         const r = el.getBoundingClientRect(), x0 = (r.right - box.left) / k, y0 = (r.top + r.height / 2 - box.top) / k;
         const w = EV[i].w / tot * sh, y1 = sy0 + acc + w / 2; acc += w;
-        const bad = !EV[i].pro && !known, col = bad ? 'rgba(229,72,77,.45)' : 'url(#rg)';
+        const bad = !EV[i].pro && !known, col = bad ? 'rgba(217,138,11,.55)' : 'url(#rg)';
         const mid = (x0 + sx) / 2;
         return `<path d="M ${x0} ${y0} C ${mid} ${y0}, ${mid} ${y1}, ${sx} ${y1}" fill="none" stroke="${col}" stroke-width="${Math.max(2, w * .8).toFixed(1)}" stroke-linecap="butt"${bad ? ' stroke-dasharray="4 4"' : ''}/>`;
       }).join('');

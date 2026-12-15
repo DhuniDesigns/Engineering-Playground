@@ -11,13 +11,13 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 
 ## Glass Agent Cards II
 
-The second set in the agent series, in the Glass Slider style with a light take on dark data-viz dashboards: dot-grid panels, pill labels and a green-to-blue data line. These cards cover the harder moments of agent UI: approving a plan before it runs, stopping it halfway, and showing how sure the agent is.
+The second set in the agent series, in the Glass Slider style with a light take on data-viz dashboards. Each card lives in one colour family (violet for Plan, coral for Stop, blue for Confidence): its line, dots, nodes, chips, receipt and glossy tab icon all share that hue, over a hairline grid that fades out at the edges. These cards cover the harder moments of agent UI: approving a plan before it runs, stopping it halfway, and showing how sure the agent is.
 
 ![Glass agent cards II](media/agent-cards-2.gif)
 
 - **Plan:** "You move out on the 28th. Here's my plan." Five steps hang off a dotted spine. Drag a step's handle to reorder (the others spring out of the way, with soft resistance at the ends), or tap a step to skip it, and the step count, time and cost roll to match. Run plan works through the steps one by one, with a live status line and a check for each, while the spine fills in. You can pause, resume or stop at any point.
 - **Stop:** the agent is booking flights. A progress line climbs a plateau for each stage (search, seats, bags, pay, confirm), with a guide line and a live label following the head. Stop freezes it on the spot and turns into a plain account of where things stand: what's done, what's on hold and for how long, and that nothing was paid. Then release the seats or resume.
-- **Confidence:** "I'm fairly sure that's your landlord." A dot matrix fills to 82% while a few red dots mark the doubt. Show why opens the evidence, with ribbons flowing into the verdict and their thickness showing how much each one counts. The one doubt (a new account number) is dashed and red. Tell the agent you knew about it and the ribbon turns solid, confidence climbs to 97%, and the main button changes from "Ask them to confirm" to "Pay $1,240".
+- **Confidence:** "I'm fairly sure that's your landlord." Dotted level bars either side of a big 82% light up in blue, with the column where certainty runs out showing the doubt in amber. Show why opens the evidence, with ribbons flowing into the verdict and their thickness showing how much each one counts. The one doubt (a new account number) is dashed and amber. Tell the agent you knew about it and the ribbon turns solid, confidence climbs to 97%, and the main button changes from "Ask them to confirm" to "Pay $1,240".
 
 Spring-sized card · word-by-word agent line · receipts for every outcome · soft clicks and tones (shared sound toggle) · arrow keys reorder steps and switch tabs · reduced-motion support · `?rec` fills a 4:5 recording frame · **H** hides the controls
 
