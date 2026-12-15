@@ -122,7 +122,27 @@ button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .totals{display:flex;gap:6px;flex-wrap:wrap}
 
 /* ---------- 1. plan approval ---------- */
-.plan{position:relative;margin-top:12px}
+/* what started it: the request, pinned above a break, then the process */
+.cause{display:flex;align-items:center;gap:10px;padding-left:5px}
+.cico{flex:none;position:relative;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:15px;overflow:hidden;
+  background:linear-gradient(160deg,var(--h2),var(--h));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 12px -6px var(--hs)}
+.cico::after{content:"";position:absolute;left:0;right:0;top:0;height:50%;background:linear-gradient(rgba(255,255,255,.38),rgba(255,255,255,0))}
+.ct small{display:block;font:500 10.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+.ct b{display:block;font-size:14px;font-weight:600;letter-spacing:-.015em}
+.brk{position:relative;height:34px;margin:2px 0 2px}
+.brk::before{content:"";position:absolute;left:19px;top:2px;bottom:2px;width:2px;background:repeating-linear-gradient(180deg,var(--h2) 0 3px,transparent 3px 7px);opacity:.8}
+.sum{position:absolute;left:34px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--ink-3);white-space:nowrap}
+.sum b{color:var(--ink-2);font-weight:600}
+.plan.collapsed{-webkit-mask:linear-gradient(180deg,#000 62%,transparent 100%);mask:linear-gradient(180deg,#000 62%,transparent 100%)}
+.pin{position:absolute;left:0;right:0;top:0;will-change:transform}
+.fade{position:absolute;left:0;right:0;bottom:0;height:40px;pointer-events:none;-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px);
+  -webkit-mask:linear-gradient(180deg,transparent,#000);mask:linear-gradient(180deg,transparent,#000);transition:opacity .3s ease}
+.plan:not(.collapsed) .fade{opacity:0}
+.more{display:flex;align-items:center;gap:5px;margin:4px 0 0 34px;padding:6px 0;border:0;background:none;font-size:12.5px;font-weight:600;color:var(--h);cursor:pointer;transition:opacity .25s ease}
+.more i{transition:transform .35s var(--ease-out)}
+.more[aria-expanded="true"] i{transform:rotate(180deg)}
+.more.gone{opacity:0;pointer-events:none;height:0;padding:0;margin-top:0;overflow:hidden;transition:opacity .2s ease,height .3s ease}
+.plan{position:relative;margin-top:0;overflow:hidden}
 .spine{position:absolute;left:19px;width:2px;border-radius:1px;background:repeating-linear-gradient(180deg,rgba(20,30,60,.18) 0 4px,transparent 4px 8px)}
 .spine i{position:absolute;inset:0 0 auto 0;height:100%;transform-origin:0 0;transform:scaleY(0);border-radius:1px;background:linear-gradient(180deg,var(--h2),var(--h));box-shadow:0 0 6px var(--hs);transition:transform .7s cubic-bezier(.4,0,.2,1)}
 .step{position:absolute;left:0;right:0;height:50px;display:flex;align-items:center;gap:10px;padding:0 6px 0 9px;border-radius:14px;will-change:transform;touch-action:none;transition:background .2s ease,box-shadow .2s ease,opacity .25s ease}
@@ -409,7 +429,7 @@ function receipt(v, {icon = 'ph-check-circle', muted, title, sub, mono, undo, ag
 
 /* ================= 1. PLAN APPROVAL ================= */
 function cardPlan(){
-  const v = shell('You move on Saturday the 28th. Here’s everything I’ll handle this week. Reorder it, skip what you don’t need, or tell me what to add.');
+  const v = shell('Here’s my plan for your move. Two steps will need you. Reorder it, skip what you don’t need, or tell me what to add.');
   // two steps can't just be done in one go: booking the movers runs live (the Stop card), and the deposit needs a check (the Verify card)
   const STEPS = [
     {t:'Book movers for Sat 28', m:'Swift Movers · $360', c:360, hand:'stop', run:['Getting 3 quotes…', 'Booking now · you can watch or stop it']},
@@ -422,26 +442,41 @@ function cardPlan(){
   const RH = 54;
   $('.body', v).innerHTML = `
     <div class="panel dots">
-      <div class="totals"><span class="pill"><span class="dotg"></span><b class="tn">6</b> steps</span><span class="pill"><b class="tc">$1,776</b> in total</span><span class="pill">Ready by <b>Fri 27</b></span></div>
-      <div class="plan" style="height:${STEPS.length * RH - 4}px"><span class="spine" style="top:${RH / 2 - 2}px;bottom:${RH / 2 + 2}px"><i></i></span></div>
+      <div class="cause"><span class="cico"><i class="ph-fill ph-chat-circle-text"></i></span><div class="ct"><small>You asked · Mon 9:12</small><b>“Sort out my move for the 28th”</b></div></div>
+      <div class="brk"><span class="sum"><span class="sv"><b class="tn">6</b> steps · <b class="tc">$1,776</b> · ready by Fri 27</span></span></div>
+      <div class="plan collapsed"><div class="pin"><span class="spine" style="top:${RH / 2 - 2}px;bottom:${RH / 2 + 2}px"><i></i></span></div><span class="fade" aria-hidden="true"></span></div>
+      <button class="more" type="button" aria-expanded="false"><span>Show all <b class="mn">6</b> steps</span><i class="ph ph-caret-down"></i></button>
     </div>
     <div class="acts"><button class="btn g" type="button"><span>Not yet</span></button><button class="btn p" type="button"><i class="ph-fill ph-play"></i><span>Run plan</span></button></div>`;
-  const plan = $('.plan', v), fill = $('.spine i', v), [no, go] = v.querySelectorAll('.acts .btn'), goT = $('span', go), goI = $('i', go);
+  const plan = $('.plan', v), pin = $('.pin', v), more = $('.more', v), fill = $('.spine i', v), [no, go] = v.querySelectorAll('.acts .btn'), goT = $('span', go), goI = $('i', go);
   const make = (s, i) => {
     const el = document.createElement('div'); el.className = 'step';
     el.innerHTML = `<span class="node"></span><div class="st-t" role="button" tabindex="0" aria-pressed="false"><b></b><small></small></div><button class="grip" type="button" aria-label="Move ${s.t}"><i class="ph ph-dots-six-vertical"></i></button>`;
-    $('b', el).textContent = s.t; $('small', el).textContent = s.m; plan.appendChild(el);
+    $('b', el).textContent = s.t; $('small', el).textContent = s.m; pin.appendChild(el);
     const it = {...s, el, y:new Spring(i * RH, .86, .32), skip:false, state:''};
     wire(it); return it;
   };
   const items = [];
   let order = [], running = false, paused = false, idx = 0, dragging = null;
   const place = () => order.forEach((it, i) => { if (it !== dragging) it.y.t = i * RH; });
-  const tick = dt => { let b = false; items.forEach(it => { if (it !== dragging && !it.y.step(dt)) b = true; it.el.style.transform = `translateY(${it.y.x.toFixed(2)}px)`; }); return b; };
+  // the list is a window: two steps at a time, the next one fading out under a soft blur; it scrolls as the plan moves
+  const WIN = RH * 2 + 20, full = () => order.length * RH - 4;
+  let expanded = false;
+  const PHs = new Spring(WIN, 1, .38), SC = new Spring(0, 1, .42);
+  const maxSc = () => Math.max(0, full() - RH * 2 + 4);
+  const fit = () => { pin.style.height = full() + 'px'; PHs.t = expanded ? full() : Math.min(WIN, full()); if (expanded) SC.t = 0; else SC.t = clamp(SC.t, 0, maxSc()); kick(); };
+  const scrollTo = it => { if (expanded) return; SC.t = clamp(order.indexOf(it) * RH, 0, maxSc()); kick(); };
+  v._fit = fit;
+  const tick = dt => { let b = false; items.forEach(it => { if (it !== dragging && !it.y.step(dt)) b = true; it.el.style.transform = `translateY(${it.y.x.toFixed(2)}px)`; });
+    if (!PHs.step(dt)) b = true; if (!SC.step(dt)) b = true;
+    plan.style.height = PHs.x.toFixed(1) + 'px'; pin.style.transform = `translateY(${(-SC.x).toFixed(2)}px)`; return b; };
+  more.onclick = () => { tap(); expanded = !expanded; plan.classList.toggle('collapsed', !expanded); more.setAttribute('aria-expanded', String(expanded));
+    $('span', more).innerHTML = expanded ? 'Show less' : `Show all <b class="mn">${order.length}</b> steps`; fit(); };
   tickers.add(tick); v._cleanup = () => tickers.delete(tick); kick();
   function totals(){
     const act = order.filter(i => !i.skip);
     roll($('.tn', v), act.length); roll($('.tc', v), '$' + act.reduce((a, i) => a + i.c, 0).toLocaleString('en-US'));
+    const mn = $('.mn', v); if (mn) mn.textContent = order.length;
     go.setAttribute('aria-disabled', String(!act.length));
   }
   function wire(it){
@@ -470,11 +505,12 @@ function cardPlan(){
     }
   STEPS.forEach((st, i) => items.push(make(st, i)));
   order = items.slice();
+  requestAnimationFrame(fit);
   const short = t => t.length > 26 ? t.slice(0, 25) + '…' : t;
   function addStep(title){
     const st = {t:title[0].toUpperCase() + title.slice(1), m:'Added by you', c:0, run:['Working on it…', 'Done']};
     const it = make(st, order.length); it.y.x = order.length * RH + 24; items.push(it); order.push(it);
-    plan.style.height = (order.length * RH - 4) + 'px'; place(); totals(); kick();
+    place(); totals(); fit(); scrollTo(it);
     if (!REDUCED) it.el.animate([{opacity:0, filter:'blur(4px)'}, {opacity:1, filter:'blur(0)'}], {duration:380, easing:'ease-out'});
     Sound.tone(740, .03, .22); buzz(5);
     return `Added “${short(st.t)}”. That’s ${order.filter(i => !i.skip).length} steps now.`;
@@ -487,8 +523,8 @@ function cardPlan(){
     let m;
     if ((m = q.match(/^(?:please\s+)?(?:can you\s+)?(?:add|also|include|and)\s+(?:a step to\s+|a step\s+)?(.+?)[.!]?$/i))) return addStep(m[1]);
     if ((m = q.match(/\b(?:don'?t skip|unskip|put back|keep)\s+(.+)/i))){ const it = find(m[1]); if (it && it.skip){ $('.st-t', it.el).click(); return `Okay, “${short(it.t)}” is back in.`; } return 'That step is already in the plan.'; }
-    if ((m = q.match(/\b(?:skip|drop|remove|no need to)\s+(.+)/i))){ const it = find(m[1]); if (!it) return 'I couldn’t find that step. Try a word from its name.'; if (!it.skip) $('.st-t', it.el).click(); return `Skipped “${short(it.t)}”.`; }
-    if ((m = q.match(/\bmove\s+(.+?)\s+(?:to the\s+)?(?:first|top|up front)\b/i))){ const it = find(m[1]); if (!it) return 'I couldn’t find that step.'; order.splice(order.indexOf(it), 1); order.unshift(it); place(); kick(); return `Moved “${short(it.t)}” to the top.`; }
+    if ((m = q.match(/\b(?:skip|drop|remove|no need to)\s+(.+)/i))){ const it = find(m[1]); if (!it) return 'I couldn’t find that step. Try a word from its name.'; if (!it.skip) $('.st-t', it.el).click(); scrollTo(it); return `Skipped “${short(it.t)}”.`; }
+    if ((m = q.match(/\bmove\s+(.+?)\s+(?:to the\s+)?(?:first|top|up front)\b/i))){ const it = find(m[1]); if (!it) return 'I couldn’t find that step.'; order.splice(order.indexOf(it), 1); order.unshift(it); place(); SC.t = 0; kick(); return `Moved “${short(it.t)}” to the top.`; }
     if (/\b(pause|hold on|wait)\b/i.test(q)){ if (running && !paused) go.click(); return running ? 'Paused. Say “resume” when you’re ready.' : 'Nothing is running yet.'; }
     if (/\b(resume|continue|carry on|keep going)\b/i.test(q)){ if (running && paused) go.click(); return 'Carrying on.'; }
     if (/\b(run|go|start|do it|go ahead|yes)\b/i.test(q)){ if (!running) go.click(); return 'Running your plan. Say “pause” any time.'; }
@@ -500,7 +536,8 @@ function cardPlan(){
     const act = order.filter(i => !i.skip);
     if (idx >= act.length){ finish(); return; }
     const it = act[idx];
-    it.el.classList.add('run'); setSub(it, it.run[0]);
+    it.el.classList.add('run'); setSub(it, it.run[0]); scrollTo(it);
+    $('.sv', v).innerHTML = `Step <b>${idx + 1}</b> of ${act.length} · ${it.hand ? 'this one needs you' : 'working'}`;
     fill.style.transform = `scaleY(${clamp(order.indexOf(it) / (order.length - 1), 0, 1)})`;
     await waitP(1150 + Math.random() * 400);
     it.el.classList.remove('run');
@@ -530,7 +567,7 @@ function cardPlan(){
   go.onclick = () => {
     if (go.getAttribute('aria-disabled') === 'true') return;
     tap();
-    if (!running){ running = true; paused = false; plan.parentNode.classList.add('running'); goI.className = 'ph-fill ph-pause'; swapText(goT, 'Pause'); swapText($('span', no), 'Stop'); Sound.tone(659, .03, .25); runNext(); refreshSugs(); return; }
+    if (!running){ if (expanded) more.click(); more.classList.add('gone'); running = true; paused = false; plan.parentNode.classList.add('running'); goI.className = 'ph-fill ph-pause'; swapText(goT, 'Pause'); swapText($('span', no), 'Stop'); Sound.tone(659, .03, .25); runNext(); refreshSugs(); return; }
     paused = !paused; goI.className = paused ? 'ph-fill ph-play' : 'ph-fill ph-pause'; swapText(goT, paused ? 'Resume' : 'Pause');
     if (!paused && idx < order.filter(i => !i.skip).length && !order.some(i => i.el.classList.contains('run'))) runNext();
     refreshSugs();
@@ -827,7 +864,9 @@ $('#demo').addEventListener('click', async () => {
   if (demoing) return; demoing = true; Sound.ensure();
   mount('plan'); await wait(1900);
   await typeAsk('Add buy packing tape'); await wait(1500);
+  await press($('.more', cur)); await wait(900);
   cur._plan.drag(5, 2); tap(); await wait(1000);
+  await press($('.more', cur)); await wait(700);
   await typeAsk('Skip the post redirect'); await wait(1500);
   await typeAsk('Run it'); await waitFor(() => $('.next', cur)); await wait(1600);
   await press($('.next', cur)); await wait(2400);
