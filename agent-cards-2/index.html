@@ -207,7 +207,7 @@ button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){.fl{animation:none;opacity:0}}
 
 /* ask bar */
-.ask{display:flex;align-items:center;gap:8px;margin-top:10px}
+.ask{display:flex;align-items:center;gap:8px;margin-top:14px}
 /* things you can say: they change with the card and its state */
 .sugs{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none;transition:opacity .18s ease,filter .18s ease}
 .sugs::-webkit-scrollbar{display:none}
@@ -256,7 +256,6 @@ button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
     </div>
     <section class="shell" aria-live="polite">
       <div class="vp" id="vp"></div>
-      <div class="sugs" id="sugs" role="group" aria-label="Try saying"></div>
       <form class="ask" id="ask" autocomplete="off">
         <button class="plus" type="button" aria-label="Attach"><i class="ph ph-plus"></i></button>
         <label><input id="askIn" placeholder="Ask your agent" aria-label="Ask your agent"><button class="mic" type="button" aria-label="Dictate"><i class="ph ph-microphone"></i></button></label>
@@ -755,15 +754,10 @@ tabs.forEach((t, i) => {
   t.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; const n = tabs[(i + d + 3) % 3]; n.focus(); n.click(); });
 });
 /* suggestions under the card: tap one and it's typed for you */
-const sugsEl = $('#sugs'), askIn = $('#askIn');
+const askIn = $('#askIn');
 let sugKey = '';
-function setSugs(list){
-  const key = list.map(x => x[1]).join('|'); if (key === sugKey) return; sugKey = key;
-  sugsEl.classList.add('swap');
-  setTimeout(() => { sugsEl.innerHTML = list.map(([ic, t]) => `<button class="sug" type="button"><i class="ph ${ic}"></i>${t}</button>`).join(''); sugsEl.classList.remove('swap'); }, REDUCED ? 0 : 140);
-}
+function setSugs(){}                                    // no suggestion chips: the agent's own line says what it can do
 function refreshSugs(){ if (cur && !cur._closed && cur._sugs) setSugs(cur._sugs()); }
-sugsEl.addEventListener('click', e => { const b = e.target.closest('.sug'); if (b) typeAsk(b.textContent.trim()); });
 async function typeAsk(text){
   askIn.value = ''; askIn.focus({preventScroll:true});
   for (const ch of text){ askIn.value += ch; if (!REDUCED) await new Promise(r => setTimeout(r, 24)); }
@@ -804,6 +798,7 @@ addEventListener('keydown', e => { const a = document.activeElement; if (e.metaK
 
 /* ---------- demo ---------- */
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const waitFor = async (fn, max = 15000) => { const t0 = performance.now(); while (!fn() && performance.now() - t0 < max) await wait(80); return fn(); };
 const press = async el => { el.animate([{transform:'scale(1)'}, {transform:'scale(.96)'}, {transform:'scale(1)'}], {duration:180, easing:'ease-out'}); await wait(90); el.click(); };
 let demoing = false;
 $('#demo').addEventListener('click', async () => {
@@ -812,11 +807,11 @@ $('#demo').addEventListener('click', async () => {
   await typeAsk('Add buy packing tape'); await wait(1500);
   cur._plan.drag(4, 1); tap(); await wait(1000);
   await typeAsk('Skip the post redirect'); await wait(1500);
-  await typeAsk('Run it'); await wait(8200);
+  await typeAsk('Run it'); await waitFor(() => $('.next', cur)); await wait(1600);
   await press($('.next', cur)); await wait(2400);
   await typeAsk('Aisle seats please'); await wait(2600);
   await typeAsk('Stop'); await wait(2400);
-  await typeAsk('Release the seats'); await wait(1900);
+  await typeAsk('Release the seats'); await waitFor(() => $('.next', cur)); await wait(1500);
   await press($('.next', cur)); await wait(2200);
   await typeAsk('What did you check?'); await wait(2600);
   await typeAsk('I changed their account'); await wait(2400);
