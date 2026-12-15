@@ -47,7 +47,7 @@ button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 /* tabs */
 .tabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:999px;
   background:rgba(255,255,255,.6);box-shadow:inset 0 1px 0 #fff,0 0 0 1px var(--line),0 8px 20px -14px rgba(20,30,60,.3)}
-.tab{position:relative;z-index:1;height:38px;border:0;background:none;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;
+.tab{position:relative;z-index:1;white-space:nowrap;height:38px;border:0;background:none;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;
   font-size:13.5px;font-weight:500;color:var(--ink-2);transition:color .25s ease}
 .tab i{position:relative;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:13px;color:#fff;overflow:hidden;
   background:linear-gradient(160deg,#d3d6dd,#aab0bc);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 3px rgba(0,0,0,.08);transition:background .3s ease,box-shadow .3s ease}
@@ -115,7 +115,7 @@ button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .pill b{color:var(--ink);font-weight:600}
 .pill.dark{background:var(--ink);color:#fff;box-shadow:0 6px 14px -8px rgba(20,23,28,.6)}
 .pill.dark b{color:#fff}
-.view{--h:#7c5cff;--h2:#b7a6ff;--h3:#f4f1ff;--hs:rgba(124,92,255,.35)}
+.view,.v-plan{--h:#7c5cff;--h2:#b7a6ff;--h3:#f4f1ff;--hs:rgba(124,92,255,.35)}
 .v-stop{--h:#f2622a;--h2:#ffae8a;--h3:#fff3ee;--hs:rgba(242,98,42,.35)}
 .v-check{--h:#2f7bf5;--h2:#9cc2ff;--h3:#eef5ff;--hs:rgba(47,123,245,.35)}
 .dotg{width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,var(--h2),var(--h))}
@@ -180,7 +180,7 @@ button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .why{margin-top:12px;border:0;background:none;padding:6px 0;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:5px}
 .why i{transition:transform .35s var(--ease-out)}
 .why[aria-expanded="true"] i{transform:rotate(180deg)}
-.ev{position:relative;display:grid;grid-template-columns:1fr 64px;gap:0 34px;overflow:hidden;height:0;transition:height .45s cubic-bezier(.32,.72,0,1)}
+.ev{position:relative;display:grid;grid-template-columns:1fr 80px;gap:0 50px;overflow:hidden;height:0;transition:height .45s cubic-bezier(.32,.72,0,1)}
 .ev svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .evs{display:grid;gap:6px;padding:6px 0 4px}
 .e{position:relative;display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--line);font-size:12.5px;line-height:1.3;border:0;text-align:left;width:100%}
@@ -192,10 +192,44 @@ button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .e.con.ok{background:#fff}.e.con.ok i{color:var(--h)}
 .e small{display:block;color:var(--amber);font-size:11.5px;font-weight:500}
 .e.con.ok small{color:var(--h)}
-.sink{align-self:center;height:72px;border-radius:16px;display:grid;place-items:center;font-size:17px;font-weight:600;letter-spacing:-.03em;background:#fff;box-shadow:0 0 0 1px var(--line),0 8px 18px -12px rgba(20,30,60,.4)}
+.sink{position:relative;align-self:center;width:80px;height:80px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:0 0 0 1px var(--line),0 10px 22px -12px var(--hs)}
+.sink svg{position:absolute;inset:6px;width:68px;height:68px;transform:rotate(-90deg);overflow:visible}
+.sink .tr{fill:none;stroke:rgba(20,30,60,.08);stroke-width:5}
+.sink .pg{fill:none;stroke:var(--h);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.23,1,.32,1)}
+.sink b{position:relative;display:block;text-align:center;font-size:17px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.sink b small{display:block;margin-top:2px;font-size:10px;font-weight:500;letter-spacing:.02em;color:var(--ink-3)}
+/* ribbons: a solid line per piece of evidence, weighted by how much it counts, with light running along it into the verdict */
+.rb{fill:none;stroke-linecap:round;transition:stroke-width .25s ease,opacity .25s ease}
+.rb.dim{opacity:.35}
+.rb.hi{opacity:1}
+.fl{fill:none;stroke:#fff;stroke-linecap:round;stroke-dasharray:.01 13;animation:flow 1.1s linear infinite;opacity:.9}
+@keyframes flow{to{stroke-dashoffset:-13.01}}
+@media (prefers-reduced-motion:reduce){.fl{animation:none;opacity:0}}
 
 /* ask bar */
-.ask{display:flex;align-items:center;gap:8px;margin-top:14px}
+.ask{display:flex;align-items:center;gap:8px;margin-top:10px}
+/* things you can say: they change with the card and its state */
+.sugs{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none;transition:opacity .18s ease,filter .18s ease}
+.sugs::-webkit-scrollbar{display:none}
+.sugs.swap{opacity:0;filter:blur(3px)}
+.sug{flex:none;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border:0;border-radius:999px;background:#fff;color:var(--ink-2);font-size:12.5px;font-weight:500;cursor:pointer;
+  box-shadow:0 0 0 1px var(--line),0 2px 6px -4px rgba(20,30,60,.25);transition:transform 160ms var(--ease-out),color .2s ease}
+.sug i{font-size:13px;color:var(--ink-3)}
+.sug:hover{color:var(--ink)}
+.sug:active{transform:scale(.96)}
+/* what you typed, echoed for a moment above the card */
+.echo{position:absolute;right:0;top:-2px;max-width:70%;padding:5px 11px;border-radius:14px 14px 4px 14px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:4;pointer-events:none}
+/* a finished card closes up: the agent's line folds away and the receipt (plus what's next) is all that's left */
+.say{transition:max-height .5s cubic-bezier(.32,.72,0,1),opacity .25s ease,margin .5s cubic-bezier(.32,.72,0,1),filter .25s ease;overflow:hidden}
+.closed .say{max-height:0 !important;opacity:0;margin:0 2px 10px;filter:blur(4px)}
+.who .when{margin-left:auto;font-size:12px;color:var(--ink-3);opacity:0;transition:opacity .3s ease .2s}
+.closed .who .when{opacity:1}
+.next{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:10px 10px 10px 14px;border:0;border-radius:18px;text-align:left;cursor:pointer;background:var(--h3);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h) 18%,transparent);transition:transform 160ms var(--ease-out)}
+.next:active{transform:scale(.98)}
+.next .t{flex:1;min-width:0}
+.next small{display:block;font:500 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--h)}
+.next b{display:block;font-size:14px;font-weight:600;letter-spacing:-.01em}
+.next .go{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:15px;background:linear-gradient(160deg,var(--h2),var(--h));box-shadow:0 4px 10px -4px var(--hs)}
 .ask .plus{width:40px;height:40px;flex:none;border:0;border-radius:50%;background:rgba(20,30,60,.05);display:grid;place-items:center;font-size:18px;color:var(--ink-2);cursor:pointer}
 .ask label{flex:1;display:flex;align-items:center;height:40px;padding:0 6px 0 14px;border-radius:999px;background:rgba(20,30,60,.05)}
 .ask input{flex:1;border:0;background:none;outline:none;font-size:14px}
@@ -203,7 +237,7 @@ button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .ask .mic{width:32px;height:32px;border:0;border-radius:50%;background:none;display:grid;place-items:center;font-size:18px;color:var(--ink-2);cursor:pointer}
 .ask label:focus-within{box-shadow:0 0 0 1.5px var(--acc)}
 
-.rec .scene{place-items:start center;padding-top:96px}
+.rec .scene{place-items:start center;padding-top:70px}
 .rec .stage{transform-origin:50% 0}
 @media (prefers-reduced-motion:reduce){.view.out{transition:opacity .15s ease;filter:none;transform:none}}
 @media (prefers-reduced-transparency:reduce){.shell{background:#fff}}
@@ -218,17 +252,18 @@ button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
       <span class="thumb" id="thumb"></span>
       <button class="tab" role="tab" type="button" aria-selected="true" data-v="plan"><i class="ph-fill ph-list-checks"></i>Plan</button>
       <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1" data-v="stop"><i class="ph-fill ph-hand-palm"></i>Stop</button>
-      <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1" data-v="check"><i class="ph-fill ph-gauge"></i>Confidence</button>
+      <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1" data-v="check"><i class="ph-fill ph-shield-check"></i>Verify</button>
     </div>
     <section class="shell" aria-live="polite">
       <div class="vp" id="vp"></div>
+      <div class="sugs" id="sugs" role="group" aria-label="Try saying"></div>
       <form class="ask" id="ask" autocomplete="off">
         <button class="plus" type="button" aria-label="Attach"><i class="ph ph-plus"></i></button>
         <label><input id="askIn" placeholder="Ask your agent" aria-label="Ask your agent"><button class="mic" type="button" aria-label="Dictate"><i class="ph ph-microphone"></i></button></label>
       </form>
     </section>
   </div>
-  <p class="hint"><b>Approve</b>, stop or question the agent · <button type="button" id="demo">Watch a demo</button></p>
+  <p class="hint"><b>Tap</b> or type to the agent · <button type="button" id="demo">Watch a demo</button></p>
 </main>
 
 <script>
@@ -322,11 +357,15 @@ const fmt = m => { const h = 13 + Math.floor(m / 60), mm = m % 60; return `${h >
 /* a card is: who line, what the agent says, a body. Acting swaps the body for a receipt. */
 function shell(say){
   const v = document.createElement('div'); v.className = 'view';
-  v.innerHTML = `<div class="who"><span class="mark"><i class="ph-fill ph-sparkle"></i></span>Your agent</div><p class="say"></p><div class="body"></div>`;
+  v.innerHTML = `<div class="who"><span class="mark"><i class="ph-fill ph-sparkle"></i></span>Your agent<span class="when">Just now</span></div><p class="say"></p><div class="body"></div>`;
   words($('.say', v), say, 120);
   return v;
 }
+const NEXT = {plan:['stop', 'Book your flights to Lisbon', 'v-stop'], stop:['check', 'Pay this month’s rent', 'v-check'], check:['plan', 'Back to your moving plan', 'v-plan']};
 function receipt(v, {icon = 'ph-check-circle', muted, title, sub, mono, undo, again}){
+  // close the card up: fold the agent's line away, keep only the outcome
+  const say = $('.say', v); say.style.maxHeight = say.scrollHeight + 'px'; requestAnimationFrame(() => v.classList.add('closed'));
+  v._closed = true; v._cmd = null;
   const body = $('.body', v);
   const r = document.createElement('div'); r.className = 'rcpt';
   r.innerHTML = `<i class="ph-fill ${icon}${muted ? ' muted' : ''}"></i><div class="t"><b></b><small${mono ? ' class="mono"' : ''}></small></div>`;
@@ -348,7 +387,14 @@ function receipt(v, {icon = 'ph-check-circle', muted, title, sub, mono, undo, ag
   // the old body collapses away and the receipt settles in its place
   const old = [...body.children];
   old.forEach(c => c.animate([{opacity:1, filter:'blur(0)', transform:'none'}, {opacity:0, filter:'blur(6px)', transform:'scale(.97)'}], {duration:180, fill:'forwards'}));
-  setTimeout(() => { body.innerHTML = ''; body.appendChild(r); ring && requestAnimationFrame(ring);
+  const nx = NEXT[v.dataset.key];
+  let nb = null;
+  if (nx){ nb = document.createElement('button'); nb.type = 'button'; nb.className = 'next ' + nx[2];
+    nb.innerHTML = `<span class="t"><small>Up next</small><b>${nx[1]}</b></span><span class="go"><i class="ph ph-arrow-right"></i></span>`;
+    nb.onclick = () => { tap(); mount(nx[0]); }; v._next = () => nb.click(); }
+  v._again = again;
+  setSugs([['ph-arrow-right', 'Next'], ['ph-arrow-counter-clockwise', 'Show again']]);
+  setTimeout(() => { body.innerHTML = ''; body.appendChild(r); if (nb){ body.appendChild(nb); if (!REDUCED) nb.animate([{opacity:0, transform:'translateY(8px)'}, {opacity:1, transform:'none'}], {duration:460, delay:420, easing:'cubic-bezier(.23,1,.32,1)', fill:'backwards'}); } ring && requestAnimationFrame(ring);
     if (!REDUCED) r.animate([{opacity:0, transform:'scale(.96)', filter:'blur(4px)'}, {opacity:1, transform:'none', filter:'blur(0)'}], {duration:420, easing:'cubic-bezier(.23,1,.32,1)'});
     const ic = $('i', r); if (!REDUCED && !muted) ic.animate([{transform:'scale(.4) rotate(-20deg)'}, {transform:'scale(1.15)'}, {transform:'none'}], {duration:520, delay:80, easing:'cubic-bezier(.3,1.4,.5,1)', fill:'backwards'});
   }, REDUCED ? 0 : 170);
@@ -372,13 +418,15 @@ function cardPlan(){
     </div>
     <div class="acts"><button class="btn g" type="button"><span>Not yet</span></button><button class="btn p" type="button"><i class="ph-fill ph-play"></i><span>Run plan</span></button></div>`;
   const plan = $('.plan', v), fill = $('.spine i', v), [no, go] = v.querySelectorAll('.acts .btn'), goT = $('span', go), goI = $('i', go);
-  const items = STEPS.map((s, i) => {
+  const make = (s, i) => {
     const el = document.createElement('div'); el.className = 'step';
     el.innerHTML = `<span class="node"></span><div class="st-t" role="button" tabindex="0" aria-pressed="false"><b></b><small></small></div><button class="grip" type="button" aria-label="Move ${s.t}"><i class="ph ph-dots-six-vertical"></i></button>`;
     $('b', el).textContent = s.t; $('small', el).textContent = s.m; plan.appendChild(el);
-    return {...s, el, y:new Spring(i * RH, .86, .32), skip:false, state:''};
-  });
-  let order = items.slice(), running = false, paused = false, idx = 0, dragging = null;
+    const it = {...s, el, y:new Spring(i * RH, .86, .32), skip:false, state:''};
+    wire(it); return it;
+  };
+  const items = [];
+  let order = [], running = false, paused = false, idx = 0, dragging = null;
   const place = () => order.forEach((it, i) => { if (it !== dragging) it.y.t = i * RH; });
   const tick = dt => { let b = false; items.forEach(it => { if (it !== dragging && !it.y.step(dt)) b = true; it.el.style.transform = `translateY(${it.y.x.toFixed(2)}px)`; }); return b; };
   tickers.add(tick); v._cleanup = () => tickers.delete(tick); kick();
@@ -387,7 +435,7 @@ function cardPlan(){
     roll($('.tn', v), act.length); roll($('.tm', v), act.length * 5); roll($('.tc', v), '$' + act.reduce((a, i) => a + i.c, 0));
     go.setAttribute('aria-disabled', String(!act.length));
   }
-  items.forEach(it => {
+  function wire(it){
     const t = $('.st-t', it.el);
     const toggle = () => { if (running) return; it.skip = !it.skip; it.el.classList.toggle('skip', it.skip); t.setAttribute('aria-pressed', String(it.skip)); totals(); tap(); };
     t.addEventListener('click', toggle); t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); } });
@@ -410,7 +458,33 @@ function cardPlan(){
     g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
     g.addEventListener('keydown', e => { const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (!d || running) return; e.preventDefault();
       const oi = order.indexOf(it), ni = clamp(oi + d, 0, order.length - 1); order.splice(oi, 1); order.splice(ni, 0, it); place(); kick(); g.focus(); });
-  });
+    }
+  STEPS.forEach((st, i) => items.push(make(st, i)));
+  order = items.slice();
+  const short = t => t.length > 26 ? t.slice(0, 25) + '…' : t;
+  function addStep(title){
+    const st = {t:title[0].toUpperCase() + title.slice(1), m:'Added by you', c:0, run:['Working on it…', 'Done']};
+    const it = make(st, order.length); it.y.x = order.length * RH + 24; items.push(it); order.push(it);
+    plan.style.height = (order.length * RH - 4) + 'px'; place(); totals(); kick();
+    if (!REDUCED) it.el.animate([{opacity:0, filter:'blur(4px)'}, {opacity:1, filter:'blur(0)'}], {duration:380, easing:'ease-out'});
+    Sound.tone(740, .03, .22); buzz(5);
+    return `Added “${short(st.t)}”. That’s ${order.filter(i => !i.skip).length} steps now.`;
+  }
+  const find = q => { const ws = q.toLowerCase().split(/\W+/).filter(w => w.length > 2 && !['the', 'step', 'and', 'please'].includes(w));
+    let best = null, bs = 0; order.forEach(it => { const sc = ws.filter(w => it.t.toLowerCase().includes(w)).length; if (sc > bs){ bs = sc; best = it; } }); return best; };
+  v._sugs = () => running ? (paused ? [['ph-play', 'Resume'], ['ph-plus', 'Add buy packing tape']] : [['ph-pause', 'Pause'], ['ph-plus', 'Add buy packing tape']])
+    : [['ph-plus', 'Add buy packing tape'], ['ph-minus', 'Skip the post redirect'], ['ph-play', 'Run it']];
+  v._cmd = q => {
+    let m;
+    if ((m = q.match(/^(?:please\s+)?(?:can you\s+)?(?:add|also|include|and)\s+(?:a step to\s+|a step\s+)?(.+?)[.!]?$/i))) return addStep(m[1]);
+    if ((m = q.match(/\b(?:don'?t skip|unskip|put back|keep)\s+(.+)/i))){ const it = find(m[1]); if (it && it.skip){ $('.st-t', it.el).click(); return `Okay, “${short(it.t)}” is back in.`; } return 'That step is already in the plan.'; }
+    if ((m = q.match(/\b(?:skip|drop|remove|no need to)\s+(.+)/i))){ const it = find(m[1]); if (!it) return 'I couldn’t find that step. Try a word from its name.'; if (!it.skip) $('.st-t', it.el).click(); return `Skipped “${short(it.t)}”.`; }
+    if ((m = q.match(/\bmove\s+(.+?)\s+(?:to the\s+)?(?:first|top|up front)\b/i))){ const it = find(m[1]); if (!it) return 'I couldn’t find that step.'; order.splice(order.indexOf(it), 1); order.unshift(it); place(); kick(); return `Moved “${short(it.t)}” to the top.`; }
+    if (/\b(pause|hold on|wait)\b/i.test(q)){ if (running && !paused) go.click(); return running ? 'Paused. Say “resume” when you’re ready.' : 'Nothing is running yet.'; }
+    if (/\b(resume|continue|carry on|keep going)\b/i.test(q)){ if (running && paused) go.click(); return 'Carrying on.'; }
+    if (/\b(run|go|start|do it|go ahead|yes)\b/i.test(q)){ if (!running) go.click(); return 'Running your plan. Say “pause” any time.'; }
+    return null;
+  };
   v._plan = {drag(i, toIdx){ const it = items[i]; const oi = order.indexOf(it); order.splice(oi, 1); order.splice(toIdx, 0, it); it.el.classList.add('lift'); place(); kick(); setTimeout(() => it.el.classList.remove('lift'), 500); }, skip(i){ $('.st-t', items[i].el).click(); }};
   function setSub(it, text){ const s = $('small', it.el); s.classList.add('swap'); setTimeout(() => { s.textContent = text; s.classList.remove('swap'); }, 150); }
   async function runNext(){
@@ -438,9 +512,10 @@ function cardPlan(){
   go.onclick = () => {
     if (go.getAttribute('aria-disabled') === 'true') return;
     tap();
-    if (!running){ running = true; paused = false; plan.parentNode.classList.add('running'); goI.className = 'ph-fill ph-pause'; swapText(goT, 'Pause'); swapText($('span', no), 'Stop'); Sound.tone(659, .03, .25); runNext(); return; }
+    if (!running){ running = true; paused = false; plan.parentNode.classList.add('running'); goI.className = 'ph-fill ph-pause'; swapText(goT, 'Pause'); swapText($('span', no), 'Stop'); Sound.tone(659, .03, .25); runNext(); refreshSugs(); return; }
     paused = !paused; goI.className = paused ? 'ph-fill ph-play' : 'ph-fill ph-pause'; swapText(goT, paused ? 'Resume' : 'Pause');
     if (!paused && idx < order.filter(i => !i.skip).length && !order.some(i => i.el.classList.contains('run'))) runNext();
+    refreshSugs();
   };
   no.onclick = () => { tap();
     if (running){ const d = order.filter(i => i.el.classList.contains('done')).length; paused = true; running = false;
@@ -524,39 +599,51 @@ function cardStop(){
     stagger(left);
     const acts = $('.acts', v);
     acts.innerHTML = `<button class="btn g" type="button"><span>${i > 1 ? 'Release seats' : 'Cancel booking'}</span></button><button class="btn p" type="button"><i class="ph-fill ph-play"></i><span>Resume</span></button>`;
-    stagger(acts);
+    stagger(acts); refreshSugs();
     const [rel, res] = acts.querySelectorAll('.btn');
-    rel.onclick = () => { tap(); receipt(v, {icon:'ph-stop-circle', muted:true, title:'Stopped. Nothing was paid', sub:i > 1 ? 'Seats 14A and 14B released.' : 'No seats were held.', again:() => mount('stop')}); };
+    rel.onclick = () => { tap(); receipt(v, {icon:'ph-stop-circle', muted:true, title:'Stopped. Nothing was paid', sub:i > 1 ? `Seats ${aisle ? '14C and 14D' : '14A and 14B'} released.` : 'No seats were held.', again:() => mount('stop')}); };
     res.onclick = () => {
       tap(); state = 'run'; head.classList.remove('stopped'); lastStep = -1; axes.forEach(a => a.classList.remove('cut'));
       left.animate([{opacity:1}, {opacity:0}], {duration:160, fill:'forwards'}).onfinish = () => { left.hidden = true; left.getAnimations().forEach(a => a.cancel()); };
       acts.innerHTML = `<button class="btn g" type="button"><span>Run in background</span></button><button class="btn stop" type="button"><i class="ph-fill ph-stop"></i><span>Stop</span></button>`;
-      const [b2, s2] = acts.querySelectorAll('.btn'); s2.onclick = halt; b2.onclick = bgRun; Sound.tone(659, .03, .25); kick();
+      const [b2, s2] = acts.querySelectorAll('.btn'); s2.onclick = halt; b2.onclick = bgRun; Sound.tone(659, .03, .25); kick(); refreshSugs();
     };
   }
   function bgRun(){ tap(); receipt(v, {icon:'ph-arrows-in-simple', muted:true, title:'Running in the background', sub:'I’ll tap you when the tickets are in.', again:() => mount('stop')}); }
   stop.onclick = halt; bg.onclick = bgRun;
   v._stop = {halt};
+  let aisle = false;
+  v._sugs = () => state === 'stopped' ? [['ph-play', 'Resume'], ['ph-x', 'Release the seats']] : [['ph-stop', 'Stop'], ['ph-armchair', 'Aisle seats please'], ['ph-arrows-in-simple', 'Do it in the background']];
+  v._cmd = q => {
+    if (/\b(stop|wait|hold on|hang on|pause|cancel)\b/i.test(q)){ if (state === 'run'){ halt(); return 'Stopped. Here’s exactly where things stand.'; } return 'I’ve already stopped.'; }
+    if (/\b(resume|continue|carry on|go on|keep going)\b/i.test(q)){ if (state === 'stopped'){ $('.acts .btn.p', v).click(); return 'Carrying on from where I stopped.'; } return 'I’m still going.'; }
+    if (/\b(release|let go|drop)\b/i.test(q)){ if (state === 'stopped'){ $('.acts .btn.g', v).click(); return ''; } return 'Nothing’s held yet. Say “stop” first.'; }
+    if (/\b(aisle|window)\b/i.test(q)){ const w = /window/i.test(q); aisle = !w;
+      LIVE[1] = w ? 'Holding 14A and 14F' : 'Holding 14C and 14D'; if (lastStep === 1) flag.textContent = LIVE[1];
+      return Math.floor(p) > 1 ? 'The seats are already held, but I’ll note that for next time.' : `Got it, ${w ? 'window' : 'aisle'} seats.`; }
+    if (/\b(background|later|tell me when)\b/i.test(q)){ bgRun(); return ''; }
+    return null;
+  };
   return v;
 }
 
-/* ================= 3. CONFIDENCE ================= */
+/* ================= 3. VERIFY BEFORE PAYING ================= */
 function cardCheck(){
-  const v = shell('Your rent is due. I’m about to pay $1,240 to J. Okafor Properties, and I’m fairly sure that’s your landlord.'); v.classList.add('v-check');
+  const v = shell('Before I pay your $1,240 rent: one thing is different from last month. Everything else matches.'); v.classList.add('v-check');
   const EV = [
     {pro:true, w:34, t:'Same name as your last 11 rent payments'},
     {pro:true, w:26, t:'Same amount as every month since March'},
     {pro:true, w:22, t:'Invoice came from the email on your lease'},
-    {pro:false, w:15, t:'New account number since November', s:'Tap if you already knew'}
+    {pro:false, w:15, t:'Different account number from last month', s:'Tap if you changed it'}
   ];
   $('.body', v).innerHTML = `
     <div class="panel dots">
-      <div class="row"><span class="lbl">How sure I am</span><span class="pill vt"><b>Likely</b> your landlord</span></div>
+      <div class="row"><span class="lbl">Compared with last month</span><span class="pill vt"><b>Mostly</b> matches</span></div>
       <div class="meter" aria-hidden="true"><div class="cols l"></div><div class="big"><span class="pv">0</span><small>%</small></div><div class="cols r"></div></div>
-      <button class="why" type="button" aria-expanded="false">Show why <i class="ph ph-caret-down"></i></button>
+      <button class="why" type="button" aria-expanded="false">What I checked <i class="ph ph-caret-down"></i></button>
       <div class="ev" aria-hidden="true"><svg></svg><div class="evs">${EV.map((e, i) => e.pro
         ? `<div class="e pro"><i class="ph-fill ph-check-circle"></i><span>${e.t}</span></div>`
-        : `<button class="e con" type="button" aria-pressed="false"><i class="ph-fill ph-warning-circle"></i><span>${e.t}<small>${e.s}</small></span></button>`).join('')}</div><div class="sink"><span class="sv">82%</span></div></div>
+        : `<button class="e con" type="button" aria-pressed="false"><i class="ph-fill ph-warning-circle"></i><span>${e.t}<small>${e.s}</small></span></button>`).join('')}</div><div class="sink"><svg viewBox="0 0 68 68"><circle class="tr" cx="34" cy="34" r="30"/><circle class="pg" cx="34" cy="34" r="30" stroke-dasharray="188.5" stroke-dashoffset="188.5"/></svg><b><span class="sv">82%</span><small>match</small></b></div></div>
     </div>
     <div class="acts"><button class="btn g" type="button"><span>Pay anyway</span></button><button class="btn p" type="button"><span>Ask them to confirm</span></button></div>`;
   // 2 × 8 columns of dots; taller in the middle so the bars swell towards the number
@@ -581,39 +668,52 @@ function cardCheck(){
     const step = () => { const k = Math.min(1, (performance.now() - t0) / D), e = 1 - Math.pow(1 - k, 3), val = Math.round(from + (p - from) * e);
       pv.textContent = val; if (k < 1) requestAnimationFrame(step); };
     step(); sv.textContent = p + '%';
-    vt.innerHTML = p >= 90 ? '<b>Confirmed</b> your landlord' : '<b>Likely</b> your landlord';
+    vt.innerHTML = p >= 90 ? '<b>All</b> matches' : '<b>Mostly</b> matches';
+    $('.pg', v).style.strokeDashoffset = (188.5 * (1 - p / 100)).toFixed(1);
     swapText($('span', main), p >= 90 ? 'Pay $1,240' : 'Ask them to confirm');
     swapText($('span', aux), p >= 90 ? 'Not now' : 'Pay anyway');
     ribbons();
   }
-  // evidence flows into the verdict; thickness is how much each one counts
+  // each piece of evidence sends a line into the verdict ring; thicker lines count for more, and light runs along the ones that agree
+  let drawn = false;
   function ribbons(){
     if (why.getAttribute('aria-expanded') !== 'true') return;
     const box = ev.getBoundingClientRect(), k = box.width / ev.offsetWidth, sb = sink.getBoundingClientRect();
-    const sx = (sb.left - box.left) / k, sy0 = (sb.top - box.top) / k, sh = sb.height / k;
-    let acc = 0; const tot = EV.reduce((a, e) => a + e.w, 0);
-    svg.innerHTML = `<defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" style="stop-color:var(--h2);stop-opacity:.6"/><stop offset="1" style="stop-color:var(--h);stop-opacity:.6"/></linearGradient></defs>` +
-      [...evs.children].map((el, i) => {
-        const r = el.getBoundingClientRect(), x0 = (r.right - box.left) / k, y0 = (r.top + r.height / 2 - box.top) / k;
-        const w = EV[i].w / tot * sh, y1 = sy0 + acc + w / 2; acc += w;
-        const bad = !EV[i].pro && !known, col = bad ? 'rgba(217,138,11,.55)' : 'url(#rg)';
-        const mid = (x0 + sx) / 2;
-        return `<path d="M ${x0} ${y0} C ${mid} ${y0}, ${mid} ${y1}, ${sx} ${y1}" fill="none" stroke="${col}" stroke-width="${Math.max(2, w * .8).toFixed(1)}" stroke-linecap="butt"${bad ? ' stroke-dasharray="4 4"' : ''}/>`;
-      }).join('');
-    if (!REDUCED) [...svg.querySelectorAll('path')].forEach((pth, i) => { const len = pth.getTotalLength(); if (pth.getAttribute('stroke-dasharray')) return;
-      pth.style.strokeDasharray = len; pth.animate([{strokeDashoffset:len}, {strokeDashoffset:0}], {duration:600, delay:i * 70, easing:'cubic-bezier(.23,1,.32,1)', fill:'backwards'}); });
+    const cx = (sb.left + sb.width / 2 - box.left) / k, cy = (sb.top + sb.height / 2 - box.top) / k, R = sb.width / 2 / k;
+    const rows = [...evs.children], n = rows.length, spread = R * .62;
+    let out = `<defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" style="stop-color:var(--h2)"/><stop offset="1" style="stop-color:var(--h)"/></linearGradient></defs>`;
+    rows.forEach((el, i) => {
+      const r = el.getBoundingClientRect(), x0 = (r.right - box.left) / k + 1, y0 = (r.top + r.height / 2 - box.top) / k;
+      const dy = (i - (n - 1) / 2) / ((n - 1) / 2) * spread, y1 = cy + dy, x1 = cx - Math.sqrt(R * R - dy * dy) - 1;
+      const bad = !EV[i].pro && !known, w = (2 + EV[i].w * .13).toFixed(1), c1 = x0 + (x1 - x0) * .55, c2 = x0 + (x1 - x0) * .45;
+      const d = `M ${x0.toFixed(1)} ${y0.toFixed(1)} C ${c1.toFixed(1)} ${y0.toFixed(1)}, ${c2.toFixed(1)} ${y1.toFixed(1)}, ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+      const col = bad ? '#f3b54a' : 'url(#rg)';
+      out += `<path class="rb" data-i="${i}" d="${d}" stroke="${col}" stroke-width="${w}"${bad ? ' stroke-dasharray="3 6"' : ''}/>`;
+      if (!bad) out += `<path class="fl" d="${d}" stroke-width="${(w * .42).toFixed(1)}" style="animation-delay:${-i * .27}s"/>`;
+      out += `<circle cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="3.4" fill="${bad ? '#f3b54a' : 'var(--h2)'}" stroke="#fff" stroke-width="1.6"/>`;
+    });
+    svg.innerHTML = out;
+    if (!drawn && !REDUCED){ drawn = true;
+      [...svg.querySelectorAll('.rb')].forEach((pth, i) => { if (pth.getAttribute('stroke-dasharray')) return; const len = pth.getTotalLength();
+        pth.animate([{strokeDasharray:`${len} ${len}`, strokeDashoffset:len}, {strokeDasharray:`${len} ${len}`, strokeDashoffset:0}], {duration:650, delay:i * 80, easing:'cubic-bezier(.23,1,.32,1)', fill:'backwards'}); });
+      [...svg.querySelectorAll('.fl')].forEach(f => f.animate([{opacity:0}, {opacity:.9}], {duration:400, delay:700, fill:'backwards'})); }
   }
+  // pointing at a piece of evidence brings its line forward
+  evs.addEventListener('pointerover', e => { const el = e.target.closest('.e'); if (!el) return; const i = [...evs.children].indexOf(el);
+    svg.querySelectorAll('.rb').forEach(pth => { pth.classList.toggle('dim', +pth.dataset.i !== i); pth.classList.toggle('hi', +pth.dataset.i === i); }); });
+  evs.addEventListener('pointerleave', () => svg.querySelectorAll('.rb').forEach(pth => pth.classList.remove('dim', 'hi')));
   why.onclick = () => {
     const open = why.getAttribute('aria-expanded') !== 'true'; tap();
     why.setAttribute('aria-expanded', String(open)); ev.setAttribute('aria-hidden', String(!open));
-    why.firstChild.textContent = open ? 'Hide why ' : 'Show why ';
+    why.firstChild.textContent = open ? 'Hide what I checked ' : 'What I checked ';
     ev.style.height = open ? (evs.offsetHeight + 6) + 'px' : '0px';
     if (open) setTimeout(ribbons, REDUCED ? 0 : 420); else svg.innerHTML = '';
   };
   con.onclick = () => {
     known = !known; tap(); con.classList.toggle('ok', known); con.setAttribute('aria-pressed', String(known));
     $('i', con).className = known ? 'ph-fill ph-check-circle' : 'ph-fill ph-warning-circle';
-    $('small', con).textContent = known ? 'You told me about this' : EV[3].s;
+    $('small', con).textContent = known ? 'You changed it, so it’s fine' : EV[3].s;
+    refreshSugs();
     setPct(target()); if (known){ Sound.tone(784, .03, .25); Sound.tone(1046.5, .025, .3, .08); }
   };
   main.onclick = () => { tap();
@@ -623,6 +723,16 @@ function cardCheck(){
     if (pct >= 90) receipt(v, {icon:'ph-clock', muted:true, title:'Okay, not paid yet', sub:'I’ll remind you tomorrow morning.', again:() => mount('check')});
     else { Sound.done(); receipt(v, {icon:'ph-check-circle', title:'Paid $1,240 anyway', sub:'Flagged so you can dispute it if it’s wrong.', again:() => mount('check')}); } };
   v._check = {why:() => why.click(), know:() => con.click()};
+  v._sugs = () => pct >= 90 ? [['ph-check', 'Pay it'], ['ph-clock', 'Not now']] : [['ph-question', 'What did you check?'], ['ph-check', 'I changed their account'], ['ph-chat-circle-dots', 'Ask them first']];
+  v._cmd = q => {
+    if (/\b(why|what did you check|how sure|explain|show)\b/i.test(q)){ if (why.getAttribute('aria-expanded') !== 'true') why.click(); return 'Here’s what I checked. One thing is different.'; }
+    if (/\b(i (changed|updated|knew|moved|set up)|they told me|that'?s (right|fine|correct)|it'?s (fine|right|mine)|new account is)\b/i.test(q)){
+      if (!known){ if (why.getAttribute('aria-expanded') !== 'true') why.click(); setTimeout(() => con.click(), REDUCED ? 0 : 500); } return 'Thanks. With that, everything matches.'; }
+    if (/\b(ask|confirm|check with|double.?check)\b/i.test(q)){ if (pct < 90){ main.click(); return ''; } return 'Everything matches now, so there’s no need to ask.'; }
+    if (/\b(not now|later|tomorrow|wait)\b/i.test(q)){ if (pct >= 90) aux.click(); else aux.click(); return ''; }
+    if (/\bpay\b/i.test(q)){ if (pct >= 90){ main.click(); return ''; } return 'The account number is still different. Say “I changed their account” if you did, or I can ask them first.'; }
+    return null;
+  };
   setTimeout(() => setPct(target()), REDUCED ? 0 : 450);
   return v;
 }
@@ -632,19 +742,53 @@ const CARDS = {plan:cardPlan, stop:cardStop, check:cardCheck};
 const tabs = [...document.querySelectorAll('.tab')], thumb = $('#thumb');
 let cur = null, curKey = '';
 function mount(key, arg){
-  const nv = CARDS[key](arg);
+  const nv = CARDS[key](arg); nv.dataset.key = key;
   if (cur){ const old = cur; old.classList.remove('cur'); old.classList.add('out'); ro.unobserve(old); old._cleanup && old._cleanup(); setTimeout(() => old.remove(), 260); }
   nv.classList.add('cur'); vp.appendChild(nv); ro.observe(nv); cur = nv; curKey = key;
   stagger($('.body', nv), 180);
   tabs.forEach(t => { const on = t.dataset.v === key; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
   thumbTo(thumb, tabs.find(t => t.dataset.v === key));
+  refreshSugs();
 }
 tabs.forEach((t, i) => {
   t.addEventListener('click', () => { if (t.dataset.v !== curKey){ tap(); mount(t.dataset.v); } });
   t.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; const n = tabs[(i + d + 3) % 3]; n.focus(); n.click(); });
 });
-$('#ask').addEventListener('submit', e => { e.preventDefault(); const i = $('#askIn'); if (!i.value.trim()) return; i.value = ''; Sound.click(.1, 2400);
-  const s = $('.say', cur); words(s, 'In this demo I can only plan, stop and check, but I heard you.'); });
+/* suggestions under the card: tap one and it's typed for you */
+const sugsEl = $('#sugs'), askIn = $('#askIn');
+let sugKey = '';
+function setSugs(list){
+  const key = list.map(x => x[1]).join('|'); if (key === sugKey) return; sugKey = key;
+  sugsEl.classList.add('swap');
+  setTimeout(() => { sugsEl.innerHTML = list.map(([ic, t]) => `<button class="sug" type="button"><i class="ph ${ic}"></i>${t}</button>`).join(''); sugsEl.classList.remove('swap'); }, REDUCED ? 0 : 140);
+}
+function refreshSugs(){ if (cur && !cur._closed && cur._sugs) setSugs(cur._sugs()); }
+sugsEl.addEventListener('click', e => { const b = e.target.closest('.sug'); if (b) typeAsk(b.textContent.trim()); });
+async function typeAsk(text){
+  askIn.value = ''; askIn.focus({preventScroll:true});
+  for (const ch of text){ askIn.value += ch; if (!REDUCED) await new Promise(r => setTimeout(r, 24)); }
+  await new Promise(r => setTimeout(r, REDUCED ? 0 : 160));
+  $('#ask').requestSubmit();
+}
+function echo(text){
+  if (!cur) return; const e = document.createElement('span'); e.className = 'echo'; e.textContent = text; cur.appendChild(e);
+  if (REDUCED){ setTimeout(() => e.remove(), 1600); return; }
+  e.animate([{opacity:0, transform:'translateY(6px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:260, easing:'cubic-bezier(.23,1,.32,1)'});
+  setTimeout(() => e.animate([{opacity:1}, {opacity:0, transform:'translateY(-6px)'}], {duration:300, fill:'forwards'}).onfinish = () => e.remove(), 1700);
+}
+$('#ask').addEventListener('submit', e => {
+  e.preventDefault(); const q = askIn.value.trim(); if (!q) return; askIn.value = ''; askIn.blur(); Sound.click(.1, 2400); echo(q);
+  if (cur._closed){
+    if (/\b(next|continue|go on|what'?s next)\b/i.test(q) && cur._next) return cur._next();
+    if (/\b(again|show again|redo|undo|back)\b/i.test(q) && cur._again) return cur._again();
+    return;
+  }
+  const reply = cur._cmd ? cur._cmd(q) : null;
+  const say = $('.say', cur);
+  if (reply === null) words(say, `I can’t do that from here yet. Try “${(cur._sugs ? cur._sugs()[0][1] : 'next').toLowerCase()}”.`);
+  else if (reply) words(say, reply);
+  refreshSugs();
+});
 
 /* sound toggle, fit, H */
 (() => {
@@ -654,7 +798,7 @@ $('#ask').addEventListener('submit', e => { e.preventDefault(); const i = $('#as
 })();
 const REC = /[?&]rec\b/.test(location.search);   // ?rec scales the card up to fill a 4:5 recording frame, pinned to the top so it grows downwards
 if (REC) document.body.classList.add('rec');
-const fit = () => $('#stage').style.setProperty('--k', (REC ? 2.15 : Math.min(1, (innerWidth - 24) / 380)).toFixed(3));
+const fit = () => $('#stage').style.setProperty('--k', (REC ? 1.68 : Math.min(1, (innerWidth - 24) / 380)).toFixed(3));
 addEventListener('resize', () => { fit(); if (cur) thumbTo(thumb, tabs.find(t => t.dataset.v === curKey)); }); fit();
 addEventListener('keydown', e => { const a = document.activeElement; if (e.metaKey || e.ctrlKey || (a && (a.tagName === 'INPUT' || a.isContentEditable))) return; if (e.key.toLowerCase() === 'h') document.body.classList.toggle('clean'); });
 
@@ -664,17 +808,19 @@ const press = async el => { el.animate([{transform:'scale(1)'}, {transform:'scal
 let demoing = false;
 $('#demo').addEventListener('click', async () => {
   if (demoing) return; demoing = true; Sound.ensure();
-  mount('plan'); await wait(1700);
-  cur._plan.drag(4, 1); tap(); await wait(900);                                     // broadband moves up
-  cur._plan.skip(3); await wait(900);                                               // skip the post redirect
-  await press(cur.querySelectorAll('.acts .btn')[1]); await wait(7600);
-  await press(tabs[1]); await wait(5600);
-  cur._stop.halt(); await wait(2600);
-  await press(cur.querySelectorAll('.acts .btn')[0]); await wait(1800);
-  await press(tabs[2]); await wait(2200);
-  cur._check.why(); await wait(2000);
-  cur._check.know(); await wait(2000);
-  await press(cur.querySelectorAll('.acts .btn')[1]); await wait(1600);
+  mount('plan'); await wait(1900);
+  await typeAsk('Add buy packing tape'); await wait(1500);
+  cur._plan.drag(4, 1); tap(); await wait(1000);
+  await typeAsk('Skip the post redirect'); await wait(1500);
+  await typeAsk('Run it'); await wait(8200);
+  await press($('.next', cur)); await wait(2400);
+  await typeAsk('Aisle seats please'); await wait(2600);
+  await typeAsk('Stop'); await wait(2400);
+  await typeAsk('Release the seats'); await wait(1900);
+  await press($('.next', cur)); await wait(2200);
+  await typeAsk('What did you check?'); await wait(2600);
+  await typeAsk('I changed their account'); await wait(2400);
+  await typeAsk('Pay it'); await wait(2200);
   demoing = false;
 });
 
