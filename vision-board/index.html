@@ -477,7 +477,9 @@ const PAPERS={
 const S={board:{format:'desktop',paper:'paper',items:[]},assets:{},sel:null,zoom:1,px:0,py:0};
 const decorCache={};
 ICON_KEYS.forEach(k=>DECOR_SET.push(['i-'+k,()=>iconCanvas(k)]));
-function decorURL(k){if(!decorCache[k]){const f=DECOR_SET.find(d=>d[0]===k);const c=f[1]();decorCache[k]={url:c.toDataURL(),w:c.width,h:c.height}}return decorCache[k]}
+const REAL={"wsoon":[180,72],"wyes":[180,88],"w2027":[180,77],"wlove":[180,76],"wglow":[180,70],"wpeace":[180,68],"tv":[174,180],"latte":[180,166],"pixelheart":[175,180],"passport":[120,168],"paperplane":[144,108],"globe":[125,169],"keys":[145,152],"house":[152,154],"cap":[160,136],"briefcase":[151,142],"laptop":[180,153],"ring":[112,162],"camera":[174,134],"dumbbell":[158,128],"bottle":[80,170],"jar":[105,156],"coins":[116,131],"letter":[148,112],"books":[160,130],"tulips":[143,180],"sunflower":[138,174],"plant":[152,180],"sun":[145,141],"moon":[118,132],"rainbow":[138,90],"cherries":[135,133],"star":[132,127],"sparkles":[130,136],"smiley":[135,135]};
+Object.keys(REAL).forEach(k=>DECOR_SET.push(['r-'+k,null]));
+function decorURL(k){if(k.startsWith('r-')){const n=k.slice(2),d=REAL[n];return{url:'stickers/'+n+'.webp',w:d[0]*1.25,h:d[1]*1.25}}if(!decorCache[k]){const f=DECOR_SET.find(d=>d[0]===k);const c=f[1]();decorCache[k]={url:c.toDataURL(),w:c.width,h:c.height}}return decorCache[k]}
 
 /* undo history */
 const hist={past:[],fut:[]};
@@ -681,9 +683,9 @@ $('#tstyles').onclick=e=>{const b=e.target.closest('.tstyle');if(!b)return;const
   requestAnimationFrame(()=>editText(it,itemEl(it)))};
 
 /* ---------- stickers ---------- */
-function buildDecorGrid(){const tile=([k])=>`<button class="tile" data-k="${k}" aria-label="${k.replace(/^i-/,'')} sticker"><img src="${decorURL(k).url}" alt=""></button>`;
-  $('#decorGrid').innerHTML='<h4>Little things</h4>'+DECOR_SET.filter(d=>d[0].startsWith('i-')).map(tile).join('')+'<h4>Scrapbook</h4>'+DECOR_SET.filter(d=>!d[0].startsWith('i-')).map(tile).join('')}
-$('#decorGrid').onclick=e=>{const b=e.target.closest('.tile');if(!b)return;const d=decorURL(b.dataset.k),p=dropPoint(),sc=b.dataset.k==='chrome'?.75:b.dataset.k.startsWith('i-')?.72:.9;
+function buildDecorGrid(){const tile=([k])=>`<button class="tile" data-k="${k}" aria-label="${k.replace(/^[ir]-w?/,'')} sticker"><img src="${decorURL(k).url}" alt="" loading="lazy" decoding="async"></button>`;
+  $('#decorGrid').innerHTML='<h4>Words</h4>'+DECOR_SET.filter(d=>d[0].startsWith('r-w')).map(tile).join('')+'<h4>Little things</h4>'+DECOR_SET.filter(d=>d[0].startsWith('r-')&&!d[0].startsWith('r-w')).map(tile).join('')+'<h4>Scrapbook</h4>'+DECOR_SET.filter(d=>!/^[ir]-/.test(d[0])).map(tile).join('')}
+$('#decorGrid').onclick=e=>{const b=e.target.closest('.tile');if(!b)return;const d=decorURL(b.dataset.k),p=dropPoint(),sc=b.dataset.k==='chrome'?.75:b.dataset.k.startsWith('i-')?.72:b.dataset.k.startsWith('r-')?1:.9;
   addItem({type:'decor',kind:b.dataset.k,w:d.w*sc,h:d.h*sc,x:p.x,y:p.y,r:(Math.random()-.5)*14});if(innerWidth<720)closeSheets()};
 
 /* ---------- paper ---------- */
@@ -739,9 +741,9 @@ function starter(){const f=fmt();const I=[];const add=o=>I.push(Object.assign({i
   const tk=decorURL('ticket');add({type:'decor',kind:'ticket',w:tk.w*.8,h:tk.h*.8,x:420,y:80,r:5});
   const tp=decorURL('tape-y');add({type:'decor',kind:'tape-y',w:tp.w*.55,h:tp.h*.55,x:440,y:16,r:-8});
   add({type:'text',style:'note',text:'Land the job I keep praying for',x:-20,y:250,r:3});
-  const fl=decorURL('flower');add({type:'decor',kind:'flower',w:fl.w*.7,h:fl.h*.7,x:120,y:190,r:12});
-  const sp=decorURL('sparkle');add({type:'decor',kind:'sparkle',w:sp.w*.5,h:sp.h*.5,x:-260,y:-250,r:0});
-  if(S.board.format==='phone'){const P=[[0,-640,1,-3],[-60,-330,.95,-4],[130,-20,.95,5],[190,-80,.9,-8],[-110,300,1.05,3],[30,240,1,12],[-260,-560,1,0]];
+  const fl=decorURL('r-latte');add({type:'decor',kind:'r-latte',w:fl.w*.8,h:fl.h*.8,x:250,y:330,r:8});
+  const sp=decorURL('r-wsoon');add({type:'decor',kind:'r-wsoon',w:sp.w*.9,h:sp.h*.9,x:-300,y:-250,r:-6});const tv=decorURL('r-tv');add({type:'decor',kind:'r-tv',w:tv.w*.8,h:tv.h*.8,x:-520,y:260,r:-7});const ph=decorURL('r-pixelheart');add({type:'decor',kind:'r-pixelheart',w:ph.w*.7,h:ph.h*.7,x:560,y:-250,r:8});
+  if(S.board.format==='phone'){const P=[[0,-640,1,-3],[-60,-330,.95,-4],[130,-20,.95,5],[190,-80,.9,-8],[-110,300,1.05,3],[30,240,1,12],[-180,-560,1,-6],[-230,560,.95,-7],[220,-380,.9,8]];
     I.forEach((it,i)=>{[it.x,it.y,it.s,it.r]=P[i]});I[0].w*=.6/.8;I[0].h*=.6/.8}
   return I}
 
@@ -750,15 +752,15 @@ function D(kind,x,y,sc=1,r=0){const d=decorURL(kind);return{type:'decor',kind,w:
 function T(style,text,x,y,r=0,color=''){return{type:'text',style,text,x,y,r,color,w:10,h:10}}
 function SL(x,y,r=0,caption=''){return{type:'slot',w:250,h:296,x,y,r,caption}}
 const THEMES={
-  dreamer:{name:'Dreamer',sub:'A bit of everything',paper:'paper',art:['chrome','i-sparkles','flower'],items:()=>starterDesktop()},
-  travel:{name:'Travel',sub:'Passport stamps loading',paper:'sky',art:['i-plane','i-passport','i-globe'],items:()=>[D('chrome',0,-370,.62,-3),T('label','SEE THE WORLD',-470,-330,-3),
-    SL(-420,40,-6,'first trip'),SL(0,60,4),SL(420,30,-3),D('tape-b',0,-90,.55,-6),D('i-plane',250,-260,.8,12),D('i-passport',-610,330,.7,-10),D('i-globe',600,330,.7),T('hand','new passport stamps',160,390,-2,'#2563eb')]},
-  money:{name:'Money',sub:'Map your money',paper:'sage',art:['i-jar','i-coins','i-briefcase'],items:()=>[D('chrome',0,-370,.62,-3),T('poster','Rich in peace.',-430,-320,-2,'#ffffff'),
-    SL(-120,40,3,'my own place'),SL(290,50,-4),D('i-jar',460,-280,.8,6),D('i-coins',560,320,.75),T('note','Save something\nevery month',-500,280,4),D('stamp',-560,-30,.5,-8),D('i-briefcase',90,350,.7,-4)]},
-  career:{name:'Career',sub:'Your next big role',paper:'grid',art:['i-laptop','i-cap','i-briefcase'],items:()=>[D('chrome',0,-370,.62,-3),T('label','NEW ROLE',-470,-330,-3),
-    SL(-180,40,-4,'dream office'),SL(220,60,3),D('i-laptop',460,-290,.8,5),D('i-cap',-600,320,.7,-8),T('note','Land the job I\nkeep praying for',500,280,3),D('ticket',-500,40,.6,-6),D('i-sparkles',-60,-260,.5)]},
-  soft:{name:'Soft life',sub:'Slow mornings, soft days',paper:'blush',art:['i-coffee','i-tulip','i-book'],items:()=>[D('chrome',0,-370,.62,-3),T('hand','soft life, slow mornings',-400,-310,-4,'#d9381e'),
-    SL(-200,30,-5),SL(200,40,4,'sunday reset'),D('tape-p',-200,-120,.5,-8),D('i-coffee',470,-290,.8,6),D('i-tulip',-580,300,.75,-6),D('i-book',580,330,.7,8),D('flower',30,350,.6,10)]},
+  dreamer:{name:'Dreamer',sub:'A bit of everything',paper:'paper',art:['chrome','r-sparkles','r-sunflower'],items:()=>starterDesktop()},
+  travel:{name:'Travel',sub:'Passport stamps loading',paper:'sky',art:['r-paperplane','r-passport','r-globe'],items:()=>[D('chrome',0,-370,.62,-3),T('label','SEE THE WORLD',-470,-330,-3),D('r-wyes',560,-90,.8,6),
+    SL(-420,40,-6,'first trip'),SL(0,60,4),SL(420,30,-3),D('tape-b',0,-90,.55,-6),D('r-paperplane',250,-260,.8,12),D('r-passport',-610,330,.7,-10),D('r-globe',600,330,.7),T('hand','new passport stamps',160,390,-2,'#2563eb')]},
+  money:{name:'Money',sub:'Map your money',paper:'sage',art:['r-jar','r-coins','r-briefcase'],items:()=>[D('chrome',0,-370,.62,-3),T('poster','Rich in peace.',-430,-320,-2,'#ffffff'),D('r-wpeace',-470,-150,.75,-5),
+    SL(-120,40,3,'my own place'),SL(290,50,-4),D('r-jar',460,-280,.8,6),D('r-coins',560,320,.75),T('note','Save something\nevery month',-500,280,4),D('stamp',-560,-30,.5,-8),D('r-briefcase',90,350,.7,-4)]},
+  career:{name:'Career',sub:'Your next big role',paper:'grid',art:['r-laptop','r-cap','r-briefcase'],items:()=>[D('chrome',0,-370,.62,-3),T('label','NEW ROLE',-470,-330,-3),D('r-wglow',560,-80,.75,5),
+    SL(-180,40,-4,'dream office'),SL(220,60,3),D('r-laptop',460,-290,.8,5),D('r-cap',-600,320,.7,-8),T('note','Land the job I\nkeep praying for',500,280,3),D('ticket',-500,40,.6,-6),D('r-sparkles',-60,-260,.5)]},
+  soft:{name:'Soft life',sub:'Slow mornings, soft days',paper:'blush',art:['r-latte','r-tulips','r-books'],items:()=>[D('chrome',0,-370,.62,-3),T('hand','soft life, slow mornings',-400,-310,-4,'#d9381e'),
+    SL(-200,30,-5),SL(200,40,4,'sunday reset'),D('tape-p',-200,-120,.5,-8),D('r-latte',470,-290,.8,6),D('r-tulips',-580,300,.75,-6),D('r-books',580,330,.7,8),D('r-wlove',30,360,.8,-4)]},
   blank:{name:'Blank',sub:'Start from nothing',paper:'paper',art:[],items:()=>[]},
 };
 function starterDesktop(){const f=S.board.format;S.board.format='desktop';const I=starter();S.board.format=f;return I}
@@ -786,7 +788,7 @@ $('#themes').onclick=e=>{const b=e.target.closest('.theme');if(!b)return;const t
 
 /* ---------- coach ---------- */
 function maybeCoach(){let c=false;try{c=localStorage.getItem('soon-coached')}catch(e){}const el=$('#coach');if(!el||c)return;
-  el.querySelector('.peek').innerHTML=['i-plane','i-heart','i-sparkles'].map(k=>`<img src="${decorURL(k).url}" alt="">`).join('');el.classList.remove('gone')}
+  el.querySelector('.peek').innerHTML=['r-tv','r-pixelheart','r-latte'].map(k=>`<img src="${decorURL(k).url}" alt="">`).join('');el.classList.remove('gone')}
 
 /* ---------- boot ---------- */
 (async()=>{let first=false;await Promise.all(['700 40px Caveat','26px "Special Elite"','700 60px Fredoka','800 40px Geist','600 18px Geist'].map(f=>document.fonts.load(f).catch(()=>{})));
