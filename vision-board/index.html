@@ -614,10 +614,12 @@ addEventListener('keydown',e=>{if(e.target.isContentEditable)return;const it=fin
 
 /* ---------- photos ---------- */
 S.assetsAR={};
+function hasAlpha(c){try{const x=c.getContext('2d'),w=c.width,h=c.height,pts=[[0,0],[w-1,0],[0,h-1],[w-1,h-1],[w>>1,0],[0,h>>1],[w-1,h>>1],[w>>1,h-1]];return pts.some(([px,py])=>x.getImageData(px,py,1,1).data[3]<200)}catch(e){return false}}
 function readImage(file,max=1600){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=cv(Math.round(im.width*k),Math.round(im.height*k));
-  c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res({canvas:c,ar:im.width/im.height,url:c.toDataURL(file.type==='image/png'?'image/png':'image/jpeg',.86)})};im.onerror=()=>res(null);im.src=u})}
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const al=hasAlpha(c);res({canvas:c,ar:im.width/im.height,alpha:al,url:c.toDataURL(al?'image/png':'image/jpeg',.86)})};im.onerror=()=>res(null);im.src=u})}
 function fitPhoto(it,ar){const L=300;if(it.style==='polaroid'){const iw=ar>=1?L:L*ar,ih=iw/ar;it.w=iw+28;it.h=ih+14+52}else{it.w=ar>=1?L:L*ar;it.h=it.w/ar}}
 async function addPhotos(files){let i=0;for(const f of files){if(!f.type.startsWith('image/'))continue;const r=await readImage(f);if(!r)continue;const a=uid();S.assets[a]=r.url;S.assetsAR[a]=r.ar;
+  if(r.alpha){const L=240,p=dropPoint();addItem({type:'cut',asset:a,w:r.ar>=1?L:L*r.ar,h:r.ar>=1?L/r.ar:L,x:p.x+i*30,y:p.y+i*24,r:(Math.random()-.5)*10});i++;continue}
   const p=dropPoint();const it={type:'photo',asset:a,style:i%2?'plain':'polaroid',x:p.x+i*30,y:p.y+i*24,r:(Math.random()-.5)*10,caption:''};fitPhoto(it,r.ar);addItem(it,{silent:true});printFromCamera(it,i);i++}}
 function printFromCamera(it,i){const cam=$('#addPhoto img.d3')||$('#addPhoto');const r=cam.getBoundingClientRect(),c=toStage(r.left+r.width/2,r.top+r.height/2),el=itemEl(it);
   const dx=(c.x-it.x)/it.s,dy=(c.y-it.y)/it.s;if(reduce)return;selEl.style.display='none';chip.style.display='none';setTimeout(()=>{if(S.sel===it.id)updateSel()},800+i*140);
@@ -635,7 +637,13 @@ $('#filePhoto').onchange=async e=>{const files=[...e.target.files];e.target.valu
   addPhotos(files)};
 addEventListener('dragover',e=>{e.preventDefault();$('#drop').classList.add('on')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#drop').classList.remove('on')});
-addEventListener('drop',e=>{e.preventDefault();$('#drop').classList.remove('on');addPhotos([...e.dataTransfer.files])});
+addEventListener('drop',e=>{e.preventDefault();$('#drop').classList.remove('on');
+  const k=e.dataTransfer.getData('text/x-soon-sticker');
+  if(k){const d=decorURL(k),p=toStage(e.clientX,e.clientY),sc=k==='chrome'?.75:k.startsWith('r-')?1:.9;closeSheets();addItem({type:'decor',kind:k,w:d.w*sc,h:d.h*sc,x:p.x,y:p.y,r:(Math.random()-.5)*10});return}
+  addPhotos([...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')))});
+document.addEventListener('dragstart',e=>{const t=e.target.closest&&e.target.closest('.tile[data-k]');
+  if(t){e.dataTransfer.setData('text/x-soon-sticker',t.dataset.k);e.dataTransfer.effectAllowed='copy';const im=t.querySelector('img');if(im)e.dataTransfer.setDragImage(im,im.width/2,im.height/2)}
+  else if(e.target.tagName==='IMG')e.preventDefault()});
 
 /* ---------- sticker maker (lasso cut-out) ---------- */
 const M={img:null,pts:[],drawing:false,result:null};
@@ -683,7 +691,7 @@ $('#tstyles').onclick=e=>{const b=e.target.closest('.tstyle');if(!b)return;const
   requestAnimationFrame(()=>editText(it,itemEl(it)))};
 
 /* ---------- stickers ---------- */
-function buildDecorGrid(){const tile=([k])=>`<button class="tile" data-k="${k}" aria-label="${k.replace(/^[ir]-w?/,'')} sticker"><img src="${decorURL(k).url}" alt="" loading="lazy" decoding="async"></button>`;
+function buildDecorGrid(){const tile=([k])=>`<button class="tile" draggable="true" data-k="${k}" aria-label="${k.replace(/^[ir]-w?/,'')} sticker"><img src="${decorURL(k).url}" alt="" draggable="false" loading="lazy" decoding="async"></button>`;
   $('#decorGrid').innerHTML='<h4>Words</h4>'+DECOR_SET.filter(d=>d[0].startsWith('r-w')).map(tile).join('')+'<h4>Little things</h4>'+DECOR_SET.filter(d=>d[0].startsWith('r-')&&!d[0].startsWith('r-w')).map(tile).join('')+'<h4>Scrapbook</h4>'+DECOR_SET.filter(d=>!/^[ir]-/.test(d[0])).map(tile).join('')}
 $('#decorGrid').onclick=e=>{const b=e.target.closest('.tile');if(!b)return;const d=decorURL(b.dataset.k),p=dropPoint(),sc=b.dataset.k==='chrome'?.75:b.dataset.k.startsWith('i-')?.72:b.dataset.k.startsWith('r-')?1:.9;
   addItem({type:'decor',kind:b.dataset.k,w:d.w*sc,h:d.h*sc,x:p.x,y:p.y,r:(Math.random()-.5)*14});if(innerWidth<720)closeSheets()};
@@ -793,7 +801,9 @@ function maybeCoach(){let c=false;try{c=localStorage.getItem('soon-coached')}cat
 /* ---------- boot ---------- */
 (async()=>{let first=false;await Promise.all(['700 40px Caveat','26px "Special Elite"','700 60px Fredoka','800 40px Geist','600 18px Geist'].map(f=>document.fonts.load(f).catch(()=>{})));
   await DB.open();const b=await DB.get('board'),a=await DB.get('assets');
-  if(b&&b.items){S.board=b;S.assets=a||{};for(const[k,v]of Object.entries(S.assets)){const im=await loadImg(v);if(im)S.assetsAR[k]=im.width/im.height}}
+  if(b&&b.items){const UP={plane:'paperplane',passport:'passport',globe:'globe',house:'house',key:'keys',cap:'cap',briefcase:'briefcase',laptop:'laptop',dumbbell:'dumbbell',bottle:'bottle',jar:'jar',coins:'coins',ring:'ring',heart:'pixelheart',letter:'letter',coffee:'latte',book:'books',camera:'camera',sun:'sun',moon:'moon',rainbow:'rainbow',sparkles:'sparkles',tulip:'tulips',star:'star',cherry:'cherries',smile:'smiley',plant:'plant'};
+    b.items.forEach(it=>{if(it.type==='decor'&&it.kind.startsWith('i-')&&UP[it.kind.slice(2)]){const n=UP[it.kind.slice(2)],d=REAL[n],w=Math.max(it.w,it.h)*1.15;it.kind='r-'+n;const k=w/Math.max(d[0],d[1]);it.w=d[0]*k;it.h=d[1]*k}});
+    S.board=b;S.assets=a||{};for(const[k,v]of Object.entries(S.assets)){const im=await loadImg(v);if(im)S.assetsAR[k]=im.width/im.height}}
   else{first=true;if(innerWidth<720)S.board.format='phone'}
   [['addPhoto','camera'],['addCut','scissors'],['addText','tile'],['addDecor','sticker'],['addBg','papers']].forEach(([id,k])=>{const b=$('#'+id),sv=b.querySelector('svg');const im=new Image();im.className='d3';im.alt='';im.src=dockIcon(k);sv.replaceWith(im)});
   buildDecorGrid();buildBgGrid();renderAll();S.board.items.forEach(it=>paint(it));fit(false);syncUndo();
