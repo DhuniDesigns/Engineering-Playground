@@ -132,6 +132,8 @@ button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .step.run .node{box-shadow:0 0 0 1.5px var(--h)}
 .step.run .node::after{opacity:1;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.step.wait .node{background:var(--h3);box-shadow:0 0 0 1.5px var(--h);color:var(--h);font-size:12px}
+.step.wait .st-t small{color:var(--h)}
 .step.done .node{background:linear-gradient(135deg,var(--h2),var(--h));box-shadow:0 3px 8px -2px var(--hs)}
 .step.skip{opacity:.45}
 .step.skip .node{box-shadow:0 0 0 1.5px rgba(20,30,60,.15);background:transparent}
@@ -360,7 +362,7 @@ function shell(say){
   words($('.say', v), say, 120);
   return v;
 }
-const NEXT = {plan:['stop', 'Book your flights to Lisbon', 'v-stop'], stop:['check', 'Pay this month’s rent', 'v-check'], check:['plan', 'Back to your moving plan', 'v-plan']};
+const NEXT = {stop:['check', 'Check the deposit before I pay', 'v-check']};
 function receipt(v, {icon = 'ph-check-circle', muted, title, sub, mono, undo, again}){
   // close the card up: fold the agent's line away, keep only the outcome
   const say = $('.say', v); say.style.maxHeight = say.scrollHeight + 'px'; requestAnimationFrame(() => v.classList.add('closed'));
@@ -386,7 +388,7 @@ function receipt(v, {icon = 'ph-check-circle', muted, title, sub, mono, undo, ag
   // the old body collapses away and the receipt settles in its place
   const old = [...body.children];
   old.forEach(c => c.animate([{opacity:1, filter:'blur(0)', transform:'none'}, {opacity:0, filter:'blur(6px)', transform:'scale(.97)'}], {duration:180, fill:'forwards'}));
-  const nx = NEXT[v.dataset.key];
+  const nx = v._nextDef !== undefined ? v._nextDef : NEXT[v.dataset.key];
   let nb = null;
   if (nx){ nb = document.createElement('button'); nb.type = 'button'; nb.className = 'next ' + nx[2];
     nb.innerHTML = `<span class="t"><small>Up next</small><b>${nx[1]}</b></span><span class="go"><i class="ph ph-arrow-right"></i></span>`;
@@ -401,18 +403,20 @@ function receipt(v, {icon = 'ph-check-circle', muted, title, sub, mono, undo, ag
 
 /* ================= 1. PLAN APPROVAL ================= */
 function cardPlan(){
-  const v = shell('You move out on the 28th. Here’s my plan for this week. Drag to reorder, tap a step to skip it.');
+  const v = shell('You move on Saturday the 28th. Here’s everything I’ll handle this week. Reorder it, skip what you don’t need, or tell me what to add.');
+  // two steps can't just be done in one go: booking the movers runs live (the Stop card), and the deposit needs a check (the Verify card)
   const STEPS = [
-    {t:'Book a van for Sat 28, 9am', m:'Lumen Vans · $89', c:89, run:['Comparing 3 vans…', 'Booked · 9:00 Saturday']},
+    {t:'Book movers for Sat 28', m:'Swift Movers · $360', c:360, hand:'stop', run:['Getting 3 quotes…', 'Booking now · you can watch or stop it']},
     {t:'Order 20 moving boxes', m:'Arrives Tuesday · $36', c:36, run:['Checking stock…', 'Ordered · arrives Tue']},
     {t:'Book an end-of-tenancy clean', m:'Fri 27 · $140', c:140, run:['Asking 4 cleaners…', 'Booked · Fri 27, 10am']},
+    {t:'Pay the deposit for the new flat', m:'Brook Lettings · $1,240', c:1240, hand:'check', run:['Checking the payment details…', 'On hold · something needs your check']},
     {t:'Redirect post to the new flat', m:'12 months · $0', c:0, run:['Filling in the form…', 'Done · starts the 28th']},
     {t:'Cancel broadband from the 28th', m:'Saves $42 a month', c:0, run:['Calling Fibrely…', 'Cancelled · final bill $21']}
   ];
   const RH = 54;
   $('.body', v).innerHTML = `
     <div class="panel dots">
-      <div class="totals"><span class="pill"><span class="dotg"></span><b class="tn">5</b> steps</span><span class="pill">About <b class="tm">25</b> min of my time</span><span class="pill"><b class="tc">$265</b></span></div>
+      <div class="totals"><span class="pill"><span class="dotg"></span><b class="tn">6</b> steps</span><span class="pill"><b class="tc">$1,776</b> in total</span><span class="pill">Ready by <b>Fri 27</b></span></div>
       <div class="plan" style="height:${STEPS.length * RH - 4}px"><span class="spine" style="top:${RH / 2 - 2}px;bottom:${RH / 2 + 2}px"><i></i></span></div>
     </div>
     <div class="acts"><button class="btn g" type="button"><span>Not yet</span></button><button class="btn p" type="button"><i class="ph-fill ph-play"></i><span>Run plan</span></button></div>`;
@@ -431,7 +435,7 @@ function cardPlan(){
   tickers.add(tick); v._cleanup = () => tickers.delete(tick); kick();
   function totals(){
     const act = order.filter(i => !i.skip);
-    roll($('.tn', v), act.length); roll($('.tm', v), act.length * 5); roll($('.tc', v), '$' + act.reduce((a, i) => a + i.c, 0));
+    roll($('.tn', v), act.length); roll($('.tc', v), '$' + act.reduce((a, i) => a + i.c, 0).toLocaleString('en-US'));
     go.setAttribute('aria-disabled', String(!act.length));
   }
   function wire(it){
@@ -493,7 +497,10 @@ function cardPlan(){
     it.el.classList.add('run'); setSub(it, it.run[0]);
     fill.style.transform = `scaleY(${clamp(order.indexOf(it) / (order.length - 1), 0, 1)})`;
     await waitP(1150 + Math.random() * 400);
-    it.el.classList.remove('run'); it.el.classList.add('done'); $('.node', it.el).innerHTML = '<i class="ph ph-check"></i>'; setSub(it, it.run[1]);
+    it.el.classList.remove('run');
+    if (it.hand){ it.el.classList.add('wait'); $('.node', it.el).innerHTML = `<i class="ph-fill ${it.hand === 'stop' ? 'ph-arrows-clockwise' : 'ph-hand'}"></i>`; }   // handed off: not done, not failed
+    else { it.el.classList.add('done'); $('.node', it.el).innerHTML = '<i class="ph ph-check"></i>'; }
+    setSub(it, it.run[1]);
     Sound.click(.08, 3400); Sound.tone(880 + idx * 90, .025, .2); buzz(5);
     if (!REDUCED) $('.node', it.el).animate([{transform:'scale(.6)'}, {transform:'scale(1.2)'}, {transform:'none'}], {duration:380, easing:'cubic-bezier(.3,1.4,.5,1)'});
     idx++;
@@ -505,8 +512,14 @@ function cardPlan(){
   function finish(){
     running = false; plan.parentNode.classList.remove('running');
     fill.style.transform = 'scaleY(1)'; Sound.done(); buzz([6, 30, 6]);
-    const done = order.filter(i => !i.skip), sk = order.length - done.length;
-    setTimeout(() => receipt(v, {icon:'ph-check-circle', title:`Plan done. ${done.length} of ${order.length} steps`, sub:sk ? `${sk} skipped · $${done.reduce((a, i) => a + i.c, 0)} spent` : `$${done.reduce((a, i) => a + i.c, 0)} spent · you’re ready for the 28th`, again:() => mount('plan')}), 700);
+    const act = order.filter(i => !i.skip), done = act.filter(i => !i.hand), wait = act.filter(i => i.hand);
+    const spent = done.reduce((a, i) => a + i.c, 0).toLocaleString('en-US');
+    // what's next follows from what's still open: the live movers booking first, then the deposit check
+    const nx = wait.find(i => i.hand === 'stop') ? ['stop', 'Watch the movers booking', 'v-stop'] : wait.find(i => i.hand === 'check') ? ['check', 'Check the deposit before I pay', 'v-check'] : null;
+    v._nextDef = nx;
+    const title = wait.length ? `${done.length} done, ${wait.length} need${wait.length > 1 ? '' : 's'} you` : `Plan done. ${done.length} of ${order.length} steps`;
+    const sub = wait.length ? `$${spent} spent so far · ${wait.map(i => i.hand === 'stop' ? 'movers are booking' : 'deposit is on hold').join(', ')}` : `$${spent} spent · you’re ready for the 28th`;
+    setTimeout(() => receipt(v, {icon:wait.length ? 'ph-list-checks' : 'ph-check-circle', title, sub, again:() => mount('plan')}), 700);
   }
   go.onclick = () => {
     if (go.getAttribute('aria-disabled') === 'true') return;
@@ -526,13 +539,14 @@ function cardPlan(){
 
 /* ================= 2. STOP MID-TASK ================= */
 function cardStop(){
-  const v = shell('Booking your flights to Lisbon for Friday. Stop me at any point and I’ll tell you exactly where things stand.'); v.classList.add('v-stop');
-  const NAMES = ['Search', 'Seats', 'Bags', 'Pay', 'Confirm'];
-  const LIVE = ['Comparing 214 flights', 'Holding 14A and 14B', 'Adding 2 checked bags', 'Paying $612', 'Getting your tickets'];
+  const v = shell('Booking Swift Movers for Saturday, from your plan. Stop me at any point and I’ll tell you exactly where things stand.'); v.classList.add('v-stop');
+  const NAMES = ['Quotes', 'Slot', 'Extras', 'Pay', 'Confirm'];
+  let slot = '9am';
+  const LIVE = ['Comparing 3 quotes', 'Holding Sat 9am', 'Adding packing help', 'Paying the $180 deposit', 'Getting confirmation'];
   const DUR = [1.7, 1.6, 1.4, 1.5, 1.2];
   $('.body', v).innerHTML = `
     <div class="panel dots">
-      <div class="row"><span class="pill"><span class="dotg"></span>Flight 1350 · Fri 9 Jan</span><span class="pill"><span><b class="pc">0</b>%</span></span></div>
+      <div class="row"><span class="pill"><span class="dotg"></span>Swift Movers · Sat 28</span><span class="pill"><span><b class="pc">0</b>%</span></span></div>
       <div class="chart"><svg viewBox="0 0 330 168" preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" style="stop-color:var(--h2)"/><stop offset="1" style="stop-color:var(--h)"/></linearGradient>
         <linearGradient id="la" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--h);stop-opacity:.16"/><stop offset="1" style="stop-color:var(--h);stop-opacity:0"/></linearGradient>
@@ -577,7 +591,7 @@ function cardStop(){
   requestAnimationFrame(() => { paint(); kick(); });
   function done(){
     flag.textContent = 'Booked'; Sound.done(); buzz([6, 30, 6]);
-    setTimeout(() => receipt(v, {icon:'ph-airplane-tilt', title:'Booked: Lisbon, Fri 9 Jan', sub:'2 seats, 2 bags · $612 · tickets are in your email', again:() => mount('stop')}), 900);
+    setTimeout(() => receipt(v, {icon:'ph-truck', title:`Movers booked: Sat 28, ${slot}`, sub:'2 movers and packing help · $180 deposit paid', again:() => mount('stop')}), 900);
   }
   function halt(){
     if (state !== 'run') return;
@@ -588,19 +602,20 @@ function cardStop(){
     if (!REDUCED) head.animate([{transform:'scale(1)'}, {transform:'scale(1.6)'}, {transform:'scale(1)'}], {duration:420, easing:'cubic-bezier(.3,1.4,.5,1)'});
     // what happened, what didn't, and what's still being held
     const rows = [
-      [i > 0 ? 'ph-check-circle y' : 'ph-circle-dashed n', i > 0 ? 'Found a flight' : 'Search stopped', i > 0 ? 'Flight 1350 · 10:05' : ''],
-      [i > 1 ? 'ph-hourglass-medium h' : 'ph-circle-dashed n', i > 1 ? 'Seats 14A and 14B on hold' : 'No seats held', i > 1 ? 'held for 20 min' : ''],
-      [i > 2 ? 'ph-check-circle y' : 'ph-circle-dashed n', i > 2 ? 'Bags added' : 'Bags not added', ''],
+      [i > 0 ? 'ph-check-circle y' : 'ph-circle-dashed n', i > 0 ? 'Picked Swift Movers' : 'Still comparing quotes', i > 0 ? '$360 · 2 movers' : ''],
+      [i > 1 ? 'ph-hourglass-medium h' : 'ph-circle-dashed n', i > 1 ? `Sat ${slot} slot on hold` : 'No slot held', i > 1 ? 'held for 20 min' : ''],
+      [i > 2 ? 'ph-check-circle y' : 'ph-circle-dashed n', i > 2 ? 'Packing help added' : 'No extras added', ''],
       ['ph-circle-dashed n', 'Not paid. Nothing was charged.', '']
     ];
+
     const left = $('.left', v); left.hidden = false;
     left.innerHTML = rows.map(([ic, t, m]) => `<div class="lr"><i class="ph-fill ${ic}"></i><span>${t}</span>${m ? `<em>${m}</em>` : ''}</div>`).join('');
     stagger(left);
     const acts = $('.acts', v);
-    acts.innerHTML = `<button class="btn g" type="button"><span>${i > 1 ? 'Release seats' : 'Cancel booking'}</span></button><button class="btn p" type="button"><i class="ph-fill ph-play"></i><span>Resume</span></button>`;
+    acts.innerHTML = `<button class="btn g" type="button"><span>${i > 1 ? 'Release the slot' : 'Cancel booking'}</span></button><button class="btn p" type="button"><i class="ph-fill ph-play"></i><span>Resume</span></button>`;
     stagger(acts); refreshSugs();
     const [rel, res] = acts.querySelectorAll('.btn');
-    rel.onclick = () => { tap(); receipt(v, {icon:'ph-stop-circle', muted:true, title:'Stopped. Nothing was paid', sub:i > 1 ? `Seats ${aisle ? '14C and 14D' : '14A and 14B'} released.` : 'No seats were held.', again:() => mount('stop')}); };
+    rel.onclick = () => { tap(); receipt(v, {icon:'ph-stop-circle', muted:true, title:'Stopped. Nothing was paid', sub:i > 1 ? `Sat ${slot} slot released. I kept the quotes.` : 'Nothing was held. I kept the quotes.', again:() => mount('stop')}); };
     res.onclick = () => {
       tap(); state = 'run'; head.classList.remove('stopped'); lastStep = -1; axes.forEach(a => a.classList.remove('cut'));
       left.animate([{opacity:1}, {opacity:0}], {duration:160, fill:'forwards'}).onfinish = () => { left.hidden = true; left.getAnimations().forEach(a => a.cancel()); };
@@ -608,18 +623,18 @@ function cardStop(){
       const [b2, s2] = acts.querySelectorAll('.btn'); s2.onclick = halt; b2.onclick = bgRun; Sound.tone(659, .03, .25); kick(); refreshSugs();
     };
   }
-  function bgRun(){ tap(); receipt(v, {icon:'ph-arrows-in-simple', muted:true, title:'Running in the background', sub:'I’ll tap you when the tickets are in.', again:() => mount('stop')}); }
+  function bgRun(){ tap(); receipt(v, {icon:'ph-arrows-in-simple', muted:true, title:'Booking in the background', sub:'I’ll tell you when Swift Movers confirm.', again:() => mount('stop')}); }
   stop.onclick = halt; bg.onclick = bgRun;
   v._stop = {halt};
-  let aisle = false;
-  v._sugs = () => state === 'stopped' ? [['ph-play', 'Resume'], ['ph-x', 'Release the seats']] : [['ph-stop', 'Stop'], ['ph-armchair', 'Aisle seats please'], ['ph-arrows-in-simple', 'Do it in the background']];
+  v._sugs = () => state === 'stopped' ? [['ph-play', 'Resume'], ['ph-x', 'Release the slot']] : [['ph-stop', 'Stop'], ['ph-clock', 'Make it 8am'], ['ph-arrows-in-simple', 'Do it in the background']];
   v._cmd = q => {
     if (/\b(stop|wait|hold on|hang on|pause|cancel)\b/i.test(q)){ if (state === 'run'){ halt(); return 'Stopped. Here’s exactly where things stand.'; } return 'I’ve already stopped.'; }
     if (/\b(resume|continue|carry on|go on|keep going)\b/i.test(q)){ if (state === 'stopped'){ $('.acts .btn.p', v).click(); return 'Carrying on from where I stopped.'; } return 'I’m still going.'; }
     if (/\b(release|let go|drop)\b/i.test(q)){ if (state === 'stopped'){ $('.acts .btn.g', v).click(); return ''; } return 'Nothing’s held yet. Say “stop” first.'; }
-    if (/\b(aisle|window)\b/i.test(q)){ const w = /window/i.test(q); aisle = !w;
-      LIVE[1] = w ? 'Holding 14A and 14F' : 'Holding 14C and 14D'; if (lastStep === 1) flag.textContent = LIVE[1];
-      return Math.floor(p) > 1 ? 'The seats are already held, but I’ll note that for next time.' : `Got it, ${w ? 'window' : 'aisle'} seats.`; }
+    let m;
+    if ((m = q.match(/\b(\d{1,2})(?::00)?\s*(am|pm)\b/i))){ slot = m[1] + m[2].toLowerCase(); LIVE[1] = `Holding Sat ${slot}`;
+      if (lastStep === 1) flag.textContent = LIVE[1];
+      return Math.floor(p) > 1 ? `I’ll move the hold to Sat ${slot}. Swift has that slot free.` : `Got it, I’ll ask for Sat ${slot}.`; }
     if (/\b(background|later|tell me when)\b/i.test(q)){ bgRun(); return ''; }
     return null;
   };
@@ -628,16 +643,16 @@ function cardStop(){
 
 /* ================= 3. VERIFY BEFORE PAYING ================= */
 function cardCheck(){
-  const v = shell('Before I pay your $1,240 rent: one thing is different from last month. Everything else matches.'); v.classList.add('v-check');
+  const v = shell('Before I pay the $1,240 deposit for your new flat: the bank account isn’t the one on your lease. Everything else matches.'); v.classList.add('v-check');
   const EV = [
-    {pro:true, w:34, t:'Same name as your last 11 rent payments'},
-    {pro:true, w:26, t:'Same amount as every month since March'},
-    {pro:true, w:22, t:'Invoice came from the email on your lease'},
-    {pro:false, w:15, t:'Different account number from last month', s:'Tap if you changed it'}
+    {pro:true, w:34, t:'Landlord’s name matches your lease'},
+    {pro:true, w:26, t:'Amount matches the deposit on your lease'},
+    {pro:true, w:22, t:'Request came from your letting agent’s email'},
+    {pro:false, w:15, t:'Bank account isn’t the one on your lease', s:'Tap if they told you it changed'}
   ];
   $('.body', v).innerHTML = `
     <div class="panel dots">
-      <div class="row"><span class="lbl">Compared with last month</span><span class="pill vt"><b>Mostly</b> matches</span></div>
+      <div class="row"><span class="lbl">Compared with your lease</span><span class="pill vt"><b>Mostly</b> matches</span></div>
       <div class="meter" aria-hidden="true"><div class="cols l"></div><div class="big"><span class="pv">0</span><small>%</small></div><div class="cols r"></div></div>
       <button class="why" type="button" aria-expanded="false">What I checked <i class="ph ph-caret-down"></i></button>
       <div class="ev" aria-hidden="true"><svg></svg><div class="evs">${EV.map((e, i) => e.pro
@@ -667,7 +682,7 @@ function cardCheck(){
     const step = () => { const k = Math.min(1, (performance.now() - t0) / D), e = 1 - Math.pow(1 - k, 3), val = Math.round(from + (p - from) * e);
       pv.textContent = val; if (k < 1) requestAnimationFrame(step); };
     step(); sv.textContent = p + '%';
-    vt.innerHTML = p >= 90 ? '<b>All</b> matches' : '<b>Mostly</b> matches';
+    vt.innerHTML = p >= 90 ? '<b>All</b> matches' : '<b>3 of 4</b> match';
     $('.pg', v).style.strokeDashoffset = (188.5 * (1 - p / 100)).toFixed(1);
     swapText($('span', main), p >= 90 ? 'Pay $1,240' : 'Ask them to confirm');
     swapText($('span', aux), p >= 90 ? 'Not now' : 'Pay anyway');
@@ -711,25 +726,25 @@ function cardCheck(){
   con.onclick = () => {
     known = !known; tap(); con.classList.toggle('ok', known); con.setAttribute('aria-pressed', String(known));
     $('i', con).className = known ? 'ph-fill ph-check-circle' : 'ph-fill ph-warning-circle';
-    $('small', con).textContent = known ? 'You changed it, so it’s fine' : EV[3].s;
+    $('small', con).textContent = known ? 'You confirmed the change with them' : EV[3].s;
     refreshSugs();
     setPct(target()); if (known){ Sound.tone(784, .03, .25); Sound.tone(1046.5, .025, .3, .08); }
   };
   main.onclick = () => { tap();
-    if (pct >= 90){ Sound.done(); buzz([6, 30, 6]); receipt(v, {icon:'ph-check-circle', title:'Paid $1,240 to J. Okafor Properties', sub:'Rent for January · the new account is saved', again:() => mount('check')}); }
-    else receipt(v, {icon:'ph-chat-circle-dots', title:'Asked J. Okafor to confirm', sub:'I’ll hold the payment until they reply. Rent is due in 3 days.', again:() => mount('check')}); };
+    if (pct >= 90){ Sound.done(); buzz([6, 30, 6]); receipt(v, {icon:'ph-check-circle', title:'Deposit paid: $1,240', sub:'Everything for the 28th is sorted. The new account is saved.', again:() => mount('check')}); }
+    else receipt(v, {icon:'ph-chat-circle-dots', title:'Asked Brook Lettings to confirm', sub:'I’ll hold the deposit until they reply. It’s due Fri 27.', again:() => mount('check')}); };
   aux.onclick = () => { tap();
-    if (pct >= 90) receipt(v, {icon:'ph-clock', muted:true, title:'Okay, not paid yet', sub:'I’ll remind you tomorrow morning.', again:() => mount('check')});
-    else { Sound.done(); receipt(v, {icon:'ph-check-circle', title:'Paid $1,240 anyway', sub:'Flagged so you can dispute it if it’s wrong.', again:() => mount('check')}); } };
+    if (pct >= 90) receipt(v, {icon:'ph-clock', muted:true, title:'Okay, not paid yet', sub:'It’s due Fri 27. I’ll remind you on Thursday.', again:() => mount('check')});
+    else { Sound.done(); receipt(v, {icon:'ph-warning-circle', title:'Paid $1,240 anyway', sub:'I flagged it with your bank in case it’s a scam.', again:() => mount('check')}); } };
   v._check = {why:() => why.click(), know:() => con.click()};
-  v._sugs = () => pct >= 90 ? [['ph-check', 'Pay it'], ['ph-clock', 'Not now']] : [['ph-question', 'What did you check?'], ['ph-check', 'I changed their account'], ['ph-chat-circle-dots', 'Ask them first']];
+  v._sugs = () => pct >= 90 ? [['ph-check', 'Pay it'], ['ph-clock', 'Not now']] : [['ph-question', 'What did you check?'], ['ph-check', 'They told me it changed'], ['ph-chat-circle-dots', 'Ask them first']];
   v._cmd = q => {
     if (/\b(why|what did you check|how sure|explain|show)\b/i.test(q)){ if (why.getAttribute('aria-expanded') !== 'true') why.click(); return 'Here’s what I checked. One thing is different.'; }
-    if (/\b(i (changed|updated|knew|moved|set up)|they told me|that'?s (right|fine|correct)|it'?s (fine|right|mine)|new account is)\b/i.test(q)){
-      if (!known){ if (why.getAttribute('aria-expanded') !== 'true') why.click(); setTimeout(() => con.click(), REDUCED ? 0 : 500); } return 'Thanks. With that, everything matches.'; }
+    if (/\b(they (told|emailed|called|messaged)|i (checked|called|confirmed|knew)|it changed|that'?s (right|fine|correct)|it'?s (fine|right))\b/i.test(q)){
+      if (!known){ if (why.getAttribute('aria-expanded') !== 'true') why.click(); setTimeout(() => con.click(), REDUCED ? 0 : 500); } return 'Thanks. With that, everything matches your lease.'; }
     if (/\b(ask|confirm|check with|double.?check)\b/i.test(q)){ if (pct < 90){ main.click(); return ''; } return 'Everything matches now, so there’s no need to ask.'; }
     if (/\b(not now|later|tomorrow|wait)\b/i.test(q)){ if (pct >= 90) aux.click(); else aux.click(); return ''; }
-    if (/\bpay\b/i.test(q)){ if (pct >= 90){ main.click(); return ''; } return 'The account number is still different. Say “I changed their account” if you did, or I can ask them first.'; }
+    if (/\bpay\b/i.test(q)){ if (pct >= 90){ main.click(); return ''; } return 'The bank account still isn’t the one on your lease. If they told you it changed, say so, or I can ask them first.'; }
     return null;
   };
   setTimeout(() => setPct(target()), REDUCED ? 0 : 450);
@@ -792,7 +807,7 @@ $('#ask').addEventListener('submit', e => {
 })();
 const REC = /[?&]rec\b/.test(location.search);   // ?rec scales the card up to fill a 4:5 recording frame, pinned to the top so it grows downwards
 if (REC) document.body.classList.add('rec');
-const fit = () => $('#stage').style.setProperty('--k', (REC ? 1.68 : Math.min(1, (innerWidth - 24) / 380)).toFixed(3));
+const fit = () => $('#stage').style.setProperty('--k', (REC ? 1.6 : Math.min(1, (innerWidth - 24) / 380)).toFixed(3));
 addEventListener('resize', () => { fit(); if (cur) thumbTo(thumb, tabs.find(t => t.dataset.v === curKey)); }); fit();
 addEventListener('keydown', e => { const a = document.activeElement; if (e.metaKey || e.ctrlKey || (a && (a.tagName === 'INPUT' || a.isContentEditable))) return; if (e.key.toLowerCase() === 'h') document.body.classList.toggle('clean'); });
 
@@ -805,16 +820,16 @@ $('#demo').addEventListener('click', async () => {
   if (demoing) return; demoing = true; Sound.ensure();
   mount('plan'); await wait(1900);
   await typeAsk('Add buy packing tape'); await wait(1500);
-  cur._plan.drag(4, 1); tap(); await wait(1000);
+  cur._plan.drag(5, 2); tap(); await wait(1000);
   await typeAsk('Skip the post redirect'); await wait(1500);
   await typeAsk('Run it'); await waitFor(() => $('.next', cur)); await wait(1600);
   await press($('.next', cur)); await wait(2400);
-  await typeAsk('Aisle seats please'); await wait(2600);
+  await typeAsk('Make it 8am'); await wait(2600);
   await typeAsk('Stop'); await wait(2400);
-  await typeAsk('Release the seats'); await waitFor(() => $('.next', cur)); await wait(1500);
+  await typeAsk('Release the slot'); await waitFor(() => $('.next', cur)); await wait(1500);
   await press($('.next', cur)); await wait(2200);
   await typeAsk('What did you check?'); await wait(2600);
-  await typeAsk('I changed their account'); await wait(2400);
+  await typeAsk('They told me it changed'); await wait(2400);
   await typeAsk('Pay it'); await wait(2200);
   demoing = false;
 });
