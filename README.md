@@ -9,6 +9,19 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
+## Glass Bank Transfer
+
+A transfer confirmation that shows what happened instead of a static "Successful" tick. Live: https://dhunidesigns.github.io/Engineering-Playground/bank-transfer/
+
+![Glass bank transfer](media/bank-transfer.png)
+
+- **Hold to send:** the button fills green while you hold, with a soft tick at each quarter. Let go early and it drains back.
+- **The money moves:** a ₦85,000 chip lifts out of your account and travels an arc into Tolu's. Your balance counts down as it goes, their avatar takes the hit with a spring, a ring closes around it and "+₦85,000.00" rolls in. The middle pill turns from "Instant" to how long it took.
+- **The receipt prints itself:** a slot opens and the receipt rises out of it one line at a time (header, amount, then each detail), with a printer tick per line. The session ID scrambles into place. Then it tears off and lifts clear.
+- **Pull up to share:** drag the receipt up and it follows your finger, tilting slightly with your speed. Let go and it uses your momentum to decide: it either settles at the top with a share tray underneath (copy image, copy details, share) or drops back into place. Tap it, or press Enter, to do the same without dragging. The Dynamic Island turns into the toast.
+
+Springs with velocity hand-off · rubber-banding past both ends · soft clicks and tones (shared sound toggle) · reduced-motion support · **H** hides the controls. Sample data only: no money moves.
+
 ## Glass Agent Cards II
 
 The second set in the agent series: three cards that tell one story, your move to a new flat on Saturday the 28th. In the Glass Slider style with a light take on data-viz dashboards, each card lives in one colour family (violet for Plan, coral for Stop, blue for Verify) over a hairline grid that fades out at the edges. You can tap the buttons or type to the agent.
