@@ -102,28 +102,30 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .face{display:block;border-radius:50%;flex:none;box-shadow:0 0 0 2px #fff,0 8px 16px -10px rgba(20,30,60,.55)}
 
 /* the route: two raised account cards, a notch cut between them, the arrow button sitting in it */
-.route{position:relative;margin:20px 16px 0;height:140px}
-.tile{position:absolute;top:0;width:173px;height:140px;filter:drop-shadow(0 1px 1px rgba(20,30,60,.06)) drop-shadow(0 6px 8px rgba(20,30,60,.05)) drop-shadow(0 18px 18px rgba(20,30,60,.07))}
+.route{position:relative;margin:20px 16px 0;height:156px}
+.tile{position:absolute;top:0;width:173px;height:156px;filter:drop-shadow(0 1px 1px rgba(20,30,60,.06)) drop-shadow(0 6px 8px rgba(20,30,60,.05)) drop-shadow(0 18px 18px rgba(20,30,60,.07))}
 .tile.t1{left:0}.tile.t2{right:0}
-.tb{position:absolute;inset:0;padding:18px 12px 0;text-align:center;border-radius:22px;background:var(--raised);
+.tb{position:absolute;inset:0;padding:16px 14px 0;text-align:center;border-radius:22px;background:var(--raised);
   box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 rgba(20,30,60,.04);transition:background .5s ease}
-.t1 .tb{-webkit-mask:radial-gradient(circle 27px at calc(100% + 6px) 50%,transparent 97%,#000);mask:radial-gradient(circle 27px at calc(100% + 6px) 50%,transparent 97%,#000)}
-.t2 .tb{-webkit-mask:radial-gradient(circle 27px at -6px 50%,transparent 97%,#000);mask:radial-gradient(circle 27px at -6px 50%,transparent 97%,#000)}
+.t1 .tb{-webkit-mask:radial-gradient(circle 27px at calc(100% + 6px) 78px,transparent 97%,#000);mask:radial-gradient(circle 27px at calc(100% + 6px) 78px,transparent 97%,#000)}
+.t2 .tb{-webkit-mask:radial-gradient(circle 27px at -6px 78px,transparent 97%,#000);mask:radial-gradient(circle 27px at -6px 78px,transparent 97%,#000)}
 .flowing .tb{background:linear-gradient(180deg,#fff,#f0faf4)}
 .got .tb{background:linear-gradient(180deg,#f4fcf7,#dff4e8);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(15,159,90,.18)}
-.tav{position:relative;width:44px;height:44px;margin:0 auto;will-change:transform}
+.tav{position:relative;width:46px;height:46px;margin:0 auto;will-change:transform}
 .ring{position:absolute;inset:-5px;width:54px;height:54px;transform:rotate(-90deg);overflow:visible}
 .ring circle{fill:none;stroke:var(--green);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:158;stroke-dashoffset:158}
 .badge{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;background:var(--green);
   box-shadow:0 0 0 2.5px #fff;transform:scale(0);opacity:0}
-.who{margin-top:10px;font-size:15px;font-weight:600;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bank{margin-top:1px;font-size:12px;color:var(--ink-3);white-space:nowrap}
-.bal{position:relative;height:17px;margin-top:6px;font:500 11.5px/17px var(--mono);color:var(--ink-2)}
-.bal span{position:absolute;inset:0;transition:opacity .25s ease,filter .25s ease,transform .4s var(--ease-out)}
-.bal .plus{color:var(--green);opacity:0;filter:blur(4px);transform:translateY(6px)}
+.who{margin-top:10px;font-size:15px;font-weight:600;letter-spacing:-.015em;line-height:19px;color:#23262d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bank{margin-top:2px;font-size:12px;line-height:16px;color:var(--ink-3);white-space:nowrap}
+.bal{display:inline-grid;margin-top:10px;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:600;line-height:24px;color:var(--ink-2);background:#f1f2f4;font-variant-numeric:tabular-nums;letter-spacing:-.005em;transition:background-color .4s ease,color .4s ease}
+.bal span{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;transition:opacity .25s ease,filter .25s ease,transform .4s var(--ease-out)}
+.bal i{font-size:13px;color:var(--green)}
+.bal .plus{color:#0b7a45;opacity:0;filter:blur(4px);transform:translateY(6px)}
+.got .bal{background:#d9f2e4}
 .got .bal .plus{opacity:1;filter:none;transform:none}
 .got .bal .acc{opacity:0;filter:blur(4px);transform:translateY(-6px)}
-.mid{position:absolute;left:50%;top:50px;z-index:3;width:40px;height:40px;margin-left:-20px;border-radius:50%;display:grid;place-items:center;font-size:17px;color:var(--ink-2);
+.mid{position:absolute;left:50%;top:58px;z-index:3;width:40px;height:40px;margin-left:-20px;border-radius:50%;display:grid;place-items:center;font-size:17px;color:var(--ink-2);
   background:var(--raised);box-shadow:var(--lift);transition:background .4s ease,color .4s ease,box-shadow .4s ease}
 .mid i{transition:opacity .2s ease,filter .2s ease}
 .mid.swap i{opacity:0;filter:blur(4px)}
@@ -131,10 +133,9 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
   box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -2px 3px rgba(0,60,30,.25),0 8px 16px -6px rgba(15,159,90,.65)}
 .dot{position:absolute;left:0;top:0;z-index:4;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#3fd08a;pointer-events:none;opacity:0}
 /* the money itself */
-.chip{position:absolute;left:0;top:0;z-index:5;height:30px;padding:0 11px 0 5px;border-radius:999px;display:flex;align-items:center;gap:6px;color:#fff;font-size:13px;font-weight:600;letter-spacing:-.01em;
-  background:linear-gradient(180deg,#3fd08a,#0f9f5a);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.08),0 10px 18px -8px rgba(15,159,90,.6);
-  opacity:0;pointer-events:none;will-change:transform,opacity,filter;white-space:nowrap}
-.chip b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:rgba(255,255,255,.25)}
+.chip{position:absolute;left:0;top:0;z-index:5;width:78px;height:auto;opacity:0;pointer-events:none;will-change:transform,opacity,filter;transform-origin:50% 60%;
+  filter:drop-shadow(0 10px 10px rgba(20,30,60,.22))}
+.cshadow{position:absolute;left:0;top:0;z-index:4;width:56px;height:12px;margin:-6px 0 0 -28px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,30,60,.28),rgba(20,30,60,0));opacity:0;pointer-events:none;will-change:transform,opacity}
 </style>
 <div class="stagewrap" id="stagewrap">
 <div class="device" id="device">
@@ -153,14 +154,14 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
       <div class="route" id="route">
         <div class="tile t1"><div class="tb"><div class="tav" id="avA" data-face="you"></div><div class="who">You</div><div class="bank" id="bankA">Harbor Bank •• 2041</div><div class="bal num"><span class="acc" id="balA">₦412,300.00</span></div></div></div>
         <div class="mid" id="mid"><i class="ph ph-arrow-right"></i></div>
-        <div class="tile t2" id="tileB"><div class="tb"><div class="tav" id="avB" data-face="tolu"><svg class="ring" viewBox="0 0 54 54"><circle id="ringB" cx="27" cy="27" r="25"/></svg><span class="badge" id="badgeB"><i class="ph ph-check" style="font-weight:700"></i></span></div><div class="who">Tolu Adebayo</div><div class="bank">Lumen MFB •• 4417</div><div class="bal num"><span class="acc">Recipient</span><span class="plus">+₦85,000.00</span></div></div></div>
-        <div class="chip" id="chip"><b>₦</b><span class="num">85,000</span></div>
+        <div class="tile t2" id="tileB"><div class="tb"><div class="tav" id="avB" data-face="tolu"><svg class="ring" viewBox="0 0 54 54"><circle id="ringB" cx="27" cy="27" r="25"/></svg><span class="badge" id="badgeB"><i class="ph ph-check" style="font-weight:700"></i></span></div><div class="who">Tolu Adebayo</div><div class="bank">Lumen MFB •• 4417</div><div class="bal num"><span class="acc"><i class="ph-fill ph-seal-check"></i>Verified</span><span class="plus">+₦85,000.00</span></div></div></div>
+        <span class="cshadow" id="cshadow"></span><img class="chip" id="chip" src="money.webp" alt="" width="78" height="55">
       </div>
     </div>
 
 <style>
 /* while it moves: a white card with a slim vertical track; each step sits in its own ring on the line */
-.tl{position:absolute;left:16px;right:16px;top:356px;padding:18px 18px 10px;border-radius:22px;background:#fff;
+.tl{position:absolute;left:16px;right:16px;top:378px;padding:18px 18px 10px;border-radius:22px;background:#fff;
   box-shadow:var(--sh-2);
   opacity:0;transform:translateY(14px) scale(.97);filter:blur(6px);pointer-events:none;transition:opacity .35s ease,transform .55s var(--ease-out),filter .35s ease}
 .tl.on{opacity:1;transform:none;filter:none}
@@ -185,7 +186,7 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .sp.lit b{color:var(--ink)}.sp.lit time{color:var(--ink-3)}
 .sp.pop .n{transform:scale(1.14)}
 /* before sending: who it's going to, the details, and the hold button */
-.review{position:absolute;left:0;right:0;top:348px;bottom:118px;padding:6px 16px 24px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+.review{position:absolute;left:0;right:0;top:370px;bottom:118px;padding:6px 16px 24px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
   -webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent);mask:linear-gradient(#000 calc(100% - 26px),transparent);
   transition:opacity .3s ease,filter .3s ease,transform .5s var(--ease-out)}
 .review::-webkit-scrollbar{display:none}
@@ -294,12 +295,12 @@ button.row:active b{opacity:.6}
 .grab-h{display:block;width:34px;height:4px;margin:0 auto 14px;border-radius:2px;background:rgba(20,30,60,.1)}
 .tag{width:max-content;margin:0 auto;height:30px;padding:0 11px 0 4px;border-radius:10px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:550;color:var(--ink-2);background:#eff1f2}
 .tag i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;color:#fff;background:linear-gradient(160deg,#3fd08a,#0f9f5a);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
-.ra{margin:12px 0 0;text-align:center;font-size:38px;font-weight:650;letter-spacing:-.035em;line-height:1.05;color:#0c8c4f;font-variant-numeric:tabular-nums}
+.ra{margin:8px 0 0;text-align:center;font-size:38px;font-weight:650;letter-spacing:-.035em;line-height:1.05;color:#0c8c4f;font-variant-numeric:tabular-nums}
 .ra small{font-size:.5em;font-weight:600;letter-spacing:-.01em;color:#5cc191}
 .rto{margin-top:6px;margin-bottom:14px;text-align:center;font-size:13.5px;color:#8a8f9b}
 .rto b{font-weight:600;color:#3a3e48}
 .sep{height:1px;margin:16px 0 6px;background-image:linear-gradient(90deg,rgba(20,30,60,.28) 50%,transparent 50%);background-size:6px 1px}
-.rr{display:flex;align-items:center;gap:14px;min-height:48px;margin:0 -10px;padding:4px 10px;border-radius:14px;transition:background-color .35s ease,box-shadow .35s ease}
+.rr{display:flex;align-items:center;gap:14px;min-height:46px;margin:0 -10px;padding:4px 10px;border-radius:14px;transition:background-color .35s ease,box-shadow .35s ease}
 .rr>.k{flex:none;font-size:14px;color:#8f94a0}
 .rr .v{margin-left:auto;display:flex;align-items:center;gap:12px;min-width:0}
 .rr .v>.tx{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:14.5px;font-weight:600;letter-spacing:-.012em;color:#2b2f38;font-variant-numeric:tabular-nums}
@@ -450,7 +451,7 @@ document.querySelectorAll('[data-face]').forEach(el => el.insertAdjacentHTML('af
 /* ---------- elements and data ---------- */
 const flow = $('#flow'), lab = $('#lab'), hold = $('#hold'), fill = $('#fill'), holdL = $('#holdL'), review = $('#review'), note = $('#note');
 const chip = $('#chip'), avA = $('#avA'), avB = $('#avB'), tileB = $('#tileB'), ringB = $('#ringB'), badgeB = $('#badgeB'), balA = $('#balA'), mid = $('#mid');
-const tl = $('#tl'), shine = $('#shine'), route = $('#route');
+const cshadow = $('#cshadow'), tl = $('#tl'), shine = $('#shine'), route = $('#route');
 const pw = $('#pw'), pin = $('#pin'), slot = $('#slot'), pull = $('#pull'), pullB = $('#pullB'), tray = $('#tray'), dim = $('#dim'), island = $('#island'), live = $('#live');
 const SLOT = 772, OPEN_TOP = 64, AMOUNT = 85000, FEE = 10.75;
 const naira = v => '₦' + v.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -526,12 +527,16 @@ function frame(t){
   if (travel >= 0){
     const e = travel < .5 ? 4 * travel ** 3 : 1 - (-2 * travel + 2) ** 3 / 2;
     // straight across, dipping through the arrow between the tiles
-    const lift = Math.sin(e * Math.PI), px = 86.5 + 185 * e, py = 40 + 30 * lift;
+    // the roll of notes lifts out of your avatar, arcs over the arrow and drops into Tolu's, turning as it goes
+    const lift = Math.sin(e * Math.PI), px = 86.5 + 185 * e, py = 39 - 44 * lift;
     const vel = travel > 0 && travel < 1 ? 1 - Math.abs(Math.cos(e * Math.PI)) : 0;
-    chip.style.transform = `translate(${(px - 46).toFixed(1)}px,${(py - 15).toFixed(1)}px) scale(${(CS.x * (1 + vel * .14)).toFixed(3)},${(CS.x * (1 - vel * .05)).toFixed(3)})`;
-    chip.style.filter = `blur(${(vel * 1.1).toFixed(2)}px)`;
+    const sc = CS.x * (.72 + .38 * lift);
+    chip.style.transform = `translate(${(px - 39).toFixed(1)}px,${(py - 30).toFixed(1)}px) perspective(420px) rotateY(${(-28 + 56 * e).toFixed(1)}deg) rotateX(${(14 * lift).toFixed(1)}deg) rotateZ(${(-16 + 26 * e).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+    chip.style.filter = `drop-shadow(0 ${(8 + 14 * lift).toFixed(1)}px ${(8 + 10 * lift).toFixed(1)}px rgba(20,30,60,${(.24 - .08 * lift).toFixed(3)})) blur(${(vel * .9).toFixed(2)}px)`;
+    cshadow.style.transform = `translate(${px.toFixed(1)}px,96px) scale(${(1 - .45 * lift).toFixed(3)})`;
+    cshadow.style.opacity = travel > 0 && travel < 1 ? (.55 - .35 * lift).toFixed(3) : '0';
     setFill(e); if (e > .333) lightStep(1); if (e > .666) lightStep(2);
-    if (travel > 0 && travel < 1) spark(px - 40, py + (Math.random() - .5) * 8);
+    if (travel > 0 && travel < 1) spark(px - 30, py + 4 + (Math.random() - .5) * 14);
     if (!passed && e > .5){ passed = true; if (!REDUCED) mid.animate([{transform:'scale(1)'}, {transform:'scale(1.16)'}, {transform:'scale(1)'}], {duration:420, easing:'cubic-bezier(.3,1.4,.5,1)'}); Sound.click(.09, 3400); }
   }
   pw.style.height = PH.x.toFixed(1) + 'px';
@@ -797,7 +802,7 @@ $('#aFav').addEventListener('click', () => {
 /* ---------- replay ---------- */
 function reset(){
   run++; slotA = 1; phase = 'review'; travel = -1; hp = 0; holding = false; qt = 0;
-  chip.style.opacity = '0'; chip.style.transition = '';
+  chip.style.opacity = '0'; chip.style.transition = ''; cshadow.style.opacity = '0';
   paintAcct(false); tileB.classList.remove('got', 'flowing');
   ringB.style.transition = 'none'; ringB.style.strokeDashoffset = '158'; badgeB.getAnimations().forEach(a => a.cancel());
   mid.className = 'mid'; mid.innerHTML = '<i class="ph ph-arrow-right"></i>';
