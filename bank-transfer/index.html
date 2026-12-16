@@ -23,6 +23,8 @@
   --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --raised:linear-gradient(180deg,#fff,#f5f6f8);
+  --sh-1:0 0 0 1px rgba(20,30,60,.05),0 1px 2px rgba(20,30,60,.05),0 4px 10px -4px rgba(20,30,60,.08);
+  --sh-2:0 0 0 1px rgba(20,30,60,.04),0 1px 2px rgba(20,30,60,.05),0 8px 16px -8px rgba(20,30,60,.1),0 24px 40px -24px rgba(20,30,60,.2);
   --lift:inset 0 1px 0 #fff,inset 0 -1.5px 0 rgba(20,30,60,.05),0 1px 1.5px rgba(20,30,60,.06),0 3px 6px -2px rgba(20,30,60,.07),0 16px 28px -14px rgba(20,30,60,.22);
   --ease-out:cubic-bezier(.23,1,.32,1); --sheet:cubic-bezier(.32,.72,0,1);
 }
@@ -87,7 +89,7 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .flow{position:absolute;left:0;right:0;top:104px;transform-origin:50% 30%;will-change:transform,opacity}
 .amt{text-align:center}
 .lab{width:max-content;height:30px;margin:0 auto 4px;padding:0 13px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:500;color:var(--ink-2);
-  background:var(--raised);box-shadow:var(--lift);transition:opacity .2s ease,filter .2s ease,background-color .3s ease,color .3s ease}
+  background:#fff;box-shadow:var(--sh-1);transition:opacity .2s ease,filter .2s ease,background-color .3s ease,color .3s ease}
 .lab.pend,.lab.sent{color:#0b7a45;background:linear-gradient(180deg,#f1fbf5,#e1f5ea);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(15,159,90,.16),0 8px 16px -10px rgba(15,159,90,.45)}
 .lab.swap{opacity:0;filter:blur(4px)}
 .lab i{font-size:16px;color:var(--green)}
@@ -101,7 +103,7 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 
 /* the route: two raised account cards, a notch cut between them, the arrow button sitting in it */
 .route{position:relative;margin:20px 16px 0;height:140px}
-.tile{position:absolute;top:0;width:173px;height:140px;filter:drop-shadow(0 1px 1px rgba(20,30,60,.07)) drop-shadow(0 12px 14px rgba(20,30,60,.1))}
+.tile{position:absolute;top:0;width:173px;height:140px;filter:drop-shadow(0 1px 1px rgba(20,30,60,.06)) drop-shadow(0 6px 8px rgba(20,30,60,.05)) drop-shadow(0 18px 18px rgba(20,30,60,.07))}
 .tile.t1{left:0}.tile.t2{right:0}
 .tb{position:absolute;inset:0;padding:18px 12px 0;text-align:center;border-radius:22px;background:var(--raised);
   box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 rgba(20,30,60,.04);transition:background .5s ease}
@@ -159,7 +161,7 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 <style>
 /* while it moves: a white card with a slim vertical track; each step sits in its own ring on the line */
 .tl{position:absolute;left:16px;right:16px;top:356px;padding:18px 18px 10px;border-radius:22px;background:#fff;
-  box-shadow:inset 0 0 0 1px rgba(20,30,60,.06),0 1px 2px rgba(20,30,60,.04),0 16px 30px -22px rgba(20,30,60,.3);
+  box-shadow:var(--sh-2);
   opacity:0;transform:translateY(14px) scale(.97);filter:blur(6px);pointer-events:none;transition:opacity .35s ease,transform .55s var(--ease-out),filter .35s ease}
 .tl.on{opacity:1;transform:none;filter:none}
 .tl.off{opacity:0;transform:translateY(-10px) scale(.97);filter:blur(6px)}
@@ -188,7 +190,7 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
   transition:opacity .3s ease,filter .3s ease,transform .5s var(--ease-out)}
 .review::-webkit-scrollbar{display:none}
 .gone{opacity:0!important;filter:blur(6px);transform:translateY(14px);pointer-events:none}
-.card{border-radius:22px;background:rgba(255,255,255,.82);box-shadow:inset 0 0 0 1px rgba(20,30,60,.06),0 1px 2px rgba(20,30,60,.04)}
+.card{border-radius:22px;background:#fff;box-shadow:var(--sh-1)}
 .card+.card{margin-top:12px}
 .rcp{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;text-align:left;border-radius:22px}
 .rcp .nm{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;letter-spacing:-.01em}
@@ -222,7 +224,7 @@ button.row:active b{opacity:.6}
 .refin{width:170px;height:34px;margin:8px -8px 8px 0;padding:0 10px;border:0;border-radius:10px;font:550 16px var(--sans);text-align:right;color:var(--ink);background:#fff;
   box-shadow:inset 0 0 0 1.5px var(--green),0 0 0 4px rgba(15,159,90,.12);outline:none}
 .hold{position:absolute;left:16px;right:16px;bottom:46px;height:60px;border-radius:999px;overflow:hidden;color:#fff;font-size:16px;font-weight:600;letter-spacing:-.01em;
-  background:linear-gradient(180deg,#2a2e37,#121419);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 16px 28px -16px rgba(10,12,20,.7);transition:transform 160ms var(--ease-out),opacity .3s ease,filter .3s ease}
+  background:linear-gradient(180deg,#2a2e37,#14161b);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(10,12,20,.2),0 10px 20px -10px rgba(10,12,20,.45);transition:transform 160ms var(--ease-out),opacity .3s ease,filter .3s ease}
 .hold.down{transform:scale(.97)}
 .hold .fill{position:absolute;inset:0;background:linear-gradient(180deg,#3fd08a,#0f9f5a);clip-path:inset(0 100% 0 0)}
 .hold .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:9px;transition:opacity .2s ease,filter .2s ease}
@@ -261,19 +263,19 @@ button.row:active b{opacity:.6}
 
 <style>
 /* the receipt prints up out of a slot */
-.dim{position:absolute;inset:0;z-index:4;background:rgba(236,238,242,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none}
+.dim{position:absolute;inset:0;z-index:4;background:rgba(232,235,240,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none}
 .dim.on{pointer-events:auto}
 .pclip{position:absolute;left:0;right:0;top:0;height:772px;z-index:5;overflow:hidden;pointer-events:none}
 .pw{position:absolute;left:24px;right:24px;bottom:0;height:0;pointer-events:auto;touch-action:none;cursor:grab;will-change:transform;transform-origin:50% 0;
-  filter:drop-shadow(0 18px 22px rgba(20,30,60,.16)) drop-shadow(0 2px 3px rgba(20,30,60,.08))}
+  filter:drop-shadow(0 0 .5px rgba(20,30,60,.22)) drop-shadow(0 1px 1.5px rgba(20,30,60,.07)) drop-shadow(0 8px 12px rgba(20,30,60,.07)) drop-shadow(0 22px 26px rgba(20,30,60,.09))}
 .pw.grab{cursor:grabbing}
-.paper{position:absolute;inset:0;border-radius:22px 22px 0 0;overflow:hidden;background:linear-gradient(160deg,#fff 0%,#f7f8f9 55%,#f2f4f5 100%);
+.paper{position:absolute;inset:0;border-radius:22px 22px 0 0;overflow:hidden;background:linear-gradient(180deg,#fff 0%,#fcfcfd 60%,#f6f7f8 100%);box-shadow:inset 0 1px 0 #fff;
   -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 7px) no-repeat,conic-gradient(from -45deg at 50% 100%,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 7px repeat-x;
   mask:linear-gradient(#000 0 0) top/100% calc(100% - 7px) no-repeat,conic-gradient(from -45deg at 50% 100%,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 7px repeat-x}
 .pin{position:absolute;left:0;right:0;top:0;padding:10px 18px 4px}
 .pin>*{transition:opacity .3s ease,filter .3s ease,transform .45s var(--ease-out)}
 .pin>.pre{opacity:0;filter:blur(4px);transform:translateY(6px)}
-.grab-h{display:block;width:36px;height:5px;margin:0 auto 12px;border-radius:3px;background:rgba(20,30,60,.13)}
+.grab-h{display:block;width:34px;height:4px;margin:0 auto 14px;border-radius:2px;background:rgba(20,30,60,.1)}
 .tag{width:max-content;margin:0 auto;height:30px;padding:0 11px 0 4px;border-radius:10px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:550;color:var(--ink-2);background:#eff1f2}
 .tag i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;color:#fff;background:linear-gradient(160deg,#3fd08a,#0f9f5a);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
 .ra{margin:12px 0 0;text-align:center;font-size:38px;font-weight:650;letter-spacing:-.035em;line-height:1.05;color:#0c8c4f;font-variant-numeric:tabular-nums}
@@ -315,8 +317,8 @@ button.row:active b{opacity:.6}
 .tray h2{margin:0 0 14px;text-align:center;font-size:15px;font-weight:600;letter-spacing:-.01em}
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .act{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--ink-2);text-align:center}
-.act span{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:23px;color:var(--ink);background:rgba(255,255,255,.75);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),inset 0 10px 14px -10px #fff,0 10px 20px -14px rgba(20,30,60,.4);transition:transform 160ms var(--ease-out),background-color .3s ease,color .3s ease}
+.act span{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:23px;color:var(--ink);background:#fff;
+  box-shadow:var(--sh-1);transition:transform 160ms var(--ease-out),background-color .3s ease,color .3s ease}
 .act:active span{transform:scale(.92)}
 .act[aria-pressed="true"] span{background:var(--green);color:#fff}
 .done{width:100%;height:56px;margin-top:20px;border-radius:999px;color:#fff;font-size:16px;font-weight:600;background:linear-gradient(180deg,#2a2e37,#121419);
@@ -493,7 +495,7 @@ function spark(x, y){
 /* ---------- motion state ---------- */
 const SA = new Spring(1, .55, .42), SB = new Spring(1, .5, .45), CS = new Spring(.6, .7, .35);
 const PH = new Spring(0, 1, .42), Y = new Spring(0, .86, .4);
-let slotA = 1, passed = false, travel = -1, hp = 0, holding = false, phase = 'review', drag = null, restY = 0, openY = 0, LIFT = 300;
+let lastLq = 0, slotA = 1, passed = false, travel = -1, hp = 0, holding = false, phase = 'review', drag = null, restY = 0, openY = 0, LIFT = 300;
 let last = 0;
 function frame(t){
   const dt = Math.min(.032, last ? (t - last) / 1000 : .016); last = t;
@@ -520,6 +522,8 @@ function frame(t){
   if (drag || phase === 'share' || (phase === 'done' && Math.abs(Y.x - restY) > .5)) shine.style.transform = `translateX(${(-120 + clamp((restY - Y.x) / LIFT, 0, 1) * 330).toFixed(1)}%) skewX(-18deg)`;
   const p = clamp((restY - Y.x) / LIFT, 0, 1.2), tilt = clamp(Y.v / 2600, -1, 1) * 1.6;
   pw.style.transform = `translateY(${Y.x.toFixed(1)}px) rotate(${tilt.toFixed(2)}deg) scale(${(1 + Math.min(p, 1) * .02).toFixed(4)})`;
+  const lq = Math.round(Math.min(p, 1) * 40) / 40;
+  if (lq !== lastLq){ lastLq = lq; pw.style.filter = lq ? `drop-shadow(0 0 .5px rgba(20,30,60,.22)) drop-shadow(0 ${(1 + lq * 3).toFixed(1)}px ${(1.5 + lq * 4).toFixed(1)}px rgba(20,30,60,.07)) drop-shadow(0 ${(8 + lq * 14).toFixed(1)}px ${(12 + lq * 18).toFixed(1)}px rgba(20,30,60,${(.07 + lq * .05).toFixed(3)})) drop-shadow(0 ${(22 + lq * 26).toFixed(1)}px ${(26 + lq * 30).toFixed(1)}px rgba(20,30,60,${(.09 + lq * .07).toFixed(3)}))` : ''; }
   if (phase === 'done' || phase === 'share'){
     const q = Math.min(p, 1);
     dim.style.opacity = q.toFixed(3);
