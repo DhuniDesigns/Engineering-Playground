@@ -219,6 +219,22 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .row .ed{font-size:15px;color:var(--ink-3)}
 button.row{cursor:pointer}
 button.row:active b{opacity:.6}
+/* press and hover feedback: instant on press, gated hover, never on touch */
+.rcp,button.row{transition:background-color .18s ease}
+.rcp:active{background:rgba(20,30,60,.035)}
+.rcp .cv{transition:transform .45s var(--sheet),background-color .18s ease}
+.ed{display:inline-block;transition:transform .45s var(--sheet),color .18s ease}
+.hold .lbl i{transition:transform .5s var(--ease-out)}
+.hold.down .lbl i{transform:scale(1.12)}
+.rr.press{background:rgba(20,30,60,.04)}
+.act span{will-change:transform}
+@media (hover:hover) and (pointer:fine){
+  .rcp:hover .cv{background:rgba(20,30,60,.08)}
+  button.row:hover .ed{color:var(--ink-2)}
+  .act:hover span{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(20,30,60,.05),0 2px 4px rgba(20,30,60,.06),0 10px 18px -8px rgba(20,30,60,.18)}
+  .rr[data-copy]:hover .cpi{color:var(--ink)}
+  .hold:hover:not(.down) .lbl i{transform:translateY(-1px)}
+}
 .swapv{transition:opacity .2s ease,filter .2s ease}
 .swapv.swap{opacity:0;filter:blur(4px)}
 .refin{width:170px;height:34px;margin:8px -8px 8px 0;padding:0 10px;border:0;border-radius:10px;font:550 16px var(--sans);text-align:right;color:var(--ink);background:#fff;
@@ -550,6 +566,7 @@ let toastT = 0;
 function toast(msg, icon = 'ph-check-circle'){
   $('#toastT').textContent = msg; island.querySelector('i').className = 'ph-fill ' + icon;
   island.style.width = (Math.min(330, 64 + msg.length * 7.4)) + 'px'; island.classList.add('say');
+  if (!REDUCED) island.animate([{transform:'translateX(-50%) scale(1)'}, {transform:'translateX(-50%) scale(1.04,1.1)'}, {transform:'translateX(-50%) scale(1)'}], {duration:420, easing:'cubic-bezier(.3,1.5,.5,1)'});
   live.textContent = msg; clearTimeout(toastT);
   toastT = setTimeout(() => { island.classList.remove('say'); island.style.width = ''; }, 2000);
 }
@@ -574,6 +591,7 @@ function paintAcct(animate){
 ['#bankA','#afterT'].forEach(s => $(s).classList.add('swapv')); balA.classList.add('swapv');
 $('#payFrom').addEventListener('click', () => {
   if (phase !== 'review') return; acc = (acc + 1) % ACCTS.length; paintAcct(true);
+  const ic = $('#payFrom .ed'); if (ic && !REDUCED) ic.animate([{transform:'rotate(0)'}, {transform:'rotate(180deg)'}], {duration:420, easing:'cubic-bezier(.32,.72,0,1)'});
   SA.x = .88; SA.t = 1; Sound.click(.1, 2600); buzz(5); live.textContent = `Paying from ${ACCTS[acc].name}.`;
 });
 $('#refRow').addEventListener('click', () => {
@@ -593,8 +611,9 @@ $('#refRow').addEventListener('click', () => {
 });
 
 /* ---------- hold to send ---------- */
-const down = () => { if (phase !== 'review') return; holding = true; qt = 0; hold.classList.add('down'); Sound.click(.1, 2400); buzz(6); };
-const up = () => { holding = false; hold.classList.remove('down'); };
+const down = () => { if (phase !== 'review') return; holding = true; qt = 0; hold.classList.add('down'); Sound.click(.1, 2400); buzz(6); clearTimeout(holdT); holdT = setTimeout(() => { if (holding && phase === 'review') swap(holdL, '<i class="ph ph-fingerprint-simple"></i>Keep holding'); }, 160); };
+let holdT = 0;
+const up = () => { const was = holding; holding = false; hold.classList.remove('down'); clearTimeout(holdT); if (was && phase === 'review'){ swap(holdL, '<i class="ph ph-fingerprint-simple"></i>Hold to send'); Sound.click(.06, 1600); } };
 hold.addEventListener('pointerdown', e => { hold.setPointerCapture(e.pointerId); down(); });
 ['pointerup','pointercancel','lostpointercapture'].forEach(n => hold.addEventListener(n, up));
 hold.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat){ e.preventDefault(); down(); } });
@@ -606,6 +625,7 @@ async function send(){
   if (phase !== 'review') return;
   phase = 'sending'; holding = false; hold.classList.remove('down'); const id = ++run;
   Sound.tone(659.3, .04, .3); buzz(12);
+  if (!REDUCED) hold.animate([{transform:'scale(.97)'}, {transform:'scale(1.015)'}, {transform:'scale(1)'}], {duration:420, easing:'cubic-bezier(.3,1.4,.5,1)'});
   swap(holdL, '<i class="ph ph-circle-notch spin"></i>Sending');
   lab.classList.add('pend'); swap(lab, '<i class="ph ph-circle-notch spin"></i>Sending to Tolu');
   mid.classList.add('swap'); setTimeout(() => { mid.innerHTML = '<i class="ph ph-circle-notch spin"></i>'; mid.classList.remove('swap'); }, 190);
@@ -696,11 +716,12 @@ pw.addEventListener('pointerdown', e => {
   if (phase !== 'done' && phase !== 'share') return;
   pw.setPointerCapture(e.pointerId); pw.classList.add('grab');
   drag = {y0:e.clientY, start:Y.x, moved:false, target:e.target, hist:[[performance.now(), e.clientY]]};
+  const pr = e.target.closest && e.target.closest('.rr[data-copy]'); if (pr){ pr.classList.add('press'); drag.pr = pr; }
   Y.v = 0;
 });
 pw.addEventListener('pointermove', e => {
   if (!drag) return;
-  const dy = (e.clientY - drag.y0) / (innerWidth <= 500 ? 1 : devScale()); if (Math.abs(dy) > 4) drag.moved = true;
+  const dy = (e.clientY - drag.y0) / (innerWidth <= 500 ? 1 : devScale()); if (Math.abs(dy) > 4){ drag.moved = true; if (drag.pr) drag.pr.classList.remove('press'); }
   let y = drag.start + dy;
   if (y > restY) y = restY + rubber(y - restY, 160);
   if (y < openY) y = openY + rubber(y - openY, 160);
@@ -709,13 +730,13 @@ pw.addEventListener('pointermove', e => {
 });
 async function copyRow(r){
   const ic = r.querySelector('.cpi i'), was = ic && ic.className;
-  r.classList.add('hit'); if (ic) ic.className = 'ph ph-check';
+  r.classList.add('hit'); if (ic){ ic.className = 'ph ph-check'; if (!REDUCED) ic.animate([{transform:'scale(.5)', opacity:0}, {transform:'scale(1.15)', opacity:1, offset:.6}, {transform:'scale(1)'}], {duration:360, easing:'cubic-bezier(.3,1.4,.5,1)'}); }
   clearTimeout(r._t); r._t = setTimeout(() => { r.classList.remove('hit'); if (ic) ic.className = was; }, 1100);
   toast(await copyText(r.dataset.copy) ? `${r.dataset.k} copied` : 'Couldn’t copy', 'ph-copy'); Sound.tone(1046.5, .03, .3); buzz(5);
 }
 function endDrag(){
   if (!drag) return; pw.classList.remove('grab');
-  const d = drag; drag = null;
+  const d = drag; drag = null; if (d.pr) d.pr.classList.remove('press');
   if (!d.moved){
     const r = d.target.closest && d.target.closest('.rr[data-copy]');
     if (r){ Y.t = Y.x; copyRow(r); return; }
