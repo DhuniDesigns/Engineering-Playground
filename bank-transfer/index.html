@@ -554,7 +554,7 @@ $('#aImg').addEventListener('click', async () => {
     await navigator.clipboard.write([new ClipboardItem({'image/png': new Promise(r => c.toBlob(r, 'image/png'))})]);
     toast('Receipt image copied');
   } catch (e){
-    try { const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'transfer-receipt.png'; document.body.appendChild(a); a.click(); a.remove(); toast('Saved transfer-receipt.png', 'ph-download-simple'); }
+    try { if (self !== top) throw 0; const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'transfer-receipt.png'; document.body.appendChild(a); a.click(); a.remove(); toast('Saved transfer-receipt.png', 'ph-download-simple'); }
     catch (e2){ toast('Couldn’t copy the image', 'ph-warning-circle'); }
   }
   Sound.tone(1046.5, .03, .3);
