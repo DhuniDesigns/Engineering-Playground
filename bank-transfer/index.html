@@ -18,7 +18,7 @@
    velocity hand-off and momentum projection on the pull, blur crossfades for text. */
 :root{
   color-scheme:light;
-  --ink:#14161b; --ink-2:#5a5f6c; --ink-3:#646a78; --ink-4:#a3a8b4; --ground:#f4f4f5;
+  --ink:#14161b; --ink-2:#5a5f6c; --ink-3:#979dab; --ink-4:#b7bcc6; --ground:#f4f4f5;
   --green:#0f9f5a; --green-ink:#0b7a45; --green-2:#34c77f; --green-3:#e6f7ee;
   --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -118,7 +118,7 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .bank{margin-top:1px;font-size:12px;color:var(--ink-3);white-space:nowrap}
 .bal{position:relative;height:17px;margin-top:6px;font:500 11.5px/17px var(--mono);color:var(--ink-2)}
 .bal span{position:absolute;inset:0;transition:opacity .25s ease,filter .25s ease,transform .4s var(--ease-out)}
-.bal .plus{color:var(--green-ink);opacity:0;filter:blur(4px);transform:translateY(6px)}
+.bal .plus{color:var(--green);opacity:0;filter:blur(4px);transform:translateY(6px)}
 .got .bal .plus{opacity:1;filter:none;transform:none}
 .got .bal .acc{opacity:0;filter:blur(4px);transform:translateY(-6px)}
 .mid{position:absolute;left:50%;top:50px;z-index:3;width:40px;height:40px;margin-left:-20px;border-radius:50%;display:grid;place-items:center;font-size:17px;color:var(--ink-2);
@@ -130,7 +130,7 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .dot{position:absolute;left:0;top:0;z-index:4;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#3fd08a;pointer-events:none;opacity:0}
 /* the money itself */
 .chip{position:absolute;left:0;top:0;z-index:5;height:30px;padding:0 11px 0 5px;border-radius:999px;display:flex;align-items:center;gap:6px;color:#fff;font-size:13px;font-weight:600;letter-spacing:-.01em;
-  background:linear-gradient(180deg,#14a35d,#0a8048);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.08),0 10px 18px -8px rgba(15,159,90,.6);
+  background:linear-gradient(180deg,#3fd08a,#0f9f5a);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.08),0 10px 18px -8px rgba(15,159,90,.6);
   opacity:0;pointer-events:none;will-change:transform,opacity,filter;white-space:nowrap}
 .chip b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:rgba(255,255,255,.25)}
 </style>
@@ -164,7 +164,7 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .tl.on{opacity:1;transform:none;filter:none}
 .tl.off{opacity:0;transform:translateY(-10px) scale(.97);filter:blur(6px)}
 .tlh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
-.tlt{font-size:16px;font-weight:600;letter-spacing:-.018em;color:var(--green-ink);transition:opacity .18s ease,filter .18s ease}
+.tlt{font-size:16px;font-weight:600;letter-spacing:-.018em;color:var(--green);transition:opacity .18s ease,filter .18s ease}
 .tlt.swap,.eta.swap{opacity:0;filter:blur(4px)}
 .eta{font-size:13px;font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap;transition:opacity .18s ease,filter .18s ease}
 .steps{position:relative}
@@ -205,10 +205,9 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .kv span{color:var(--ink-2)}
 .kv b{font-weight:550;display:flex;align-items:center;gap:6px;text-align:right}
 .kv .mono{font:500 12.5px var(--mono);letter-spacing:.02em}
-.match{font-size:11.5px;font-weight:600;color:var(--green-ink);display:inline-flex;align-items:center;gap:3px}
+.match{font-size:11.5px;font-weight:600;color:var(--green);display:inline-flex;align-items:center;gap:3px}
 .cp{position:relative;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:14px;color:var(--ink-2);background:rgba(20,30,60,.05);transition:transform 160ms var(--ease-out)}
 .cp:active{transform:scale(.9)}
-.cp::after{content:"";position:absolute;inset:-8px}
 .rows{padding:0 16px}
 .row{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14.5px;text-align:left}
 .row+.row{box-shadow:0 -1px 0 rgba(20,30,60,.07)}
@@ -225,7 +224,7 @@ button.row:active b{opacity:.6}
 .hold{position:absolute;left:16px;right:16px;bottom:46px;height:60px;border-radius:999px;overflow:hidden;color:#fff;font-size:16px;font-weight:600;letter-spacing:-.01em;
   background:linear-gradient(180deg,#2a2e37,#121419);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 16px 28px -16px rgba(10,12,20,.7);transition:transform 160ms var(--ease-out),opacity .3s ease,filter .3s ease}
 .hold.down{transform:scale(.97)}
-.hold .fill{position:absolute;inset:0;background:linear-gradient(180deg,#14a35d,#0a8048);clip-path:inset(0 100% 0 0)}
+.hold .fill{position:absolute;inset:0;background:linear-gradient(180deg,#3fd08a,#0f9f5a);clip-path:inset(0 100% 0 0)}
 .hold .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:9px;transition:opacity .2s ease,filter .2s ease}
 .hold .lbl.swap{opacity:0;filter:blur(4px)}
 .hold i{font-size:19px}
@@ -278,7 +277,7 @@ button.row:active b{opacity:.6}
 .tag{width:max-content;margin:0 auto;height:30px;padding:0 11px 0 4px;border-radius:10px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:550;color:var(--ink-2);background:#eff1f2}
 .tag i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;color:#fff;background:linear-gradient(160deg,#3fd08a,#0f9f5a);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
 .ra{margin:12px 0 0;text-align:center;font-size:38px;font-weight:650;letter-spacing:-.035em;line-height:1.05;color:#0c8c4f;font-variant-numeric:tabular-nums}
-.ra small{font-size:.5em;font-weight:500;letter-spacing:-.01em;color:var(--green-ink)}
+.ra small{font-size:.5em;font-weight:600;letter-spacing:-.01em;color:#5cc191}
 .rto{margin-top:6px;text-align:center;font-size:13.5px;color:var(--ink-2)}
 .rto b{font-weight:600;color:var(--ink)}
 .sep{height:1px;margin:14px -18px 4px;background-image:linear-gradient(90deg,rgba(20,30,60,.28) 50%,transparent 50%);background-size:6px 1px}
@@ -290,8 +289,8 @@ button.row:active b{opacity:.6}
 .rr .v small{display:block;font-size:12px;font-weight:400;letter-spacing:0;color:var(--ink-3)}
 .rr .m{font:500 11.5px/1.3 var(--mono)!important;letter-spacing:.01em!important;word-break:break-all}
 .rr .face{box-shadow:0 0 0 1.5px #fff,0 4px 8px -4px rgba(20,30,60,.5)}
-.cpi{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;color:var(--ink-2);background:#f1f2f4;transition:color .25s ease,background-color .25s ease}
-.cal{flex:none;width:28px;height:30px;border-radius:8px;overflow:hidden;background:#fff;text-align:center;line-height:1;box-shadow:inset 0 0 0 1px rgba(20,30,60,.1)}
+.cpi{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:13px;color:var(--ink-2);background:#f1f2f4;transition:color .25s ease,background-color .25s ease}
+.cal{flex:none;width:30px;height:32px;border-radius:9px;overflow:hidden;background:#fff;text-align:center;line-height:1;box-shadow:inset 0 0 0 1px rgba(20,30,60,.1)}
 .cal b{display:block;height:10px;font-size:7px;font-weight:700;letter-spacing:.05em;line-height:10px;color:#fff;background:#e5484d}
 .cal strong{display:block;padding-top:3px;font-size:13px;font-weight:650;color:var(--ink)}
 .rr[data-copy]{cursor:copy;outline:none}
@@ -304,8 +303,8 @@ button.row:active b{opacity:.6}
 /* the slot it prints from */
 .slot{position:absolute;left:18px;right:18px;top:768px;height:8px;z-index:6;border-radius:4px;transform:scaleX(0);
   background:linear-gradient(180deg,#0c0d10,#2a2d35);box-shadow:inset 0 2px 3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.9)}
-.pull{position:absolute;left:0;right:0;top:783px;z-index:6;display:flex;justify-content:center}
-.pull button{height:44px;padding:0 14px;border-radius:999px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:550;color:var(--ink-2);opacity:0;pointer-events:none;transition:opacity .3s ease}
+.pull{position:absolute;left:0;right:0;top:788px;z-index:6;display:flex;justify-content:center}
+.pull button{height:34px;padding:0 14px;border-radius:999px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:550;color:var(--ink-2);opacity:0;pointer-events:none;transition:opacity .3s ease}
 .pull.on button{opacity:1;pointer-events:auto}
 .pull i{font-size:15px}
 .nudge{animation:nudge 1.6s var(--ease-out) 2}
@@ -448,12 +447,12 @@ const DEF_REF = 'Rent, December';
 let acc = 0, ref = DEF_REF, fav = false;
 const SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const rows = () => [
-  {k:'To', v:'Tolu Adebayo', s:'Lumen MFB •• 4417', lead:face('tolu', 28), copy:'Tolu Adebayo, Lumen MFB 0123 456 4417'},
+  {k:'To', v:'Tolu Adebayo', s:'Lumen MFB •• 4417', trail:face('tolu', 30), copy:'Tolu Adebayo, Lumen MFB 0123 456 4417'},
   {k:'From', v:ACCTS[acc].name + ' account', s:ACCTS[acc].bank},
   {k:'Reference', v:ref, copy:ref},
   {k:'Total', v:naira(AMOUNT + FEE), s:'Includes ₦10.75 fee'},
   {k:'Sent', v:`${SHORT[now.getDay()]}, ${now.getDate()} ${MON[now.getMonth()]} ${now.getFullYear()}`, s:TIME, trail:`<span class="cal"><b>${MON[now.getMonth()].toUpperCase()}</b><strong>${now.getDate()}</strong></span>`},
-  {k:'Session ID', v:SESSION, s:'Tap to copy', mono:true, copy:SESSION, trail:'<span class="cpi"><i class="ph ph-copy"></i></span>'}
+  {k:'Session ID', v:SESSION, mono:true, copy:SESSION, trail:'<span class="cpi"><i class="ph ph-copy"></i></span>'}
 ];
 const TEXT = () => `Transfer receipt (sample)\nAmount: ₦85,000.00\nTo: Tolu Adebayo, Lumen MFB •• 4417\nFrom: ${ACCTS[acc].name} account, ${ACCTS[acc].bank}\nReference: ${ref}\nTotal: ${naira(AMOUNT + FEE)} incl. ₦10.75 fee\nSent: ${now.getDate()} ${MON[now.getMonth()]} ${now.getFullYear()}, ${TIME}\nSession ID: ${SESSION}\nStatus: Successful`;
 
