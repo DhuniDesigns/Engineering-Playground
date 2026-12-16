@@ -281,22 +281,23 @@ button.row:active b{opacity:.6}
 .rto{margin-top:6px;margin-bottom:14px;text-align:center;font-size:13.5px;color:#8a8f9b}
 .rto b{font-weight:600;color:#3a3e48}
 .sep{height:1px;margin:16px 0 6px;background-image:linear-gradient(90deg,rgba(20,30,60,.28) 50%,transparent 50%);background-size:6px 1px}
-.rr{display:flex;align-items:center;gap:14px;min-height:44px;margin:0 -10px;padding:5px 10px;border-radius:14px;font-size:13px;transition:background-color .35s ease,box-shadow .35s ease}
-.rr>.k{color:#8a8f9b;flex:none}
-.rr .v{margin-left:auto;display:flex;align-items:center;gap:10px;text-align:right;min-width:0}
-.rr .v>.tx{display:block;font-size:14px;font-weight:550;letter-spacing:-.012em;line-height:1.3;color:#3a3e48;font-variant-numeric:tabular-nums}
-.rr .v small{display:block;margin-top:1px;font-size:12px;font-weight:400;letter-spacing:0;color:#a2a7b2}
-.rr .m{font:500 11.5px/30px var(--mono)!important;color:#4a4f5a;letter-spacing:.01em!important;word-break:break-all}
-.rr .face{box-shadow:0 0 0 1.5px #fff,0 4px 8px -4px rgba(20,30,60,.5)}
-.tr0{flex:none;width:30px}
-.cpi{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:13px;color:var(--ink-2);background:#f1f2f4;transition:color .25s ease,background-color .25s ease}
-.cal{flex:none;width:30px;height:32px;border-radius:9px;overflow:hidden;background:#fff;text-align:center;line-height:1;box-shadow:inset 0 0 0 1px rgba(20,30,60,.1)}
-.cal b{display:block;height:10px;font-size:7px;font-weight:700;letter-spacing:.05em;line-height:10px;color:#fff;background:#e5484d}
-.cal strong{display:block;padding-top:3px;font-size:13px;font-weight:650;color:var(--ink)}
+.rr{display:flex;align-items:center;gap:14px;min-height:48px;margin:0 -10px;padding:4px 10px;border-radius:14px;transition:background-color .35s ease,box-shadow .35s ease}
+.rr>.k{flex:none;font-size:14px;color:#8f94a0}
+.rr .v{margin-left:auto;display:flex;align-items:center;gap:12px;min-width:0}
+.rr .v>.tx{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:14.5px;font-weight:600;letter-spacing:-.012em;color:#2b2f38;font-variant-numeric:tabular-nums}
+.rr .v em{font-style:normal;font-weight:500;color:#a4a9b4;margin-right:5px}
+.rr .m{font:600 12px var(--mono);letter-spacing:.01em;color:#2b2f38}
+.rr .face{box-shadow:0 0 0 1.5px #fff,0 4px 8px -4px rgba(20,30,60,.45)}
+.ti{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;color:#7d8391;background:#f1f2f4;box-shadow:inset 0 0 0 1px rgba(20,30,60,.04);transition:color .25s ease,background-color .25s ease}
+.tr0{flex:none;width:34px}
+.cpi{}
+.cal{flex:none;width:34px;height:36px;border-radius:10px;overflow:hidden;background:#17191e;text-align:center;line-height:1}
+.cal b{display:block;height:12px;font-size:8px;font-weight:600;letter-spacing:.04em;line-height:12px;color:#fff;background:#6b7080}
+.cal strong{display:block;padding-top:4px;font-size:15px;font-weight:650;color:#fff}
 .rr[data-copy]{cursor:copy;outline:none}
 .rr[data-copy]:focus-visible{box-shadow:inset 0 0 0 2px var(--green)}
 .rr.hit{background:rgba(15,159,90,.09);box-shadow:inset 0 0 0 1px rgba(15,159,90,.14)}
-.rr.hit .cpi{color:#fff;background:var(--green)}
+.rr.hit .cpi{color:#fff;background:var(--green);box-shadow:none}
 .shine{position:absolute;top:-20%;bottom:-20%;left:-60%;width:70%;z-index:2;pointer-events:none;opacity:.9;transform:translateX(-120%) skewX(-18deg);
   background:linear-gradient(90deg,transparent,rgba(190,238,212,0) 14%,rgba(176,232,204,.6) 36%,#fff 48%,#fff 52%,rgba(196,208,250,.55) 66%,rgba(255,255,255,0) 86%,transparent);}
 /* the slot it prints from */
@@ -446,12 +447,12 @@ const DEF_REF = 'Rent, December';
 let acc = 0, ref = DEF_REF, fav = false;
 const SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const rows = () => [
-  {k:'To', v:'Tolu Adebayo', s:'Lumen MFB •• 4417', trail:face('tolu', 30), copy:'Tolu Adebayo, Lumen MFB 0123 456 4417'},
-  {k:'From', v:ACCTS[acc].name + ' account', s:ACCTS[acc].bank},
-  {k:'Reference', v:ref, copy:ref},
-  {k:'Total', v:naira(AMOUNT + FEE), s:'Includes ₦10.75 fee'},
-  {k:'Sent', v:`${SHORT[now.getDay()]}, ${now.getDate()} ${MON[now.getMonth()]} ${now.getFullYear()}`, s:TIME, trail:`<span class="cal"><b>${MON[now.getMonth()].toUpperCase()}</b><strong>${now.getDate()}</strong></span>`},
-  {k:'Session ID', v:SESSION, mono:true, copy:SESSION, trail:'<span class="cpi"><i class="ph ph-copy"></i></span>'}
+  {k:'To', v:'Tolu Adebayo', trail:face('tolu', 34), copy:'Tolu Adebayo, Lumen MFB 0123 456 4417'},
+  {k:'From', v:`<em>${ACCTS[acc].name}</em>Harbor Bank`, trail:'<span class="ti"><i class="ph ph-bank"></i></span>'},
+  {k:'Reference', v:ref, trail:'<span class="ti"><i class="ph ph-file-text"></i></span>', copy:ref},
+  {k:'Total', v:`<em>incl. fee</em>${naira(AMOUNT + FEE)}`, trail:'<span class="ti"><i class="ph ph-receipt"></i></span>'},
+  {k:'Sent', v:`<em>${now.getFullYear()}</em>${DAY[now.getDay()]}`, trail:`<span class="cal"><b>${MON[now.getMonth()].toUpperCase()}</b><strong>${now.getDate()}</strong></span>`},
+  {k:'Session ID', v:SESSION, pre:'#', mono:true, copy:SESSION, trail:'<span class="ti cpi"><i class="ph ph-copy"></i></span>'}
 ];
 const TEXT = () => `Transfer receipt (sample)\nAmount: ₦85,000.00\nTo: Tolu Adebayo, Lumen MFB •• 4417\nFrom: ${ACCTS[acc].name} account, ${ACCTS[acc].bank}\nReference: ${ref}\nTotal: ${naira(AMOUNT + FEE)} incl. ₦10.75 fee\nSent: ${now.getDate()} ${MON[now.getMonth()]} ${now.getFullYear()}, ${TIME}\nSession ID: ${SESSION}\nStatus: Successful`;
 
@@ -638,7 +639,7 @@ function parts(){
   return [
     `<span class="grab-h"></span><div class="tag"><i class="ph-fill ph-arrow-up-right"></i>Money sent</div>`,
     `<div class="ra">₦85,000<small>.00</small></div><div class="rto">to <b>Tolu Adebayo</b></div>`,
-    ...rows().map(r => `<div class="rr"${r.copy ? ` tabindex="0" role="button" aria-label="Copy ${r.k}" data-copy="${r.copy.replace(/"/g, '&quot;')}" data-k="${r.k}"` : ''}><span class="k">${r.k}</span><span class="v">${r.lead || ''}<span class="tx"><span class="${r.mono ? 'm' : ''}" style="display:block">${r.mono ? '' : r.v}</span>${r.s ? `<small>${r.s}</small>` : ''}</span>${r.trail || '<span class="tr0"></span>'}</span></div>`)
+    ...rows().map(r => `<div class="rr"${r.copy ? ` tabindex="0" role="button" aria-label="Copy ${r.k}" data-copy="${r.copy.replace(/"/g, '&quot;')}" data-k="${r.k}"` : ''}><span class="k">${r.k}</span><span class="v">${r.lead || ''}<span class="tx">${r.pre ? `<em>${r.pre}</em>` : ''}<span class="${r.mono ? 'm' : ''}">${r.mono ? '' : r.v}</span></span>${r.trail || '<span class="tr0"></span>'}</span></div>`)
   ];
 }
 function grow(){ PH.t = pin.offsetHeight + 14; }
