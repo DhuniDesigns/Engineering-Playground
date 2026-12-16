@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f4f5">
 <title>Glass Bank Transfer</title>
-<meta name="claude:search" content="An interactive bank transfer confirmation on a phone. Hold to send, watch the money travel from your account to the recipient's along an arc, then a paper receipt prints itself line by line out of a slot. Pull the receipt up to open a share tray. Light glass UI with springs and soft sounds, like a reimagined payment success screen.">
+<meta name="claude:search" content="An interactive bank transfer confirmation on a phone. Check who you are paying (verified name, account number, history), switch the account you pay from and edit the reference, then hold to send and watch the money travel between the two accounts, then a paper receipt prints itself line by line out of a slot. Pull the receipt up to open a share tray, or tap a line to copy it. Light glass UI with springs and soft sounds, like a reimagined payment success screen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
@@ -87,42 +87,47 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .lab{height:22px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;color:var(--ink-2);transition:opacity .2s ease,filter .2s ease}
 .lab.swap{opacity:0;filter:blur(4px)}
 .lab i{font-size:17px;color:var(--green)}
-.big{margin-top:4px;font-size:48px;font-weight:600;letter-spacing:-.045em;line-height:1.05}
+.big{margin-top:4px;max-height:60px;font-size:48px;font-weight:600;letter-spacing:-.045em;line-height:1.05;overflow:hidden;
+  transition:max-height .6s var(--sheet),opacity .3s ease,filter .3s ease,margin .6s var(--sheet)}
 .big small{font-size:.5em;letter-spacing:-.02em;color:var(--ink-3);font-weight:500}
+.fold .big{max-height:0;margin-top:0;opacity:0;filter:blur(6px)}
 
-/* the route: your account, the arc, theirs */
-.route{position:relative;margin:18px 16px 0;height:172px;border-radius:28px;overflow:hidden;
+/* avatars: flat illustrated portraits */
+.face{display:block;border-radius:50%;flex:none;box-shadow:0 0 0 2px #fff,0 8px 16px -10px rgba(20,30,60,.55)}
+
+/* the route: your account, theirs, and the arc the money travels */
+.route{position:relative;margin:16px 16px 0;height:164px;border-radius:28px;
   background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),inset 0 12px 18px -12px #fff,0 14px 30px -20px rgba(20,30,60,.28)}
-.route::before{content:"";position:absolute;inset:0;pointer-events:none;
+.route::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background-image:linear-gradient(rgba(20,30,60,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,30,60,.045) 1px,transparent 1px);background-size:14px 14px;
   -webkit-mask:radial-gradient(80% 90% at 50% 45%,#000 30%,transparent 80%);mask:radial-gradient(80% 90% at 50% 45%,#000 30%,transparent 80%)}
-.route>svg{position:absolute;inset:0;width:358px;height:172px;overflow:visible}
+.route>svg{position:absolute;inset:0;z-index:2;width:358px;height:164px;overflow:visible;pointer-events:none}
 .track{fill:none;stroke:rgba(20,30,60,.16);stroke-width:2;stroke-dasharray:2 6;stroke-linecap:round}
 .trail{fill:none;stroke:url(#tg);stroke-width:2.5;stroke-linecap:round}
-.acct{position:absolute;top:50px;width:148px;margin-left:-74px;text-align:center}
-.av{position:relative;width:56px;height:56px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:600;letter-spacing:-.02em;color:#fff;will-change:transform;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 18px -10px rgba(20,30,60,.5)}
-.av::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,0) 52%);pointer-events:none}
-.a1 .av{background:linear-gradient(160deg,#5b6478,#1f232c)}
-.a2 .av{background:linear-gradient(160deg,#f6b37a,#d9642c)}
-.ring{position:absolute;inset:-5px;width:66px;height:66px;transform:rotate(-90deg);overflow:visible}
-.ring circle{fill:none;stroke:var(--green);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:195;stroke-dashoffset:195}
-.badge{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;background:var(--green);
+.tile{position:absolute;top:42px;width:136px;height:110px;border-radius:20px;padding:10px 8px 0;text-align:center;
+  background:rgba(255,255,255,.55);border:1.5px dashed rgba(20,30,60,.16);transition:border-color .5s ease,background-color .5s ease}
+.tile.t1{left:14px}.tile.t2{right:14px}
+.got{border-style:solid;border-color:rgba(15,159,90,.35);background:rgba(230,247,238,.75)}
+.tav{position:relative;width:44px;height:44px;margin:0 auto;will-change:transform}
+.ring{position:absolute;inset:-5px;width:54px;height:54px;transform:rotate(-90deg);overflow:visible}
+.ring circle{fill:none;stroke:var(--green);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:158;stroke-dashoffset:158}
+.badge{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;background:var(--green);
   box-shadow:0 0 0 2.5px #fff;transform:scale(0);opacity:0}
-.who{margin-top:10px;font-size:14px;font-weight:600;letter-spacing:-.01em}
-.bank{margin-top:1px;font-size:12.5px;color:var(--ink-3)}
-.bal{position:relative;height:18px;margin-top:3px;font:500 12px/18px var(--mono);color:var(--ink-2)}
+.who{margin-top:7px;font-size:13.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bank{font-size:12px;color:var(--ink-3);white-space:nowrap}
+.bal{position:relative;height:17px;margin-top:2px;font:500 11.5px/17px var(--mono);color:var(--ink-2)}
 .bal span{position:absolute;inset:0;transition:opacity .25s ease,filter .25s ease,transform .4s var(--ease-out)}
 .bal .plus{color:var(--green);opacity:0;filter:blur(4px);transform:translateY(6px)}
 .got .bal .plus{opacity:1;filter:none;transform:none}
 .got .bal .acc{opacity:0;filter:blur(4px);transform:translateY(-6px)}
-.speed{position:absolute;left:50%;top:66px;transform:translateX(-50%);height:26px;padding:0 10px;border-radius:999px;display:flex;align-items:center;gap:5px;
-  font:500 11.5px var(--mono);color:var(--ink-2);background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 1px rgba(20,30,60,.07);white-space:nowrap;transition:opacity .2s ease,filter .2s ease}
-.speed.swap{opacity:0;filter:blur(4px)}
-.speed i{font-size:13px;color:var(--green)}
+.mid{position:absolute;left:50%;top:78px;z-index:3;width:38px;height:38px;margin-left:-19px;border-radius:50%;display:grid;place-items:center;font-size:17px;color:var(--ink-2);
+  background:#fff;box-shadow:0 0 0 5px rgba(241,242,244,.9),0 6px 14px -8px rgba(20,30,60,.5);transition:background-color .4s ease,color .4s ease}
+.mid i{transition:opacity .2s ease,filter .2s ease}
+.mid.swap i{opacity:0;filter:blur(4px)}
+.mid.ok{background:var(--green);color:#fff}
 /* the money itself */
-.chip{position:absolute;left:0;top:0;height:30px;padding:0 11px 0 5px;border-radius:999px;display:flex;align-items:center;gap:6px;color:#fff;font-size:13px;font-weight:600;letter-spacing:-.01em;
+.chip{position:absolute;left:0;top:0;z-index:4;height:30px;padding:0 11px 0 5px;border-radius:999px;display:flex;align-items:center;gap:6px;color:#fff;font-size:13px;font-weight:600;letter-spacing:-.01em;
   background:linear-gradient(180deg,#3fd08a,#0f9f5a);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.08),0 10px 18px -8px rgba(15,159,90,.6);
   opacity:0;pointer-events:none;will-change:transform,opacity,filter;white-space:nowrap}
 .chip b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:rgba(255,255,255,.25)}
@@ -142,29 +147,61 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
         <div class="big num">₦85,000<small>.00</small></div>
       </div>
       <div class="route" id="route">
-        <svg viewBox="0 0 358 172" aria-hidden="true">
+        <svg viewBox="0 0 358 164" aria-hidden="true">
           <defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#9ae6be"/><stop offset="1" stop-color="#0f9f5a"/></linearGradient></defs>
-          <path class="track" d="M110 78 C158 8 200 8 248 78"/>
-          <path class="trail" id="trail" d="M110 78 C158 8 200 8 248 78"/>
+          <path class="track" d="M82 52 C134 4 224 4 276 52"/>
+          <path class="trail" id="trail" d="M82 52 C134 4 224 4 276 52"/>
         </svg>
-        <div class="acct a1" style="left:82px"><div class="av" id="avA">You</div><div class="who">Your account</div><div class="bank">Harbor Bank •• 2041</div><div class="bal num"><span class="acc" id="balA">₦412,300.00</span></div></div>
-        <div class="acct a2" id="acctB" style="left:276px"><div class="av" id="avB">TA<svg class="ring" viewBox="0 0 66 66"><circle id="ringB" cx="33" cy="33" r="31"/></svg><span class="badge" id="badgeB"><i class="ph ph-check" style="font-weight:700"></i></span></div><div class="who">Tolu Adebayo</div><div class="bank">Lumen MFB •• 4417</div><div class="bal num"><span class="acc">Recipient</span><span class="plus">+₦85,000.00</span></div></div>
-        <div class="speed" id="speed"><i class="ph-fill ph-lightning"></i><span id="speedT">Instant</span></div>
+        <div class="tile t1"><div class="tav" id="avA" data-face="you"></div><div class="who">You</div><div class="bank" id="bankA">Harbor Bank •• 2041</div><div class="bal num"><span class="acc" id="balA">₦412,300.00</span></div></div>
+        <div class="mid" id="mid"><i class="ph ph-arrow-right"></i></div>
+        <div class="tile t2" id="tileB"><div class="tav" id="avB" data-face="tolu"><svg class="ring" viewBox="0 0 54 54"><circle id="ringB" cx="27" cy="27" r="25"/></svg><span class="badge" id="badgeB"><i class="ph ph-check" style="font-weight:700"></i></span></div><div class="who">Tolu Adebayo</div><div class="bank">Lumen MFB •• 4417</div><div class="bal num"><span class="acc">Recipient</span><span class="plus">+₦85,000.00</span></div></div>
         <div class="chip" id="chip"><b>₦</b><span class="num">85,000</span></div>
       </div>
     </div>
+
 <style>
-/* before sending: the details and the hold button */
-.review{position:absolute;left:16px;right:16px;top:404px;bottom:0;transition:opacity .3s ease,filter .3s ease,transform .5s var(--ease-out)}
-.review.gone{opacity:0;filter:blur(6px);transform:translateY(14px);pointer-events:none}
-.rows{border-radius:24px;padding:4px 18px;background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 12px 26px -20px rgba(20,30,60,.28)}
-.rows div{height:50px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14.5px}
-.rows div+div{box-shadow:0 -1px 0 rgba(20,30,60,.07)}
-.rows span{color:var(--ink-2)}
-.rows b{font-weight:550}
-.hold{position:absolute;left:0;right:0;bottom:46px;height:60px;border-radius:999px;overflow:hidden;color:#fff;font-size:16px;font-weight:600;letter-spacing:-.01em;
-  background:linear-gradient(180deg,#2a2e37,#121419);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 16px 28px -16px rgba(10,12,20,.7);transition:transform 160ms var(--ease-out)}
+/* before sending: who it's going to, the details, and the hold button */
+.review{position:absolute;left:0;right:0;top:384px;bottom:118px;padding:0 16px 24px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+  -webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent);mask:linear-gradient(#000 calc(100% - 26px),transparent);
+  transition:opacity .3s ease,filter .3s ease,transform .5s var(--ease-out)}
+.review::-webkit-scrollbar{display:none}
+.gone{opacity:0!important;filter:blur(6px);transform:translateY(14px);pointer-events:none}
+.card{border-radius:22px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 12px 26px -20px rgba(20,30,60,.3)}
+.card+.card{margin-top:10px}
+.rcp{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:left;border-radius:22px}
+.rcp .nm{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.rcp .nm i{font-size:16px;color:var(--green)}
+.rcp .sub{font-size:12.5px;color:var(--ink-3)}
+.rcp .cv{margin-left:auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);background:rgba(20,30,60,.05);transition:transform .45s var(--sheet)}
+.rcp[aria-expanded="true"] .cv{transform:rotate(180deg)}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--sheet)}
+.more.open{grid-template-rows:1fr}
+.more>div{overflow:hidden}
+.more .in{margin:0 14px;padding:2px 0 8px;box-shadow:0 -1px 0 rgba(20,30,60,.07);opacity:0;transform:translateY(-6px);transition:opacity .3s ease,transform .45s var(--ease-out)}
+.more.open .in{opacity:1;transform:none}
+.kv{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;font-size:13.5px}
+.kv span{color:var(--ink-2)}
+.kv b{font-weight:550;display:flex;align-items:center;gap:6px;text-align:right}
+.kv .mono{font:500 12.5px var(--mono);letter-spacing:.02em}
+.match{font-size:11.5px;font-weight:600;color:var(--green);display:inline-flex;align-items:center;gap:3px}
+.cp{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:14px;color:var(--ink-2);background:rgba(20,30,60,.05);transition:transform 160ms var(--ease-out)}
+.cp:active{transform:scale(.9)}
+.rows{padding:2px 14px}
+.row{width:100%;min-height:50px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14.5px;text-align:left}
+.row+.row{box-shadow:0 -1px 0 rgba(20,30,60,.07)}
+.row>span{color:var(--ink-2);flex:none}
+.row b{font-weight:550;display:flex;align-items:center;gap:7px;text-align:right}
+.row b small{font-weight:400;color:var(--ink-3);font-size:12.5px}
+.row .ed{font-size:15px;color:var(--ink-3)}
+button.row{cursor:pointer}
+button.row:active b{opacity:.6}
+.swapv{transition:opacity .2s ease,filter .2s ease}
+.swapv.swap{opacity:0;filter:blur(4px)}
+.refin{width:170px;height:34px;margin:8px -8px 8px 0;padding:0 10px;border:0;border-radius:10px;font:550 16px var(--sans);text-align:right;color:var(--ink);background:#fff;
+  box-shadow:inset 0 0 0 1.5px var(--green),0 0 0 4px rgba(15,159,90,.12);outline:none}
+.hold{position:absolute;left:16px;right:16px;bottom:46px;height:60px;border-radius:999px;overflow:hidden;color:#fff;font-size:16px;font-weight:600;letter-spacing:-.01em;
+  background:linear-gradient(180deg,#2a2e37,#121419);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 16px 28px -16px rgba(10,12,20,.7);transition:transform 160ms var(--ease-out),opacity .3s ease,filter .3s ease}
 .hold.down{transform:scale(.97)}
 .hold .fill{position:absolute;inset:0;background:linear-gradient(180deg,#3fd08a,#0f9f5a);clip-path:inset(0 100% 0 0)}
 .hold .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:9px;transition:opacity .2s ease,filter .2s ease}
@@ -172,48 +209,62 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .hold i{font-size:19px}
 .spin{animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.note{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:12.5px;color:var(--ink-3)}
+.note{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:12px;color:var(--ink-3);transition:opacity .3s ease}
 </style>
     <div class="review" id="review">
-      <div class="rows">
-        <div><span>Fee</span><b class="num">₦10.75</b></div>
-        <div><span>Arrives</span><b>Instantly</b></div>
-        <div><span>Reference</span><b>Rent, December</b></div>
-        <div><span>Balance after</span><b class="num">₦327,289.25</b></div>
+      <div class="card">
+        <button class="rcp" id="rcp" type="button" aria-expanded="false" aria-controls="more">
+          <span data-face="tolu" data-s="42"></span>
+          <span><span class="nm">Tolu Adebayo<i class="ph-fill ph-seal-check" aria-label="Verified"></i></span><span class="sub">Lumen MFB · 0123 456 4417</span></span>
+          <span class="cv"><i class="ph ph-caret-down"></i></span>
+        </button>
+        <div class="more" id="more"><div><div class="in">
+          <div class="kv"><span>Name on account</span><b>TOLU ADEBAYO <span class="match"><i class="ph-fill ph-check-circle"></i>Matches</span></b></div>
+          <div class="kv"><span>Account number</span><b><span class="mono">0123 456 4417</span><button class="cp" type="button" data-copy="01234564417" aria-label="Copy account number"><i class="ph ph-copy"></i></button></b></div>
+          <div class="kv"><span>Sent before</span><b>6 times<small style="font-weight:400;color:var(--ink-3)">· last 16 Nov</small></b></div>
+        </div></div></div>
       </div>
-      <button class="hold" id="hold" type="button" aria-label="Hold to send ₦85,000 to Tolu Adebayo"><span class="fill" id="fill"></span><span class="lbl" id="holdL"><i class="ph ph-fingerprint-simple"></i>Hold to send</span></button>
-      <div class="note">Sample transfer. No money moves.</div>
+      <div class="card rows">
+        <button class="row" type="button" id="payFrom" aria-label="Pay from. Tap to switch account."><span>Pay from</span><b><span class="swapv" id="pfT">Main <small>₦412,300.00</small></span><i class="ph ph-arrows-down-up ed"></i></b></button>
+        <div class="row"><span>Fee</span><b class="num">₦10.75</b></div>
+        <button class="row" type="button" id="refRow"><span>Reference</span><b><span id="refT">Rent, December</span><i class="ph ph-pencil-simple ed"></i></b></button>
+        <div class="row"><span>Balance after</span><b class="num swapv" id="afterT">₦327,289.25</b></div>
+      </div>
     </div>
+    <button class="hold" id="hold" type="button" aria-label="Hold to send ₦85,000 to Tolu Adebayo"><span class="fill" id="fill"></span><span class="lbl" id="holdL"><i class="ph ph-fingerprint-simple"></i>Hold to send</span></button>
+    <div class="note" id="note">Sample transfer. No money moves.</div>
 
 <style>
 /* the receipt prints up out of a slot */
 .dim{position:absolute;inset:0;z-index:4;background:rgba(236,238,242,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none}
 .dim.on{pointer-events:auto}
 .pclip{position:absolute;left:0;right:0;top:0;height:772px;z-index:5;overflow:hidden;pointer-events:none}
-.pw{position:absolute;left:30px;right:30px;bottom:0;height:0;pointer-events:auto;touch-action:none;cursor:grab;will-change:transform;transform-origin:50% 0;
+.pw{position:absolute;left:24px;right:24px;bottom:0;height:0;pointer-events:auto;touch-action:none;cursor:grab;will-change:transform;transform-origin:50% 0;
   filter:drop-shadow(0 18px 22px rgba(20,30,60,.16)) drop-shadow(0 2px 3px rgba(20,30,60,.08))}
 .pw.grab{cursor:grabbing}
-.paper{position:absolute;inset:0;border-radius:18px 18px 0 0;overflow:hidden;background:linear-gradient(180deg,#fff,#fbfbfa);
+.paper{position:absolute;inset:0;border-radius:22px 22px 0 0;overflow:hidden;background:linear-gradient(180deg,#fff,#fbfbfa);
   -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 7px) no-repeat,conic-gradient(from -45deg at 50% 100%,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 7px repeat-x;
   mask:linear-gradient(#000 0 0) top/100% calc(100% - 7px) no-repeat,conic-gradient(from -45deg at 50% 100%,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 7px repeat-x}
-.pin{position:absolute;left:0;right:0;top:0;padding:16px 18px 6px}
+.pin{position:absolute;left:0;right:0;top:0;padding:10px 18px 4px}
 .pin>*{transition:opacity .3s ease,filter .3s ease,transform .45s var(--ease-out)}
 .pin>.pre{opacity:0;filter:blur(4px);transform:translateY(6px)}
-.grab-h{display:block;width:36px;height:5px;margin:0 auto 12px;border-radius:3px;background:rgba(20,30,60,.12)}
-.rh{display:flex;align-items:center;gap:10px}
-.mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px;color:#fff;background:linear-gradient(160deg,#3fd08a,#0f9f5a);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
-.rh b{display:block;font-size:14.5px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
-.rh small{display:block;font-size:12px;color:var(--ink-3)}
-.ok{margin-left:auto;height:24px;padding:0 9px;border-radius:999px;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--green);background:var(--green-3)}
-.ok::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
-.ra{margin:14px 0 2px;font-size:30px;font-weight:600;letter-spacing:-.04em;line-height:1.1}
-.ra small{font-size:.55em;color:var(--ink-3);font-weight:500}
-.sep{height:1px;margin:12px 0 6px;background-image:linear-gradient(90deg,rgba(20,30,60,.22) 50%,transparent 50%);background-size:7px 1px}
-.rr{display:flex;justify-content:space-between;align-items:baseline;gap:14px;min-height:29px;padding:5px 0;font-size:13.5px}
-.rr span{color:var(--ink-2);flex:none}
-.rr b{font-weight:550;text-align:right}
-.rr b small{display:block;font-size:12px;font-weight:400;color:var(--ink-3)}
-.rr .m{font:500 12px var(--mono);letter-spacing:.01em;word-break:break-all}
+.grab-h{display:block;width:36px;height:5px;margin:0 auto 12px;border-radius:3px;background:rgba(20,30,60,.13)}
+.tag{width:max-content;margin:0 auto;height:34px;padding:0 12px 0 4px;border-radius:12px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:550;color:var(--ink-2);background:#f2f3f4}
+.tag i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:14px;color:#fff;background:linear-gradient(160deg,#3fd08a,#0f9f5a);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.ra{margin:10px 0 0;text-align:center;font-size:34px;font-weight:650;letter-spacing:-.04em;line-height:1.1;color:var(--green)}
+.sep{height:1px;margin:14px -18px 4px;background-image:linear-gradient(90deg,rgba(20,30,60,.3) 50%,transparent 50%);background-size:7px 1px;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
+.rr{display:flex;align-items:center;gap:12px;min-height:46px;padding:4px 0;font-size:13.5px}
+.rr>span{color:var(--ink-3);flex:none}
+.rr .v{margin-left:auto;text-align:right;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+.rr .v small{display:block;font-size:11.5px;font-weight:400;color:var(--ink-3);letter-spacing:0}
+.rr .v em{font-style:normal;font-weight:400;color:var(--ink-3);margin-right:4px}
+.rr .m{font:500 11.5px var(--mono);letter-spacing:.01em}
+.ti{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:16px;color:var(--ink-2);background:#f1f2f4;box-shadow:inset 0 0 0 1px rgba(20,30,60,.05)}
+.cal{display:block;overflow:hidden;background:#15171c;color:#fff;text-align:center;line-height:1}
+.cal b{display:block;height:12px;padding-top:2px;font-size:8px;font-weight:600;letter-spacing:.04em;background:#5d6270}
+.cal strong{display:block;padding-top:3px;font-size:13px;font-weight:650}
+.rr[data-copy]{cursor:copy}
 /* the slot it prints from */
 .slot{position:absolute;left:18px;right:18px;top:768px;height:8px;z-index:6;border-radius:4px;transform:scaleX(0);
   background:linear-gradient(180deg,#0c0d10,#2a2d35);box-shadow:inset 0 2px 3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.9)}
@@ -227,11 +278,12 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .tray{position:absolute;left:16px;right:16px;bottom:38px;z-index:6;opacity:0;pointer-events:none;will-change:transform,opacity}
 .tray.on{pointer-events:auto}
 .tray h2{margin:0 0 14px;text-align:center;font-size:15px;font-weight:600;letter-spacing:-.01em}
-.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.act{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--ink-2)}
-.act span{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:var(--ink);background:rgba(255,255,255,.75);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),inset 0 10px 14px -10px #fff,0 10px 20px -14px rgba(20,30,60,.4);transition:transform 160ms var(--ease-out)}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.act{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--ink-2);text-align:center}
+.act span{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:23px;color:var(--ink);background:rgba(255,255,255,.75);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),inset 0 10px 14px -10px #fff,0 10px 20px -14px rgba(20,30,60,.4);transition:transform 160ms var(--ease-out),background-color .3s ease,color .3s ease}
 .act:active span{transform:scale(.92)}
+.act[aria-pressed="true"] span{background:var(--green);color:#fff}
 .done{width:100%;height:56px;margin-top:20px;border-radius:999px;color:#fff;font-size:16px;font-weight:600;background:linear-gradient(180deg,#2a2e37,#121419);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 14px 26px -16px rgba(10,12,20,.7);transition:transform 160ms var(--ease-out)}
 .done:active{transform:scale(.97)}
@@ -259,6 +311,7 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
       <button class="act" type="button" id="aImg"><span><i class="ph ph-image"></i></span>Copy image</button>
       <button class="act" type="button" id="aTxt"><span><i class="ph ph-copy"></i></span>Copy details</button>
       <button class="act" type="button" id="aShare"><span><i class="ph ph-export"></i></span>Share</button>
+      <button class="act" type="button" id="aFav" aria-pressed="false"><span><i class="ph ph-star"></i></span>Favourite</button>
     </div>
     <button class="done" type="button" id="doneB">Done</button>
   </div>
@@ -268,7 +321,7 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 </div>
 
 <div class="controls"><button class="ghost" id="replay" type="button"><i class="ph ph-arrow-counter-clockwise"></i>Replay</button></div>
-<p class="hint"><b>Hold</b> to send · <b>pull up</b> the receipt to share · <b>H</b> hides controls</p>
+<p class="hint"><b>Tap</b> Tolu, pay from, reference · <b>hold</b> to send · <b>pull up</b> the receipt · <b>H</b> hides controls</p>
 <p class="sr" aria-live="polite" id="live"></p>
 
 <script>
@@ -315,27 +368,57 @@ addEventListener('pointerdown', () => Sound.ensure(), {capture:true, passive:tru
 addEventListener('keydown', () => Sound.ensure(), true);
 const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 
+
+/* ---------- avatars, flat illustrated portraits ---------- */
+const FACES = {
+  you:{bg:['#e3e8f6','#c9d3ee'], skin:'#9a6243', shade:'#7d4c33', shirt:'#2d3344', hair:'#1b1411',
+    hairBack:'<circle cx="32" cy="21" r="13.5"/><circle cx="21.5" cy="25" r="8"/><circle cx="42.5" cy="25" r="8"/><circle cx="25" cy="15" r="8"/><circle cx="39" cy="15" r="8"/>',
+    hairFront:'<path d="M20.6 27.5C20 15.5 44 15.5 43.4 27.5 40.5 21 23.5 21 20.6 27.5Z"/>', extra:'<circle cx="21.2" cy="33.5" r="1.4" fill="#f2c14e"/><circle cx="42.8" cy="33.5" r="1.4" fill="#f2c14e"/>'},
+  tolu:{bg:['#fbe3d2','#f3c6a6'], skin:'#6f4429', shade:'#573420', shirt:'#e0743a', hair:'#151010',
+    hairBack:'', hairFront:'<path d="M20.4 28C19.6 14.5 44.4 14.5 43.6 28 41.5 19.5 22.5 19.5 20.4 28Z"/>',
+    extra:'<path d="M21.6 31.5C22.6 40.5 28 43 32 43s9.4-2.5 10.4-11.5C40.6 37 36.8 38.5 32 38.5s-8.6-1.5-10.4-7Z" fill="#1d1410" opacity=".92"/>'}
+};
+let fid = 0;
+function face(kind, s = 44){
+  const f = FACES[kind], id = 'fc' + (++fid);
+  return `<svg class="face" width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true">
+    <defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${f.bg[0]}"/><stop offset="1" stop-color="${f.bg[1]}"/></linearGradient><clipPath id="${id}c"><circle cx="32" cy="32" r="32"/></clipPath></defs>
+    <g clip-path="url(#${id}c)"><rect width="64" height="64" fill="url(#${id}g)"/>
+    <g fill="${f.hair}">${f.hairBack}</g>
+    <path d="M9 66C10.5 52 20 46 32 46s21.5 6 23 20Z" fill="${f.shirt}"/>
+    <path d="M26.5 38h11v9.5c0 2.6-2.5 4-5.5 4s-5.5-1.4-5.5-4Z" fill="${f.shade}"/>
+    <circle cx="20.6" cy="30" r="2.6" fill="${f.shade}"/><circle cx="43.4" cy="30" r="2.6" fill="${f.shade}"/>
+    <ellipse cx="32" cy="29" rx="11.4" ry="13" fill="${f.skin}"/>
+    <g fill="${f.hair}">${f.hairFront}</g>${f.extra}
+    <path d="M9 66C10.5 52 20 46 32 46s21.5 6 23 20Z" fill="#fff" opacity=".07"/></g></svg>`;
+}
+document.querySelectorAll('[data-face]').forEach(el => el.insertAdjacentHTML('afterbegin', face(el.dataset.face, +(el.dataset.s || 44))));
+
 /* ---------- elements and data ---------- */
-const flow = $('#flow'), lab = $('#lab'), hold = $('#hold'), fill = $('#fill'), holdL = $('#holdL'), review = $('#review');
-const trail = $('#trail'), chip = $('#chip'), avA = $('#avA'), avB = $('#avB'), acctB = $('#acctB'), ringB = $('#ringB'), badgeB = $('#badgeB'), balA = $('#balA'), speed = $('#speed'), speedT = $('#speedT');
+const flow = $('#flow'), lab = $('#lab'), hold = $('#hold'), fill = $('#fill'), holdL = $('#holdL'), review = $('#review'), note = $('#note');
+const trail = $('#trail'), chip = $('#chip'), avA = $('#avA'), avB = $('#avB'), tileB = $('#tileB'), ringB = $('#ringB'), badgeB = $('#badgeB'), balA = $('#balA'), mid = $('#mid');
 const pw = $('#pw'), pin = $('#pin'), slot = $('#slot'), pull = $('#pull'), pullB = $('#pullB'), tray = $('#tray'), dim = $('#dim'), island = $('#island'), live = $('#live');
 const LEN = trail.getTotalLength();
-const SLOT = 772, OPEN_TOP = 70;
+const SLOT = 772, OPEN_TOP = 64, AMOUNT = 85000, FEE = 10.75;
+const naira = v => '₦' + v.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
 const now = new Date();
 const two = n => String(n).padStart(2, '0');
-const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const STAMP = `${now.getDate()} ${MON[now.getMonth()]} ${now.getFullYear()}, ${two(now.getHours())}:${two(now.getMinutes())}`;
-$('#clock').textContent = `${two(now.getHours())}:${two(now.getMinutes())}`;
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], DAY = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const TIME = `${two(now.getHours())}:${two(now.getMinutes())}`;
+$('#clock').textContent = TIME;
 const SESSION = '0000' + String(now.getFullYear()).slice(2) + two(now.getMonth() + 1) + two(now.getDate()) + two(now.getHours()) + two(now.getMinutes()) + '01843910';
-const ROWS = [
-  ['To', 'Tolu Adebayo', 'Lumen MFB •• 4417'],
-  ['From', 'Your account', 'Harbor Bank •• 2041'],
-  ['Reference', 'Rent, December'],
-  ['Fee', '₦10.75'],
-  ['Date', STAMP],
-  ['Session ID', SESSION, null, true]
+const ACCTS = [{name:'Main', bank:'Harbor Bank •• 2041', bal:412300}, {name:'Savings', bank:'Harbor Bank •• 7730', bal:1208450}];
+const DEF_REF = 'Rent, December';
+let acc = 0, ref = DEF_REF, fav = false;
+const rows = () => [
+  {k:'To', v:'Tolu Adebayo', s:'Lumen MFB •• 4417', tile:face('tolu', 32), copy:'Tolu Adebayo, Lumen MFB 0123 456 4417'},
+  {k:'From', v:ACCTS[acc].name + ' account', s:ACCTS[acc].bank, tile:'<span class="ti"><i class="ph ph-bank"></i></span>'},
+  {k:'Reference', v:ref, tile:'<span class="ti"><i class="ph ph-file-text"></i></span>', copy:ref},
+  {k:'Total', v:naira(AMOUNT + FEE), s:'incl. ₦10.75 fee', tile:'<span class="ti"><i class="ph ph-receipt"></i></span>'},
+  {k:'Sent', v:`<em>${now.getFullYear()}</em>${DAY[now.getDay()]}`, s:TIME, tile:`<span class="ti cal"><b>${MON[now.getMonth()].toUpperCase()}</b><strong>${now.getDate()}</strong></span>`},
+  {k:'Session ID', v:SESSION, mono:true, tile:'<span class="ti"><i class="ph ph-copy"></i></span>', copy:SESSION}
 ];
-const TEXT = () => `Transfer receipt (sample)\nAmount: ₦85,000.00\n` + ROWS.map(r => `${r[0]}: ${r[1]}${r[2] ? ', ' + r[2] : ''}`).join('\n') + '\nStatus: Successful';
+const TEXT = () => `Transfer receipt (sample)\nAmount: ₦85,000.00\nTo: Tolu Adebayo, Lumen MFB •• 4417\nFrom: ${ACCTS[acc].name} account, ${ACCTS[acc].bank}\nReference: ${ref}\nTotal: ${naira(AMOUNT + FEE)} incl. ₦10.75 fee\nSent: ${now.getDate()} ${MON[now.getMonth()]} ${now.getFullYear()}, ${TIME}\nSession ID: ${SESSION}\nStatus: Successful`;
 
 /* ---------- motion state ---------- */
 const SA = new Spring(1, .55, .42), SB = new Spring(1, .5, .45), CS = new Spring(.6, .7, .35);
@@ -347,13 +430,11 @@ function frame(t){
   SA.step(dt); SB.step(dt); CS.step(dt); PH.step(dt); if (!drag) Y.step(dt);
   avA.style.transform = `scale(${SA.x.toFixed(4)})`;
   avB.style.transform = `scale(${SB.x.toFixed(4)})`;
-  // hold to send
   if (phase === 'review'){
     if (holding){ hp = Math.min(1, hp + dt / 1.05); tick(); if (hp >= 1) send(); }
     else hp = Math.max(0, hp - dt * 4);
   }
   fill.style.clipPath = `inset(0 ${((1 - hp) * 100).toFixed(2)}% 0 0)`;
-  // the money on its way
   if (travel >= 0){
     const e = travel < .5 ? 4 * travel ** 3 : 1 - (-2 * travel + 2) ** 3 / 2;
     const p = trail.getPointAtLength(e * LEN), lift = Math.sin(e * Math.PI);
@@ -362,7 +443,6 @@ function frame(t){
     chip.style.filter = `blur(${((1 - vel) * 1.2).toFixed(2)}px)`;
     trail.style.strokeDashoffset = (LEN * (1 - e)).toFixed(1);
   }
-  // receipt height and the pull
   pw.style.height = PH.x.toFixed(1) + 'px';
   const p = clamp((restY - Y.x) / LIFT, 0, 1.2), tilt = clamp(Y.v / 2600, -1, 1) * 1.6;
   pw.style.transform = `translateY(${Y.x.toFixed(1)}px) rotate(${tilt.toFixed(2)}deg) scale(${(1 + Math.min(p, 1) * .02).toFixed(4)})`;
@@ -384,8 +464,8 @@ function swap(el, html){ if (REDUCED){ el.innerHTML = html; return; } el.classLi
 let qt = 0;
 function tick(){ const q = Math.floor(hp * 4); if (q > qt && q < 4){ qt = q; Sound.click(.08, 1800 + q * 500); buzz(4); } }
 function count(el, from, to, ms){
-  const t0 = performance.now(), fmt = v => '₦' + v.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
-  const run = t => { const k = clamp((t - t0) / (REDUCED ? 1 : ms), 0, 1), e = 1 - (1 - k) ** 3; el.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(run); };
+  const t0 = performance.now();
+  const run = t => { const k = clamp((t - t0) / (REDUCED ? 1 : ms), 0, 1), e = 1 - (1 - k) ** 3; el.textContent = naira(from + (to - from) * e); if (k < 1) requestAnimationFrame(run); };
   requestAnimationFrame(run);
 }
 let toastT = 0;
@@ -395,6 +475,44 @@ function toast(msg, icon = 'ph-check-circle'){
   live.textContent = msg; clearTimeout(toastT);
   toastT = setTimeout(() => { island.classList.remove('say'); island.style.width = ''; }, 2000);
 }
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e){ try { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; } catch (e2){ return false; } }
+}
+
+/* ---------- before sending: recipient, account, reference ---------- */
+$('#rcp').addEventListener('click', () => {
+  const b = $('#rcp'), o = b.getAttribute('aria-expanded') !== 'true';
+  b.setAttribute('aria-expanded', String(o)); $('#more').classList.toggle('open', o);
+  Sound.click(.09, o ? 2800 : 2200); buzz(5);
+  if (o) setTimeout(() => review.scrollTo({top:0, behavior:REDUCED ? 'auto' : 'smooth'}), 40);
+});
+document.querySelectorAll('.cp').forEach(b => b.addEventListener('click', async e => { e.stopPropagation(); toast(await copyText(b.dataset.copy) ? 'Account number copied' : 'Couldn’t copy', 'ph-copy'); Sound.tone(1046.5, .03, .3); }));
+function paintAcct(animate){
+  const a = ACCTS[acc], html = `${a.name} <small>${naira(a.bal)}</small>`;
+  if (animate){ swap($('#pfT'), html); swap($('#afterT'), naira(a.bal - AMOUNT - FEE)); swap($('#bankA'), a.bank); swap(balA, naira(a.bal)); }
+  else { $('#pfT').innerHTML = html; $('#afterT').textContent = naira(a.bal - AMOUNT - FEE); $('#bankA').textContent = a.bank; balA.textContent = naira(a.bal); }
+}
+['#bankA','#afterT'].forEach(s => $(s).classList.add('swapv')); balA.classList.add('swapv');
+$('#payFrom').addEventListener('click', () => {
+  if (phase !== 'review') return; acc = (acc + 1) % ACCTS.length; paintAcct(true);
+  SA.x = .88; SA.t = 1; Sound.click(.1, 2600); buzz(5); live.textContent = `Paying from ${ACCTS[acc].name}.`;
+});
+$('#refRow').addEventListener('click', () => {
+  if (phase !== 'review' || $('#refIn')) return;
+  const b = $('#refRow b'), keep = b.innerHTML;
+  b.innerHTML = `<input class="refin" id="refIn" maxlength="28" aria-label="Reference" value="">`;
+  const inp = $('#refIn'); inp.value = ref; inp.focus(); inp.select();
+  let closed = false;
+  const done = save => {
+    if (closed) return; closed = true;
+    const v = inp.value.trim(); if (save && v) ref = v;
+    b.innerHTML = keep; $('#refT').textContent = ref; Sound.click(.08, 3000);
+  };
+  inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter'){ e.preventDefault(); done(true); $('#refRow').focus(); } else if (e.key === 'Escape'){ done(false); $('#refRow').focus(); } });
+  inp.addEventListener('blur', () => done(true));
+  inp.addEventListener('click', e => e.stopPropagation());
+});
 
 /* ---------- hold to send ---------- */
 const down = () => { if (phase !== 'review') return; holding = true; qt = 0; hold.classList.add('down'); Sound.click(.1, 2400); buzz(6); };
@@ -412,66 +530,66 @@ async function send(){
   Sound.tone(659.3, .04, .3); buzz(12);
   swap(holdL, '<i class="ph ph-circle-notch spin"></i>Sending');
   swap(lab, 'Sending to Tolu');
+  mid.classList.add('swap'); setTimeout(() => { mid.innerHTML = '<i class="ph ph-circle-notch spin"></i>'; mid.classList.remove('swap'); }, 190);
+  review.classList.add('gone');
   live.textContent = 'Sending ₦85,000 to Tolu Adebayo.';
-  // the money lifts out of your account
-  SA.x = .9; SA.t = 1;
+  SA.x = .88; SA.t = 1;
   travel = 0; CS.x = .55; CS.t = 1; chip.style.opacity = '1';
-  count(balA, 412300, 327289.25, 1100);
+  const from = ACCTS[acc].bal; count(balA, from, from - AMOUNT - FEE, 1100);
+  const t0s = performance.now();
   await wait(260); if (id !== run) return;
-  // and travels the arc
   const t0 = performance.now(), DUR = REDUCED ? 1 : 1250;
   await new Promise(res => { const go = t => { if (id !== run) return res(); travel = clamp((t - t0) / DUR, 0, 1); travel < 1 ? requestAnimationFrame(go) : res(); }; requestAnimationFrame(go); });
   if (id !== run) return;
-  // lands in theirs
+  const took = ((performance.now() - t0s) / 1000).toFixed(1);
   CS.t = .3; chip.style.transition = 'opacity .18s ease'; chip.style.opacity = '0';
   SB.x = 1.16; SB.v = 2; SB.t = 1;
-  acctB.classList.add('got');
+  tileB.classList.add('got');
+  mid.classList.add('ok'); mid.innerHTML = '<i class="ph ph-check" style="font-weight:700"></i>';
   ringB.style.transition = REDUCED ? 'none' : 'stroke-dashoffset .7s cubic-bezier(.23,1,.32,1)'; ringB.style.strokeDashoffset = '0';
   badgeB.animate([{transform:'scale(0)', opacity:0}, {transform:'scale(1.2)', opacity:1, offset:.6}, {transform:'scale(1)', opacity:1}], {duration:REDUCED ? 1 : 460, delay:180, easing:'cubic-bezier(.3,1.4,.5,1)', fill:'forwards'});
   Sound.tone(880, .045, .4); Sound.tone(1318.5, .035, .55, .09); Sound.tone(1760, .02, .7, .18); buzz([10, 40, 14]);
-  swap(speedT, 'Took 1.5s');
-  swap(lab, '<i class="ph-fill ph-check-circle"></i>Sent to Tolu');
+  swap(lab, `<i class="ph-fill ph-check-circle"></i>Sent to Tolu in ${took}s`);
   swap(holdL, '<i class="ph ph-check"></i>Sent');
   live.textContent = 'Sent. Tolu Adebayo received ₦85,000. Printing your receipt.';
-  await wait(700); if (id !== run) return;
+  await wait(800); if (id !== run) return;
   chip.style.transition = '';
   printReceipt(id);
 }
 
 /* ---------- the receipt prints itself ---------- */
-function rowHTML(r){
-  return `<div class="rr"><span>${r[0]}</span><b class="${r[3] ? 'm' : ''}">${r[3] ? '' : r[1]}${r[2] ? `<small>${r[2]}</small>` : ''}</b></div>`;
+function parts(){
+  return [
+    `<span class="grab-h"></span><div class="tag"><i class="ph-fill ph-arrow-up-right"></i>Money sent</div>`,
+    `<div class="ra num">₦85,000.00</div>`,
+    `<div class="sep"></div>`,
+    ...rows().map(r => `<div class="rr"${r.copy ? ` data-copy="${r.copy.replace(/"/g, '&quot;')}" data-k="${r.k}"` : ''}><span>${r.k}</span><span class="v${r.mono ? ' m' : ''}">${r.mono ? '' : r.v}${r.s ? `<small>${r.s}</small>` : ''}</span>${r.tile}</div>`)
+  ];
 }
-const PARTS = [
-  `<span class="grab-h"></span><div class="rh"><span class="mark"><i class="ph-fill ph-arrow-up-right"></i></span><div><b>Transfer receipt</b><small>Pocket · sample</small></div><span class="ok">Successful</span></div>`,
-  `<div class="ra num">₦85,000<small>.00</small></div>`,
-  `<div class="sep"></div>`,
-  ...ROWS.map(rowHTML)
-];
 function grow(){ PH.t = pin.offsetHeight + 14; }
 async function printReceipt(id){
   phase = 'printing';
-  review.classList.add('gone');
+  hold.classList.add('gone'); note.style.opacity = '0';
+  flow.classList.add('fold');
   slot.animate([{transform:'scaleX(0)', opacity:0}, {transform:'scaleX(1)', opacity:1}], {duration:REDUCED ? 1 : 520, easing:'cubic-bezier(.32,.72,0,1)', fill:'forwards'});
-  await wait(420); if (id !== run) return;
-  for (let i = 0; i < PARTS.length; i++){
-    const tmp = document.createElement('div'); tmp.innerHTML = PARTS[i];
+  await wait(460); if (id !== run) return;
+  const P = parts();
+  for (let i = 0; i < P.length; i++){
+    const tmp = document.createElement('div'); tmp.innerHTML = P[i];
     const els = [...tmp.children];
     els.forEach(el => { el.classList.add('pre'); pin.appendChild(el); });
     grow(); Sound.click(.07, 4200); Sound.click(.05, 3600, .05); buzz(3);
     requestAnimationFrame(() => requestAnimationFrame(() => els.forEach(el => el.classList.remove('pre'))));
-    const last = ROWS[ROWS.length - 1];
-    if (i === PARTS.length - 1) scramble(els[0].querySelector('.m'), last[1]);
+    if (i === P.length - 1) scramble(els[0].querySelector('.m'), SESSION);
     await wait(i < 2 ? 380 : 300); if (id !== run) return;
   }
   await wait(450); if (id !== run) return;
-  // torn off: the paper lifts clear of the slot
   restY = -14; Y.t = restY; Y.v = -260; Sound.click(.14, 1500); Sound.click(.1, 2600, .04); buzz(8);
   const H = pin.offsetHeight + 14; LIFT = Math.max(120, (SLOT + restY - H) - OPEN_TOP); openY = restY - LIFT;
   phase = 'done';
   pull.classList.add('on'); pullB.classList.add('nudge');
   pw.tabIndex = 0;
-  live.textContent = 'Receipt ready. Pull it up to share.';
+  live.textContent = 'Receipt ready. Pull it up to share. Tap a line to copy it.';
 }
 function scramble(el, txt){
   const t0 = performance.now(), D = REDUCED ? 1 : 650;
@@ -481,7 +599,7 @@ function scramble(el, txt){
   requestAnimationFrame(go);
 }
 
-/* ---------- pull the receipt up to share ---------- */
+/* ---------- pull the receipt up to share, tap a line to copy it ---------- */
 function setOpen(o, v = 0){
   if (phase !== 'done' && phase !== 'share') return;
   phase = o ? 'share' : 'done'; Y.t = o ? openY : restY; if (v) Y.v = v;
@@ -491,31 +609,38 @@ function setOpen(o, v = 0){
   if (o) setTimeout(() => $('#aImg').focus({preventScroll:true}), 250);
 }
 const project = v => (v / 1000) * .998 / (1 - .998);
+const devScale = () => $('#device').getBoundingClientRect().height / 868 || 1;
 pw.addEventListener('pointerdown', e => {
   if (phase !== 'done' && phase !== 'share') return;
   pw.setPointerCapture(e.pointerId); pw.classList.add('grab');
-  drag = {y0:e.clientY, start:Y.x, moved:false, hist:[[performance.now(), e.clientY]]};
+  drag = {y0:e.clientY, start:Y.x, moved:false, target:e.target, hist:[[performance.now(), e.clientY]]};
   Y.v = 0;
 });
 pw.addEventListener('pointermove', e => {
   if (!drag) return;
-  const scale = document.getElementById('device').getBoundingClientRect().height / 868 || 1;
-  const dy = (e.clientY - drag.y0) / scale; if (Math.abs(dy) > 4) drag.moved = true;
+  const dy = (e.clientY - drag.y0) / (innerWidth <= 500 ? 1 : devScale()); if (Math.abs(dy) > 4) drag.moved = true;
   let y = drag.start + dy;
   if (y > restY) y = restY + rubber(y - restY, 160);
   if (y < openY) y = openY + rubber(y - openY, 160);
   Y.x = y; Y.t = y;
   const t = performance.now(); drag.hist.push([t, e.clientY]); while (drag.hist.length > 2 && t - drag.hist[0][0] > 90) drag.hist.shift();
 });
-function endDrag(e){
+async function copyRow(r){
+  r.animate([{background:'rgba(15,159,90,0)'}, {background:'rgba(15,159,90,.1)'}, {background:'rgba(15,159,90,0)'}], {duration:600, easing:'ease-out'});
+  toast(await copyText(r.dataset.copy) ? `${r.dataset.k} copied` : 'Couldn’t copy', 'ph-copy'); Sound.tone(1046.5, .03, .3); buzz(5);
+}
+function endDrag(){
   if (!drag) return; pw.classList.remove('grab');
   const d = drag; drag = null;
-  if (!d.moved){ setOpen(phase !== 'share'); return; }
-  const scale = document.getElementById('device').getBoundingClientRect().height / 868 || 1;
+  if (!d.moved){
+    const r = d.target.closest && d.target.closest('.rr[data-copy]');
+    if (r){ Y.t = Y.x; copyRow(r); return; }
+    setOpen(phase !== 'share'); return;
+  }
+  const s = innerWidth <= 500 ? 1 : devScale();
   const [t0, y0] = d.hist[0], [t1, y1] = d.hist[d.hist.length - 1];
-  const v = t1 > t0 ? ((y1 - y0) / scale) / ((t1 - t0) / 1000) : 0;
-  const end = Y.x + project(v);
-  setOpen(end < (restY + openY) / 2, v);
+  const v = t1 > t0 ? ((y1 - y0) / s) / ((t1 - t0) / 1000) : 0;
+  setOpen(Y.x + project(v) < (restY + openY) / 2, v);
 }
 pw.addEventListener('pointerup', endDrag); pw.addEventListener('pointercancel', endDrag);
 pw.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); setOpen(phase !== 'share'); } else if (e.key === 'ArrowUp') setOpen(true); else if (e.key === 'ArrowDown') setOpen(false); });
@@ -525,26 +650,20 @@ $('#doneB').addEventListener('click', () => setOpen(false));
 addEventListener('keydown', e => { if (e.key === 'Escape' && phase === 'share') setOpen(false); });
 
 /* ---------- share actions ---------- */
-async function copyText(t){
-  try { await navigator.clipboard.writeText(t); return true; }
-  catch (e){ try { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; } catch (e2){ return false; } }
-}
 function drawReceipt(){
-  const W = 360, s = 2, rows = ROWS.length, H = 150 + rows * 34 + 30;
+  const R = rows(), W = 360, s = 2, H = 160 + R.length * 40 + 30;
   const c = document.createElement('canvas'); c.width = W * s; c.height = H * s; const x = c.getContext('2d'); x.scale(s, s);
+  const strip = v => v.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   x.fillStyle = '#f1f2f4'; x.fillRect(0, 0, W, H);
-  x.fillStyle = '#fff'; x.beginPath(); x.roundRect ? x.roundRect(16, 16, W - 32, H - 32, 18) : x.rect(16, 16, W - 32, H - 32); x.fill();
-  const F = w => `${w} 13px Geist, system-ui, sans-serif`;
-  x.fillStyle = '#14161b'; x.font = `600 15px Geist, system-ui, sans-serif`; x.fillText('Transfer receipt', 36, 50);
-  x.fillStyle = '#0f9f5a'; x.font = F(600); x.textAlign = 'right'; x.fillText('Successful', W - 36, 50); x.textAlign = 'left';
-  x.fillStyle = '#14161b'; x.font = `600 30px Geist, system-ui, sans-serif`; x.fillText('₦85,000.00', 36, 96);
-  x.strokeStyle = 'rgba(20,30,60,.22)'; x.setLineDash([3.5, 3.5]); x.beginPath(); x.moveTo(36, 116); x.lineTo(W - 36, 116); x.stroke();
-  ROWS.forEach((r, i) => { const y = 146 + i * 34;
-    x.fillStyle = '#5a5f6c'; x.font = F(400); x.fillText(r[0], 36, y);
-    x.fillStyle = '#14161b'; x.font = r[3] ? `500 11px "Geist Mono", monospace` : F(550); x.textAlign = 'right'; x.fillText(r[1], W - 36, y);
-    if (r[2]){ x.fillStyle = '#979dab'; x.font = `400 11.5px Geist, system-ui, sans-serif`; x.fillText(r[2], W - 36, y + 14); }
-    x.textAlign = 'left'; });
-  x.fillStyle = '#979dab'; x.font = `400 11px Geist, system-ui, sans-serif`; x.fillText('Pocket · sample receipt', 36, H - 30);
+  x.fillStyle = '#fff'; x.beginPath(); x.roundRect ? x.roundRect(16, 16, W - 32, H - 32, 20) : x.rect(16, 16, W - 32, H - 32); x.fill();
+  x.textAlign = 'center'; x.fillStyle = '#5a5f6c'; x.font = '550 13px Geist, system-ui, sans-serif'; x.fillText('Money sent', W / 2, 52);
+  x.fillStyle = '#0f9f5a'; x.font = '650 32px Geist, system-ui, sans-serif'; x.fillText('₦85,000.00', W / 2, 92);
+  x.strokeStyle = 'rgba(20,30,60,.25)'; x.setLineDash([3.5, 3.5]); x.beginPath(); x.moveTo(36, 116); x.lineTo(W - 36, 116); x.stroke();
+  R.forEach((r, i) => { const y = 146 + i * 40;
+    x.textAlign = 'left'; x.fillStyle = '#979dab'; x.font = '400 13px Geist, system-ui, sans-serif'; x.fillText(r.k, 36, y);
+    x.textAlign = 'right'; x.fillStyle = '#14161b'; x.font = r.mono ? '500 11px "Geist Mono", monospace' : '600 13px Geist, system-ui, sans-serif'; x.fillText(strip(r.v), W - 36, y);
+    if (r.s){ x.fillStyle = '#979dab'; x.font = '400 11.5px Geist, system-ui, sans-serif'; x.fillText(r.s, W - 36, y + 15); } });
+  x.textAlign = 'left'; x.fillStyle = '#979dab'; x.font = '400 11px Geist, system-ui, sans-serif'; x.fillText('Pocket · sample receipt', 36, H - 30);
   return c;
 }
 $('#aImg').addEventListener('click', async () => {
@@ -559,20 +678,27 @@ $('#aImg').addEventListener('click', async () => {
   }
   Sound.tone(1046.5, .03, .3);
 });
-$('#aTxt').addEventListener('click', async () => { toast(await copyText(TEXT()) ? 'Details copied' : 'Couldn’t copy the details', 'ph-check-circle'); Sound.tone(1046.5, .03, .3); });
+$('#aTxt').addEventListener('click', async () => { toast(await copyText(TEXT()) ? 'Details copied' : 'Couldn’t copy the details', 'ph-copy'); Sound.tone(1046.5, .03, .3); });
 $('#aShare').addEventListener('click', async () => {
   try { if (!navigator.share) throw 0; await navigator.share({title:'Transfer receipt', text:TEXT()}); }
-  catch (e){ if (e && e.name === 'AbortError') return; toast(await copyText(TEXT()) ? 'Copied, paste it anywhere' : 'Sharing isn’t available here', 'ph-check-circle'); }
+  catch (e){ if (e && e.name === 'AbortError') return; toast(await copyText(TEXT()) ? 'Copied, paste it anywhere' : 'Sharing isn’t available here', 'ph-copy'); }
+});
+$('#aFav').addEventListener('click', () => {
+  fav = !fav; const b = $('#aFav'); b.setAttribute('aria-pressed', String(fav)); b.querySelector('i').className = fav ? 'ph-fill ph-star' : 'ph ph-star';
+  if (fav && !REDUCED) b.querySelector('span').animate([{transform:'scale(1)'}, {transform:'scale(1.14)'}, {transform:'scale(1)'}], {duration:420, easing:'cubic-bezier(.3,1.5,.5,1)'});
+  toast(fav ? 'Tolu added to favourites' : 'Removed from favourites', fav ? 'ph-star' : 'ph-star'); Sound.tone(fav ? 1174.7 : 784, .035, .35); buzz(6);
 });
 
 /* ---------- replay ---------- */
 function reset(){
   run++; phase = 'review'; travel = -1; hp = 0; holding = false; qt = 0;
   chip.style.opacity = '0'; chip.style.transition = ''; trail.style.strokeDasharray = LEN; trail.style.strokeDashoffset = LEN;
-  balA.textContent = '₦412,300.00'; acctB.classList.remove('got');
-  ringB.style.transition = 'none'; ringB.style.strokeDashoffset = '195'; badgeB.getAnimations().forEach(a => a.cancel());
-  speedT.textContent = 'Instant'; lab.innerHTML = 'You’re sending'; holdL.innerHTML = '<i class="ph ph-fingerprint-simple"></i>Hold to send';
-  review.classList.remove('gone'); pin.innerHTML = ''; PH.x = PH.t = 0; Y.x = Y.t = 0; Y.v = 0; restY = 0;
+  paintAcct(false); tileB.classList.remove('got');
+  ringB.style.transition = 'none'; ringB.style.strokeDashoffset = '158'; badgeB.getAnimations().forEach(a => a.cancel());
+  mid.className = 'mid'; mid.innerHTML = '<i class="ph ph-arrow-right"></i>';
+  lab.innerHTML = 'You’re sending'; holdL.innerHTML = '<i class="ph ph-fingerprint-simple"></i>Hold to send';
+  review.classList.remove('gone'); hold.classList.remove('gone'); note.style.opacity = ''; flow.classList.remove('fold');
+  pin.innerHTML = ''; PH.x = PH.t = 0; Y.x = Y.t = 0; Y.v = 0; restY = 0;
   slot.getAnimations().forEach(a => a.cancel()); slot.style.opacity = ''; pull.classList.remove('on'); pull.style.opacity = ''; pullB.classList.remove('nudge');
   tray.classList.remove('on'); tray.style.opacity = '0'; dim.classList.remove('on'); dim.style.opacity = '0'; flow.style.transform = ''; pw.tabIndex = -1;
 }
