@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f4f5">
 <title>Glass Bank Transfer</title>
-<meta name="claude:search" content="An interactive bank transfer confirmation on a phone. Check who you are paying (verified name, account number, history), switch the account you pay from and edit the reference, then hold to send and watch the money travel between the two accounts, then a paper receipt prints itself line by line out of a slot. A live timeline on a 3D rail tracks each step. Pull the receipt up to open a share tray (a shine sweeps across it), or tap a line to copy it. Light glass UI with springs and soft sounds, like a reimagined payment success screen.">
+<meta name="claude:search" content="An interactive bank transfer confirmation on a phone. Check who you are paying (verified name, account number, history), switch the account you pay from and edit the reference, then hold to send and watch the money travel between the two accounts, then a paper receipt prints itself line by line out of a slot. A live activity card with a progress track follows each step. Pull the receipt up to open a share tray (a shine sweeps across it), or tap a line to copy it. Light glass UI with springs and soft sounds, like a reimagined payment success screen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
@@ -157,33 +157,37 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
     </div>
 
 <style>
-/* while it moves: a live timeline on a 3D rail */
-.tl{position:absolute;left:16px;right:16px;top:356px;padding:10px 18px;border-radius:24px;background:var(--raised);box-shadow:var(--lift);
-  opacity:0;transform:translateY(14px) scale(.98);filter:blur(6px);pointer-events:none;transition:opacity .35s ease,transform .55s var(--ease-out),filter .35s ease}
+/* while it moves: a live activity card, like the island grown up */
+.tl{position:absolute;left:16px;right:16px;top:360px;padding:18px 18px 16px;border-radius:34px;color:#fff;background:#0b0c0f;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 40px -22px rgba(10,12,20,.55);
+  opacity:0;transform:translateY(14px) scale(.97);filter:blur(6px);pointer-events:none;transition:opacity .35s ease,transform .55s var(--ease-out),filter .35s ease}
 .tl.on{opacity:1;transform:none;filter:none}
-.tl.off{opacity:0;transform:translateY(-10px) scale(.98);filter:blur(6px)}
-.rail{position:absolute;left:94px;top:32px;bottom:32px;width:10px;margin-left:-5px;border-radius:5px;background:linear-gradient(90deg,#e7e9ed,#f4f5f7);
-  box-shadow:inset 0 1px 2px rgba(20,30,60,.12),0 1px 0 #fff}
-.rail i{position:absolute;left:0;right:0;top:0;height:0;border-radius:5px;background:linear-gradient(90deg,#3fd08a,#12a35f 60%,#0c8a4e);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 4px 10px -2px rgba(15,159,90,.55);transition:height .55s var(--sheet)}
-.st{position:relative;display:grid;grid-template-columns:62px 28px 1fr;align-items:center;gap:12px;height:56px}
-.st time{font:500 11px var(--mono);color:var(--ink-3);text-align:right;transition:color .3s ease}
-.st .n{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:var(--ink-3);background:var(--raised);box-shadow:var(--lift);
-  transition:color .3s ease,background .3s ease,box-shadow .3s ease,transform .4s var(--ease-out)}
-.st b{display:block;font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--ink-3);transition:color .3s ease}
-.st small{display:block;font-size:12px;color:var(--ink-3)}
-.st.lit time{color:var(--ink-2)}
-.st.lit b{color:var(--ink)}
-.st.lit .n{color:#fff;background:radial-gradient(120% 90% at 30% 15%,#7fe3b0,#14a862 55%,#0c8a4e);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -2px 3px rgba(0,60,30,.25),0 6px 12px -4px rgba(15,159,90,.6)}
-.st.now .n{transform:scale(1.12)}
+.tl.off{opacity:0;transform:translateY(-10px) scale(.97);filter:blur(6px)}
+.tlh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;height:24px}
+.tlt{font-size:18px;font-weight:600;letter-spacing:-.02em;color:#5ff0a8;transition:opacity .18s ease,filter .18s ease}
+.tlt.swap,.eta.swap{opacity:0;filter:blur(4px)}
+.eta{font-size:14px;font-weight:500;color:rgba(255,255,255,.85);font-variant-numeric:tabular-nums;transition:opacity .18s ease,filter .18s ease}
+.trk{position:relative;height:32px;margin:14px 0 16px;border-radius:16px;background:#123a27}
+.fil{position:absolute;left:0;top:0;bottom:0;width:32px;border-radius:16px;background:linear-gradient(90deg,#1fb46c,#5ff0a8)}
+.fil::after{content:"";position:absolute;right:-6px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:radial-gradient(circle,rgba(130,255,190,.9),rgba(95,240,168,0) 70%);filter:blur(3px);opacity:0;transition:opacity .3s ease}
+.moving .fil::after{opacity:1}
+.nd{position:absolute;top:0;width:32px;height:32px;margin-left:-16px;border-radius:50%;display:grid;place-items:center;font-size:15px;color:#6fd7a5;background:#1b5237;
+  transition:color .3s ease,background-color .3s ease,transform .45s cubic-bezier(.3,1.5,.5,1)}
+.nd:first-child{margin-left:0}.nd:last-child{margin-left:-32px}
+.nd.lit{color:#063019;background:#5ff0a8}
+.nd.pop{transform:scale(1.14)}
+.tlb{display:flex;align-items:center;gap:12px}
+.tlb .face{box-shadow:none}
+.tlb b{display:block;font-size:16px;font-weight:600;letter-spacing:-.015em}
+.tlb small{display:block;font-size:12.5px;color:rgba(255,255,255,.55)}
+.amtp{margin-left:auto;height:40px;padding:0 16px;border-radius:20px;display:flex;align-items:center;font-size:15px;font-weight:600;letter-spacing:-.01em;background:#2a2c31;font-variant-numeric:tabular-nums}
 /* before sending: who it's going to, the details, and the hold button */
 .review{position:absolute;left:0;right:0;top:348px;bottom:118px;padding:6px 16px 24px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
   -webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent);mask:linear-gradient(#000 calc(100% - 26px),transparent);
   transition:opacity .3s ease,filter .3s ease,transform .5s var(--ease-out)}
 .review::-webkit-scrollbar{display:none}
 .gone{opacity:0!important;filter:blur(6px);transform:translateY(14px);pointer-events:none}
-.card{border-radius:22px;background:var(--raised);box-shadow:var(--lift)}
+.card{border-radius:22px;background:rgba(255,255,255,.82);box-shadow:inset 0 0 0 1px rgba(20,30,60,.06),0 1px 2px rgba(20,30,60,.04)}
 .card+.card{margin-top:12px}
 .rcp{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;text-align:left;border-radius:22px}
 .rcp .nm{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;letter-spacing:-.01em}
@@ -247,7 +251,11 @@ button.row:active b{opacity:.6}
         <div class="row"><span>Balance after</span><b class="num swapv" id="afterT">₦327,289.25</b></div>
       </div>
     </div>
-    <div class="tl" id="tl" aria-hidden="true"><div class="rail"><i id="railF"></i></div><div id="steps"></div></div>
+    <div class="tl" id="tl" aria-hidden="true">
+      <div class="tlh"><span class="tlt" id="tlT">Starting transfer</span><span class="eta" id="tlE">About 2s</span></div>
+      <div class="trk" id="trk"><span class="fil" id="fil"></span><span class="nd" style="left:0"><i class="ph-fill ph-bank"></i></span><span class="nd" style="left:33.33%"><i class="ph-fill ph-arrow-up-right"></i></span><span class="nd" style="left:66.66%"><i class="ph-fill ph-lightning"></i></span><span class="nd" style="left:100%"><i class="ph-fill ph-house"></i></span></div>
+      <div class="tlb"><span data-face="tolu" data-s="40"></span><span><b>Tolu Adebayo</b><small>Lumen MFB •• 4417</small></span><span class="amtp">₦85,000</span></div>
+    </div>
     <button class="hold" id="hold" type="button" aria-label="Hold to send ₦85,000 to Tolu Adebayo"><span class="fill" id="fill"></span><span class="lbl" id="holdL"><i class="ph ph-fingerprint-simple"></i>Hold to send</span></button>
     <div class="note" id="note">Sample transfer. No money moves.</div>
 
@@ -419,7 +427,7 @@ document.querySelectorAll('[data-face]').forEach(el => el.insertAdjacentHTML('af
 /* ---------- elements and data ---------- */
 const flow = $('#flow'), lab = $('#lab'), hold = $('#hold'), fill = $('#fill'), holdL = $('#holdL'), review = $('#review'), note = $('#note');
 const chip = $('#chip'), avA = $('#avA'), avB = $('#avB'), tileB = $('#tileB'), ringB = $('#ringB'), badgeB = $('#badgeB'), balA = $('#balA'), mid = $('#mid');
-const tl = $('#tl'), railF = $('#railF'), shine = $('#shine'), route = $('#route');
+const tl = $('#tl'), shine = $('#shine'), route = $('#route');
 const pw = $('#pw'), pin = $('#pin'), slot = $('#slot'), pull = $('#pull'), pullB = $('#pullB'), tray = $('#tray'), dim = $('#dim'), island = $('#island'), live = $('#live');
 const SLOT = 772, OPEN_TOP = 64, AMOUNT = 85000, FEE = 10.75;
 const naira = v => '₦' + v.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -442,26 +450,19 @@ const rows = () => [
 ];
 const TEXT = () => `Transfer receipt (sample)\nAmount: ₦85,000.00\nTo: Tolu Adebayo, Lumen MFB •• 4417\nFrom: ${ACCTS[acc].name} account, ${ACCTS[acc].bank}\nReference: ${ref}\nTotal: ${naira(AMOUNT + FEE)} incl. ₦10.75 fee\nSent: ${now.getDate()} ${MON[now.getMonth()]} ${now.getFullYear()}, ${TIME}\nSession ID: ${SESSION}\nStatus: Successful`;
 
-/* ---------- the timeline that runs while the money moves ---------- */
-const STEPS = [
-  {i:'ph-fingerprint-simple', t:'Initiated', s:'You held to send'},
-  {i:'ph-arrow-up-right', t:'Debited', s:() => `From ${ACCTS[acc].name}, Harbor Bank`},
-  {i:'ph-lightning', t:'In transit', s:'Instant transfer network'},
-  {i:'ph-check', t:'Received', s:'Credited to Tolu at Lumen MFB'}
-];
-const clockNow = () => { const d = new Date(); return `${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`; };
-function paintSteps(){
-  $('#steps').innerHTML = STEPS.map(x => `<div class="st"><time>--:--:--</time><span class="n"><i class="ph ${x.i}"></i></span><span><b>${x.t}</b><small>${typeof x.s === 'function' ? x.s() : x.s}</small></span></div>`).join('');
-  railF.style.height = '0px';
-}
+/* ---------- the live activity card that runs while the money moves ---------- */
+const TITLES = ['Starting transfer', () => `Debited from ${ACCTS[acc].name}`, 'On its way to Tolu', 'Received by Tolu'];
+let stepAt = -1;
 function lightStep(i){
-  const els = [...document.querySelectorAll('.st')];
-  els.forEach((el, j) => { el.classList.toggle('now', j === i); });
-  const el = els[i]; if (!el) return;
-  el.classList.add('lit'); el.querySelector('time').textContent = clockNow();
-  railF.style.height = (12 + 56 * i) + 'px';
+  if (i <= stepAt) return; stepAt = i;
+  const nds = document.querySelectorAll('.nd');
+  nds.forEach((n, j) => n.classList.toggle('lit', j <= i));
+  const n = nds[i]; if (n && !REDUCED){ n.classList.add('pop'); setTimeout(() => n.classList.remove('pop'), 260); }
+  const t = TITLES[i]; swap($('#tlT'), typeof t === 'function' ? t() : t);
   Sound.click(.07, 2600 + i * 400); buzz(4);
 }
+function setFill(f){ $('#fil').style.width = `calc(32px + (100% - 32px) * ${clamp(f, 0, 1).toFixed(4)})`; }
+function paintSteps(){ stepAt = -1; document.querySelectorAll('.nd').forEach(n => n.classList.remove('lit', 'pop')); setFill(0); $('#tlT').textContent = TITLES[0]; $('#tlE').textContent = 'About 2s'; $('#trk').classList.remove('moving'); }
 /* a few sparks trail the money */
 const DOTS = Array.from({length:16}, () => { const d = document.createElement('i'); d.className = 'dot'; route.appendChild(d); return d; });
 let dotI = 0, dotF = 0;
@@ -494,8 +495,9 @@ function frame(t){
     const vel = travel > 0 && travel < 1 ? 1 - Math.abs(Math.cos(e * Math.PI)) : 0;
     chip.style.transform = `translate(${(px - 46).toFixed(1)}px,${(py - 15).toFixed(1)}px) scale(${(CS.x * (1 + vel * .14)).toFixed(3)},${(CS.x * (1 - vel * .05)).toFixed(3)})`;
     chip.style.filter = `blur(${(vel * 1.1).toFixed(2)}px)`;
+    setFill(e); if (e > .333) lightStep(1); if (e > .666) lightStep(2);
     if (travel > 0 && travel < 1) spark(px - 40, py + (Math.random() - .5) * 8);
-    if (!passed && e > .5){ lightStep(2); passed = true; if (!REDUCED) mid.animate([{transform:'scale(1)'}, {transform:'scale(1.16)'}, {transform:'scale(1)'}], {duration:420, easing:'cubic-bezier(.3,1.4,.5,1)'}); Sound.click(.09, 3400); }
+    if (!passed && e > .5){ passed = true; if (!REDUCED) mid.animate([{transform:'scale(1)'}, {transform:'scale(1.16)'}, {transform:'scale(1)'}], {duration:420, easing:'cubic-bezier(.3,1.4,.5,1)'}); Sound.click(.09, 3400); }
   }
   pw.style.height = PH.x.toFixed(1) + 'px';
   if (drag || phase === 'share' || (phase === 'done' && Math.abs(Y.x - restY) > .5)) shine.style.transform = `translateX(${(-120 + clamp((restY - Y.x) / LIFT, 0, 1) * 330).toFixed(1)}%) skewX(-18deg)`;
@@ -593,7 +595,7 @@ async function send(){
   const from = ACCTS[acc].bal; count(balA, from, from - AMOUNT - FEE, 1100);
   const t0s = performance.now();
   await wait(260); if (id !== run) return;
-  lightStep(1);
+  $('#trk').classList.add('moving'); swap($('#tlE'), 'Instant');
   const t0 = performance.now(), DUR = REDUCED ? 1 : 1250;
   await new Promise(res => { const go = t => { if (id !== run) return res(); travel = clamp((t - t0) / DUR, 0, 1); travel < 1 ? requestAnimationFrame(go) : res(); }; requestAnimationFrame(go); });
   if (id !== run) return;
@@ -605,7 +607,7 @@ async function send(){
   ringB.style.transition = REDUCED ? 'none' : 'stroke-dashoffset .7s cubic-bezier(.23,1,.32,1)'; ringB.style.strokeDashoffset = '0';
   badgeB.animate([{transform:'scale(0)', opacity:0}, {transform:'scale(1.2)', opacity:1, offset:.6}, {transform:'scale(1)', opacity:1}], {duration:REDUCED ? 1 : 460, delay:180, easing:'cubic-bezier(.3,1.4,.5,1)', fill:'forwards'});
   Sound.tone(880, .045, .4); Sound.tone(1318.5, .035, .55, .09); Sound.tone(1760, .02, .7, .18); buzz([10, 40, 14]);
-  lightStep(3); setTimeout(() => document.querySelectorAll('.st').forEach(el => el.classList.remove('now')), 700);
+  setFill(1); lightStep(3); $('#trk').classList.remove('moving'); swap($('#tlE'), `Took ${took}s`);
   lab.classList.remove('pend'); lab.classList.add('sent'); swap(lab, `<i class="ph-fill ph-check-circle"></i>Sent to Tolu in ${took}s`);
   swap(holdL, '<i class="ph ph-check"></i>Sent');
   live.textContent = 'Sent. Tolu Adebayo received ₦85,000. Printing your receipt.';
