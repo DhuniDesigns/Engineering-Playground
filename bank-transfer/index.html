@@ -278,17 +278,17 @@ button.row:active b{opacity:.6}
 .tag i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;color:#fff;background:linear-gradient(160deg,#3fd08a,#0f9f5a);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
 .ra{margin:12px 0 0;text-align:center;font-size:38px;font-weight:650;letter-spacing:-.035em;line-height:1.05;color:#0c8c4f;font-variant-numeric:tabular-nums}
 .ra small{font-size:.5em;font-weight:600;letter-spacing:-.01em;color:#5cc191}
-.rto{margin-top:6px;text-align:center;font-size:13.5px;color:var(--ink-2)}
-.rto b{font-weight:600;color:var(--ink)}
-.sep{height:1px;margin:14px -18px 4px;background-image:linear-gradient(90deg,rgba(20,30,60,.28) 50%,transparent 50%);background-size:6px 1px}
+.rto{margin-top:6px;text-align:center;font-size:13.5px;color:#8a8f9b}
+.rto b{font-weight:600;color:#3a3e48}
+.sep{height:1px;margin:16px 0 6px;background-image:linear-gradient(90deg,rgba(20,30,60,.28) 50%,transparent 50%);background-size:6px 1px}
 .rr{display:flex;align-items:center;gap:14px;min-height:44px;margin:0 -10px;padding:5px 10px;border-radius:14px;font-size:13px;transition:background-color .35s ease,box-shadow .35s ease}
-.rr+.rr{box-shadow:inset 0 1px 0 rgba(20,30,60,.06)}
-.rr>.k{color:var(--ink-2);flex:none}
+.rr>.k{color:#8a8f9b;flex:none}
 .rr .v{margin-left:auto;display:flex;align-items:center;gap:10px;text-align:right;min-width:0}
-.rr .v>span{display:block;font-size:14px;font-weight:600;letter-spacing:-.012em;line-height:1.3;color:var(--ink);font-variant-numeric:tabular-nums}
-.rr .v small{display:block;font-size:12px;font-weight:400;letter-spacing:0;color:var(--ink-3)}
-.rr .m{font:500 11.5px/1.3 var(--mono)!important;letter-spacing:.01em!important;word-break:break-all}
+.rr .v>.tx{display:block;font-size:14px;font-weight:550;letter-spacing:-.012em;line-height:1.3;color:#3a3e48;font-variant-numeric:tabular-nums}
+.rr .v small{display:block;margin-top:1px;font-size:12px;font-weight:400;letter-spacing:0;color:#a2a7b2}
+.rr .m{font:500 11.5px/30px var(--mono)!important;color:#4a4f5a;letter-spacing:.01em!important;word-break:break-all}
 .rr .face{box-shadow:0 0 0 1.5px #fff,0 4px 8px -4px rgba(20,30,60,.5)}
+.tr0{flex:none;width:30px}
 .cpi{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:13px;color:var(--ink-2);background:#f1f2f4;transition:color .25s ease,background-color .25s ease}
 .cal{flex:none;width:30px;height:32px;border-radius:9px;overflow:hidden;background:#fff;text-align:center;line-height:1;box-shadow:inset 0 0 0 1px rgba(20,30,60,.1)}
 .cal b{display:block;height:10px;font-size:7px;font-weight:700;letter-spacing:.05em;line-height:10px;color:#fff;background:#e5484d}
@@ -297,11 +297,10 @@ button.row:active b{opacity:.6}
 .rr[data-copy]:focus-visible{box-shadow:inset 0 0 0 2px var(--green)}
 .rr.hit{background:rgba(15,159,90,.09);box-shadow:inset 0 0 0 1px rgba(15,159,90,.14)}
 .rr.hit .cpi{color:#fff;background:var(--green)}
-.rr.hit+.rr,.rr.hit{box-shadow:none}
 .shine{position:absolute;top:-20%;bottom:-20%;left:-60%;width:70%;z-index:2;pointer-events:none;opacity:.9;transform:translateX(-120%) skewX(-18deg);
   background:linear-gradient(90deg,transparent,rgba(190,238,212,0) 14%,rgba(176,232,204,.6) 36%,#fff 48%,#fff 52%,rgba(196,208,250,.55) 66%,rgba(255,255,255,0) 86%,transparent);}
 /* the slot it prints from */
-.slot{position:absolute;left:18px;right:18px;top:768px;height:8px;z-index:6;border-radius:4px;transform:scaleX(0);
+.slot{position:absolute;left:18px;right:18px;top:768px;height:8px;transition:opacity .5s ease;z-index:6;border-radius:4px;transform:scaleX(0);
   background:linear-gradient(180deg,#0c0d10,#2a2d35);box-shadow:inset 0 2px 3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.9)}
 .pull{position:absolute;left:0;right:0;top:788px;z-index:6;display:flex;justify-content:center}
 .pull button{height:34px;padding:0 14px;border-radius:999px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:550;color:var(--ink-2);opacity:0;pointer-events:none;transition:opacity .3s ease}
@@ -493,7 +492,7 @@ function spark(x, y){
 /* ---------- motion state ---------- */
 const SA = new Spring(1, .55, .42), SB = new Spring(1, .5, .45), CS = new Spring(.6, .7, .35);
 const PH = new Spring(0, 1, .42), Y = new Spring(0, .86, .4);
-let passed = false, travel = -1, hp = 0, holding = false, phase = 'review', drag = null, restY = 0, openY = 0, LIFT = 300;
+let slotA = 1, passed = false, travel = -1, hp = 0, holding = false, phase = 'review', drag = null, restY = 0, openY = 0, LIFT = 300;
 let last = 0;
 function frame(t){
   const dt = Math.min(.032, last ? (t - last) / 1000 : .016); last = t;
@@ -526,7 +525,7 @@ function frame(t){
     flow.style.transform = `scale(${(1 - q * .05).toFixed(4)})`;
     tray.style.opacity = clamp(q * 1.6 - .5, 0, 1).toFixed(3);
     tray.style.transform = `translateY(${((1 - q) * 46).toFixed(1)}px)`;
-    slot.style.opacity = (1 - q).toFixed(3);
+    slot.style.opacity = ((1 - q) * slotA).toFixed(3);
     pull.style.opacity = clamp(1 - q * 3, 0, 1).toFixed(3);
   }
   requestAnimationFrame(frame);
@@ -640,7 +639,7 @@ function parts(){
     `<span class="grab-h"></span><div class="tag"><i class="ph-fill ph-arrow-up-right"></i>Money sent</div>`,
     `<div class="ra">₦85,000<small>.00</small></div><div class="rto">to <b>Tolu Adebayo</b></div>`,
     `<div class="sep"></div>`,
-    ...rows().map(r => `<div class="rr"${r.copy ? ` tabindex="0" role="button" aria-label="Copy ${r.k}" data-copy="${r.copy.replace(/"/g, '&quot;')}" data-k="${r.k}"` : ''}><span class="k">${r.k}</span><span class="v">${r.lead || ''}<span><span class="${r.mono ? 'm' : ''}" style="display:block">${r.mono ? '' : r.v}</span>${r.s ? `<small>${r.s}</small>` : ''}</span>${r.trail || ''}</span></div>`)
+    ...rows().map(r => `<div class="rr"${r.copy ? ` tabindex="0" role="button" aria-label="Copy ${r.k}" data-copy="${r.copy.replace(/"/g, '&quot;')}" data-k="${r.k}"` : ''}><span class="k">${r.k}</span><span class="v">${r.lead || ''}<span class="tx"><span class="${r.mono ? 'm' : ''}" style="display:block">${r.mono ? '' : r.v}</span>${r.s ? `<small>${r.s}</small>` : ''}</span>${r.trail || '<span class="tr0"></span>'}</span></div>`)
   ];
 }
 function grow(){ PH.t = pin.offsetHeight + 14; }
@@ -662,6 +661,7 @@ async function printReceipt(id){
   }
   await wait(450); if (id !== run) return;
   if (!REDUCED) shine.animate([{transform:'translateX(-120%) skewX(-18deg)'}, {transform:'translateX(260%) skewX(-18deg)'}], {duration:1200, delay:120, easing:'cubic-bezier(.45,0,.2,1)'});
+  setTimeout(() => { if (phase !== 'done' && phase !== 'share') return; slot.getAnimations().forEach(a => { try { a.commitStyles(); } catch (e) {} a.cancel(); }); slotA = 0; }, 700);
   restY = -14; Y.t = restY; Y.v = -260; Sound.click(.14, 1500); Sound.click(.1, 2600, .04); buzz(8);
   const H = pin.offsetHeight + 14; LIFT = Math.max(120, (SLOT + restY - H) - OPEN_TOP); openY = restY - LIFT;
   phase = 'done';
@@ -771,7 +771,7 @@ $('#aFav').addEventListener('click', () => {
 
 /* ---------- replay ---------- */
 function reset(){
-  run++; phase = 'review'; travel = -1; hp = 0; holding = false; qt = 0;
+  run++; slotA = 1; phase = 'review'; travel = -1; hp = 0; holding = false; qt = 0;
   chip.style.opacity = '0'; chip.style.transition = '';
   paintAcct(false); tileB.classList.remove('got', 'flowing');
   ringB.style.transition = 'none'; ringB.style.strokeDashoffset = '158'; badgeB.getAnimations().forEach(a => a.cancel());
