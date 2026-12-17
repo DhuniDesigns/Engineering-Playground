@@ -96,11 +96,11 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .pct i{font-size:14px}
 .bv{margin-top:6px;font-size:40px;font-weight:650;letter-spacing:-.045em;line-height:1.1;font-variant-numeric:tabular-nums;transition:filter .25s ease,opacity .25s ease}
 .bv span{font-size:.55em;letter-spacing:-.01em;color:var(--ink-4);font-weight:550}
-.bv,.bsub b{position:relative}
-.bsub b{display:inline-block}
+.bv{position:relative}
+.bv .dots{font-size:.62em;letter-spacing:.12em;color:var(--ink);vertical-align:.18em;margin-left:.08em}
 .lay{display:inline}
 .bv .lay,.bsub .lay{font-size:inherit;color:inherit;font-weight:inherit;letter-spacing:inherit}
-.lay.lo{filter:url(#dOut)}
+.lay.lo{filter:url(#dOut) blur(.4px)}
 .lay.li{position:absolute;left:0;top:0;white-space:nowrap;filter:url(#dIn)}
 .eye i{display:block;transform-origin:50% 50%}
 .bsub{margin-top:2px;font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
@@ -710,20 +710,33 @@ function tween(ms, fn, ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2,
   return new Promise(res => { const t0 = performance.now();
     (function step(t){ const k = Math.min(1, (t - t0) / ms); fn(ease(k)); k < 1 ? requestAnimationFrame(step) : res(); })(t0); });
 }
+const HIDDEN = '₦<span class="dots">••••••</span>';
+// a soft sweep runs left to right; inside it the figures break into grain, blur a touch and drift into nothing,
+// while the dots grain in behind the same edge
+const sweep = (el, p, out) => { const m = out
+    ? `linear-gradient(90deg,transparent ${p - 18}%,#000 ${p + 18}%)`
+    : `linear-gradient(90deg,#000 ${p - 18}%,transparent ${p + 18}%)`;
+  el.style.webkitMaskImage = el.style.maskImage = m; };
 async function dissolve(el, nextHTML){
   if (REDUCED || !fOut){ el.innerHTML = nextHTML; return; }
   el.innerHTML = `<span class="lay lo">${el.innerHTML}</span><span class="lay li">${nextHTML}</span>`;
+  const lo = el.querySelector('.lo'), li = el.querySelector('.li');
+  sweep(lo, -18, true); sweep(li, -18, false);
   fOut.setAttribute('intercept', VIS); fIn.setAttribute('intercept', GONE);
+  const easeIO = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
   await Promise.all([
-    tween(380, k => fOut.setAttribute('intercept', (VIS + (GONE - VIS) * k).toFixed(3))),
-    wait(150).then(() => tween(420, k => fIn.setAttribute('intercept', (GONE + (VIS - GONE) * k).toFixed(3))))
+    tween(620, k => { sweep(lo, -18 + 136 * k, true);
+      fOut.setAttribute('intercept', (VIS + (GONE - VIS) * Math.min(1, k * 1.25)).toFixed(3));
+      lo.style.opacity = (1 - k * .35).toFixed(3); }, easeIO),
+    wait(170).then(() => tween(640, k => { sweep(li, -18 + 136 * k, false);
+      fIn.setAttribute('intercept', (GONE + (VIS - GONE) * k).toFixed(3)); }, k => 1 - Math.pow(1 - k, 3)))
   ]);
   el.innerHTML = nextHTML;
 }
 $('#eye').addEventListener('click', async () => {
   if (eyeBusy) return; eyeBusy = true;
   hidden = !hidden;
-  const hb = $('#homeBal'), sb = $('#bsubV'), eye = $('#eye');
+  const hb = $('#homeBal'), eye = $('#eye');
   eye.setAttribute('aria-label', hidden ? 'Show balance' : 'Hide balance'); eye.setAttribute('aria-pressed', hidden);
   // the eye blinks: squeeze shut, swap the glyph at the closed moment, open again
   const ic = eye.querySelector('i');
@@ -732,11 +745,9 @@ $('#eye').addEventListener('click', async () => {
     eye.querySelector('i').animate([{transform:'scaleY(.08)'}, {transform:'scaleY(1.08)', offset:.7}, {transform:'scaleY(1)'}], {duration:260, easing:'cubic-bezier(.23,1,.32,1)'});
   }); else eye.innerHTML = `<i class="ph ${hidden ? 'ph-eye-slash' : 'ph-eye'}"></i>`;
   Sound.click(.07, hidden ? 2200 : 3000); buzz(4);
-  if (hidden){ hb.dataset.v = hb.innerHTML; sb.dataset.v = sb.innerHTML;
-    if (!sb.style.minWidth) sb.style.minWidth = sb.offsetWidth + 'px';
-    await Promise.all([dissolve(hb, '₦••••••'), dissolve(sb, '+₦•••••')]); }
+  if (hidden){ hb.dataset.v = hb.innerHTML; await dissolve(hb, HIDDEN); }
   else {
-    await Promise.all([dissolve(hb, hb.dataset.v), dissolve(sb, sb.dataset.v)]);
+    await dissolve(hb, hb.dataset.v);
   }
   eyeBusy = false;
 });
