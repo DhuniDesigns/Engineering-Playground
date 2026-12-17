@@ -308,6 +308,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
   .hint{padding:0 16px 28px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+
+.sin .net{display:none!important}
 </style>
 </head>
 <body>
@@ -521,7 +523,7 @@ const VW = SP * (MINOR + 1);           // px per value
 $('#ppl').innerHTML = PEOPLE.map((p, i) => `<button class="pp${i === who ? ' on' : ''}" type="button" data-i="${i}" aria-pressed="${i === who}"><span class="av">${face(p.id, 46)}</span>${p.name}</button>`).join('');
 function paintWho(anim){
   const p = PEOPLE[who];
-  const html = `${face(p.id, 26)}<b>${p.full}</b><span class="net" style="--c:${NETS[p.net]}"><i></i>${p.net}</span>`;
+  const html = `${face(p.id, 26)}<b>${p.full}</b>`;
   anim ? swap($('#sumA'), html) : ($('#sumA').innerHTML = html);
   const nt = $('#netT');
   if (anim){ swap($('#numT'), p.num); swap(nt, `<i></i>${p.net}`); } else { $('#numT').textContent = p.num; nt.innerHTML = `<i></i>${p.net}`; }
@@ -534,7 +536,7 @@ $('#ppl').addEventListener('click', e => {
   const i = +b.dataset.i, changed = i !== who; who = i;
   paintWho(changed); Sound.click(.1, 2800); buzz(5);
   if (!REDUCED) b.querySelector('.av').animate([{transform:'scale(.92)'}, {transform:'scale(1.06)'}, {transform:'scale(1)'}], {duration:380, easing:'cubic-bezier(.3,1.5,.5,1)'});
-  live.textContent = `Topping up ${PEOPLE[who].full}, ${PEOPLE[who].net}.`;
+  live.textContent = `Topping up ${PEOPLE[who].full}.`;
   setTimeout(() => openStep(stB), 260);   // like a check-in: pick, then the next step opens
 });
 
@@ -626,7 +628,7 @@ function paintTank(anim){
   const L = LIST(), f = (idx + 1) / L.length;
   LV.t = .14 + f * .72;
   const p = PEOPLE[who];
-  const big = label(), sub = mode === 'air' ? `Airtime for ${p.net}` : `${naira(price())} · valid ${DATA[idx][2]}`;
+  const big = label(), sub = mode === 'air' ? `Airtime for ${p.name === 'Me' ? 'your line' : p.name}` : `${naira(price())} · valid ${DATA[idx][2]}`;
   $('#tvB').textContent = big;
   if (anim) swap($('#tvS'), sub); else $('#tvS').textContent = sub;
   const sumB = `<b>${big}</b><small>${mode === 'air' ? 'airtime' : naira(price()) + ' data'}</small>`;
@@ -682,7 +684,7 @@ const SUF = {air:'airtime', data:'data', tr:'', in:'', bill:''};
 function paintActivity(){
   $('#acl').innerHTML = ACT.slice(0, 7).map(a => {
     const tel = a.t === 'air' || a.t === 'data';
-    const ic = a.id ? `<span class="ic">${face(a.id, 44)}${tel ? `<span class="nt" style="background:${NETS[a.net || NETOF[a.id]]}"></span>` : ''}</span>` : `<span class="ic ${a.t}"><i class="ph ${a.ic}"></i></span>`;
+    const ic = a.id ? `<span class="ic">${face(a.id, 44)}</span>` : `<span class="ic ${a.t}"><i class="ph ${a.ic}"></i></span>`;
     const cls = {Pending:'pend', Refunded:'ref'}[a.tag] || '';
     const amt = (a.amt > 0 ? '+' : '') + naira(Math.abs(a.amt));
     const kind = {air:'Airtime', data:'Data', tr:'Transfer', in:'Money in', bill:'Bill'}[a.t];
@@ -782,7 +784,6 @@ async function commit(){
     <h2 class="num">${what} ${mode === 'air' ? 'airtime' : 'data'} sent</h2>
     <p>to ${p.full === 'My number' ? 'your number' : p.full} · ${p.num}</p>
     <div class="drs">
-      <div class="dr"><span>Network</span><b><span class="net" style="--c:${NETS[p.net]}"><i></i>${p.net}</span></b></div>
       ${mode === 'data' ? `<div class="dr"><span>Valid for</span><b>${DATA[idx][2]}</b></div>` : ''}
       <div class="dr"><span>Paid</span><b>${naira(amt)}</b></div>
       <div class="dr"><span>Reference</span><b style="font:500 12.5px var(--mono)">${ref}</b></div>
