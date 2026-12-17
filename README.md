@@ -15,7 +15,7 @@ Airtime and data top-up reimagined as a pop-up, instead of a form with a "Succes
 
 ![Glass airtime top-up](media/airtime-topup.png)
 
-- **The home screen:** a detailed bank home behind it: greeting, total balance with this month's change and a wallet switcher, Send / Receive / Swap, quick tiles (Airtime, Data, Bills, Cards), a dark promo card with the roll of notes, activity cards and a floating tab bar with a search button.
+- **The home screen:** a wallet-style home: wallet ID you can tap to copy, scan and notification buttons, a balance card with a hide-balance eye, this month's change and Add money / Send / More, Quick actions tiles, a promo card with floating silver coins, and an Activity list with filter chips (All, Airtime, Data, Transfers, Bills) and status tags. It scrolls under a floating tab bar.
 - **The pop-up:** tap Airtime, Data or the promo and a sheet rises to cover almost the whole screen, while the home screen pushes back behind it like an iOS stacked sheet. Drag it down by its header, tap outside or press Escape to close it; it uses your flick speed to decide.
 - **Steps that open in place:** "For" and "Amount" are rows that open one at a time. Pick Me, Tolu, Mum or Ada and their number and network fill in, then the Amount row opens by itself.
 - **A ruler that clicks:** scrub or flick the tick ruler (or use the arrow keys or scroll wheel). It clicks on every value it passes, ticks near the needle stand taller, and it lands on the value your flick was heading for.
