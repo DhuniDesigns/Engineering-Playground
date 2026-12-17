@@ -124,26 +124,21 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .chips button:active{transform:scale(.96)}
 .chips .st{width:40px;padding:0;display:grid;place-items:center;font-size:17px}
 .chips .on{color:#fff;background:linear-gradient(180deg,#3a3e47,#131519);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 14px -8px rgba(10,12,20,.6)}
-.acl{padding:4px 18px;border-radius:28px;background:#fff;box-shadow:var(--sh-1)}
-.ri{display:grid;grid-template-columns:46px minmax(0,1fr) auto;column-gap:14px;align-items:center;padding:16px 0}
-.ri + .ri{box-shadow:0 -1px 0 rgba(20,30,60,.07)}
-.ri .ic{grid-row:span 2;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:#fff;position:relative}
+.acl{margin-top:2px}
+.ri{display:flex;align-items:center;gap:14px;padding:11px 2px}
+.ri .ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:#fff;position:relative}
 .ri .ic .face{box-shadow:none}
 .ri .ic.tr{background:linear-gradient(160deg,#3a3e47,#131519)}
 .ri .ic.in{background:linear-gradient(160deg,#3fd08a,#0f9f5a)}
 .ri .ic.bill{background:linear-gradient(160deg,#ffa25c,#f0642f)}
-.ri .ic .nt{position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2.5px #fff}
-.ri .l1{display:flex;align-items:center;gap:8px;min-width:0}
-.ri b{font-size:16px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.tag{flex:none;height:20px;padding:0 7px;border-radius:6px;display:inline-grid;place-items:center;font-size:11px;font-weight:550;color:var(--green-ink);background:var(--green-3)}
-.tag.pend{color:#a3620a;background:#fdf1dc}
-.tag.ref{color:#c4352d;background:#fde8e6}
-.ri .am{justify-self:end;font-size:16px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ri .am small{font-size:12px;font-weight:450;color:var(--ink-3);letter-spacing:0}
+.ri .ic .nt{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 2.5px #efeff0}
+.ri .tx{flex:1;min-width:0}
+.ri b{display:block;font-size:15.5px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ri small{display:block;margin-top:3px;font-size:12.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ri .am{text-align:right;font-size:15.5px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ri .am.in{color:var(--green)}
-.ri .l2{grid-column:2 / 4;display:flex;gap:16px;margin-top:6px;font-size:12.5px;color:var(--ink-2);white-space:nowrap;min-width:0}
-.ri .l2 span{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.ri .l2 i{font-size:15px;color:var(--ink-3)}
+.ri .am small{margin-top:3px;font-size:12px;font-weight:500;letter-spacing:0}
+.ri .am .pend{color:#c57d12}.ri .am .ref{color:#d1433a}
 .ri.new{animation:rowin .6s var(--ease-out) both}
 @keyframes rowin{from{opacity:0;transform:translateY(-10px) scale(.98);filter:blur(4px)}}
 .empty{display:none;padding:28px 0;text-align:center;font-size:13.5px;color:var(--ink-3)}
@@ -264,9 +259,10 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 /* done */
 .dn{flex:1;display:flex;flex-direction:column;padding:10px 0 0;text-align:center}
 .dav{position:relative;width:96px;height:96px;margin:28px auto 0}
-.dav .ring{position:absolute;inset:-8px;width:112px;height:112px;transform:rotate(-90deg)}
-.dav .ring circle{fill:none;stroke:var(--green);stroke-width:3;stroke-linecap:round;stroke-dasharray:333;stroke-dashoffset:333}
-.dav .badge{position:absolute;right:-4px;bottom:-2px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:#fff;background:var(--green);box-shadow:0 0 0 3px #fff}
+.dav .face{display:block}
+.dav .ring{position:absolute;left:-8px;top:-8px;width:112px;height:112px;transform:rotate(-90deg);overflow:visible}
+.dav .ring circle{fill:none;stroke:var(--green);stroke-width:3;stroke-linecap:round;stroke-dasharray:340;stroke-dashoffset:340}
+.dav .badge{position:absolute;left:73px;top:73px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:#fff;background:var(--green);box-shadow:0 0 0 3px #fff}
 .dn h2{margin:22px 0 4px;font-size:26px;font-weight:650;letter-spacing:-.03em}
 .dn p{margin:0;font-size:13.5px;color:var(--ink-3)}
 .drs{margin-top:22px;border-radius:20px;padding:4px 16px;background:#f6f7f8;text-align:left}
@@ -667,12 +663,14 @@ const ACT = [
 const NETOF = {mum:'Leaf', tolu:'Kite', ada:'Nine', you:'Volt'};
 const SUF = {air:'airtime', data:'data', tr:'', in:'', bill:''};
 function paintActivity(){
-  $('#acl').innerHTML = ACT.slice(0, 10).map(a => {
+  $('#acl').innerHTML = ACT.slice(0, 7).map(a => {
     const tel = a.t === 'air' || a.t === 'data';
-    const ic = a.id ? `<span class="ic">${face(a.id, 46)}${tel ? `<span class="nt" style="background:${NETS[a.net || NETOF[a.id]]}"></span>` : ''}</span>` : `<span class="ic ${a.t}"><i class="ph ${a.ic}"></i></span>`;
+    const ic = a.id ? `<span class="ic">${face(a.id, 44)}${tel ? `<span class="nt" style="background:${NETS[a.net || NETOF[a.id]]}"></span>` : ''}</span>` : `<span class="ic ${a.t}"><i class="ph ${a.ic}"></i></span>`;
     const cls = {Pending:'pend', Refunded:'ref'}[a.tag] || '';
     const amt = (a.amt > 0 ? '+' : '') + naira(Math.abs(a.amt));
-    return `<div class="ri${a.fresh ? ' new' : ''}">${ic}<span class="l1"><b>${a.name}</b><span class="tag ${cls}">${a.tag}</span></span><span class="am${a.amt > 0 ? ' in' : ''}">${amt}${SUF[a.t] ? ` <small>/${SUF[a.t]}</small>` : ''}</span><span class="l2"><span><i class="ph ${a.m1[0]}"></i>${a.m1[1]}</span><span><i class="ph ph-calendar-blank"></i>${a.m2}</span></span></div>`;
+    const kind = {air:'Airtime', data:'Data', tr:'Transfer', in:'Money in', bill:'Bill'}[a.t];
+    const sub = a.tag === 'Pending' || a.tag === 'Refunded' ? `<small class="${cls}">${a.tag}</small>` : '';
+    return `<div class="ri${a.fresh ? ' new' : ''}">${ic}<span class="tx"><b>${a.name}</b><small>${kind} · ${a.m2}</small></span><span class="am${a.amt > 0 ? ' in' : ''}">${amt}${sub}</span></div>`;
   }).join('');
   ACT.forEach(a => a.fresh = false);
 }
@@ -763,7 +761,7 @@ async function commit(){
   const d = new Date();
   $('#doneSub').textContent = `Arrived at ${two(d.getHours())}:${two(d.getMinutes())}`;
   $('#dn').innerHTML = `
-    <div class="dav">${face(p.id, 76)}<svg class="ring" viewBox="0 0 90 90"><circle cx="45" cy="45" r="42"/></svg><span class="badge"><i class="ph ph-check" style="font-weight:700"></i></span></div>
+    <div class="dav">${face(p.id, 96)}<svg class="ring" viewBox="0 0 112 112"><circle cx="56" cy="56" r="54"/></svg><span class="badge"><i class="ph ph-check" style="font-weight:700"></i></span></div>
     <h2 class="num">${what} ${mode === 'air' ? 'airtime' : 'data'} sent</h2>
     <p>to ${p.full === 'My number' ? 'your number' : p.full} · ${p.num}</p>
     <div class="drs">
