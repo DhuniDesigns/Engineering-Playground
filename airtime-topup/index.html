@@ -104,14 +104,13 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .acts button:active{transform:scale(.97)}
 .acts .pri{color:#fff;background:linear-gradient(180deg,#3a3e47,#131519);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(10,12,20,.2),0 10px 18px -10px rgba(10,12,20,.6)}
 .acts i{font-size:19px}
-.sh{margin:26px 2px 12px;display:flex;align-items:baseline;justify-content:space-between}
-.sh h3{margin:0;font-size:17px;font-weight:650;letter-spacing:-.02em}
-.sh button{font-size:13.5px;color:var(--ink-3)}
+.hsec{margin:26px 2px 12px;display:flex;align-items:baseline;justify-content:space-between}
+.hsec h3{margin:0;font-size:17px;font-weight:650;letter-spacing:-.02em}
+.hsec button{font-size:13.5px;color:var(--ink-3)}
 .qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .qa button{height:82px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:550;color:var(--ink);background:linear-gradient(180deg,#fff,#f9f9fa);box-shadow:var(--sh-1);transition:transform 160ms var(--ease-out)}
 .qa button:active{transform:scale(.95)}
 .qa i{font-size:25px;color:var(--ink)}
-.qa .hot i{color:var(--green)}
 .promo{position:relative;margin-top:24px;height:124px;border-radius:26px;padding:20px 20px;overflow:hidden;color:#fff;background:radial-gradient(120% 150% at 100% 0%,#353a44,#121418 62%);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 16px 28px -18px rgba(10,12,20,.7)}
 .promo b{position:relative;z-index:1;display:block;max-width:180px;font-size:17px;font-weight:600;letter-spacing:-.02em;line-height:1.25}
 .promo button{position:relative;z-index:1;margin-top:12px;height:30px;padding:0 12px;border-radius:15px;display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:550;color:rgba(255,255,255,.88);background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);transition:background-color .2s ease,transform 160ms var(--ease-out)}
@@ -124,8 +123,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .chips button:active{transform:scale(.96)}
 .chips .st{width:40px;padding:0;display:grid;place-items:center;font-size:17px}
 .chips .on{color:#fff;background:linear-gradient(180deg,#3a3e47,#131519);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 14px -8px rgba(10,12,20,.6)}
-.sh.ash{margin-bottom:0}
-.sh.qsh{margin-bottom:6px}
+.hsec.ash{margin-bottom:0}
+.hsec.qsh{margin-bottom:6px}
 .acl{margin-top:0}
 .acl .ri:first-child{padding-top:0}
 .qa button{transition:transform 160ms var(--ease-out),background-color .2s ease,color .2s ease,box-shadow .2s ease}
@@ -165,11 +164,11 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
   box-shadow:0 0 0 1px rgba(20,30,60,.04),0 2px 4px rgba(20,30,60,.06),0 30px 60px -20px rgba(10,15,30,.4);transform:translateY(110%)}
 .sin{position:absolute;inset:0;display:flex;flex-direction:column;padding:10px 20px 20px}
 .view{flex:1;display:flex;flex-direction:column;min-height:0}
-.grab{display:block;width:36px;height:5px;margin:0 auto 6px;border-radius:3px;background:rgba(20,30,60,.12)}
+.grab{display:block;width:36px;height:5px;margin:0 auto 10px;border-radius:3px;background:rgba(20,30,60,.12)}
 .view{transition:opacity .25s ease,filter .25s ease}
 .view.hide{display:none!important}
 .view.fade{opacity:0;filter:blur(6px)}
-.sh{display:flex;align-items:center;gap:12px;padding:8px 0 14px;touch-action:none;cursor:grab}
+.sh{display:flex;align-items:center;gap:12px;padding:6px 2px 18px;touch-action:none;cursor:grab}
 .sh .ti{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:20px;color:#fff;background:linear-gradient(180deg,#3fd08a,#0f9f5a);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
 .sh b{display:block;font-size:17px;font-weight:600;letter-spacing:-.02em}
 .sh small{display:block;font-size:12.5px;color:var(--ink-3)}
@@ -259,15 +258,17 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .rc span{min-width:0}
 .rc span small{margin:0;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (hover:hover) and (pointer:fine){.rc:hover{background:#eef0f2}}
-.slide{position:relative;flex:none;margin-top:14px;height:62px;border-radius:31px;overflow:hidden;background:linear-gradient(180deg,#2a2e37,#14161b);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 1px 2px rgba(10,12,20,.2),0 10px 20px -10px rgba(10,12,20,.45)}
-.sfill{position:absolute;left:0;top:0;bottom:0;width:62px;border-radius:31px;background:linear-gradient(180deg,#4a4f59,#30343c);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
-.slbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:40px;font-size:15.5px;font-weight:600;letter-spacing:-.01em;color:rgba(255,255,255,.55);
-  background:linear-gradient(100deg,rgba(255,255,255,.45) 30%,#fff 45%,rgba(255,255,255,.45) 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shim 2.6s linear infinite;transition:opacity .2s ease,filter .2s ease}
+.slide{position:relative;flex:none;margin-top:14px;height:62px;border-radius:31px;overflow:hidden;background:#eceef1;box-shadow:inset 0 0 0 1px rgba(20,30,60,.05),inset 0 1px 2px rgba(20,30,60,.06)}
+.sfill{position:absolute;left:0;top:0;bottom:0;width:62px;border-radius:31px;background:linear-gradient(180deg,#2c3039,#14161b);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 10px -4px rgba(10,12,20,.35)}
+.slbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:40px;font-size:15.5px;font-weight:600;letter-spacing:-.01em;color:var(--ink-2);
+  background:linear-gradient(100deg,#8a909c 30%,#14161b 45%,#8a909c 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shim 2.6s linear infinite;transition:opacity .2s ease,filter .2s ease}
+.slide.go .slbl{background-image:linear-gradient(100deg,rgba(255,255,255,.5) 30%,#fff 45%,rgba(255,255,255,.5) 60%)}
 .slbl.swap{opacity:0;filter:blur(4px)}
 @keyframes shim{from{background-position:100% 0}to{background-position:-150% 0}}
-.knob{position:absolute;left:5px;top:5px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:var(--ink);background:#fff;touch-action:none;cursor:grab;
+@media (prefers-reduced-motion:reduce){.slbl{animation:none}}
+.knob{position:absolute;left:5px;top:5px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:var(--ink);background:#fff;transition:scale 160ms var(--ease-out);touch-action:none;cursor:grab;
   box-shadow:0 1px 2px rgba(0,0,0,.2),0 6px 14px -4px rgba(0,0,0,.35);will-change:transform}
-.knob:active{cursor:grabbing}
+.knob:active{cursor:grabbing;scale:.96}
 
 /* done */
 .dn{flex:1;display:flex;flex-direction:column;padding:10px 0 0;text-align:center}
@@ -333,15 +334,15 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
         <button type="button" aria-label="More"><i class="ph ph-dots-three"></i></button>
       </div>
     </div>
-    <div class="sh qsh"><h3>Quick actions</h3><button type="button">More</button></div>
+    <div class="hsec qsh"><h3>Quick actions</h3><button type="button">More</button></div>
     <div class="qa">
-      <button type="button" class="hot" id="openBtn"><i class="ph-fill ph-device-mobile"></i>Airtime</button>
+      <button type="button" id="openBtn"><i class="ph-fill ph-device-mobile"></i>Airtime</button>
       <button type="button" id="openData"><i class="ph-fill ph-globe-hemisphere-west"></i>Data</button>
       <button type="button"><i class="ph-fill ph-lightning"></i>Bills</button>
       <button type="button"><i class="ph-fill ph-cards"></i>Cards</button>
     </div>
     <div class="promo"><b>Top up ₦5,000, get 1GB of data free</b><button type="button" id="promoBtn">Top up now <i class="ph ph-caret-right"></i></button><img src="coins.webp" alt="" width="168" height="165"></div>
-    <div class="sh ash"><h3>Recent activity</h3><button type="button">See all <i class="ph ph-caret-right"></i></button></div>
+    <div class="hsec ash"><h3>Recent activity</h3><button type="button">See all <i class="ph ph-caret-right"></i></button></div>
     <div class="acl" id="acl"></div>
    </div>
     <div class="tabbar"><div class="tabs"><button type="button" class="on"><i class="ph-fill ph-house"></i>Home</button><button type="button" aria-label="Wallet"><i class="ph ph-wallet"></i></button><button type="button" aria-label="Insights"><i class="ph ph-chart-line-up"></i></button><button type="button" aria-label="Profile"><i class="ph ph-user-circle"></i></button></div><button class="srch" type="button" aria-label="Search"><i class="ph ph-magnifying-glass"></i></button></div>
@@ -720,7 +721,7 @@ $('#rcs').addEventListener('click', e => {
 
 /* ---------- open / close the pop-up ---------- */
 let closedY = 900;
-const FULL = 844 - 58 - 8;   // the pop-up nearly covers the screen, leaving the status bar
+const FULL = 844 - 62 - 8;   // the pop-up nearly covers the screen, leaving the status bar
 function measure(){ return FULL; }
 function openSheet(){
   if (phase !== 'closed') return; phase = 'open';
@@ -765,7 +766,7 @@ async function commit(){
   if (phase !== 'open') return; phase = 'sending'; const id = ++run;
   const p = PEOPLE[who], amt = price(), what = label();
   Sound.tone(659.3, .04, .3); buzz(12);
-  swap(slbl, 'Topping up…');
+  swap(slbl, 'Topping up…'); slide.classList.add('go');
   if (!stB.classList.contains('open')) openStep(stB);
   live.textContent = `Topping up ${what} for ${p.full}.`;
   await wait(420); if (id !== run) return;
@@ -806,7 +807,7 @@ async function commit(){
 function resetForm(keepOpen){
   run++; KX.x = KX.t = 0; KX.v = 0;
   $('#vDone').classList.add('hide'); $('#vForm').classList.remove('hide', 'fade');
-  slbl.textContent = `Slide to top up ${naira(price())}`;
+  slbl.textContent = `Slide to top up ${naira(price())}`; slide.classList.remove('go');
   phase = keepOpen ? 'open' : 'closed';
   openStep(stA); paintTank(false);
 }
