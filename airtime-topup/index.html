@@ -96,7 +96,11 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .pct i{font-size:14px}
 .bv{margin-top:6px;font-size:40px;font-weight:650;letter-spacing:-.045em;line-height:1.1;font-variant-numeric:tabular-nums;transition:filter .25s ease,opacity .25s ease}
 .bv span{font-size:.55em;letter-spacing:-.01em;color:var(--ink-4);font-weight:550}
-.bv.hid{letter-spacing:.06em}
+.bv.hid{letter-spacing:.02em}
+.bv .ch,.bsub .ch{display:inline-block;white-space:pre;will-change:transform,opacity,filter;font-size:inherit;color:inherit;font-weight:inherit;letter-spacing:inherit}
+.bv .ch.dec{font-size:.55em;letter-spacing:-.01em;color:var(--ink-4);font-weight:550}
+.grainy{filter:url(#grainF)}
+.eye i{display:block;transform-origin:50% 50%}
 .bsub{margin-top:2px;font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .bsub b{font-weight:550;color:var(--green)}
 .acts{margin-top:18px;display:grid;grid-template-columns:1fr 1fr 50px;gap:10px}
@@ -321,6 +325,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
   <div class="status" aria-hidden="true"><span class="t" id="clock">08:30</span><span class="r"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-high"></i></span></div>
   <div class="island" id="island" aria-hidden="true"><i class="ph-fill ph-check-circle"></i><span id="toastT"></span></div>
 
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="grainF" x="-10%" y="-30%" width="120%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
   <div class="home" id="home">
    <div class="hsc" id="hsc">
     <div class="hh"><span data-face="you" data-s="44"></span>
@@ -329,7 +334,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
     <div class="vc">
       <div class="vt">Total balance <button class="eye" id="eye" type="button" aria-label="Hide balance"><i class="ph ph-eye"></i></button><span class="pct"><i class="ph ph-trend-up"></i>3.9%</span></div>
       <div class="bv" id="homeBal">₦327,289<span>.25</span></div>
-      <div class="bsub"><b>+₦12,480</b> since 1 December</div>
+      <div class="bsub"><b id="bsubV">+₦12,480</b> since 1 December</div>
       <div class="acts">
         <button type="button" class="pri"><i class="ph ph-plus-circle"></i>Add money</button>
         <button type="button"><i class="ph ph-paper-plane-tilt"></i>Send</button>
@@ -695,13 +700,61 @@ function paintActivity(){
 }
 paintActivity();
 paintActivity();
-let hidden = false;
-$('#eye').addEventListener('click', () => {
-  hidden = !hidden; const hb = $('#homeBal');
-  if (hidden){ hb.dataset.v = hb.innerHTML; hb.textContent = '₦ ••••••'; hb.classList.add('hid'); }
-  else { hb.innerHTML = hb.dataset.v; hb.classList.remove('hid'); }
-  $('#eye').innerHTML = `<i class="ph ${hidden ? 'ph-eye-slash' : 'ph-eye'}"></i>`; $('#eye').setAttribute('aria-label', hidden ? 'Show balance' : 'Hide balance');
-  Sound.click(.08, 2600); buzz(4);
+/* ---------- hide / show balance: the digits dissolve like grain, dots settle in ---------- */
+let hidden = false, eyeBusy = false;
+const grain = document.querySelector('#grainF feDisplacementMap');
+const wrapChars = (html, cls = '') => {   // split text into per-character spans, keep the .25 span styling
+  const tmp = document.createElement('div'); tmp.innerHTML = html; let out = '';
+  tmp.childNodes.forEach(n => {
+    const t = n.textContent, small = n.nodeType === 1;
+    for (const c of t) out += `<span class="ch${small ? ' dec' : ''}${cls}">${c}</span>`;
+  });
+  return out;
+};
+function grainTo(from, to, ms){
+  if (!grain) return;
+  const t0 = performance.now();
+  (function step(t){ const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+    grain.setAttribute('scale', (from + (to - from) * e).toFixed(2)); if (k < 1) requestAnimationFrame(step); })(t0);
+}
+async function dissolve(el, nextHTML, dir){
+  if (REDUCED){ el.innerHTML = nextHTML; return; }
+  el.innerHTML = wrapChars(el.innerHTML); el.classList.add('grainy');
+  const chs = [...el.querySelectorAll('.ch')], order = chs.map((_, i) => i).sort(() => Math.random() - .5);
+  grainTo(0, 9, 300);
+  const outs = chs.map((c, i) => c.animate([
+    {opacity:1, filter:'blur(0)', transform:'translateY(0) scale(1)'},
+    {opacity:0, filter:'blur(5px)', transform:`translateY(${dir * -6}px) scale(.92)`}
+  ], {duration:240, delay:order[i] * 22, easing:'cubic-bezier(.4,0,.7,.2)', fill:'forwards'}).finished);
+  await Promise.all(outs);
+  el.innerHTML = wrapChars(nextHTML);
+  const ins = [...el.querySelectorAll('.ch')];
+  grainTo(9, 0, 420);
+  await Promise.all(ins.map((c, i) => c.animate([
+    {opacity:0, filter:'blur(5px)', transform:`translateY(${dir * 6}px) scale(.92)`},
+    {opacity:1, filter:'blur(0)', transform:'none'}
+  ], {duration:340, delay:i * 26, easing:'cubic-bezier(.23,1,.32,1)', fill:'backwards'}).finished));
+  el.innerHTML = nextHTML; el.classList.remove('grainy');
+}
+$('#eye').addEventListener('click', async () => {
+  if (eyeBusy) return; eyeBusy = true;
+  hidden = !hidden;
+  const hb = $('#homeBal'), sb = $('#bsubV'), eye = $('#eye');
+  eye.setAttribute('aria-label', hidden ? 'Show balance' : 'Hide balance'); eye.setAttribute('aria-pressed', hidden);
+  // the eye blinks: squeeze shut, swap the glyph at the closed moment, open again
+  const ic = eye.querySelector('i');
+  if (!REDUCED) ic.animate([{transform:'scaleY(1)'}, {transform:'scaleY(.08)'}], {duration:110, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards'}).finished.then(() => {
+    eye.innerHTML = `<i class="ph ${hidden ? 'ph-eye-slash' : 'ph-eye'}"></i>`;
+    eye.querySelector('i').animate([{transform:'scaleY(.08)'}, {transform:'scaleY(1.08)', offset:.7}, {transform:'scaleY(1)'}], {duration:260, easing:'cubic-bezier(.23,1,.32,1)'});
+  }); else eye.innerHTML = `<i class="ph ${hidden ? 'ph-eye-slash' : 'ph-eye'}"></i>`;
+  Sound.click(.07, hidden ? 2200 : 3000); buzz(4);
+  if (hidden){ hb.dataset.v = hb.innerHTML; sb.dataset.v = sb.innerHTML;
+    hb.classList.add('hid');
+    await Promise.all([dissolve(hb, '₦••••••', 1), dissolve(sb, '+₦•••', 1)]); }
+  else {
+    await Promise.all([dissolve(hb, hb.dataset.v, -1), dissolve(sb, sb.dataset.v, -1)]);
+    hb.classList.remove('hid'); }
+  eyeBusy = false;
 });
 $('#wid').addEventListener('click', () => {
   try { navigator.clipboard && navigator.clipboard.writeText('HB-2041-88Q-7QK'); } catch (e) {}
