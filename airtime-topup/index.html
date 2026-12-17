@@ -88,13 +88,13 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .cb{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:var(--ink);background:#fff;box-shadow:var(--sh-1);transition:transform 160ms var(--ease-out)}
 .cb:active{transform:scale(.94)}
 .hb .dot{position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px #fff}
-.vc{margin-top:18px;padding:18px 18px 18px;border-radius:30px;background:linear-gradient(180deg,#fff,#fbfbfb);box-shadow:var(--sh-2)}
+.vc{margin-top:22px;padding:0 2px}
 .vt{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink-2)}
 .eye{width:30px;height:30px;margin:-6px 0;border-radius:50%;display:grid;place-items:center;font-size:17px;color:var(--ink-3);transition:transform 160ms var(--ease-out)}
 .eye:active{transform:scale(.9)}
 .pct{margin-left:auto;height:30px;padding:0 11px 0 9px;border-radius:15px;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:#fff;background:linear-gradient(180deg,#2fcf86,#17b26d);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 12px -6px rgba(23,178,109,.7);font-variant-numeric:tabular-nums}
 .pct i{font-size:14px}
-.bv{margin-top:6px;font-size:38px;font-weight:650;letter-spacing:-.045em;line-height:1.1;font-variant-numeric:tabular-nums;transition:filter .25s ease,opacity .25s ease}
+.bv{margin-top:6px;font-size:40px;font-weight:650;letter-spacing:-.045em;line-height:1.1;font-variant-numeric:tabular-nums;transition:filter .25s ease,opacity .25s ease}
 .bv span{font-size:.55em;letter-spacing:-.01em;color:var(--ink-4);font-weight:550}
 .bv.hid{letter-spacing:.06em}
 .bsub{margin-top:2px;font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
@@ -124,23 +124,26 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .chips button:active{transform:scale(.96)}
 .chips .st{width:40px;padding:0;display:grid;place-items:center;font-size:17px}
 .chips .on{color:#fff;background:linear-gradient(180deg,#3a3e47,#131519);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 14px -8px rgba(10,12,20,.6)}
-.acl{margin-top:8px}
-.ri{display:flex;align-items:center;gap:10px;height:64px;padding:0 2px}
-.ri .ic{margin-right:2px}
-.ri[hidden]{display:none}
-.ri .ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:var(--ink);background:#fff;box-shadow:var(--sh-1);flex:none;position:relative}
+.acl{padding:4px 18px;border-radius:28px;background:#fff;box-shadow:var(--sh-1)}
+.ri{display:grid;grid-template-columns:46px minmax(0,1fr) auto;column-gap:14px;align-items:center;padding:16px 0}
+.ri + .ri{box-shadow:0 -1px 0 rgba(20,30,60,.07)}
+.ri .ic{grid-row:span 2;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:#fff;position:relative}
 .ri .ic .face{box-shadow:none}
-.ri .ic .nt{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 2.5px #efeff0}
-.ri .tx{min-width:0;flex:1}
-.ri b{display:block;font-size:14.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ri b em{font-style:normal;font-weight:450;color:var(--ink-3)}
-.ri small{display:block;margin-top:1px;font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ri .am{font-size:14.5px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ri .ic.tr{background:linear-gradient(160deg,#3a3e47,#131519)}
+.ri .ic.in{background:linear-gradient(160deg,#3fd08a,#0f9f5a)}
+.ri .ic.bill{background:linear-gradient(160deg,#ffa25c,#f0642f)}
+.ri .ic .nt{position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2.5px #fff}
+.ri .l1{display:flex;align-items:center;gap:8px;min-width:0}
+.ri b{font-size:16px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tag{flex:none;height:20px;padding:0 7px;border-radius:6px;display:inline-grid;place-items:center;font-size:11px;font-weight:550;color:var(--green-ink);background:var(--green-3)}
+.tag.pend{color:#a3620a;background:#fdf1dc}
+.tag.ref{color:#c4352d;background:#fde8e6}
+.ri .am{justify-self:end;font-size:16px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ri .am small{font-size:12px;font-weight:450;color:var(--ink-3);letter-spacing:0}
 .ri .am.in{color:var(--green)}
-.tag{flex:none;min-width:50px;height:24px;padding:0 8px;border-radius:12px;display:grid;place-items:center;font-size:11px;font-weight:600;color:#fff;background:linear-gradient(180deg,#2fcf86,#17b26d)}
-.tag.pend{background:linear-gradient(180deg,#f7b955,#e9951c)}
-.tag.ref{background:linear-gradient(180deg,#f2675f,#de3c33)}
-.tag.cr{color:var(--green-ink);background:var(--green-3)}
+.ri .l2{grid-column:2 / 4;display:flex;gap:16px;margin-top:6px;font-size:12.5px;color:var(--ink-2);white-space:nowrap;min-width:0}
+.ri .l2 span{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ri .l2 i{font-size:15px;color:var(--ink-3)}
 .ri.new{animation:rowin .6s var(--ease-out) both}
 @keyframes rowin{from{opacity:0;transform:translateY(-10px) scale(.98);filter:blur(4px)}}
 .empty{display:none;padding:28px 0;text-align:center;font-size:13.5px;color:var(--ink-3)}
@@ -329,13 +332,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
       <button type="button"><i class="ph-fill ph-cards"></i>Cards</button>
     </div>
     <div class="promo"><b>Top up ₦5,000, get 1GB of data free</b><button type="button" id="promoBtn">Top up now <i class="ph ph-caret-right"></i></button><img src="coins.webp" alt="" width="168" height="165"></div>
-    <div class="sh"><h3>Activity</h3><button type="button">See all</button></div>
-    <div class="chips" id="chips" role="tablist" aria-label="Filter activity">
-      <button type="button" class="st" aria-label="Starred"><i class="ph ph-star"></i></button>
-      <button type="button" class="on" data-f="all">All</button><button type="button" data-f="air">Airtime</button><button type="button" data-f="data">Data</button><button type="button" data-f="tr">Transfers</button><button type="button" data-f="bill">Bills</button>
-    </div>
+    <div class="sh"><h3>Recent activity</h3><button type="button">See all <i class="ph ph-caret-right"></i></button></div>
     <div class="acl" id="acl"></div>
-    <div class="empty" id="empty">Nothing here yet</div>
    </div>
     <div class="tabbar"><div class="tabs"><button type="button" class="on"><i class="ph-fill ph-house"></i>Home</button><button type="button" aria-label="Wallet"><i class="ph ph-wallet"></i></button><button type="button" aria-label="Insights"><i class="ph ph-chart-line-up"></i></button><button type="button" aria-label="Profile"><i class="ph ph-user-circle"></i></button></div><button class="srch" type="button" aria-label="Search"><i class="ph ph-magnifying-glass"></i></button></div>
   </div>
@@ -654,38 +652,31 @@ function endKnob(){
 knob.addEventListener('pointerup', endKnob); knob.addEventListener('pointercancel', endKnob);
 knob.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && phase === 'open'){ e.preventDefault(); KX.t = kMax(); commit(); } });
 
-/* ---------- home: activity list with filters ---------- */
+/* ---------- home: recent activity ---------- */
 const ACT = [
-  {t:'air',  id:'mum', pre:'Airtime for', name:'Mum', sub:'Leaf · 09:41', amt:-2000, tag:'Done'},
-  {t:'tr',   ic:'ph-arrow-up-right', pre:'Sent to', name:'Tolu Adebayo', sub:'Rent · 08:12', amt:-85000, tag:'Done'},
-  {t:'bill', ic:'ph-lightning', pre:'', name:'Ikeja Electric', sub:'Prepaid meter · 07:55', amt:-15000, tag:'Pending'},
-  {t:'tr',   ic:'ph-arrow-down-left', pre:'Interest on', name:'Savings', sub:'12% a year · Yesterday', amt:1204, tag:'Credit'},
-  {t:'data', id:'you', net:'Volt', pre:'Data for', name:'you', sub:'10GB · Yesterday', amt:-3000, tag:'Done'},
-  {t:'tr',   id:'ada', pre:'From', name:'Ada Okafor', sub:'Owambe · Mon', amt:20000, tag:'Credit'},
-  {t:'air',  id:'tolu', pre:'Airtime for', name:'Tolu', sub:'Kite · Mon', amt:-500, tag:'Refunded'},
-  {t:'bill', ic:'ph-television-simple', pre:'', name:'StreamBox', sub:'Card •• 7781 · Sun', amt:-6500, tag:'Done'},
-  {t:'data', id:'ada', pre:'Data for', name:'Ada', sub:'2GB · Sat', amt:-600, tag:'Done'},
+  {t:'air',  id:'mum', name:'Mum', tag:'Airtime', amt:-2000, m1:['ph-phone','0705 ••• 9020'], m2:'Today, 09:41'},
+  {t:'tr',   ic:'ph-arrow-up-right', name:'Tolu Adebayo', tag:'Sent', amt:-85000, m1:['ph-bank','Lumen MFB'], m2:'Today, 08:12'},
+  {t:'bill', ic:'ph-lightning', name:'Ikeja Electric', tag:'Pending', amt:-15000, m1:['ph-gauge','Meter ••• 4417'], m2:'Today, 07:55'},
+  {t:'in',   ic:'ph-piggy-bank', name:'Savings interest', tag:'Credit', amt:1204, m1:['ph-percent','12% a year'], m2:'Yesterday'},
+  {t:'data', id:'you', name:'You', tag:'10GB', amt:-3000, m1:['ph-phone','0812 ••• 2041'], m2:'Yesterday'},
+  {t:'in',   id:'ada', name:'Ada Okafor', tag:'Received', amt:20000, m1:['ph-bank','Harbor Bank'], m2:'Mon, 15 Dec'},
+  {t:'air',  id:'tolu', name:'Tolu', tag:'Refunded', amt:-500, m1:['ph-phone','0803 ••• 4417'], m2:'Mon, 15 Dec'},
+  {t:'bill', ic:'ph-television-simple', name:'StreamBox', tag:'Monthly', amt:-6500, m1:['ph-credit-card','Card •• 7781'], m2:'Sun, 14 Dec'},
+  {t:'data', id:'ada', name:'Ada', tag:'2GB', amt:-600, m1:['ph-phone','0909 ••• 7781'], m2:'Sat, 13 Dec'},
 ];
 const NETOF = {mum:'Leaf', tolu:'Kite', ada:'Nine', you:'Volt'};
-let filter = 'all';
+const SUF = {air:'airtime', data:'data', tr:'', in:'', bill:''};
 function paintActivity(){
-  const list = ACT.slice(0, 12).filter(a => filter === 'all' || a.t === filter);
-  $('#acl').innerHTML = list.map(a => {
-    const net = a.id ? NETS[a.net || NETOF[a.id]] : null;
-    const ic = a.id ? `${face(a.id, 42)}${(a.t === 'air' || a.t === 'data') ? `<span class="nt" style="background:${net}"></span>` : ''}` : `<i class="ph ${a.ic}"></i>`;
-    const cls = {Pending:'pend', Refunded:'ref', Credit:'cr'}[a.tag] || '';
+  $('#acl').innerHTML = ACT.slice(0, 10).map(a => {
+    const tel = a.t === 'air' || a.t === 'data';
+    const ic = a.id ? `<span class="ic">${face(a.id, 46)}${tel ? `<span class="nt" style="background:${NETS[a.net || NETOF[a.id]]}"></span>` : ''}</span>` : `<span class="ic ${a.t}"><i class="ph ${a.ic}"></i></span>`;
+    const cls = {Pending:'pend', Refunded:'ref'}[a.tag] || '';
     const amt = (a.amt > 0 ? '+' : '') + naira(Math.abs(a.amt));
-    return `<div class="ri${a.fresh ? ' new' : ''}"><span class="ic">${ic}</span><span class="tx"><b>${a.pre ? `<em>${a.pre}</em> ` : ''}${a.name}</b><small>${a.sub}</small></span><span class="am${a.amt > 0 ? ' in' : ''}">${amt}</span><span class="tag ${cls}">${a.tag}</span></div>`;
+    return `<div class="ri${a.fresh ? ' new' : ''}">${ic}<span class="l1"><b>${a.name}</b><span class="tag ${cls}">${a.tag}</span></span><span class="am${a.amt > 0 ? ' in' : ''}">${amt}${SUF[a.t] ? ` <small>/${SUF[a.t]}</small>` : ''}</span><span class="l2"><span><i class="ph ${a.m1[0]}"></i>${a.m1[1]}</span><span><i class="ph ph-calendar-blank"></i>${a.m2}</span></span></div>`;
   }).join('');
   ACT.forEach(a => a.fresh = false);
-  $('#empty').style.display = list.length ? 'none' : 'block';
 }
-function setFilter(f){
-  filter = f;
-  document.querySelectorAll('#chips [data-f]').forEach(b => { b.classList.toggle('on', b.dataset.f === f); b.setAttribute('aria-selected', b.dataset.f === f); });
-  paintActivity();
-}
-$('#chips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b || b.dataset.f === filter) return; setFilter(b.dataset.f); Sound.click(.08, 3200); buzz(4); });
+paintActivity();
 paintActivity();
 let hidden = false;
 $('#eye').addEventListener('click', () => {
@@ -793,8 +784,8 @@ async function commit(){
   Sound.tone(880, .045, .4, .1); Sound.tone(1318.5, .035, .55, .2); Sound.tone(1760, .02, .7, .3); buzz([10, 40, 14]);
   toast(mode === 'air' ? 'Airtime sent' : 'Data sent');
   const hb = $('#homeBal'), [w, f] = naira(bal).split('.'), bh = `${w}<span>.${f || '00'}</span>`; if (hidden) hb.dataset.v = bh; else hb.innerHTML = bh;
-  ACT.unshift({t:mode, id:p.id, net:p.net, pre:mode === 'air' ? 'Airtime for' : 'Data for', name:p.name === 'Me' ? 'you' : p.name, sub:`${mode === 'air' ? p.net : what} · just now`, amt:-amt, tag:'Done', fresh:true});
-  if (filter !== 'all' && filter !== mode) setFilter('all'); else paintActivity();
+  ACT.unshift({t:mode, id:p.id, net:p.net, name:p.name === 'Me' ? 'You' : p.full, tag:mode === 'air' ? 'Airtime' : what, amt:-amt, m1:['ph-phone', p.num.slice(0,4) + ' ••• ' + p.num.slice(-4)], m2:'Just now', fresh:true});
+  paintActivity();
   $('#againB').addEventListener('click', () => { resetForm(true); Sound.click(.1, 2600); });
   $('#okB').addEventListener('click', () => closeSheet());
 }
