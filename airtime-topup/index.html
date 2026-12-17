@@ -124,7 +124,14 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .chips button:active{transform:scale(.96)}
 .chips .st{width:40px;padding:0;display:grid;place-items:center;font-size:17px}
 .chips .on{color:#fff;background:linear-gradient(180deg,#3a3e47,#131519);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 14px -8px rgba(10,12,20,.6)}
-.acl{margin-top:2px}
+.sh.ash{margin-bottom:0}
+.acl{margin-top:0}
+.acl .ri:first-child{padding-top:0}
+.qa button{transition:transform 160ms var(--ease-out),background-color .2s ease,color .2s ease,box-shadow .2s ease}
+@media (hover:hover) and (pointer:fine){
+  .qa button:hover{color:var(--green-ink);background:var(--green-3);box-shadow:0 0 0 1px rgba(15,159,90,.18),0 8px 16px -10px rgba(15,159,90,.45)}
+  .qa button:hover i{background:linear-gradient(160deg,#7fe3b0 0%,#1bb36d 55%,#0b7a45 100%);-webkit-background-clip:text;background-clip:text}
+}
 .ri{display:flex;align-items:center;gap:14px;padding:11px 2px}
 .ri .ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:#fff;position:relative}
 .ri .ic .face{box-shadow:none}
@@ -328,7 +335,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
       <button type="button"><i class="ph-fill ph-cards"></i>Cards</button>
     </div>
     <div class="promo"><b>Top up ₦5,000, get 1GB of data free</b><button type="button" id="promoBtn">Top up now <i class="ph ph-caret-right"></i></button><img src="coins.webp" alt="" width="168" height="165"></div>
-    <div class="sh"><h3>Recent activity</h3><button type="button">See all <i class="ph ph-caret-right"></i></button></div>
+    <div class="sh ash"><h3>Recent activity</h3><button type="button">See all <i class="ph ph-caret-right"></i></button></div>
     <div class="acl" id="acl"></div>
    </div>
     <div class="tabbar"><div class="tabs"><button type="button" class="on"><i class="ph-fill ph-house"></i>Home</button><button type="button" aria-label="Wallet"><i class="ph ph-wallet"></i></button><button type="button" aria-label="Insights"><i class="ph ph-chart-line-up"></i></button><button type="button" aria-label="Profile"><i class="ph ph-user-circle"></i></button></div><button class="srch" type="button" aria-label="Search"><i class="ph ph-magnifying-glass"></i></button></div>
