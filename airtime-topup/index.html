@@ -96,10 +96,12 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .pct i{font-size:14px}
 .bv{margin-top:6px;font-size:40px;font-weight:650;letter-spacing:-.045em;line-height:1.1;font-variant-numeric:tabular-nums;transition:filter .25s ease,opacity .25s ease}
 .bv span{font-size:.55em;letter-spacing:-.01em;color:var(--ink-4);font-weight:550}
-.bv.hid{letter-spacing:.02em}
-.bv .ch,.bsub .ch{display:inline-block;white-space:pre;will-change:transform,opacity,filter;font-size:inherit;color:inherit;font-weight:inherit;letter-spacing:inherit}
-.bv .ch.dec{font-size:.55em;letter-spacing:-.01em;color:var(--ink-4);font-weight:550}
-.grainy{filter:url(#grainF)}
+.bv,.bsub b{position:relative}
+.bsub b{display:inline-block}
+.lay{display:inline}
+.bv .lay,.bsub .lay{font-size:inherit;color:inherit;font-weight:inherit;letter-spacing:inherit}
+.lay.lo{filter:url(#dOut)}
+.lay.li{position:absolute;left:0;top:0;white-space:nowrap;filter:url(#dIn)}
 .eye i{display:block;transform-origin:50% 50%}
 .bsub{margin-top:2px;font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .bsub b{font-weight:550;color:var(--green)}
@@ -325,7 +327,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
   <div class="status" aria-hidden="true"><span class="t" id="clock">08:30</span><span class="r"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-high"></i></span></div>
   <div class="island" id="island" aria-hidden="true"><i class="ph-fill ph-check-circle"></i><span id="toastT"></span></div>
 
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="grainF" x="-10%" y="-30%" width="120%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="dOut" x="-5%" y="-20%" width="110%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="a"/><feComponentTransfer in="a" result="m"><feFuncA type="linear" slope="8" intercept="-0.6"/></feComponentTransfer><feComposite in="SourceGraphic" in2="m" operator="in"/></filter><filter id="dIn" x="-5%" y="-20%" width="110%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="11" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="a"/><feComponentTransfer in="a" result="m"><feFuncA type="linear" slope="8" intercept="-0.6"/></feComponentTransfer><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
   <div class="home" id="home">
    <div class="hsc" id="hsc">
     <div class="hh"><span data-face="you" data-s="44"></span>
@@ -700,41 +702,23 @@ function paintActivity(){
 }
 paintActivity();
 paintActivity();
-/* ---------- hide / show balance: the digits dissolve like grain, dots settle in ---------- */
+/* ---------- hide / show balance: a still, grain-by-grain dissolve (nothing moves, so nothing shakes) ---------- */
 let hidden = false, eyeBusy = false;
-const grain = document.querySelector('#grainF feDisplacementMap');
-const wrapChars = (html, cls = '') => {   // split text into per-character spans, keep the .25 span styling
-  const tmp = document.createElement('div'); tmp.innerHTML = html; let out = '';
-  tmp.childNodes.forEach(n => {
-    const t = n.textContent, small = n.nodeType === 1;
-    for (const c of t) out += `<span class="ch${small ? ' dec' : ''}${cls}">${c}</span>`;
-  });
-  return out;
-};
-function grainTo(from, to, ms){
-  if (!grain) return;
-  const t0 = performance.now();
-  (function step(t){ const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
-    grain.setAttribute('scale', (from + (to - from) * e).toFixed(2)); if (k < 1) requestAnimationFrame(step); })(t0);
+const fOut = document.querySelector('#dOut feFuncA'), fIn = document.querySelector('#dIn feFuncA');
+const VIS = -0.6, GONE = -6.8;          // feFuncA intercepts: fully drawn ... fully dissolved
+function tween(ms, fn, ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2){
+  return new Promise(res => { const t0 = performance.now();
+    (function step(t){ const k = Math.min(1, (t - t0) / ms); fn(ease(k)); k < 1 ? requestAnimationFrame(step) : res(); })(t0); });
 }
-async function dissolve(el, nextHTML, dir){
-  if (REDUCED){ el.innerHTML = nextHTML; return; }
-  el.innerHTML = wrapChars(el.innerHTML); el.classList.add('grainy');
-  const chs = [...el.querySelectorAll('.ch')], order = chs.map((_, i) => i).sort(() => Math.random() - .5);
-  grainTo(0, 9, 300);
-  const outs = chs.map((c, i) => c.animate([
-    {opacity:1, filter:'blur(0)', transform:'translateY(0) scale(1)'},
-    {opacity:0, filter:'blur(5px)', transform:`translateY(${dir * -6}px) scale(.92)`}
-  ], {duration:240, delay:order[i] * 22, easing:'cubic-bezier(.4,0,.7,.2)', fill:'forwards'}).finished);
-  await Promise.all(outs);
-  el.innerHTML = wrapChars(nextHTML);
-  const ins = [...el.querySelectorAll('.ch')];
-  grainTo(9, 0, 420);
-  await Promise.all(ins.map((c, i) => c.animate([
-    {opacity:0, filter:'blur(5px)', transform:`translateY(${dir * 6}px) scale(.92)`},
-    {opacity:1, filter:'blur(0)', transform:'none'}
-  ], {duration:340, delay:i * 26, easing:'cubic-bezier(.23,1,.32,1)', fill:'backwards'}).finished));
-  el.innerHTML = nextHTML; el.classList.remove('grainy');
+async function dissolve(el, nextHTML){
+  if (REDUCED || !fOut){ el.innerHTML = nextHTML; return; }
+  el.innerHTML = `<span class="lay lo">${el.innerHTML}</span><span class="lay li">${nextHTML}</span>`;
+  fOut.setAttribute('intercept', VIS); fIn.setAttribute('intercept', GONE);
+  await Promise.all([
+    tween(380, k => fOut.setAttribute('intercept', (VIS + (GONE - VIS) * k).toFixed(3))),
+    wait(150).then(() => tween(420, k => fIn.setAttribute('intercept', (GONE + (VIS - GONE) * k).toFixed(3))))
+  ]);
+  el.innerHTML = nextHTML;
 }
 $('#eye').addEventListener('click', async () => {
   if (eyeBusy) return; eyeBusy = true;
@@ -749,11 +733,11 @@ $('#eye').addEventListener('click', async () => {
   }); else eye.innerHTML = `<i class="ph ${hidden ? 'ph-eye-slash' : 'ph-eye'}"></i>`;
   Sound.click(.07, hidden ? 2200 : 3000); buzz(4);
   if (hidden){ hb.dataset.v = hb.innerHTML; sb.dataset.v = sb.innerHTML;
-    hb.classList.add('hid');
-    await Promise.all([dissolve(hb, '₦••••••', 1), dissolve(sb, '+₦•••', 1)]); }
+    if (!sb.style.minWidth) sb.style.minWidth = sb.offsetWidth + 'px';
+    await Promise.all([dissolve(hb, '₦••••••'), dissolve(sb, '+₦•••••')]); }
   else {
-    await Promise.all([dissolve(hb, hb.dataset.v, -1), dissolve(sb, sb.dataset.v, -1)]);
-    hb.classList.remove('hid'); }
+    await Promise.all([dissolve(hb, hb.dataset.v), dissolve(sb, sb.dataset.v)]);
+  }
   eyeBusy = false;
 });
 $('#wid').addEventListener('click', () => {
