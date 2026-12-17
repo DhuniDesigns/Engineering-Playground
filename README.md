@@ -9,6 +9,20 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
+## Glass Airtime Top-up
+
+Airtime and data top-up reimagined as a pop-up, instead of a form with a "Successful" toast. Live: https://dhunidesigns.github.io/Engineering-Playground/airtime-topup/
+
+![Glass airtime top-up](media/airtime-topup.png)
+
+- **The pop-up:** tap Airtime on the home screen and a floating card rises over it while the home screen shrinks back slightly and dims. Drag it down by its header, tap outside or press Escape to close it; it uses your flick speed to decide.
+- **Steps that open in place:** "For" and "Amount" are rows that open one at a time. Pick Me, Tolu, Mum or Ada and their number and network fill in, then the Amount row opens by itself.
+- **A ruler that clicks:** scrub or flick the tick ruler (or use the arrow keys or scroll wheel). It clicks on every value it passes, ticks near the needle stand taller, and it lands on the value your flick was heading for.
+- **A tank that fills:** the amount sits in a tank of liquid that rises with what you're buying, with bubbles when it changes. Switch between Airtime (green) and Data (teal) and the same position carries across.
+- **Slide to top up:** drag the knob across. Let go early and it springs back; past the end it commits, the tank drains with little clicks, and the pop-up resizes into a "Topped up" card with a ring that closes around the person, the network, reference and new balance. The home balance updates behind it.
+
+Springs with velocity hand-off · rubber-banding at the ends of the ruler, the slider and the sheet · soft clicks and tones (shared sound toggle) · reduced-motion support · **H** hides the controls. Sample data and made-up networks: nothing is bought.
+
 ## Glass Bank Transfer
 
 A transfer confirmation that shows what happened instead of a static "Successful" tick. Live: https://dhunidesigns.github.io/Engineering-Playground/bank-transfer/
