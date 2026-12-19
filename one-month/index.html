@@ -251,7 +251,7 @@ h2{font-weight:400;letter-spacing:-.01em}
 </style>
 <section id="stamps">
   <h2 class="rv">Our month, <span class="script">in little stamps</span></h2>
-  <div class="sub rv">every text, every sorry, every baby</div>
+  <div class="sub rv">counted from our texts since 22 Nov</div>
   <div class="sheet" id="sheet"></div>
   <div class="sample" id="sampleNote">Sample numbers until our chat is in</div>
 </section>
@@ -436,7 +436,7 @@ const C = {
     {title:"I'd Rather Be Me (With You)", artist:"Steven Universe", why:"me, with you, always", photo:"img/mirror.jpg", bg:"#ffd66b", fg:"#5c3a00", acc:"#c0122f"}
   ],
   // love stats: set sample:false once the real numbers from our chat are in
-  recap: {sample:true, messages:4812, me:2534, him:2278, ily:[143,129], sorry:[37,51], baby:612, goodnight:30, busiest:"11 PM", emojis:["\u2764\ufe0f","\ud83e\udd7a","\ud83d\ude2d"]},
+  recap: {sample:false, days:28, messages:3299, me:1571, him:1728, ily:[35,33], sorry:[34,31], baby:[204,116], miss:[32,33], busiest:"11 PM", emojis:["\ud83d\ude02","\ud83d\ude2d","\ud83d\udc95"]},
   scratch: {photo:"img/hug.jpg", caption:"my favourite hug in the world"},
   strips: [
     {cap:"certified fine", pics:["img/agbada.jpg","img/denim.jpg","img/night.jpg","img/santa.jpg"]},
@@ -604,19 +604,19 @@ $("#toLetter").onclick = () => go("#letter");
 {
   const R = C.recap, pc = (a, b) => Math.round(a / (a + b) * 100);
   const items = [
-    {n:R.messages, l:"messages", s:`about ${Math.round(R.messages / 30)} a day`, c:"#c0122f", f:"#fff", t:"VOL. 1"},
+    {n:R.messages, l:"messages", s:`about ${Math.round(R.messages / R.days)} a day`, c:"#c0122f", f:"#fff", t:"VOL. 1"},
     {n:R.ily[0] + R.ily[1], l:"I love yous", s:`me ${R.ily[0]} / Gb ${R.ily[1]}`, c:"#ff8fb1", f:"#5c0910", t:"LOVE"},
+    {n:R.baby[0] + R.baby[1], l:"babys and babes", s:`me ${R.baby[0]} / Gb ${R.baby[1]}`, c:"#ffd66b", f:"#5c3a00", t:"BABY"},
+    {n:R.miss[0] + R.miss[1], l:"I miss yous", s:`me ${R.miss[0]} / Gb ${R.miss[1]}`, c:"#8fd0ff", f:"#1d2a5c", t:"MISS U"},
     {n:R.sorry[0] + R.sorry[1], l:"sorrys", s:`me ${R.sorry[0]} / Gb ${R.sorry[1]}`, c:"#b9a6ff", f:"#2b1d5c", t:"OOPS"},
-    {n:R.baby, l:"babys", s:"and counting", c:"#ffd66b", f:"#5c3a00", t:"BABY"},
-    {n:R.goodnight, l:"goodnights", s:"never missed one", c:"#8fd0ff", f:"#1d2a5c", t:"NIGHT"},
-    {n:pc(R.me, R.him), l:"% texts from me", s:"you know it", c:"#5c0910", f:"#ffd9e4", t:"WHO?"},
+    {n:pc(R.him, R.me), l:"% of texts from Gb", s:"you talk more, sir", c:"#5c0910", f:"#ffd9e4", t:"WHO?"},
     {txt:R.busiest, l:"our busiest hour", s:"late night talks", c:"#ff9a5c", f:"#4a1a00", t:"TIME"},
     {txt:R.emojis.join(""), l:"our top emojis", s:"in that order", c:"#fbf3e6", f:"#c0122f", t:"EMOJI"}
   ];
   const rots = [-3, 2, -1.5, 3, -2.5, 1.5, -2, 2.5];
   $("#sheet").innerHTML = items.map((it, i) => `<div class="perf st" style="--c:${it.c};--fg:${it.f};--r:${rots[i]}deg;transition-delay:${i * .07}s">
     <div class="pin-in"><div class="top"><span>${it.t}</span><span>&hearts;</span></div>
-    <div>${it.txt ? `<b class="${it.l.includes("emoji") ? "emo" : ""}" style="font-size:${it.l.includes("emoji") ? "30px" : "40px"}">${esc(it.txt)}</b>` : `<b data-n="${it.n}">0</b>`}<div class="lb">${esc(it.l)}</div><div class="sp">${esc(it.s)}</div></div></div>
+    <div>${it.txt ? `<b class="${it.l.includes("emoji") ? "emo" : ""}" style="font-size:${it.l.includes("emoji") ? "24px;white-space:nowrap;letter-spacing:0" : "40px"}">${esc(it.txt)}</b>` : `<b data-n="${it.n}">0</b>`}<div class="lb">${esc(it.l)}</div><div class="sp">${esc(it.s)}</div></div></div>
     ${i === 0 ? '<div class="pm">22 NOV<br>LOVE<br>2026</div>' : ""}</div>`).join("");
   if (!R.sample) $("#sampleNote").remove();
   new IntersectionObserver((es, o) => es.forEach(e => { if (!e.isIntersecting) return; o.disconnect();
