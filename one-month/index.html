@@ -145,7 +145,6 @@ h2{font-weight:400;letter-spacing:-.01em}
 .lcard .pin-in{overflow:auto;max-height:calc(90dvh - 16px);padding:30px 24px 26px;color:var(--cherry);text-align:left}
 .clip{position:absolute;left:18px;top:-18px;width:30px;height:70px;border:4px solid #c9a24a;border-radius:16px;z-index:2;transform:rotate(-12deg)}
 .dear{font:400 44px/1 var(--script);color:var(--cherry);margin:4px 0 14px;text-align:left}
-.sticker{position:absolute;right:16px;top:14px;z-index:3;padding:8px 14px;border-radius:999px;background:var(--pink);color:#fff;font:700 22px/1 var(--hand);border:3px solid #fff;box-shadow:0 6px 14px rgba(120,20,40,.25);transform:scale(0);pointer-events:none}
 .lhead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:20px}
 .to{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#a0485a;flex:1}
 .to div{border-bottom:1.5px solid var(--cherry);padding:4px 0 2px;margin-bottom:12px}
@@ -155,8 +154,7 @@ h2{font-weight:400;letter-spacing:-.01em}
 .pst .perf:last-child{transform:rotate(-5deg)}
 .pst .pin-in{display:grid;place-items:center;aspect-ratio:4/5;border:2px solid var(--cherry);color:var(--cherry);font:500 9px var(--mono);letter-spacing:.06em;padding:4px;text-align:center;gap:2px}
 .pst svg{width:28px;height:28px}
-.lbody p{font:500 23px/1.35 var(--hand);margin:0 0 16px;text-align:left;opacity:0;transform:translateY(6px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
-.lbody p.show{opacity:1;transform:none}
+.lbody p{font:500 23px/1.35 var(--hand);margin:0 0 16px;text-align:left}
 .lsign{font:500 24px/1.3 var(--hand);text-align:left;margin-top:8px}
 .postmark{position:relative;margin:-64px 4px 0 auto;width:84px;height:84px;border:2px solid rgba(192,18,47,.4);border-radius:50%;display:grid;place-items:center;font:500 8px var(--mono);color:rgba(192,18,47,.55);text-align:center;transform:rotate(-14deg);pointer-events:none}
 .lclose{display:block;margin:18px auto 0;background:var(--cherry);color:var(--cream)}
@@ -173,7 +171,7 @@ h2{font-weight:400;letter-spacing:-.01em}
     <div class="tap rv">Break the seal, it's yours</div>
   </div>
 </section>
-<div class="lpaper" id="lpaper"><div class="lscrim" id="lscrim"></div><div class="lcard perf" id="lcard"><span class="clip"></span><span class="sticker" id="sticker">yours &hearts;</span><div class="pin-in" id="lin"></div></div></div>
+<div class="lpaper" id="lpaper"><div class="lscrim" id="lscrim"></div><div class="lcard perf" id="lcard"><span class="clip"></span><div class="pin-in" id="lin"></div></div></div>
 
 <!-- 3. SONGS -->
 <style>
@@ -560,7 +558,8 @@ $("#toLetter").onclick = () => go("#letter");
   loop();
 }
 
-/* letter: seal pops, flap opens, the letter rises out and unfolds to the middle */
+/* letter: seal pops, flap opens, letter rises, envelope drops away, the letter grows into place.
+   Steps overlap so it feels like one motion; closing is quicker than opening. */
 {
   $("#lin").innerHTML = `<div class="lhead"><div class="to"><div>To:<b>${esc(C.his)}</b></div><div>From:<b>${esc(C.her)}</b></div></div></div>
     <div class="dear">Dear ${esc(C.his)},</div>
@@ -568,49 +567,53 @@ $("#toLetter").onclick = () => go("#letter");
     <div class="lsign">All my love, always,<br>${esc(C.her)}</div>
     <button class="pill press lclose" id="lclose">Fold it back up</button>
     <div class="postmark">22 NOV<br>LOVE POST<br>2026</div>`;
-  const env = $("#env"), lp = $("#lpaper"), card = $("#lcard"), scrim = $("#lscrim");
+  const env = $("#env"), lp = $("#lpaper"), card = $("#lcard"), scrim = $("#lscrim"), lin = $("#lin");
   const seal = env.querySelector(".seal"), flap = env.querySelector(".flap"), paper = env.querySelector(".paper");
-  const shell = [...env.querySelectorAll(".back,.front,.flap,.stampy,.wr")], sticker = $("#sticker");
-  const drop = (dir, d) => Promise.all(shell.map(el => anim(el, dir ? [{transform:el === flap ? "rotateX(180deg)" : "none", opacity:1}, {transform:(el === flap ? "rotateX(180deg) " : "") + "translateY(140%)", opacity:0}] : [{transform:(el === flap ? "rotateX(180deg) " : "") + "translateY(140%)", opacity:0}, {transform:el === flap ? "rotateX(180deg)" : "none", opacity:1}], {duration:d, easing:E})));
-  const E = "cubic-bezier(.32,.72,0,1)", O = "cubic-bezier(.23,1,.32,1)";
-  let open = false, busy = false;
-  const anim = (el, kf, o) => el.animate(kf, {fill:"forwards", easing:O, ...o}).finished;
-  const flip = () => { const a = paper.getBoundingClientRect(), b = card.getBoundingClientRect();
-    return `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})`; };
-  const show = async () => {
-    if (open || busy) return; busy = true;
-    if (!reduce) {
-      await anim(seal, [{transform:"scale(1)"}, {transform:"scale(1.18)", offset:.35}, {transform:"scale(.6) rotate(-25deg)", opacity:0}], {duration:380});
-      flap.style.zIndex = 1;
-      await anim(flap, [{transform:"rotateX(0)"}, {transform:"rotateX(180deg)"}], {duration:480, easing:E});
-      await anim(paper, [{transform:"none"}, {transform:"translateY(-58%)"}], {duration:560, easing:E});
-      drop(true, 520); await anim(paper, [{transform:"translateY(-58%)"}, {transform:"translateY(-30%) scale(1.04)"}], {duration:520, easing:E});
-    }
-    lp.classList.add("on");
-    card.querySelectorAll(".lbody p").forEach(p => p.classList.remove("show"));
-    const from = reduce ? "none" : flip();
-    paper.style.opacity = 0;
-    anim(scrim, [{opacity:0}, {opacity:1}], {duration:400});
-    await anim(card, [{transform:from, opacity:.9}, {transform:"rotate(-1deg)", opacity:1}], {duration:reduce ? 1 : 720, easing:E});
-    if (!reduce) anim(sticker, [{transform:"scale(0) rotate(-30deg)"}, {transform:"scale(1.18) rotate(8deg)", offset:.6}, {transform:"scale(1) rotate(6deg)"}], {duration:520, easing:"cubic-bezier(.34,1.56,.64,1)"}); else sticker.style.transform = "rotate(6deg)";
-    card.querySelectorAll(".lbody p").forEach((p, i) => setTimeout(() => p.classList.add("show"), 120 + i * 520));
-    open = true; busy = false;
+  const shell = [...env.querySelectorAll(".back,.front,.stampy,.wr")];
+  const OUT = "cubic-bezier(.23,1,.32,1)", INOUT = "cubic-bezier(.77,0,.175,1)", DRAWER = "cubic-bezier(.32,.72,0,1)";
+  const go = (el, kf, duration, easing = OUT, delay = 0) => el.animate(kf, {duration, easing, delay, fill:"both"});
+  const lines = () => [...lin.querySelectorAll(".lhead,.dear,.lbody p,.lsign,.lclose,.postmark")];
+  const morph = () => { const a = paper.getBoundingClientRect(), b = card.getBoundingClientRect(), k = a.width / b.width;
+    return `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${k})`; };
+  let state = "closed";
+
+  const show = () => {
+    if (state !== "closed") return; state = "opening";
+    if (reduce) { lp.classList.add("on"); scrim.style.opacity = 1; state = "open"; return; }
+    go(seal, [{transform:"scale(1)", opacity:1}, {transform:"scale(1.12)", opacity:1, offset:.3}, {transform:"scale(.4) rotate(-30deg)", opacity:0}], 280);
+    setTimeout(() => { flap.style.zIndex = 1; }, 330);
+    go(flap, [{transform:"rotateX(0)"}, {transform:"rotateX(180deg)"}], 420, INOUT, 150);
+    go(paper, [{transform:"none"}, {transform:"translateY(-62%)"}], 520, DRAWER, 470);
+    shell.concat(flap).forEach(el => go(el, [{translate:"0 0", opacity:1}, {translate:"0 120%", opacity:0}], 460, INOUT, 720));
+    setTimeout(() => {
+      lp.classList.add("on"); lin.scrollTop = 0;
+      lines().forEach(l => { l.style.opacity = 0; });
+      const from = morph();
+      go(scrim, [{opacity:0}, {opacity:1}], 360);
+      go(paper, [{opacity:1}, {opacity:0}], 160, "ease");
+      go(card, [{transform:from, opacity:0, filter:"blur(2px)"}, {opacity:1, filter:"blur(0)", offset:.25}, {transform:"rotate(-1deg)", opacity:1, filter:"blur(0)"}], 620, DRAWER)
+        .finished.then(() => {
+          lines().forEach((l, i) => { l.style.opacity = ""; go(l, [{opacity:0, transform:"translateY(8px)", filter:"blur(4px)"}, {opacity:1, transform:"none", filter:"blur(0)"}], 420, OUT, i * 70); });
+          state = "open";
+        });
+    }, 980);
   };
-  const hide = async () => {
-    if (!open || busy) return; busy = true;
-    if (!reduce) {
-      anim(scrim, [{opacity:1}, {opacity:0}], {duration:380});
-      await anim(card, [{transform:"rotate(-1deg)", opacity:1}, {transform:flip(), opacity:.9}], {duration:600, easing:E});
-    }
-    lp.classList.remove("on"); paper.style.opacity = 1; sticker.getAnimations().forEach(a => a.cancel());
-    if (!reduce) {
-      drop(false, 480); await anim(paper, [{transform:"translateY(-30%) scale(1.04)"}, {transform:"translateY(-58%)"}], {duration:480, easing:E});
-      await anim(paper, [{transform:"translateY(-58%)"}, {transform:"none"}], {duration:420, easing:E});
-      await anim(flap, [{transform:"rotateX(180deg)"}, {transform:"rotateX(0)"}], {duration:420, easing:E});
-      flap.style.zIndex = 4;
-      await anim(seal, [{transform:"scale(.6)", opacity:0}, {transform:"scale(1)", opacity:1}], {duration:300});
-    }
-    open = false; busy = false;
+
+  const hide = () => {
+    if (state !== "open") return; state = "closing";
+    if (reduce) { lp.classList.remove("on"); state = "closed"; return; }
+    lines().forEach(l => go(l, [{opacity:1}, {opacity:0}], 140, "ease"));
+    go(scrim, [{opacity:1}, {opacity:0}], 300, "ease", 80);
+    go(card, [{transform:"rotate(-1deg)", opacity:1}, {transform:morph(), opacity:0}], 380, INOUT, 80).finished.then(() => {
+      lp.classList.remove("on");
+      go(paper, [{transform:"translateY(-62%)", opacity:0}, {transform:"translateY(-62%)", opacity:1}], 120, "ease");
+      shell.concat(flap).forEach(el => go(el, [{translate:"0 120%", opacity:0}, {translate:"0 0", opacity:1}], 340, OUT));
+      go(paper, [{transform:"translateY(-62%)"}, {transform:"none"}], 340, OUT, 200);
+      go(flap, [{transform:"rotateX(180deg)"}, {transform:"rotateX(0)"}], 300, INOUT, 480);
+      setTimeout(() => { flap.style.zIndex = 4; }, 640);
+      go(seal, [{transform:"scale(.6)", opacity:0}, {transform:"scale(1.08)", opacity:1, offset:.7}, {transform:"scale(1)", opacity:1}], 260, OUT, 760)
+        .finished.then(() => { state = "closed"; });
+    });
   };
   env.onclick = show; env.onkeydown = e => (e.key === "Enter" || e.key === " ") && show();
   $("#lclose").onclick = hide; scrim.onclick = hide;
