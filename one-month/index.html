@@ -87,6 +87,9 @@ h2{font-weight:400;letter-spacing:-.01em}
 @keyframes drift{to{transform:translate(8%,-6%) scale(1.12)}}
 #draw{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
 .hero{position:relative;z-index:2;padding:0 24px;pointer-events:none;max-width:600px}
+.today{display:none;width:max-content;margin:0 auto 14px;padding:8px 18px;border-radius:999px;background:#fff;color:var(--cherry);font:700 26px/1 var(--hand);box-shadow:0 10px 30px rgba(160,20,70,.3);transform:rotate(-4deg)}
+.party .today{display:block}
+.rain{position:fixed;top:-40px;z-index:96;pointer-events:none;will-change:transform}
 .hero h1{font-weight:400;font-size:clamp(44px,12vw,76px);line-height:1;margin:0 0 6px;letter-spacing:-.02em;text-shadow:0 2px 30px rgba(160,20,70,.25)}
 .hero h1 em{font:400 1.2em var(--script)}
 .nick{font:italic 400 26px var(--serif);height:36px;margin-bottom:18px}
@@ -103,6 +106,7 @@ h2{font-weight:400;letter-spacing:-.01em}
   <div class="blobs"><i></i><i></i><i></i><i></i></div>
   <canvas id="draw"></canvas>
   <div class="hero">
+    <div class="today" id="today">it's our day &hearts;</div>
     <h1 class="rv">Happy one month, <em>Gb</em></h1>
     <div class="nick rv">to <span id="nick">my love</span></div>
     <p class="rv">One whole month of you and me</p>
@@ -765,6 +769,32 @@ $("#strips").innerHTML = C.strips.map((s, i) => `<div class="strip" style="--r:$
   const dodge = e => { e.preventDefault(); const r = no.parentElement.getBoundingClientRect(); no.style.transform = `translate(${(Math.random() - .5) * Math.min(r.width + 120, innerWidth - 120)}px,${(Math.random() - .5) * 160}px) rotate(${(Math.random() - .5) * 20}deg)`; $("#after").textContent = ["nice try", "wrong button", "that one doesn't work", "try the other one"][Math.floor(Math.random() * 4)]; };
   no.addEventListener("pointerenter", dodge); no.addEventListener("pointerdown", dodge); no.addEventListener("click", dodge);
   $("#yes").onclick = e => { $("#after").textContent = "knew it. I love you"; no.style.opacity = 0; burst(e.clientX, e.clientY, 40); };
+}
+
+/* the 22nd of each month (or #celebrate to preview): a little love party on the hello page */
+{
+  const now = new Date(), [y, m, d] = C.start.split("-").map(Number);
+  const isDay = (now.getDate() === d && now >= new Date(y, m - 1, d + 1)) || location.hash === "#celebrate";
+  if (isDay) {
+    const months = Math.max(1, (now.getFullYear() - y) * 12 + now.getMonth() - (m - 1));
+    $("#hello h1").innerHTML = `Happy ${months === 1 ? "one month" : months + " months"}, <em>${esc(C.his)}</em>`;
+    let fired = false;
+    new IntersectionObserver((es, o) => es.forEach(e => {
+      if (!e.isIntersecting || fired || document.documentElement.classList.contains("locked")) return;
+      fired = true; o.disconnect(); $("#hello").classList.add("party");
+      const t = $("#today"); t.animate([{transform:"rotate(-4deg) scale(0)"}, {transform:"rotate(-8deg) scale(1.2)", offset:.6}, {transform:"rotate(-4deg) scale(1)"}], {duration:600, easing:"cubic-bezier(.34,1.56,.64,1)"});
+      setTimeout(() => burst(innerWidth / 2, innerHeight * .4, 40), 200);
+      if (reduce) return;
+      const cols = ["#ff6f9a", "#ffd66b", "#b9a6ff", "#c0122f", "#fff", "#8fd0ff"], shapes = ["\u2665", "\u2665", "\u2726", "\u2665"];
+      for (let i = 0; i < 70; i++) setTimeout(() => {
+        const h = document.createElement("span"); h.className = "rain"; h.textContent = shapes[i % 4];
+        h.style.left = Math.random() * 100 + "vw"; h.style.color = cols[i % cols.length]; h.style.fontSize = 14 + Math.random() * 22 + "px";
+        document.body.appendChild(h);
+        const sway = (Math.random() - .5) * 120, dur = 2600 + Math.random() * 2200;
+        h.animate([{transform:"translate(0,0) rotate(0)", opacity:1}, {transform:`translate(${sway}px,${innerHeight + 80}px) rotate(${(Math.random() - .5) * 360}deg)`, opacity:.9}], {duration:dur, easing:"cubic-bezier(.3,.1,.6,1)"}).onfinish = () => h.remove();
+      }, i * 45);
+    }), {threshold:.6}).observe($("#hello"));
+  }
 }
 
 function burst(x, y, n) {
