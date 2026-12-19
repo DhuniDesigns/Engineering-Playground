@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy one month</title>
+<meta name="claude:search" content="A playful one-month anniversary page made as a gift. It opens on a grainy pink and orange gradient you can draw on, then an envelope with a love letter, a retro music player of a couple's favourite songs, a horizontally scrolling scrapbook of polaroids joined by string, and a final yes or no question with heart confetti.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Mono:wght@400;500&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--pink:#ff5fa2;--peach:#ff9a76;--red:#8e0f14;--red2:#a5161b;--cream:#f3ecdf;--paper:#eeeceb;--ink:#2a1416;--violet:#6b4fd8;--serif:"Cormorant Garamond",Georgia,serif;--mono:"DM Mono",ui-monospace,monospace;--hand:"Caveat","Bradley Hand",cursive;--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity}
+body{margin:0;background:#1a0a0c;color:var(--ink);font:16px/1.55 var(--serif);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+section{position:relative;min-height:100dvh;scroll-snap-align:start;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+.grain{position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.22;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.glass{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 30px rgba(120,20,60,.15)}
+.press{transition:transform 160ms var(--ease)}.press:active{transform:scale(.96)}
+.rv{opacity:0;transform:translateY(14px);filter:blur(4px);transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease)}
+.in .rv{opacity:1;transform:none;filter:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<!-- 1. OPENING -->
+<style>
+#hello{background:#ff7a8f;color:#fff;display:grid;place-items:center;text-align:center;touch-action:pan-y}
+.blobs{position:absolute;inset:-20%;filter:blur(60px)}
+.blobs i{position:absolute;border-radius:50%;animation:drift 16s ease-in-out infinite alternate}
+.blobs i:nth-child(1){width:70%;height:55%;left:-5%;top:0;background:#ffb27a}
+.blobs i:nth-child(2){width:65%;height:60%;right:-10%;top:20%;background:#ff4fa0;animation-duration:19s}
+.blobs i:nth-child(3){width:60%;height:50%;left:10%;bottom:-5%;background:#ff8a6a;animation-duration:22s}
+.blobs i:nth-child(4){width:40%;height:35%;right:5%;bottom:10%;background:#ff6fc0;animation-duration:14s}
+@keyframes drift{to{transform:translate(8%,-6%) scale(1.12)}}
+#draw{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.top{position:absolute;top:max(18px,env(safe-area-inset-top));left:18px;right:18px;display:flex;justify-content:space-between;z-index:3}
+.circle{width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
+.circle svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}
+.hero{position:relative;z-index:2;padding:0 24px;pointer-events:none;max-width:560px}
+.hero h1{font-weight:400;font-size:clamp(40px,11vw,68px);line-height:1.05;margin:0 0 18px;text-shadow:0 2px 30px rgba(160,20,70,.25)}
+.hero h1 em{font-style:italic}
+.hpill{display:inline-grid;place-items:center;vertical-align:.12em;width:1.5em;height:.85em;border-radius:999px;background:#fff;color:#ff4f8f;font-size:.62em;box-shadow:0 6px 20px rgba(160,20,70,.2);animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{15%{transform:scale(1.12)}30%{transform:scale(1)}45%{transform:scale(1.08)}60%{transform:scale(1)}}
+.nick{font:italic 400 26px var(--serif);margin:-6px 0 18px;height:34px}
+.nick span{display:inline-block;transition:opacity .35s var(--ease),filter .35s var(--ease),transform .35s var(--ease)}
+.nick span.out{opacity:0;filter:blur(6px);transform:translateY(6px)}
+.hero p{font:500 12px/1.8 var(--mono);letter-spacing:.14em;text-transform:uppercase;opacity:.92;margin:0}
+.diamond{width:9px;height:9px;background:#fff;transform:rotate(45deg);margin:22px auto 0;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35;transform:rotate(45deg) scale(.7)}}
+.count{margin-top:34px;display:flex;justify-content:center;gap:10px}
+.count div{padding:10px 14px;border-radius:16px;min-width:68px}
+.count b{display:block;font:500 26px/1 var(--serif)}
+.count span{font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.openbtn{pointer-events:auto;margin-top:34px;padding:14px 26px;border-radius:999px;font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.here{position:absolute;bottom:max(26px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;z-index:2;pointer-events:none}
+.pop{position:absolute;top:78px;left:18px;z-index:4;max-width:240px;padding:14px 16px;border-radius:18px;text-align:left;font:15px/1.4 var(--serif);transform-origin:top left;opacity:0;transform:scale(.95);pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease)}
+.pop.on{opacity:1;transform:none;pointer-events:auto}
+</style>
+<section id="hello">
+  <div class="blobs"><i></i><i></i><i></i><i></i></div>
+  <canvas id="draw"></canvas>
+  <div class="top">
+    <button class="circle glass press" id="info" aria-label="About this page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+    <button class="circle glass press" id="snd" aria-label="Sound on or off"><svg viewBox="0 0 24 24" id="sndIcon"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
+  </div>
+  <div class="pop glass" id="pop">Made with a lot of love, just for you. Draw on the screen, then open your letter.</div>
+  <div class="hero">
+    <h1 class="rv">Happy <span class="hpill">&hearts;</span> one month, <em id="hisName">Gb.</em></h1>
+    <div class="nick rv" style="transition-delay:.1s">to <span id="nick">my love</span></div>
+    <p class="rv" style="transition-delay:.15s">This space is just ours.<br>Draw something for me.</p>
+    <div class="diamond"></div>
+    <div class="count rv" style="transition-delay:.3s">
+      <div class="glass"><b id="cd">0</b><span>days</span></div>
+      <div class="glass"><b id="ch">0</b><span>hours</span></div>
+      <div class="glass"><b id="cm">0</b><span>minutes</span></div>
+    </div>
+    <button class="openbtn glass press rv" id="toLetter" style="transition-delay:.45s">Open your letter</button>
+  </div>
+  <div class="here" id="here">&bull; You &amp; me are both here</div>
+</section>
+
+<!-- 2. LETTER -->
+<style>
+#letter{background:linear-gradient(170deg,#ff8fa6,#ff6f9a 45%,#ff9a76);display:grid;place-items:center;padding:60px 20px}
+.env{position:relative;width:min(340px,86vw);aspect-ratio:1.45;perspective:900px;cursor:pointer}
+.env .back{position:absolute;inset:0;background:#f7e3dc;border-radius:10px;box-shadow:0 30px 60px rgba(140,20,50,.3)}
+.env .front{position:absolute;inset:0;border-radius:10px;background:linear-gradient(to top right,#f2d2c8 50%,transparent 50.5%),linear-gradient(to top left,#efcbc0 50%,transparent 50.5%);z-index:3}
+.env .flap{position:absolute;left:0;right:0;top:0;height:58%;background:#eebfb3;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s var(--ease);z-index:4;border-radius:10px 10px 0 0}
+.env .seal{position:absolute;left:50%;top:52%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:var(--red2);color:#f8d6d0;display:grid;place-items:center;font:italic 22px var(--serif);z-index:5;box-shadow:0 4px 10px rgba(0,0,0,.25);transition:opacity .3s,transform .3s var(--ease)}
+.env .peek{position:absolute;left:8%;right:8%;top:10%;height:80%;background:var(--cream);border-radius:6px;z-index:2;transition:transform .7s var(--ease) .25s}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.open .seal{opacity:0;transform:scale(.8)}
+.env.open .peek{transform:translateY(-45%)}
+.tap{margin-top:26px;text-align:center;color:#fff;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.paper{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(90,10,30,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
+.paper.on{opacity:1;pointer-events:auto}
+.sheet{width:min(520px,100%);max-height:86dvh;overflow:auto;background:var(--cream);border-radius:6px;padding:34px 28px 30px;box-shadow:0 40px 80px rgba(60,0,20,.35);transform:translateY(40px) scale(.97);transition:transform .5s var(--ease);background-image:repeating-linear-gradient(transparent 0 31px,rgba(142,15,20,.09) 31px 32px)}
+.paper.on .sheet{transform:none}
+.sheet h2{font:italic 500 34px/1.1 var(--serif);color:var(--red);margin:0 0 18px}
+.sheet p{font-size:19px;line-height:32px;margin:0 0 32px;opacity:0;transform:translateY(6px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.sheet p.show{opacity:1;transform:none}
+.sheet .sign{font:700 30px var(--hand);color:var(--red)}
+.close{display:block;margin:6px auto 0;padding:12px 22px;border-radius:999px;background:var(--red);color:var(--cream);font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+</style>
+<section id="letter">
+  <div>
+    <div class="env press" id="env" role="button" tabindex="0" aria-label="Open the envelope">
+      <div class="back"></div><div class="peek"></div><div class="flap"></div><div class="front"></div><div class="seal">&hearts;</div>
+    </div>
+    <div class="tap rv">Tap to open</div>
+  </div>
+</section>
+<div class="paper" id="paper"><div class="sheet" id="sheet"></div></div>
+
+<!-- 2b. LOVE RECAP RECEIPT -->
+<style>
+#recap{background:#f49ab4;background-image:linear-gradient(rgba(255,255,255,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.28) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.12) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px;padding:80px 20px 70px;display:flex;flex-direction:column;align-items:center}
+#recap h2{font:400 clamp(44px,13vw,84px)/.95 var(--serif);color:#fff;margin:0 0 8px;text-align:center;letter-spacing:-.02em}
+#recap h2 em{display:block}
+#recap .sub{color:#fff;font:600 22px var(--hand);margin-bottom:30px;text-align:center}
+.slot{width:min(380px,96%);height:18px;border-radius:12px;background:#3a1621;box-shadow:inset 0 4px 6px rgba(0,0,0,.6),0 2px 0 rgba(255,255,255,.4);position:relative;z-index:2}
+.rcpt{position:relative;width:min(340px,86%);margin-top:-9px;background:#fbfaf7;color:#2b2224;font:500 13px/1.5 var(--mono);padding:30px 22px 26px;box-shadow:0 30px 40px rgba(120,20,50,.25);clip-path:inset(0 0 100% 0);transform:translateY(-30px);transition:clip-path 2.4s cubic-bezier(.65,0,.35,1),transform 2.4s cubic-bezier(.65,0,.35,1)}
+.rcpt::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:linear-gradient(-45deg,transparent 7px,#fbfaf7 7px) 0 0/14px 10px,linear-gradient(45deg,transparent 7px,#fbfaf7 7px) 0 0/14px 10px}
+.in .rcpt{clip-path:inset(0 0 -20px 0);transform:none}
+.rcpt .c{text-align:center}
+.rcpt .big{font:500 40px/1 var(--serif);display:block;margin:6px 0 2px}
+.rcpt hr{border:0;border-top:1.5px dashed #b9aeb0;margin:14px 0}
+.row{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.row b{font-weight:500}
+.vs{margin:8px 0 4px}
+.vs .lbl{display:flex;justify-content:space-between;font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.vs .tr{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:4px;gap:2px}
+.vs .tr i{background:var(--red2);transition:flex-grow 1.4s var(--ease) 1.8s;flex-grow:1}
+.vs .tr i+i{background:#f49ab4}
+.emo{display:flex;justify-content:space-between;font-size:24px;margin-top:6px}
+.emo span{display:flex;flex-direction:column;align-items:center;font-size:10px;gap:2px}
+.emo em{font-style:normal;font-size:24px}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.words span{border:1px solid #2b2224;border-radius:999px;padding:2px 10px;font-size:12px}
+.bars{height:46px;margin:14px 0 6px;background:repeating-linear-gradient(90deg,#2b2224 0 2px,transparent 2px 4px,#2b2224 4px 5px,transparent 5px 8px,#2b2224 8px 11px,transparent 11px 12px)}
+.sample{font:500 10px var(--mono);color:rgba(255,255,255,.9);margin-top:26px;text-transform:uppercase;letter-spacing:.1em}
+.reprint{margin-top:14px;padding:12px 22px;border-radius:999px;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#fff}
+</style>
+<section id="recap">
+  <h2 class="rv">Our month,<em>printed.</em></h2>
+  <div class="sub rv">every text, every sorry, every baby</div>
+  <div class="slot"></div>
+  <div class="rcpt" id="rcpt"></div>
+  <div class="sample" id="sampleNote">Sample numbers until your chats are in</div>
+  <button class="reprint glass press" id="reprint">Print it again</button>
+</section>
+
+<!-- 2c. SCRATCH -->
+<style>
+#scratch{background:var(--cream);display:grid;place-items:center;padding:70px 20px;text-align:center}
+#scratch h2{font:400 clamp(30px,8vw,44px)/1.05 var(--serif);color:var(--red);margin:0 0 6px}
+#scratch .s2{font:600 22px var(--hand);color:#7a5a5e;margin-bottom:26px}
+.scard{position:relative;width:min(320px,84vw);aspect-ratio:4/5;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 24px 50px rgba(142,15,20,.18);margin:0 auto;padding:12px}
+.scard .under{width:100%;height:100%;border-radius:14px;overflow:hidden;background:#efe7da;display:grid;place-items:center;font:600 22px var(--hand);color:#9a8b78}
+.scard .under img{width:100%;height:100%;object-fit:cover}
+.scard canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer;transition:opacity .6s var(--ease)}
+.scap{margin-top:18px;font:italic 22px var(--serif);color:var(--red);min-height:30px;opacity:0;transition:opacity .6s}
+.scap.on{opacity:1}
+</style>
+<section id="scratch">
+  <div>
+    <h2 class="rv">Scratch to see my<br>favourite moment</h2>
+    <div class="s2 rv">use your finger</div>
+    <div class="scard rv"><div class="under" id="under"></div><canvas id="foil"></canvas></div>
+    <div class="scap" id="scap"></div>
+  </div>
+</section>
+
+<!-- 3. SONGS -->
+<style>
+#songs{background:var(--red2);background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 2px,transparent 2px 6px);display:grid;place-items:center;padding:70px 20px;color:var(--cream);text-align:center}
+.cable{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cable path{fill:none;stroke:#f4f1ee;stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 6px 6px rgba(0,0,0,.3))}
+.songs-in{position:relative;z-index:2;width:min(360px,100%)}
+#songs h2{font-weight:400;font-size:clamp(28px,7vw,36px);line-height:1.15;margin:0 0 28px}
+.player{background:var(--cream);color:var(--red);border-radius:18px;padding:18px 20px 22px;box-shadow:0 30px 50px rgba(40,0,5,.4),inset 0 0 0 1px rgba(0,0,0,.04);transform:rotate(-1.5deg)}
+.ph{display:flex;justify-content:space-between;align-items:center;font-size:24px;margin-bottom:12px}
+.ph .hh{font-size:16px;letter-spacing:-3px}
+.shot{position:relative;aspect-ratio:4/3;border-radius:4px;overflow:hidden;background:#d9d1c4;box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}
+.shot img,.shot .ph0{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s var(--ease),filter .35s var(--ease),transform .35s var(--ease)}
+.shot img{filter:grayscale(1) contrast(1.05)}
+.ph0{display:grid;place-items:center;font:600 22px var(--hand);color:#9a8b78}
+.shot.swap img,.shot.swap .ph0{opacity:0;filter:blur(8px);transform:scale(1.04)}
+.meta{margin:14px 0 4px;min-height:52px;transition:opacity .3s,filter .3s}
+.meta.swap{opacity:0;filter:blur(4px)}
+.meta b{display:block;font:500 22px/1.15 var(--serif)}
+.meta span{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.ctrl{display:flex;justify-content:center;align-items:center;gap:22px;margin:10px 0 14px}
+.ctrl button{width:48px;height:48px;display:grid;place-items:center;border-radius:50%}
+.ctrl svg{width:24px;height:24px;fill:var(--red)}
+.ctrl .pp svg{width:30px;height:30px}
+.bar{position:relative;height:2px;background:rgba(142,15,20,.35);border-radius:2px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--red);width:0}
+.bar i::after{content:"";position:absolute;right:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+.time{display:flex;justify-content:space-between;font:500 10px var(--mono);opacity:.7;margin-top:8px}
+.why{font:600 22px/1.2 var(--hand);color:var(--red);margin-top:10px;min-height:28px;transition:opacity .3s}
+.stream{display:inline-block;margin-top:26px;font-size:20px;color:var(--cream);text-underline-offset:5px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:16px}
+.dots i{width:6px;height:6px;border-radius:50%;background:rgba(243,236,223,.35);transition:background .3s,transform .3s var(--ease)}
+.dots i.on{background:var(--cream);transform:scale(1.3)}
+</style>
+<section id="songs">
+  <svg class="cable" viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-20 60 C 80 40, 120 120, 200 90 S 330 20, 420 70"/>
+    <path d="M-20 700 C 60 640, 40 560, 120 600 S 260 760, 420 690"/>
+  </svg>
+  <div class="songs-in">
+    <h2 class="rv">The songs that sound<br>like <em>us</em></h2>
+    <div class="player rv">
+      <div class="ph"><span>Our</span><span class="hh">&hearts;&hearts;</span><span>Playlist</span></div>
+      <div class="shot" id="shot"></div>
+      <div class="meta" id="meta"></div>
+      <div class="ctrl">
+        <button class="press" id="prev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M5 5h2.5v14H5zM20 5v14l-11-7zM20 5"/></svg></button>
+        <button class="press pp" id="play" aria-label="Play or pause"><svg viewBox="0 0 24 24" id="ppIcon"><path d="M7 4l13 8-13 8z"/></svg></button>
+        <button class="press" id="next" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M19 5h-2.5v14H19zM4 5v14l11-7z"/></svg></button>
+      </div>
+      <div class="bar"><i id="prog"></i></div>
+      <div class="time"><span id="tNow">0:00</span><span id="tAll">0:00</span></div>
+    </div>
+    <div class="why" id="why"></div>
+    <div class="dots" id="dots"></div>
+    <a class="stream" id="stream" href="#" target="_blank" rel="noopener">Listen together</a>
+  </div>
+  <audio id="aud" preload="none"></audio>
+</section>
+
+<!-- 3b. REASONS -->
+<style>
+#reasons{background:linear-gradient(170deg,#ff9a76,#ff6f9a 60%,#ff5fa2);color:#fff;display:grid;place-items:center;padding:70px 20px;text-align:center}
+#reasons h2{font:400 clamp(34px,9vw,52px)/1.02 var(--serif);margin:0 0 6px}
+#reasons h2 em{display:block}
+#reasons .s2{font:600 22px var(--hand);margin-bottom:34px;opacity:.95}
+.deck{position:relative;width:min(300px,80vw);aspect-ratio:3/4;margin:0 auto}
+.rc{position:absolute;inset:0;background:#fbfaf7;color:var(--ink);border-radius:22px;padding:26px 24px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;box-shadow:0 20px 40px rgba(150,20,60,.22);touch-action:none;cursor:grab;transition:transform .45s var(--ease),opacity .3s}
+.rc.drag{transition:none;cursor:grabbing}
+.rc .n{font:500 12px var(--mono);color:var(--red2);letter-spacing:.08em}
+.rc p{font:500 25px/1.2 var(--serif);margin:0}
+.rc .h{font:700 28px var(--hand);color:var(--red2);align-self:flex-end}
+.deckend{position:absolute;inset:0;display:grid;place-items:center;font:600 28px/1.15 var(--hand)}
+.again{margin-top:28px;padding:12px 22px;border-radius:999px;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+</style>
+<section id="reasons">
+  <div>
+    <h2 class="rv">Things I love<em>about you</em></h2>
+    <div class="s2 rv">swipe them away, one by one</div>
+    <div class="deck rv" id="deck"><div class="deckend">...and a hundred<br>more I ran out<br>of room for &hearts;</div></div>
+    <button class="again glass press" id="again">Shuffle back</button>
+  </div>
+</section>
+
+<!-- 4. SCRAPBOOK -->
+<style>
+#book{background:var(--paper);background-image:radial-gradient(circle at 20% 10%,#fff 0,transparent 40%),radial-gradient(circle at 80% 90%,#e2dfdd 0,transparent 45%);display:flex;flex-direction:column;justify-content:center;padding:70px 0 40px}
+#book h2{font-weight:400;font-size:clamp(30px,7vw,44px);line-height:1.1;margin:0 24px 4px;color:var(--ink)}
+#book h2 em{color:var(--violet)}
+.hint{margin:0 24px;font:600 22px var(--hand);color:#6d6466}
+.track{position:relative;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;cursor:grab;padding:30px 0 50px}
+.track::-webkit-scrollbar{display:none}
+.track.drag{cursor:grabbing;scroll-snap-type:none}
+.lane{position:relative;display:flex;gap:26px;padding:0 40px;align-items:flex-start;height:460px;width:max-content}
+.string{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.string path{fill:none;stroke:var(--violet);stroke-width:3;stroke-linecap:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 2.4s var(--ease)}
+.in .string path{stroke-dashoffset:0}
+.pol{position:relative;flex:none;width:190px;background:#fff;padding:10px 10px 0;box-shadow:0 14px 30px rgba(40,20,30,.16),0 2px 4px rgba(0,0,0,.06);scroll-snap-align:center;transform:rotate(var(--r));transition:transform .5s var(--ease);perspective:800px}
+.pol:nth-child(odd){margin-top:var(--y)}
+.pol:nth-child(even){margin-top:calc(var(--y) + 120px)}
+.pol .card{position:relative;transform-style:preserve-3d;transition:transform .7s var(--ease)}
+.pol.flip .card{transform:rotateY(180deg)}
+.pol .face,.pol .backf{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.pol .img{aspect-ratio:4/5;background:#ece6dd;overflow:hidden;display:grid;place-items:center;font:600 20px var(--hand);color:#a39787;border:1.5px dashed #d6ccbd}
+.pol .img.has{border:0}
+.pol img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.pol .cap{font:500 20px/1 var(--hand);text-align:center;padding:12px 4px 14px;color:#2c2526}
+.pol .backf{position:absolute;inset:0;transform:rotateY(180deg);background:#fff;display:grid;place-items:center;padding:18px;text-align:center;font:600 24px/1.15 var(--hand);color:var(--violet)}
+.pin{position:absolute;left:50%;top:-8px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a594ff,var(--violet) 55%,#3d2a90);box-shadow:0 3px 5px rgba(0,0,0,.3);z-index:2}
+.note{position:absolute;font:600 22px/1.05 var(--hand);color:#3a3234;width:140px;pointer-events:none}
+.tape{position:absolute;width:110px;height:34px;background:rgba(150,170,110,.55);transform:rotate(-8deg);top:-6px;right:-30px}
+.doodle{position:absolute;font:700 34px var(--hand);color:#2a2425;pointer-events:none}
+@media (hover:hover) and (pointer:fine){.pol:hover{transform:rotate(0) translateY(-6px)}}
+</style>
+<section id="book">
+  <h2 class="rv">A month of <em>us</em>,<br>so far.</h2>
+  <div class="hint rv">swipe through &rarr; and tap a photo</div>
+  <div class="track" id="track"><div class="lane" id="lane"><svg class="string" id="string"><path id="sPath"/></svg></div></div>
+</section>
+
+<!-- 5. FINALE -->
+<style>
+#end{background:var(--red);color:var(--cream);display:grid;place-items:center;text-align:center;padding:80px 20px}
+.float{position:absolute;width:92px;opacity:0;transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.in .float{opacity:1}
+.float .fi{aspect-ratio:1;background:rgba(243,236,223,.12);overflow:hidden}
+.float img{width:100%;height:100%;object-fit:cover;display:block}
+.float span{display:block;font:12px var(--mono);margin-top:6px;opacity:.85;text-align:left}
+.endin{position:relative;z-index:2;max-width:420px}
+#end h2{font:italic 400 clamp(44px,12vw,72px)/1 var(--serif);margin:0}
+#end h2 b{font-style:normal;font-weight:400;display:block}
+.q{font-size:22px;margin:34px 0 18px}
+.yn{position:relative;display:flex;gap:14px;justify-content:center;min-height:60px}
+.yn button{padding:14px 30px;border-radius:999px;font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+#yes{background:var(--cream);color:var(--red)}
+#no{border:1px solid rgba(243,236,223,.5);transition:transform .35s var(--ease)}
+.after{margin-top:24px;font:600 28px var(--hand);min-height:40px}
+.heart{position:fixed;z-index:60;pointer-events:none;color:#ff6f9a;font-size:22px}
+</style>
+<section id="end">
+  <div id="floats"></div>
+  <div class="endin">
+    <h2 class="rv">welcome<b>to our world</b></h2>
+    <p class="q rv">One month down, forever to go.<br>Will you stay my person?</p>
+    <div class="yn rv"><button class="press" id="yes">Yes</button><button id="no">No</button></div>
+    <div class="after" id="after"></div>
+  </div>
+</section>
+
+<script>
+{
+/* ======== EDIT EVERYTHING HERE ======== */
+const C = {
+  his: "Gb",               // his name
+  nicks: ["my love", "my heart", "my baby"],
+  her: "your girl",        // how you sign the letter
+  start: "2026-11-19",     // the day you started dating (YYYY-MM-DD)
+  letter: [
+    "It's only been one month, but somehow you already feel like home.",
+    "I love the way you make ordinary days feel soft. The way you check on me, the way you listen, the way you laugh at my worst jokes like they're actually funny.",
+    "I want you to know how much I care about you. Not just on the good days, on all of them. I'm proud of you, I'm thankful for you, and I feel so lucky that I get to call you mine.",
+    "Here's to our first month, and to every month after this one."
+  ],
+  // photo: put an image file name here once we add your pictures, e.g. "us1.jpg"
+  // audio: optional song file, e.g. "song1.mp3"; link: a Spotify or Apple Music link
+  songs: [
+    {title:"Our song number one", artist:"Artist name", why:"the first one you sent me", photo:"", audio:"", link:"", len:214},
+    {title:"Our song number two", artist:"Artist name", why:"stuck in my head all week", photo:"", audio:"", link:"", len:198},
+    {title:"Our song number three", artist:"Artist name", why:"our late-night call song", photo:"", audio:"", link:"", len:236}
+  ],
+  photos: [
+    {src:"", cap:"our first date", note:"I was so nervous. You were so cute."},
+    {src:"", cap:"that night", note:"best night of my month"},
+    {src:"", cap:"you, being you", note:"my favourite face"},
+    {src:"", cap:"us again", note:"call me, but only you"},
+    {src:"", cap:"one month!", note:"and many more to come"}
+  ],
+  notes: ["call me,<br>but only you.", "already my<br>favourite person", "more of this<br>please"],
+  // love recap: set sample:false once the real numbers from your chats are in
+  recap: {
+    sample: true,
+    messages: 4812, from: "19 Nov", to: "19 Dec",
+    me: 2534, him: 2278,
+    iLoveYou: {me: 143, him: 129},
+    sorry: {me: 37, him: 51},
+    baby: 612, goodnight: 30,
+    busiest: "11 PM",
+    emojis: [["\u2764\ufe0f",412],["\ud83e\udd7a",233],["\ud83d\ude2d",198],["\ud83d\ude18",167],["\ud83e\udd70",121]],
+    words: ["baby","love","miss","sleep","food","call"]
+  },
+  scratch: {photo: "", caption: "the night I knew"},
+  reasons: [
+    "The way you check on me, even on your busiest days.",
+    "How you make me laugh when I'm trying to stay upset.",
+    "Your voice on our late-night calls.",
+    "You make me feel safe and seen.",
+    "You remember the small things I say.",
+    "How you call me yours like you mean it."
+  ]
+};
+/* ====================================== */
+
+const $ = s => document.querySelector(s);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+$("#hisName").textContent = C.his.endsWith(".") ? C.his : C.his + ".";
+
+/* reveal on scroll */
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")), {threshold:.25});
+document.querySelectorAll("section").forEach(s => io.observe(s));
+
+/* counter */
+const tick = () => {
+  const [y,m,d] = C.start.split("-").map(Number);
+  const ms = Math.max(0, Date.now() - new Date(y, m-1, d).getTime());
+  $("#cd").textContent = Math.floor(ms/864e5);
+  $("#ch").textContent = Math.floor(ms/36e5) % 24;
+  $("#cm").textContent = Math.floor(ms/6e4) % 60;
+};
+tick(); setInterval(tick, 3e4);
+
+/* info popover */
+$("#info").onclick = e => { e.stopPropagation(); $("#pop").classList.toggle("on"); };
+addEventListener("pointerdown", e => { if (!e.target.closest("#pop,#info")) $("#pop").classList.remove("on"); });
+
+/* soft glowing draw canvas */
+const cv = $("#draw"), cx = cv.getContext("2d");
+let W, H, dpr, last = null, auto = 0, touched = false;
+const size = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W*dpr; cv.height = H*dpr; cx.setTransform(dpr,0,0,dpr,0,0); };
+size(); new ResizeObserver(size).observe(cv);
+const dot = (x, y, r) => {
+  const g = cx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, "rgba(255,255,255,.55)"); g.addColorStop(.5, "rgba(255,240,245,.22)"); g.addColorStop(1, "rgba(255,255,255,0)");
+  cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill();
+};
+const stroke = (x, y) => {
+  if (last) { const dx = x-last.x, dy = y-last.y, n = Math.max(1, Math.hypot(dx,dy)/6); for (let i=0;i<n;i++) dot(last.x+dx*i/n, last.y+dy*i/n, 34); }
+  else dot(x, y, 34);
+  last = {x, y};
+};
+cv.addEventListener("pointerdown", e => { touched = true; last = null; cv.setPointerCapture(e.pointerId); stroke(e.offsetX, e.offsetY); });
+cv.addEventListener("pointermove", e => { if (e.buttons || e.pointerType === "touch") stroke(e.offsetX, e.offsetY); else if (e.pointerType === "mouse") { touched = true; stroke(e.offsetX, e.offsetY); } });
+cv.addEventListener("pointerup", () => last = null);
+cv.addEventListener("pointerleave", () => last = null);
+const loop = () => {
+  cx.globalCompositeOperation = "destination-out"; cx.fillStyle = "rgba(0,0,0,.035)"; cx.fillRect(0,0,W,H);
+  cx.globalCompositeOperation = "source-over";
+  if (!touched && !reduce) { auto += .02; dot(W/2 + Math.cos(auto)*W*.22, H*.78 + Math.sin(auto*2)*H*.06, 40); }
+  requestAnimationFrame(loop);
+};
+loop();
+
+$("#toLetter").onclick = () => $("#letter").scrollIntoView({behavior: reduce ? "auto" : "smooth"});
+
+/* envelope + letter */
+const sheet = $("#sheet");
+sheet.innerHTML = `<h2>Happy one month,<br>${C.his}</h2>` + C.letter.map(p => `<p>${p}</p>`).join("") +
+  `<p class="sign">Yours, always,<br>${C.her} &hearts;</p><button class="close press" id="close">Keep scrolling</button>`;
+const env = $("#env"), paper = $("#paper");
+const openLetter = () => {
+  env.classList.add("open");
+  setTimeout(() => {
+    paper.classList.add("on");
+    sheet.querySelectorAll("p").forEach((p, i) => setTimeout(() => p.classList.add("show"), 350 + i*650));
+  }, reduce ? 0 : 900);
+};
+env.onclick = openLetter;
+env.onkeydown = e => (e.key === "Enter" || e.key === " ") && openLetter();
+$("#close").onclick = () => { paper.classList.remove("on"); $("#recap").scrollIntoView({behavior: reduce ? "auto" : "smooth"}); };
+paper.onclick = e => e.target === paper && paper.classList.remove("on");
+
+/* music player */
+let si = 0, playing = false, fake = 0, t0 = 0;
+const aud = $("#aud"), fmt = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+$("#dots").innerHTML = C.songs.map(() => "<i></i>").join("");
+const showSong = (swap) => {
+  const s = C.songs[si], shot = $("#shot"), meta = $("#meta");
+  const fill = () => {
+    shot.innerHTML = s.photo ? `<img src="${s.photo}" alt="Us">` : `<div class="ph0">our photo here</div>`;
+    meta.innerHTML = `<b></b><span></span>`; meta.querySelector("b").textContent = s.title; meta.querySelector("span").textContent = s.artist;
+    $("#why").textContent = s.why ? `${s.why} \u2665` : "";
+    $("#tAll").textContent = fmt(s.len);
+    $("#stream").href = s.link || "#"; $("#stream").style.visibility = s.link ? "visible" : "hidden";
+    document.querySelectorAll("#dots i").forEach((d, i) => d.classList.toggle("on", i === si));
+    shot.classList.remove("swap"); meta.classList.remove("swap");
+  };
+  if (swap && !reduce) { shot.classList.add("swap"); meta.classList.add("swap"); setTimeout(fill, 260); } else fill();
+  fake = 0; setProg(0);
+  if (s.audio) { aud.src = s.audio; if (playing) aud.play().catch(() => {}); } else aud.removeAttribute("src");
+};
+const setProg = p => { $("#prog").style.width = (p*100) + "%"; $("#tNow").textContent = fmt(p * C.songs[si].len); };
+const setPlay = v => {
+  playing = v;
+  $("#ppIcon").innerHTML = v ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4l13 8-13 8z"/>';
+  const s = C.songs[si];
+  if (s.audio) v ? aud.play().catch(() => {}) : aud.pause();
+  t0 = performance.now() - fake*1000;
+};
+const step = () => {
+  const s = C.songs[si];
+  if (playing) {
+    if (s.audio && aud.duration) { setProg(aud.currentTime / aud.duration); $("#tAll").textContent = fmt(aud.duration); }
+    else if (!s.audio) { fake = (performance.now() - t0)/1000; if (fake >= s.len) { go(1); } else setProg(fake / s.len); }
+  }
+  requestAnimationFrame(step);
+};
+const go = d => { si = (si + d + C.songs.length) % C.songs.length; showSong(true); t0 = performance.now(); };
+$("#play").onclick = () => setPlay(!playing);
+$("#next").onclick = () => go(1);
+$("#prev").onclick = () => go(-1);
+aud.onended = () => go(1);
+let muted = false;
+$("#snd").onclick = e => {
+  e.stopPropagation(); muted = !muted; aud.muted = muted;
+  $("#sndIcon").innerHTML = muted ? '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l4 6M21 9l-4 6"/>' : '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>';
+};
+showSong(false); step();
+
+/* scrapbook */
+const lane = $("#lane");
+const rots = [-4, 3, -2, 5, -3, 2], ys = [0, 30, 10, 40, 0, 20];
+lane.insertAdjacentHTML("beforeend", C.photos.map((p, i) => `
+  <div class="pol" style="--r:${rots[i%6]}deg;--y:${ys[i%6]}px" data-i="${i}">
+    <span class="pin"></span>${i===1?'<span class="tape"></span>':""}
+    <div class="card">
+      <div class="face"><div class="img ${p.src?"has":""}">${p.src?`<img src="${p.src}" alt="">`:"photo here"}</div><div class="cap"></div></div>
+      <div class="backf"></div>
+    </div>
+  </div>`).join(""));
+lane.querySelectorAll(".pol").forEach((el, i) => { el.querySelector(".cap").textContent = C.photos[i].cap; el.querySelector(".backf").textContent = C.photos[i].note; });
+/* handwritten notes and doodles sprinkled between photos */
+const extras = () => {
+  lane.querySelectorAll(".note,.doodle").forEach(n => n.remove());
+  const pols = [...lane.querySelectorAll(".pol")];
+  C.notes.forEach((t, i) => {
+    const p = pols[i*2]; if (!p) return;
+    const n = document.createElement("div"); n.className = "note"; n.innerHTML = t;
+    n.style.left = (p.offsetLeft + p.offsetWidth + 6) + "px"; n.style.top = (p.offsetTop + p.offsetHeight + 8) + "px";
+    lane.appendChild(n);
+  });
+  ["\u2665\u2665", "\u2727", "\u2665"].forEach((t, i) => {
+    const p = pols[i*2+1]; if (!p) return;
+    const d = document.createElement("div"); d.className = "doodle"; d.textContent = t;
+    d.style.left = (p.offsetLeft + p.offsetWidth - 10) + "px"; d.style.top = (p.offsetTop - 40) + "px";
+    lane.appendChild(d);
+  });
+};
+const drawString = () => {
+  const pts = [...lane.querySelectorAll(".pol")].map(p => [p.offsetLeft + p.offsetWidth/2, p.offsetTop + 2]);
+  const svg = $("#string"); svg.setAttribute("width", lane.scrollWidth); svg.setAttribute("height", lane.offsetHeight);
+  const d = pts.map((p, i) => i ? `Q ${(pts[i-1][0]+p[0])/2} ${Math.max(pts[i-1][1], p[1]) + 40} ${p[0]} ${p[1]}` : `M ${p[0]} ${p[1]}`).join(" ");
+  const path = $("#sPath"); path.setAttribute("d", d);
+  svg.style.setProperty("--len", Math.ceil(path.getTotalLength()));
+  extras();
+};
+drawString(); const sro = new ResizeObserver(drawString); sro.observe(lane);
+lane.querySelectorAll("img").forEach(im => im.addEventListener("load", drawString));
+
+/* drag to scroll with mouse, tap to flip */
+const tr = $("#track"); let dragX = null, sx = 0, moved = 0, vel = 0, lastX = 0;
+tr.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; dragX = e.clientX; sx = tr.scrollLeft; moved = 0; lastX = e.clientX; tr.classList.add("drag"); });
+addEventListener("pointermove", e => { if (dragX === null) return; moved = Math.abs(e.clientX - dragX); vel = e.clientX - lastX; lastX = e.clientX; tr.scrollLeft = sx - (e.clientX - dragX); });
+addEventListener("pointerup", () => {
+  if (dragX === null) return; dragX = null; tr.classList.remove("drag");
+  let v = vel; const glide = () => { if (Math.abs(v) < .5) return; tr.scrollLeft -= v; v *= .92; requestAnimationFrame(glide); }; glide();
+});
+lane.addEventListener("click", e => { const p = e.target.closest(".pol"); if (p && moved < 6) { p.classList.toggle("flip"); burst(e.clientX, e.clientY, 6); } moved = 0; });
+
+/* rotating nicknames */
+let ni = 0; const nk = $("#nick");
+setInterval(() => { nk.classList.add("out"); setTimeout(() => { ni = (ni + 1) % C.nicks.length; nk.textContent = C.nicks[ni]; nk.classList.remove("out"); }, 350); }, 2600);
+
+/* receipt */
+const R = C.recap, pct = (a, b) => Math.round(a / (a + b) * 100);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const vs = (label, a, b) => `<div class="vs"><div class="lbl"><span>me ${a}</span><span>${label}</span><span>${b} ${esc(C.his)}</span></div><div class="tr"><i data-g="${a}"></i><i data-g="${b}"></i></div></div>`;
+$("#rcpt").innerHTML = `
+  <div class="c">ONE MONTH OF US<br>${esc(R.from)} to ${esc(R.to)}</div><hr>
+  <div class="c">MESSAGES BETWEEN US<span class="big" data-n="${R.messages}">0</span>about ${Math.round(R.messages/30)} a day</div><hr>
+  ${vs("who texts more", R.me, R.him)}
+  ${vs("I love yous", R.iLoveYou.me, R.iLoveYou.him)}
+  ${vs("sorrys", R.sorry.me, R.sorry.him)}<hr>
+  <div class="row"><span>"baby"</span><b data-n="${R.baby}">0</b></div>
+  <div class="row"><span>goodnights</span><b data-n="${R.goodnight}">0</b></div>
+  <div class="row"><span>busiest hour</span><b>${esc(R.busiest)}</b></div><hr>
+  <div>TOP EMOJIS</div>
+  <div class="emo">${R.emojis.map(([e, n]) => `<span><em>${e}</em>${n}</span>`).join("")}</div><hr>
+  <div>OUR WORDS</div>
+  <div class="words">${R.words.map(w => `<span>${esc(w)}</span>`).join("")}</div><hr>
+  <div class="row"><span>TOTAL</span><b>priceless</b></div>
+  <div class="bars"></div>
+  <div class="c">THANK YOU FOR LOVING ME<br>please come again, forever</div>`;
+if (!R.sample) $("#sampleNote").remove();
+const runRcpt = () => {
+  $("#rcpt").querySelectorAll("[data-n]").forEach(el => {
+    const to = +el.dataset.n, t = performance.now();
+    const f = now => { const k = Math.min(1, (now - t - 1200) / 1400); el.textContent = Math.round(to * (k < 0 ? 0 : 1 - (1 - k) ** 3)).toLocaleString(); if (k < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  });
+  $("#rcpt").querySelectorAll(".tr i").forEach(i => i.style.flexGrow = i.dataset.g);
+};
+new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { runRcpt(); o.disconnect(); } }), {threshold: .3}).observe($("#recap"));
+$("#reprint").onclick = () => {
+  const s = $("#recap"); s.classList.remove("in");
+  $("#rcpt").querySelectorAll(".tr i").forEach(i => i.style.flexGrow = 1);
+  requestAnimationFrame(() => requestAnimationFrame(() => { s.classList.add("in"); runRcpt(); }));
+};
+
+/* scratch card */
+$("#under").innerHTML = C.scratch.photo ? `<img src="${C.scratch.photo}" alt="">` : "your photo here";
+const foil = $("#foil"), fx = foil.getContext("2d");
+let scratched = false, sLast = null;
+const paintFoil = () => {
+  const w = foil.clientWidth, h = foil.clientHeight, r = Math.min(devicePixelRatio || 1, 2);
+  foil.width = w*r; foil.height = h*r; fx.setTransform(r,0,0,r,0,0);
+  const g = fx.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#c9445f"); g.addColorStop(.5, "#e07a92"); g.addColorStop(1, "#b8324f");
+  fx.fillStyle = g; fx.fillRect(0, 0, w, h);
+  fx.fillStyle = "rgba(255,255,255,.28)"; fx.font = "16px serif";
+  for (let y = 24; y < h; y += 34) for (let x = (y/34 % 2) * 17 + 12; x < w; x += 34) fx.fillText("\u2665", x, y);
+  fx.fillStyle = "#fff"; fx.font = "600 13px 'DM Mono', monospace"; fx.textAlign = "center";
+  fx.fillText("SCRATCH HERE", w/2, h/2);
+};
+paintFoil();
+const scr = (x, y) => {
+  fx.globalCompositeOperation = "destination-out"; fx.lineWidth = 44; fx.lineCap = "round";
+  fx.beginPath(); fx.moveTo(sLast ? sLast.x : x, sLast ? sLast.y : y); fx.lineTo(x, y); fx.stroke(); sLast = {x, y};
+};
+const checkFoil = () => {
+  if (scratched) return;
+  const d = fx.getImageData(0, 0, foil.width, foil.height).data; let clear = 0;
+  for (let i = 3; i < d.length; i += 64) if (d[i] === 0) clear++;
+  if (clear / (d.length / 64) > .5) {
+    scratched = true; foil.style.opacity = 0; foil.style.pointerEvents = "none";
+    $("#scap").textContent = C.scratch.caption; $("#scap").classList.add("on");
+    const b = foil.getBoundingClientRect(); burst(b.left + b.width/2, b.top + b.height/2, 30);
+  }
+};
+foil.addEventListener("pointerdown", e => { foil.setPointerCapture(e.pointerId); sLast = null; scr(e.offsetX, e.offsetY); });
+foil.addEventListener("pointermove", e => { if (e.buttons || e.pointerType === "touch") scr(e.offsetX, e.offsetY); });
+foil.addEventListener("pointerup", () => { sLast = null; checkFoil(); });
+
+/* reasons deck */
+const deck = $("#deck");
+const deal = () => {
+  deck.querySelectorAll(".rc").forEach(c => c.remove());
+  C.reasons.slice().reverse().forEach((t, k) => {
+    const i = C.reasons.length - 1 - k, c = document.createElement("div");
+    c.className = "rc"; const rot = [-3, 2, -1.5, 3, -2, 1][i % 6];
+    c.style.transform = `rotate(${rot}deg) translateY(${Math.min(i, 3) * 6}px)`; c.dataset.rot = rot;
+    c.innerHTML = `<span class="n">REASON ${i + 1} OF ${C.reasons.length}</span><p></p><span class="h">&hearts;</span>`;
+    c.querySelector("p").textContent = t;
+    deck.appendChild(c);
+  });
+};
+deal();
+let dc = null, dx0 = 0, dy0 = 0, dt0 = 0;
+deck.addEventListener("pointerdown", e => {
+  const c = e.target.closest(".rc"); if (!c || c !== deck.querySelector(".rc:last-of-type") || dc) return;
+  dc = c; dx0 = e.clientX; dy0 = e.clientY; dt0 = performance.now(); c.classList.add("drag"); c.setPointerCapture(e.pointerId);
+});
+deck.addEventListener("pointermove", e => {
+  if (!dc) return; const x = e.clientX - dx0, y = e.clientY - dy0;
+  dc.style.transform = `translate(${x}px,${y}px) rotate(${+dc.dataset.rot + x / 12}deg)`;
+});
+deck.addEventListener("pointerup", e => {
+  if (!dc) return; const c = dc; dc = null; c.classList.remove("drag");
+  const x = e.clientX - dx0, y = e.clientY - dy0, v = Math.abs(x) / (performance.now() - dt0);
+  if (Math.abs(x) > 90 || v > .5) {
+    const dir = x < 0 ? -1 : 1;
+    c.style.transform = `translate(${dir * innerWidth}px,${y}px) rotate(${dir * 30}deg)`; c.style.opacity = 0;
+    setTimeout(() => c.remove(), 450);
+    if (dir > 0) burst(e.clientX, e.clientY, 5);
+  } else c.style.transform = `rotate(${c.dataset.rot}deg)`;
+});
+$("#again").onclick = deal;
+
+/* finale */
+const fl = $("#floats"), spots = [[6,10],[70,8],[4,48],[74,44],[12,80],[66,82]];
+fl.innerHTML = C.photos.slice(0, 6).map((p, i) => `<div class="float" style="left:${spots[i][0]}%;top:${spots[i][1]}%;transition-delay:${i*.12}s"><div class="fi">${p.src?`<img src="${p.src}" alt="">`:""}</div><span></span></div>`).join("");
+fl.querySelectorAll(".float span").forEach((s, i) => s.textContent = C.photos[i].cap);
+const no = $("#no");
+const dodge = e => {
+  e.preventDefault();
+  const r = no.parentElement.getBoundingClientRect();
+  const x = (Math.random() - .5) * Math.min(r.width + 120, innerWidth - 120), y = (Math.random() - .5) * 160;
+  no.style.transform = `translate(${x}px,${y}px) rotate(${(Math.random()-.5)*20}deg)`;
+  $("#after").textContent = ["nice try", "wrong button", "that one doesn't work", "try the other one"][Math.floor(Math.random()*4)];
+};
+no.addEventListener("pointerenter", dodge); no.addEventListener("pointerdown", dodge); no.addEventListener("click", dodge);
+$("#yes").onclick = e => { $("#after").textContent = "knew it. I love you \u2665"; no.style.opacity = 0; burst(e.clientX, e.clientY, 40); };
+
+function burst(x, y, n) {
+  if (reduce) return;
+  for (let i = 0; i < n; i++) {
+    const h = document.createElement("span"); h.className = "heart"; h.textContent = "\u2665";
+    h.style.left = x + "px"; h.style.top = y + "px"; h.style.fontSize = (14 + Math.random()*18) + "px";
+    h.style.color = ["#ff6f9a", "#ffb3c7", "#f3ecdf", "#ff9a76"][i % 4];
+    document.body.appendChild(h);
+    const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 180;
+    h.animate([{transform:"translate(-50%,-50%) scale(.6)", opacity:1}, {transform:`translate(calc(-50% + ${Math.cos(a)*d}px), calc(-50% + ${Math.sin(a)*d - 80}px)) scale(1) rotate(${(Math.random()-.5)*60}deg)`, opacity:0}],
+      {duration: 900 + Math.random()*600, easing:"cubic-bezier(.23,1,.32,1)"}).onfinish = () => h.remove();
+  }
+}
+}
+</script>
+</body>
+</html>
