@@ -5,295 +5,262 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f4f5">
 <title>Transfer Pending, Redesigned</title>
-<meta name="claude:search" content="A working phone prototype that redesigns the Nigerian 'transfer pending' moment, when you are debited but the seller has not been credited. It shows where the money is, a live status screen to turn round for the seller, a guard against paying twice, an automatic reversal with a deadline, and the money coming back. Light glass UI with sample data.">
+<meta name="claude:search" content="A working money transfer prototype on a phone, built for the Nigerian 'debited but not credited' moment. Pick a person, type an amount on the keypad and slide a coin to send, then watch a stack of coins move between you, their bank and them. A ticket with a time strip says what happens each minute, and a stuck transfer comes back by itself. Soft grey UI with sample data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
 <style>
-/* Transfer pending, redesigned: second in the "Nigerian flows, redesigned" series. */
+/* Transfer pending, redesigned: a working transfer flow that always answers "where is my money?"
+   Shape rule: actions are pills, cards are 26px, chips are pills. One accent (green) for money that has arrived; gold belongs to the coins. */
 :root{
   color-scheme:light;
-  --ink:#14161b; --ink-2:#5a5f6c; --ink-3:#979dab; --ink-4:#b7bcc6; --ground:#f4f4f5;
-  --green:#0f9f5a; --green-ink:#0b7a45; --green-2:#34c77f; --green-3:#e6f7ee;
-  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  --sh-1:0 0 0 1px rgba(20,30,60,.05),0 1px 2px rgba(20,30,60,.05),0 4px 10px -4px rgba(20,30,60,.08);
-  --sh-2:0 0 0 1px rgba(20,30,60,.04),0 1px 2px rgba(20,30,60,.05),0 8px 16px -8px rgba(20,30,60,.1),0 24px 40px -24px rgba(20,30,60,.2);
-  --ease-out:cubic-bezier(.23,1,.32,1); --sheet:cubic-bezier(.32,.72,0,1);
+  --ink:#1b1c1f; --ink-2:#55585f; --ink-3:#686c75; --pale:#a9adb5; --line:#dfe0e4; --ground:#f4f4f5; --app:#ededef;
+  --green:#12854c; --green-2:#34c77f; --green-3:#dff3e8; --gold-ink:#805508; --gold-3:#f8ecd0; --red:#b93129;
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sh:0 1px 1px rgba(20,24,40,.04),0 6px 14px -6px rgba(20,24,40,.12); --out:cubic-bezier(.23,1,.32,1); --sheet:cubic-bezier(.32,.72,0,1);
 }
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{min-height:100svh;background:var(--ground);color:var(--ink);font:15px/1.4 var(--sans);-webkit-font-smoothing:antialiased;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px 16px 40px;overflow-x:clip}
-::selection{background:var(--green-3);color:var(--ink)}
-button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+body{margin:0;min-height:100svh;background:var(--ground);color:var(--ink);font:15px/1.4 var(--sans);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:22px 16px 26px;overflow-x:clip}
+::selection{background:var(--green-3)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+h2,p{margin:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .num{font-variant-numeric:tabular-nums}
+.m{font:500 12.5px/1.35 var(--mono);color:var(--ink-3)}
+.press{transition:transform .14s var(--out),background-color .2s}
+.press:active{transform:scale(.97)}
 .face{display:block;border-radius:50%;flex:none}
-/* page chrome, as in the series */
-.sound{position:fixed;z-index:30;top:calc(18px + env(safe-area-inset-top,0px));right:calc(18px + env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);font-size:22px;transition:transform 160ms var(--ease-out),color .2s}
-.sound:active{transform:scale(.94)}
-.sound .off{display:none}.sound[aria-pressed="false"] .on{display:none}.sound[aria-pressed="false"] .off{display:block}
-.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
-.ghost{height:46px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--ink-2);background:rgba(20,24,40,.06);
-  box-shadow:inset 0 1.5px 2.5px rgba(10,15,30,.06),inset 0 -1px 0 rgba(255,255,255,.75);transition:transform 160ms var(--ease-out),color .2s}
-.ghost:active{transform:scale(.96)}
-.ghost i{font-size:17px}
-.hint{margin:0;font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);text-align:center}
-.hint b{font-weight:500;color:var(--ink-2)}
-@media (hover:hover) and (pointer:fine){.ghost:hover,.sound:hover{color:var(--ink)}}
-.clean .controls,.clean .hint,.clean .sound{visibility:hidden}
+
+/* page controls (outside the phone) */
+.controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.ghost{height:44px;padding:0 17px;border-radius:22px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--ink-2);background:rgba(20,24,40,.06)}
+.ghost i{font-size:17px}.ghost[disabled]{opacity:.45;cursor:default}
+.seg{display:flex;align-items:center;height:44px;padding:4px;border-radius:22px;background:rgba(20,24,40,.06);font-size:14px;font-weight:500;color:var(--ink-2)}
+.seg span{padding:0 8px 0 13px}.seg button{height:36px;padding:0 14px;border-radius:18px}
+.seg [aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:var(--sh)}
+.sound{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:var(--ink-2);background:rgba(20,24,40,.06)}
+.sound .off,.sound[aria-pressed=false] .on{display:none}.sound[aria-pressed=false] .off{display:block}
+.hint{font-size:13px;color:var(--ink-3);text-align:center}
+.clean .controls,.clean .hint{visibility:hidden}
 
 /* device */
 .stagewrap{display:flex;justify-content:center}
-.device{position:relative;flex:none;width:414px;height:868px;border-radius:66px;padding:12px;background:#0d0d0f;transform-origin:top center;
-  box-shadow:0 0 0 1.5px #2a2a2e,inset 0 0 0 1.5px #3a3a40,0 50px 90px -40px rgba(20,25,45,.45),0 18px 40px -20px rgba(20,25,45,.25)}
-.device::before,.device::after{content:"";position:absolute;width:4px;border-radius:2px;background:#1c1c20}
-.device::before{left:-4px;top:170px;height:62px;box-shadow:0 84px 0 #1c1c20}
-.device::after{right:-4px;top:230px;height:96px}
-.screen{position:relative;width:390px;height:844px;border-radius:54px;overflow:hidden;isolation:isolate;
-  background:radial-gradient(110% 60% at 0% 0%,#fff,transparent 62%),radial-gradient(90% 55% at 100% 100%,#e4efe9,transparent 72%),#f1f2f4}
-.status{position:absolute;inset:0 0 auto;height:54px;z-index:3;pointer-events:none}
-.status .t{position:absolute;left:44px;top:17px;font:600 16px/20px var(--sans);letter-spacing:-.01em}
-.status .r{position:absolute;right:30px;top:19px;display:flex;gap:6px;align-items:center;font-size:17px}
-.homebar{position:absolute;left:50%;bottom:8px;width:136px;height:5px;margin-left:-68px;border-radius:3px;background:#111;z-index:20}
+.device{position:relative;flex:none;width:414px;height:868px;border-radius:66px;padding:12px;background:#0d0d0f;transform-origin:top center;box-shadow:0 0 0 1.5px #2a2a2e,inset 0 0 0 1.5px #3a3a40,0 50px 90px -40px rgba(20,25,45,.45),0 18px 40px -20px rgba(20,25,45,.25)}
+.screen{position:relative;width:390px;height:844px;border-radius:54px;overflow:hidden;isolation:isolate;background:var(--app)}
+.status{position:absolute;inset:0 0 auto;height:54px;z-index:30;pointer-events:none}
+.status .t{position:absolute;left:40px;top:17px;width:62px;text-align:center;font:600 16px/20px var(--sans)}
+.status .r{position:absolute;right:30px;top:19px;display:flex;gap:6px;font-size:17px}
+.homebar{position:absolute;left:50%;bottom:8px;width:136px;height:5px;margin-left:-68px;border-radius:3px;background:#111;z-index:40;pointer-events:none}
+.island{position:absolute;left:50%;top:11px;z-index:41;height:36px;width:124px;border-radius:18px;background:#000;color:#fff;transform:translateX(-50%);overflow:hidden;transition:width .5s var(--sheet)}
+.island span{display:flex;align-items:center;justify-content:space-between;gap:10px;height:36px;padding:0 13px;white-space:nowrap;font-size:13.5px;font-weight:600;opacity:0;transition:opacity .2s}
+.island.alert span{justify-content:center;gap:8px}
+.island.say span{opacity:1;transition-delay:.18s}
+.island i{font-size:17px;color:var(--green-2)}.island b{font:500 13px var(--mono);color:#f0c869}
+.screen:has(.island.alert) .status .t{opacity:0}.status .t{transition:opacity .2s}
+.toast{position:absolute;left:50%;top:62px;z-index:42;height:44px;padding:0 17px 0 8px;border-radius:22px;display:flex;align-items:center;gap:9px;white-space:nowrap;font-size:14px;font-weight:500;background:#fff;box-shadow:0 1px 1px rgba(20,24,40,.05),0 12px 26px -10px rgba(20,24,40,.28);transform:translateX(-50%)}
+.toast[hidden]{display:none}.toast i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:#eeeef1}
 
-/* the island doubles as the toast */
-.island{position:absolute;left:50%;top:11px;z-index:25;height:36px;width:124px;border-radius:18px;background:#000;color:#fff;transform:translateX(-50%);
-  display:flex;align-items:center;justify-content:center;gap:8px;overflow:hidden;white-space:nowrap;font-size:13.5px;font-weight:600;letter-spacing:-.01em;
-  transition:width .5s var(--sheet)}
-.island>*{opacity:0;filter:blur(4px);transition:opacity .2s ease,filter .2s ease}
-.island.say>*{opacity:1;filter:none;transition-delay:.16s}
-.island i{font-size:17px;color:var(--green-2)}
+/* views */
+.view{position:absolute;inset:0;display:flex;flex-direction:column;padding:56px 20px 32px;background:linear-gradient(180deg,#f2f2f4,#eaeaec);visibility:hidden}
+.view.on{visibility:visible}
+.bar{flex:none;height:56px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
+.bar b{text-align:center;font-size:16px;font-weight:600;letter-spacing:-.01em}
+.cb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:#fff;box-shadow:var(--sh)}
+.big{white-space:nowrap;font-size:52px;line-height:1;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.big i{font-style:normal;color:var(--pale)}
+.pill{white-space:nowrap;height:58px;border-radius:29px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:16px;font-weight:550;color:#fff;background:linear-gradient(180deg,#3c3d41,#232427);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 4px rgba(20,24,40,.045),0 14px 20px -10px rgba(20,24,40,.45)}
+.pill i{font-size:19px}
+.pill.lt{color:var(--ink);background:#fff;box-shadow:var(--sh)}
+.foot{margin-top:auto;display:flex;gap:12px}.foot .pill{flex:1}
+.card{border-radius:26px;background:#fafafb;box-shadow:var(--sh)}
 
-/* ---------- app frame ---------- */
-.app{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:58px}
-.top{display:flex;align-items:center;gap:12px;padding:6px 20px 0;height:56px}
-.cb{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:var(--ink);background:#fff;box-shadow:var(--sh-1);transition:transform 160ms var(--ease-out)}
-.cb:active{transform:scale(.94)}
-.top .ttl{flex:1;text-align:center;font-size:15px;font-weight:600;letter-spacing:-.01em;margin-right:56px}
+/* home */
+.hh{flex:none;padding-top:22px;display:flex;justify-content:space-between;align-items:flex-end}
+.hh .m{margin-bottom:9px}
+.sec{flex:none;display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 12px;font-size:16px;font-weight:600;letter-spacing:-.01em}
+.ppl{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pp{padding:16px 8px 13px;border-radius:26px;background:#fafafb;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;text-align:center;font-size:14px;font-weight:550;white-space:nowrap}
+.pp .face{margin-bottom:9px}.pp .m{font-size:12px;margin-top:1px}
+.live{flex:none;margin-top:20px;width:100%;padding:14px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;border-radius:26px;background:#fff;box-shadow:var(--sh)}
+.live .face{grid-row:span 2}.live b{font-weight:600}.live small{grid-column:2;font-size:13.5px;color:var(--ink-2)}
+.live time{grid-row:1/3;grid-column:3;font:500 14px var(--mono);padding:6px 10px;border-radius:14px;color:var(--gold-ink);background:var(--gold-3)}
+.live .sg{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:11px}
+.live .sg i{height:4px;border-radius:2px;background:#e4e5e8;overflow:hidden}.live .sg i::after{content:"";display:block;height:100%;border-radius:2px;background:#d6a53a;transform-origin:0;transform:scaleX(var(--p,0))}
+.acts{flex:1;overflow-y:auto;margin:0 -20px;padding:0 20px 78px;scrollbar-width:none;-webkit-mask:linear-gradient(#000 calc(100% - 92px),#0000 calc(100% - 22px));mask:linear-gradient(#000 calc(100% - 92px),#0000 calc(100% - 22px))}
+.acts::-webkit-scrollbar{display:none}
+.ac{width:100%;display:flex;align-items:center;gap:12px;padding:9px 0}
+.ac span{flex:1}.ac b{display:block;font-weight:550;letter-spacing:-.01em}.ac small{display:block;font-size:13px;color:var(--ink-3)}
+.ac small.w{color:var(--gold-ink)}.ac small.g{color:var(--green)}
+.ac em{font-style:normal;font-weight:550;font-variant-numeric:tabular-nums}.ac em.x{color:var(--ink-3);text-decoration:line-through}
+.home-cta{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);padding:0 30px;z-index:2}
+.home-cta:active{transform:translateX(-50%) scale(.97)}
 
-.stages{position:relative;flex:1;min-height:0}
-.stage{position:absolute;inset:0;display:flex;flex-direction:column;padding:24px 20px 34px;user-select:none;-webkit-user-select:none}
-.stage[hidden]{display:flex!important;visibility:hidden;pointer-events:none}
-.h1{margin:0;font-size:27px;font-weight:650;letter-spacing:-.035em;line-height:1.15;transition:opacity .17s ease,filter .17s ease}
-.lead{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink-2);text-wrap:pretty;transition:opacity .17s ease,filter .17s ease}
-.swap{opacity:0!important;filter:blur(4px)}
-.cta{margin-top:auto;display:flex;flex-direction:column;gap:12px}
-.btn{position:relative;height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;letter-spacing:-.01em;color:#fff;
-  background:linear-gradient(180deg,#2c3039,#14161b);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 18px -10px rgba(10,12,20,.55);transition:transform 160ms var(--ease-out),opacity .25s ease}
-.btn:active{transform:scale(.97)}
-.btn[disabled]{opacity:.3;pointer-events:none}
-.btn .bl{display:flex;align-items:center;gap:8px;transition:opacity .17s ease,filter .17s ease}
-.btn .sp{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin .7s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.note{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--ink-3)}
-.note i{font-size:14px}
-.card{border-radius:24px;background:#fff;box-shadow:var(--sh-1)}
-.press{transition:transform 160ms var(--ease-out),background-color .2s ease}
-.press:active{transform:scale(.97)}
+/* send */
+.chip{align-self:flex-start;display:flex;align-items:center;gap:10px;height:48px;padding:0 15px 0 6px;border-radius:24px;background:#fafafb;box-shadow:var(--sh);font-size:15px;font-weight:550}
+.chip i{color:var(--ink-3)}
+.slow{display:flex;gap:8px;margin-top:12px;min-height:38px;font-size:13.5px;line-height:1.4;color:var(--gold-ink)}
+.slow i{font-size:17px;margin-top:1px}.slow.ok{color:var(--ink-3)}
+.slow button{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.amt{display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px}
+.amt .big{flex:none;font-size:60px;min-height:60px;transition:font-size .2s var(--out)}
+.amt .big span{display:inline-block}
+.amt .l{flex:1;text-align:right;padding-bottom:4px}.amt .l b{display:block;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.amt .l.bad,.amt .l.bad .m{color:var(--red)}
+.keys{margin:auto -6px;display:grid;grid-template-columns:repeat(3,1fr)}
+.keys button{height:66px;border-radius:33px;text-align:center;font-size:27px;font-weight:500;transition:background-color .35s}
+.keys button:active{background:#fff;transition-duration:0s}.keys i{font-size:24px;vertical-align:-3px}
+.slide{position:relative;height:66px;border-radius:33px;background:linear-gradient(180deg,#2c2d30,#3a3b3f);box-shadow:inset 0 2px 5px rgba(0,0,0,.35),0 0 0 4px rgba(20,24,40,.045),0 1px 0 4px #fff;touch-action:none;transition:opacity .25s}
+.slide .tx{position:absolute;inset:0;display:grid;place-items:center;padding-left:42px;font-size:16px;font-weight:550;color:#fff}
+.slide .fl{position:absolute;left:0;top:0;bottom:0;width:66px;border-radius:33px;background:linear-gradient(180deg,#1d9f5e,#12854c)}
+.slide.no{opacity:.4}
+.knob{position:absolute;left:5px;top:5px;width:56px;height:56px;border-radius:50%;cursor:grab;touch-action:none}
+.knob svg{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
 
+/* track */
+.hd{flex:none;display:flex;justify-content:space-between;align-items:flex-end;margin-top:4px}
+.hd .big{font-size:48px}
+.hd .st{display:block;margin-bottom:7px;font-size:15px;font-weight:600}
+.st.w{color:var(--gold-ink)}.st.g{color:var(--green)}
+.hd dl{margin:0;width:142px;font-size:14px}.hd dl div{display:flex;justify-content:space-between;gap:8px;padding:5px 0}.hd dl div+div{border-top:1px solid var(--line)}
+.hd dt{color:var(--ink-3)}.hd dd{margin:0;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.table{flex:none;position:relative;height:176px;margin-top:6px}
+.spot{position:absolute;bottom:0;width:33.33%;text-align:center;font-size:13.5px;font-weight:550;color:var(--ink-3);transition:color .3s}
+.spot::before{content:"";position:absolute;left:50%;bottom:32px;width:76px;height:25px;margin-left:-38px;border-radius:50%;background:#e1e2e5;box-shadow:inset 0 2px 3px rgba(20,24,40,.1)}
+.spot.on{color:var(--ink)}
+.coin{position:absolute;left:0;top:0;width:64px;height:27px;will-change:transform}
+.coin svg{display:block;width:64px;height:27px;overflow:visible}
+.tkw{flex:none;margin-top:14px;filter:drop-shadow(0 1px 1px rgba(20,24,40,.05)) drop-shadow(0 8px 10px rgba(20,24,40,.07))}
+.tk{border-radius:28px;background:#fbfbfc;--n:101px;-webkit-mask:radial-gradient(circle 10px at 0 var(--n),#0000 95%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% var(--n),#0000 95%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 10px at 0 var(--n),#0000 95%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% var(--n),#0000 95%,#000) right/51% 100% no-repeat}
+.strip{position:relative;display:grid;grid-template-columns:repeat(5,1fr);height:101px;padding:12px 12px 13px;touch-action:pan-y}
+.strip::after{content:"";position:absolute;left:18px;right:18px;bottom:0;border-bottom:1.5px dashed #dcdde1}
+.sel{position:absolute;left:12px;top:12px;width:calc((100% - 24px)/5);height:76px;padding:0 6px;transition:transform .42s var(--sheet)}
+.sel::before{content:"";display:block;height:100%;border-radius:22px;background:linear-gradient(180deg,#26272a,#3a3b3f);box-shadow:0 5px 9px -4px rgba(20,24,40,.4)}
+.col{position:relative;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 12px/1 var(--mono);color:var(--ink-3);transition:color .25s}
+.col b{font:600 17px/1.15 var(--sans);letter-spacing:-.02em;color:var(--ink);transition:color .25s;font-variant-numeric:tabular-nums}
+.col u{height:14px;display:grid;place-items:center;text-decoration:none;font-size:13px}
+.col u::before{content:"";width:5px;height:5px;border-radius:50%;background:#c6c8cd}
+.col.dn u::before,.col.nw u::before{content:none}.col.nw u i{width:7px;height:7px;border-radius:50%;background:#dba63a;animation:pl 1.6s ease-out infinite}.col.nw.g u i{background:var(--green-2)}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(219,166,58,.5)}75%,100%{box-shadow:0 0 0 8px rgba(219,166,58,0)}}
+.col.sl,.col.sl b{color:#fff}
+.det{padding:15px 20px 17px;min-height:120px}
+.det .r{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:14px;font-weight:550}
+.det h2{margin-top:9px;font-size:23px;line-height:1.15;font-weight:600;letter-spacing:-.03em}
+.det p{margin-top:5px;font-size:14px;line-height:1.4;color:var(--ink-2);text-wrap:pretty}
+.ref{flex:none;margin-top:12px;height:64px;padding:0 10px 0 20px;display:flex;align-items:center;justify-content:space-between;border-radius:26px;background:#f6f6f8;box-shadow:inset 0 0 0 1px rgba(20,24,40,.045)}
+.ref small{display:block;font-size:12.5px;color:var(--ink-3)}
+.code{display:flex;font-size:18px;line-height:1.25;font-weight:550;letter-spacing:.01em}.code span{display:inline-block;white-space:pre;will-change:transform}
+.copy{position:relative;z-index:2;height:44px;padding:0 15px;border-radius:22px;display:flex;align-items:center;gap:7px;font-size:14px;font-weight:550;background:#e6e7ea}
+.copy i{font-size:17px}
 
-:root{--amber:#d98a1f;--amber-ink:#8f560a;--amber-2:#fdf1dc}
-.btn.soft{color:var(--ink);background:#fff;box-shadow:var(--sh-1)}
-.stage{padding-top:20px}
-
-/* ---------- 1 · where the money is ---------- */
-.amt{display:flex;align-items:center;gap:16px;margin-bottom:20px}
-.ring{position:relative;flex:none;width:84px;height:84px;display:grid;place-items:center}
-.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:5;stroke:rgba(20,30,60,.08)}
-.ring .p{stroke:var(--amber);stroke-linecap:round}
-.ring .av{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:28px;color:var(--amber-ink);background:var(--amber-2)}
-.amt b{display:block;font-size:32px;font-weight:650;letter-spacing:-.045em;line-height:1.1;font-variant-numeric:tabular-nums}
-.amt small{display:block;margin-top:3px;font-size:14px;color:var(--ink-2)}
-.track2{margin-top:20px;padding:18px 18px 4px}
-.tr{position:relative;display:grid;grid-template-columns:28px 1fr auto;gap:12px;padding-bottom:18px}
-.tr:not(:last-child)::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;border-radius:1px;background:#e8eaee}
-.tr.ok:not(:last-child)::before{background:var(--green)}
-.tr .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:#fff;background:var(--green)}
-.tr.now .n{color:var(--amber-ink);background:var(--amber-2);animation:pulse 1.8s ease-out infinite}
-.tr.off .n{color:var(--ink-4);background:#f0f1f4}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,138,31,.35)}80%,100%{box-shadow:0 0 0 11px rgba(217,138,31,0)}}
-.tr b{display:block;font-size:14.5px;font-weight:600;letter-spacing:-.01em;line-height:1.35;padding-top:4px}
-.tr small{display:block;margin-top:1px;font-size:13px;line-height:1.4;color:#737987}
-.tr time{padding-top:5px;font:500 12.5px var(--mono);color:#737987;font-variant-numeric:tabular-nums}
-.tr.now time{color:var(--amber-ink)}
-.promise{margin-top:12px;padding:14px 16px;display:flex;gap:12px;border-radius:20px;background:rgba(20,30,60,.045);font-size:13.5px;line-height:1.45;color:var(--ink-2)}
-.promise i{flex:none;font-size:19px;color:var(--ink)}
-.promise b{font-weight:600;color:var(--ink)}
-
-/* ---------- 2 · for the seller ---------- */
-.turn{flex:1;display:flex;flex-direction:column;min-height:0;transition:transform .7s var(--sheet)}
-.turn.flip{transform:rotate(180deg)}
-.pass{padding:22px 20px 20px;text-align:center;border-radius:30px;box-shadow:var(--sh-2)}
-.pill{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:16px;font-size:13.5px;font-weight:600;color:var(--amber-ink);background:var(--amber-2)}
-.pill i{font-size:16px}
-.pass .big{margin:14px 0 0;font-size:44px;font-weight:650;letter-spacing:-.05em;line-height:1.05}
-.pass p{margin:6px 0 0;font-size:15px;line-height:1.4;color:var(--ink-2)}
-.pass p b{font-weight:600;color:var(--ink)}
-.qr{width:148px;height:148px;margin:18px auto 0;padding:11px;border-radius:22px;background:#fff;box-shadow:inset 0 0 0 1.5px #e8eaee}
+/* seller */
+.turn{flex:none;margin-top:8px;transition:transform .7s var(--sheet)}.turn.flip{transform:rotate(180deg)}
+.pass{padding:26px 22px 22px;text-align:center;background:#fff}
+.pass h2{font-size:24px;line-height:1.15;font-weight:600;letter-spacing:-.03em}
+.pass .big{margin:12px 0 8px;font-size:56px}
+.pass p{color:var(--ink-2);text-wrap:balance}
+.qr{width:150px;height:150px;margin:20px auto 12px;padding:12px;border-radius:26px;box-shadow:inset 0 0 0 1.5px var(--line)}
 .qr svg{display:block;width:100%;height:100%}
-.pass .sc{margin-top:10px;font-size:13.5px}
-.honest{margin-top:12px;padding:14px 16px;display:flex;gap:12px;border-radius:20px;text-align:left;font-size:13.5px;line-height:1.45;color:var(--amber-ink);background:var(--amber-2)}
-.honest i{flex:none;font-size:20px}
+.warn{margin-top:12px;padding:15px 18px;display:flex;gap:11px;border-radius:26px;font-size:14.5px;line-height:1.4;font-weight:500;color:var(--gold-ink);background:var(--gold-3)}
+.warn i{font-size:21px}
 
-/* ---------- 3 · don't pay twice (sheet) ---------- */
-.shade{position:absolute;inset:0;z-index:18;background:rgba(10,12,18,.34);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-.sheet{position:absolute;left:8px;right:8px;bottom:8px;z-index:19;padding:26px 20px 34px;border-radius:36px 36px 46px 46px;background:#f7f7f9;box-shadow:0 -20px 50px -20px rgba(10,12,20,.35)}
-.shade[hidden],.sheet[hidden]{display:none}
-.two{margin:20px 0 0;padding:4px 16px}
-.tw{display:flex;align-items:center;gap:12px;padding:13px 0;font-size:14.5px}
-.tw + .tw{box-shadow:0 -1px 0 #f0f1f4}
-.tw > i{font-size:20px}
-.tw span{flex:1}.tw small{display:block;font-size:12.5px;color:#737987}
-.tw b{font-weight:600;font-variant-numeric:tabular-nums}
-.tw.sum b{font-size:19px;font-weight:650;letter-spacing:-.03em;color:#c4352d}
-.sheet .cta{margin-top:20px}
-.hold{position:relative;overflow:hidden;height:52px;border-radius:26px;font-size:15px;font-weight:550;color:var(--ink-2);background:rgba(20,30,60,.06);touch-action:none}
-.hold .f{position:absolute;inset:0;background:rgba(196,53,45,.18);transform:scaleX(0);transform-origin:0 50%}
-.hold span:last-child{position:relative}
+/* sheet */
+.shade{position:absolute;inset:0;z-index:20;background:rgba(18,19,24,.36);opacity:0;pointer-events:none}
+.sheet{position:absolute;left:8px;right:8px;bottom:8px;z-index:21;padding:10px 20px 32px;border-radius:38px 38px 46px 46px;background:#f7f7f9;visibility:hidden;transform:translateY(110%);touch-action:none}
+.sheet .gr{width:38px;height:5px;margin:0 auto 18px;border-radius:3px;background:#cfd1d6}
+.sheet h2{font-size:25px;line-height:1.15;font-weight:600;letter-spacing:-.03em}.sheet>div>p{margin-top:7px;color:var(--ink-2)}
+.opts{margin-top:18px;display:grid;gap:10px}
+.op{width:100%;padding:13px 16px;display:flex;align-items:center;gap:13px;border-radius:26px;background:#fff;box-shadow:var(--sh)}
+.op>i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:#eeeef1}
+.op span{flex:1}.op b{display:block;font-weight:600}.op small{display:block;font-size:13.5px;color:var(--ink-3)}
+.sum{margin:18px 0;display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;text-align:center;font-size:13.5px;color:var(--ink-2)}
+.sum b{display:block;font-size:20px;font-weight:600;letter-spacing:-.03em;color:var(--ink)}.sum .bad{color:var(--red)}.sum>i{font-style:normal;font-size:20px;color:var(--ink-3)}
+.hold{position:relative;overflow:hidden;width:100%;height:54px;margin-top:10px;border-radius:27px;text-align:center;font-weight:550;color:var(--ink-2);background:#e9eaed;touch-action:none}
+.hold::before{content:"";position:absolute;inset:0;background:#efc9c5;transform:scaleX(0);transform-origin:0;transition:transform .2s}.hold.go::before{transform:none;transition:transform 1.2s linear}
+.hold span{position:relative}
+.sheet .pill{width:100%}
 
-/* ---------- 4 · coming back ---------- */
-.back{width:56px;height:56px;margin-bottom:16px;border-radius:18px;display:grid;place-items:center;font-size:27px;color:#fff;background:linear-gradient(160deg,#3a3e47,#14161b);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 14px 24px -14px rgba(10,12,20,.6)}
-.due{margin-top:18px;padding:18px}
-.due small{font-size:13px;color:#737987}
-.due .dl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:4px}
-.due .dl b{font-size:25px;font-weight:650;letter-spacing:-.04em}
-.due .dl span{font:500 13px var(--mono);color:var(--ink-2)}
-.track{margin-top:12px;height:8px;border-radius:4px;background:#eef0f2;overflow:hidden}
-.track i{display:block;height:100%;width:3%;border-radius:4px;background:linear-gradient(90deg,#3fd08a,#0f9f5a);transition:width .9s var(--ease-out)}
-.did{margin-top:12px;padding:4px 16px}
-.dd{display:flex;gap:12px;padding:12px 0}
-.dd + .dd{box-shadow:0 -1px 0 #f0f1f4}
-.dd i{flex:none;font-size:20px;color:var(--green)}
-.dd.w i{color:var(--ink-3)}
-.dd b{display:block;font-size:14.5px;font-weight:600;line-height:1.35}
-.dd small{display:block;margin-top:1px;font-size:13px;line-height:1.4;color:#737987}
-
-/* ---------- 5 · back ---------- */
-.okc{position:relative;width:88px;height:88px;margin:8px 0 24px}
-.okc .dot{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font-size:40px;color:#fff;background:var(--green)}
-.okc .halo{position:absolute;inset:-10px;border-radius:50%;background:var(--green-3)}
-.bal{margin-top:22px;padding:18px}
-.bal > small{font-size:13px;color:#737987}
-.bal .v{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
-.bal .v b{font-size:31px;font-weight:650;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
-.bal .v span{padding:5px 11px;border-radius:13px;font-size:13px;font-weight:600;color:var(--green-ink);background:var(--green-3)}
-.bal .ln{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;font-size:14px;color:var(--ink-2);box-shadow:0 -1px 0 #f0f1f4}
-.bal .ln b{font-weight:600;color:var(--ink)}
-/* ---------- glass toast ---------- */
-.toast{position:absolute;left:50%;bottom:110px;z-index:50;height:40px;padding:0 6px;border-radius:20px;display:flex;align-items:center;gap:9px;max-width:350px;
-  color:rgba(255,255,255,.86);background:linear-gradient(180deg,rgba(28,29,33,.8),rgba(8,8,10,.88));-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
-  box-shadow:0 5px 11px rgba(0,0,0,.2),0 20px 20px -6px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.08);transform:translateX(-50%)}
-.toast[hidden]{display:none}
-.toast .ti{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:#fff;background:var(--tc,#586cef)}
-.toast .tt{font-size:13px;font-weight:500;white-space:nowrap;padding-right:6px}
-
-
+@media (hover:hover) and (pointer:fine){.ghost:hover,.sound:hover{color:var(--ink)}.op:hover,.pp:hover{background:#fff}.keys button:hover{background:rgba(255,255,255,.6)}}
 @media (max-width:500px){
-  body{padding:0;gap:18px;justify-content:flex-start}
-  .stagewrap{width:100%;height:auto!important}
-  .device{width:100vw;height:844px;padding:0;border-radius:0;box-shadow:none;transform:none!important;background:none}
-  .device::before,.device::after{display:none}
-  .screen{width:100%;border-radius:0}
-  .status,.homebar{display:none}
-  .app{padding-top:14px}
-  .sound{position:static;background:rgba(20,24,40,.06);width:46px;height:46px}
-  .hint{padding:0 16px 28px}
+  body{padding:0 0 26px;justify-content:flex-start}.stagewrap{width:100%;height:auto!important}
+  .device{width:100vw;height:100svh;min-height:780px;padding:0;border-radius:0;box-shadow:none;transform:none!important}
+  .screen{width:100%;height:100%;border-radius:0}.status,.homebar{display:none}.view{padding-top:14px}
+  .island{opacity:0}.island.alert{opacity:1}.toast{top:18px}.hint{padding:0 20px}.sheet{border-radius:38px 38px 26px 26px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
-@media (max-width:500px){.island{opacity:0;transition:width .5s var(--sheet),opacity .25s ease}.island.say{opacity:1}}
 </style>
 </head>
 <body>
-<button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Turn sounds off"><i class="ph ph-speaker-high on"></i><i class="ph ph-speaker-slash off"></i></button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gR" x1="0" x2="1"><stop offset="0" stop-color="#9a6a14"/><stop offset=".18" stop-color="#e9bd52"/><stop offset=".42" stop-color="#ffe7a0"/><stop offset=".7" stop-color="#cf9a2e"/><stop offset="1" stop-color="#8a5c0e"/></linearGradient>
+  <linearGradient id="gT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#f0c257"/><stop offset="1" stop-color="#d79f33"/></linearGradient>
+  <pattern id="gP" width="3" height="8" patternUnits="userSpaceOnUse"><rect width="1" height="8" fill="#7d530c" opacity=".34"/></pattern>
+  <symbol id="coin" viewBox="0 0 64 27"><path d="M1 10v7.5C1 22.7 15 26.5 32 26.5s31-3.8 31-9V10Z" fill="url(#gR)"/><path d="M1 10v7.5C1 22.7 15 26.5 32 26.5s31-3.8 31-9V10Z" fill="url(#gP)"/><ellipse cx="32" cy="10" rx="31" ry="9.2" fill="url(#gT)" stroke="#fff1c4" stroke-width=".8"/><ellipse cx="32" cy="10" rx="25" ry="7" fill="none" stroke="#b27d1d" stroke-width=".9" opacity=".65"/><text transform="translate(32 13.6) scale(1 .4)" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="25" fill="#a06d14">₦</text></symbol>
+  <symbol id="disc" viewBox="0 0 56 56"><circle cx="28" cy="28" r="27.5" fill="url(#gR)"/><circle cx="28" cy="28" r="25.5" fill="url(#gT)"/><circle cx="28" cy="28" r="20.5" fill="none" stroke="#b27d1d" stroke-width="1.2" opacity=".6"/><text x="28" y="37" text-anchor="middle" font-family="Geist,sans-serif" font-weight="700" font-size="25" fill="#96640f">₦</text></symbol>
+</defs></svg>
 
 <div class="stagewrap" id="stagewrap"><div class="device" id="device"><div class="screen" id="screen">
-  <div class="status" aria-hidden="true"><span class="t" id="clock">2:15</span><span class="r"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-high"></i></span></div>
-  <div class="island" id="island" aria-hidden="true"></div>
-  <div class="app">
-    <div class="top"><button class="cb" id="back" type="button" aria-label="Close"><i class="ph ph-x"></i></button><span class="ttl" id="ttl">Transfer</span></div>
-    <div class="stages">
+  <div class="status" aria-hidden="true"><span class="t num" id="clock"></span><span class="r"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-high"></i></span></div>
+  <div class="island" id="island" aria-hidden="true"><span></span></div>
 
-      <section class="stage" id="s0" aria-label="Your transfer is still on its way">
-        <div class="amt"><span class="ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38"/><circle class="p" id="ringP" cx="42" cy="42" r="38" pathLength="100" stroke-dasharray="0 100"/></svg><span class="av"><i class="ph-fill ph-storefront"></i></span></span><span><b>₦18,500</b><small>to Mama Nkechi Foods</small></span></div>
-        <h2 class="h1">Still on its way</h2>
-        <p class="lead">It has left your account. Their bank hasn't added it yet.</p>
-        <div class="card track2">
-          <div class="tr ok"><span class="n"><i class="ph ph-check"></i></span><span><b>Left your account</b></span><time>2:14 PM</time></div>
-          <div class="tr ok"><span class="n"><i class="ph ph-check"></i></span><span><b>Reached Cowry Bank</b></span><time>2:14 PM</time></div>
-          <div class="tr now"><span class="n"><i class="ph-fill ph-hourglass-medium"></i></span><span><b>Cowry Bank adds it to their account</b><small>Banks have 4 minutes to do this</small></span><time id="wait">1:42</time></div>
-        </div>
-        <div class="promise"><i class="ph ph-arrow-u-up-left"></i><span><b>If it doesn't land,</b> we start getting it back for you at 4 minutes.</span></div>
-        <div class="cta"><button class="btn" id="show" type="button"><i class="ph ph-device-rotate"></i>Show the seller</button><button class="btn soft" id="again" type="button">Send again</button></div>
-      </section>
+  <section class="view on" id="home" aria-label="Home">
+    <div class="hh"><div><p class="m">Your balance</p><div class="big" id="bal"></div></div><button class="cb press" id="eye" type="button" aria-label="Hide balance" aria-pressed="false"><i class="ph ph-eye"></i></button></div>
+    <div id="lives"></div>
+    <div class="sec"><span>Send to</span></div><div class="ppl" id="ppl"></div>
+    <div class="sec"><span>Activity</span><span class="m" id="moving"></span></div><div class="acts" id="acts"></div>
+    <button class="pill home-cta press" id="new" type="button"><i class="ph ph-arrow-up-right"></i>Send money</button>
+  </section>
 
-      <section class="stage" id="s1" hidden aria-label="Live status for the seller">
-        <div class="turn" id="turn">
-          <div class="card pass">
-            <span class="pill"><i class="ph-fill ph-hourglass-medium"></i>Not in your account yet</span>
-            <div class="big">₦18,500</div>
-            <p>from <b>Hafsoh B.</b> to <b>Mama Nkechi Foods</b></p>
-            <p>Waiting for Cowry Bank · <b class="num" id="wait2">1:42</b></p>
-            <div class="qr" role="img" aria-label="QR code for the live status page"><svg viewBox="0 0 33 33" class="segno"><path class="qrline" stroke="#14161b" d="M0 0.5h7m2 0h1m6 0h1m3 0h1m2 0h2m1 0h7m-33 1h1m5 0h1m1 0h2m1 0h6m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m2 0h3m6 0h1m1 0h2m1 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h5m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m1 0h1m3 0h4m3 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m1 0h1m3 0h2m4 0h2m4 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h1m1 0h1m1 0h1m1 0h5m-23 1h5m1 0h5m1 0h3m2 0h1m4 0h1m2 0h1m1 0h1m1 0h1m1 0h1m-30 1h3m4 0h1m4 0h1m1 0h1m1 0h3m2 0h1m1 0h2m3 0h3m-31 1h1m1 0h1m1 0h2m1 0h1m1 0h3m1 0h2m1 0h1m3 0h1m1 0h1m4 0h1m1 0h1m-32 1h1m3 0h1m4 0h3m3 0h1m3 0h4m1 0h3m3 0h1m-31 1h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h3m1 0h1m1 0h1m1 0h1m3 0h3m1 0h3m-29 1h2m1 0h2m1 0h4m1 0h2m2 0h2m1 0h2m2 0h1m2 0h1m4 0h2m-33 1h2m2 0h1m1 0h2m2 0h1m1 0h1m1 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h2m3 0h1m-32 1h2m1 0h2m2 0h2m3 0h1m1 0h1m6 0h2m2 0h1m4 0h1m-31 1h2m1 0h4m5 0h6m1 0h1m1 0h2m2 0h1m1 0h2m2 0h1m-32 1h2m6 0h2m2 0h1m1 0h1m1 0h1m1 0h4m1 0h1m2 0h1m2 0h1m1 0h2m-33 1h4m2 0h2m1 0h2m4 0h1m1 0h1m3 0h2m2 0h1m3 0h1m1 0h1m-28 1h1m2 0h1m1 0h3m3 0h2m2 0h1m1 0h2m1 0h5m1 0h1m-31 1h1m2 0h1m1 0h2m2 0h9m2 0h1m1 0h4m1 0h2m2 0h1m-32 1h1m2 0h1m1 0h1m5 0h2m3 0h1m2 0h2m2 0h1m2 0h1m2 0h1m1 0h2m-33 1h1m1 0h2m2 0h2m1 0h1m4 0h5m1 0h1m1 0h1m2 0h5m1 0h1m-32 1h1m1 0h1m5 0h2m1 0h1m2 0h1m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m1 0h3m-31 1h1m1 0h7m3 0h3m2 0h1m4 0h1m1 0h5m3 0h1m-25 1h2m1 0h1m1 0h1m3 0h5m2 0h1m3 0h3m1 0h1m-33 1h7m1 0h1m3 0h4m1 0h1m2 0h1m1 0h3m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m2 0h3m3 0h2m3 0h5m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h5m1 0h1m4 0h1m1 0h5m2 0h1m-32 1h1m1 0h3m1 0h1m1 0h2m1 0h1m4 0h1m2 0h2m4 0h1m1 0h2m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h2m5 0h1m1 0h1m1 0h2m3 0h2m-32 1h1m5 0h1m1 0h1m1 0h1m1 0h1m3 0h1m2 0h4m6 0h2m-31 1h7m1 0h2m1 0h4m2 0h1m1 0h1m2 0h1m1 0h3m2 0h1m1 0h1"/></svg></div>
-            <p class="sc">Scan to watch it on your own phone</p>
-          </div>
-          <div class="honest"><i class="ph-fill ph-warning"></i><span>This isn't proof of payment. Trust your own bank alert, not my screen.</span></div>
-        </div>
-        <div class="cta" style="padding-top:16px"><button class="btn" id="flip" type="button"><i class="ph ph-arrows-clockwise"></i><span id="flipT">Turn it to face them</span></button></div>
-      </section>
+  <section class="view" id="send" aria-label="Send money">
+    <div class="bar"><button class="cb press" data-back type="button" aria-label="Back"><i class="ph ph-caret-left"></i></button><b>Send money</b></div>
+    <button class="chip press" id="who" type="button" style="margin-top:14px"></button>
+    <div class="slow" id="slow"></div>
+    <div class="amt"><div class="big" id="amt" aria-live="polite"></div><div class="l" id="left"></div></div>
+    <div class="keys" id="keys"></div>
+    <div class="slide" id="slide"><div class="fl" id="fill"></div><div class="tx" id="slideT">Slide to send</div><button class="knob" id="knob" type="button" aria-label="Send. Press Enter, or drag to the right"><svg><use href="#disc"/></svg></button></div>
+  </section>
 
-      <section class="stage" id="s2" hidden aria-label="It didn't land, it's coming back">
-        <div class="back"><i class="ph ph-arrow-u-up-left"></i></div>
-        <h2 class="h1">It didn't land.<br>It's coming back.</h2>
-        <p class="lead">Cowry Bank didn't add it in time. You don't need to call anyone.</p>
-        <div class="card due"><small>₦18,510 back in your account by</small><div class="dl"><b>2:18 PM tomorrow</b><span id="left">23h 59m</span></div><div class="track"><i id="dueT"></i></div></div>
-        <div class="card did">
-          <div class="dd"><i class="ph-fill ph-check-circle"></i><span><b>Complaint filed for you</b><small>That starts the bank's 24-hour deadline. Ref TRF-4821</small></span></div>
-          <div class="dd w"><i class="ph ph-clock-countdown"></i><span><b>If they're late, we chase them</b><small>No forms and no branch visit</small></span></div>
-        </div>
-        <div class="cta"><button class="btn" id="other" type="button">Pay another way now</button><button class="btn soft" id="tell" type="button"><i class="ph ph-share-network"></i>Send the seller an update</button></div>
-      </section>
+  <section class="view" id="track" aria-label="Transfer">
+    <div class="bar"><button class="cb press" data-back type="button" aria-label="Back"><i class="ph ph-caret-left"></i></button><b>Transfer</b></div>
+    <div class="hd"><div><span class="st" id="tSt" aria-live="polite"></span><div class="big" id="tAmt"></div></div><dl><div><dt>To</dt><dd id="tTo"></dd></div><div><dt>Fee</dt><dd id="tFee"></dd></div></dl></div>
+    <div class="table" id="table" role="img"><div class="spot" style="left:0">You</div><div class="spot" style="left:33.33%" id="spB"></div><div class="spot" style="left:66.66%" id="spC"></div></div>
+    <div class="tkw"><div class="tk"><div class="strip" id="strip"><div class="sel" id="sel"></div></div><div class="det" id="det"></div></div></div>
+    <div class="ref"><div><small>Reference</small><div class="code" id="code"></div></div><button class="copy press" id="copy" type="button"><i class="ph ph-copy"></i>Copy</button></div>
+    <div class="foot" id="tFoot"></div>
+  </section>
 
-      <section class="stage" id="s3" hidden aria-label="Your money is back">
-        <div class="okc"><span class="halo"></span><span class="dot"><i class="ph-fill ph-check-fat"></i></span></div>
-        <h2 class="h1">Your money is back</h2>
-        <p class="lead">Nothing was lost, and Mama Nkechi was never paid for this one.</p>
-        <div class="card bal"><small>Your balance</small><div class="v"><b id="balV">₦142,800</b><span>+₦18,510</span></div><div class="ln"><span>Transfer</span><b>₦18,500</b></div><div class="ln"><span>Fee, returned too</span><b>₦10</b></div><div class="ln"><span>Took</span><b>3h 12m</b></div></div>
-        <div class="cta"><button class="btn" id="resend" type="button">Send ₦18,500 again</button><button class="btn soft" id="done" type="button">Done</button></div>
-      </section>
-    </div>
-  </div>
+  <section class="view" id="seller" aria-label="Status for the seller">
+    <div class="bar"><button class="cb press" data-back type="button" aria-label="Back"><i class="ph ph-caret-left"></i></button><b>For the seller</b></div>
+    <div class="turn" id="turn"><div class="card pass"><h2 id="sT" aria-live="polite"></h2><div class="big" id="sA"></div><p id="sP"></p><div class="qr" role="img" aria-label="QR code that opens this demo"><svg viewBox="0 0 33 33" class="segno"><path class="qrline" stroke="#14161b" d="M0 0.5h7m2 0h1m6 0h1m3 0h1m2 0h2m1 0h7m-33 1h1m5 0h1m1 0h2m1 0h6m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m2 0h3m6 0h1m1 0h2m1 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h5m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m1 0h1m3 0h4m3 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m1 0h1m3 0h2m4 0h2m4 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h1m1 0h1m1 0h1m1 0h5m-23 1h5m1 0h5m1 0h3m2 0h1m4 0h1m2 0h1m1 0h1m1 0h1m1 0h1m-30 1h3m4 0h1m4 0h1m1 0h1m1 0h3m2 0h1m1 0h2m3 0h3m-31 1h1m1 0h1m1 0h2m1 0h1m1 0h3m1 0h2m1 0h1m3 0h1m1 0h1m4 0h1m1 0h1m-32 1h1m3 0h1m4 0h3m3 0h1m3 0h4m1 0h3m3 0h1m-31 1h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h3m1 0h1m1 0h1m1 0h1m3 0h3m1 0h3m-29 1h2m1 0h2m1 0h4m1 0h2m2 0h2m1 0h2m2 0h1m2 0h1m4 0h2m-33 1h2m2 0h1m1 0h2m2 0h1m1 0h1m1 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h2m3 0h1m-32 1h2m1 0h2m2 0h2m3 0h1m1 0h1m6 0h2m2 0h1m4 0h1m-31 1h2m1 0h4m5 0h6m1 0h1m1 0h2m2 0h1m1 0h2m2 0h1m-32 1h2m6 0h2m2 0h1m1 0h1m1 0h1m1 0h4m1 0h1m2 0h1m2 0h1m1 0h2m-33 1h4m2 0h2m1 0h2m4 0h1m1 0h1m3 0h2m2 0h1m3 0h1m1 0h1m-28 1h1m2 0h1m1 0h3m3 0h2m2 0h1m1 0h2m1 0h5m1 0h1m-31 1h1m2 0h1m1 0h2m2 0h9m2 0h1m1 0h4m1 0h2m2 0h1m-32 1h1m2 0h1m1 0h1m5 0h2m3 0h1m2 0h2m2 0h1m2 0h1m2 0h1m1 0h2m-33 1h1m1 0h2m2 0h2m1 0h1m4 0h5m1 0h1m1 0h1m2 0h5m1 0h1m-32 1h1m1 0h1m5 0h2m1 0h1m2 0h1m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m1 0h3m-31 1h1m1 0h7m3 0h3m2 0h1m4 0h1m1 0h5m3 0h1m-25 1h2m1 0h1m1 0h1m3 0h5m2 0h1m3 0h3m1 0h1m-33 1h7m1 0h1m3 0h4m1 0h1m2 0h1m1 0h3m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m2 0h3m3 0h2m3 0h5m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h5m1 0h1m4 0h1m1 0h5m2 0h1m-32 1h1m1 0h3m1 0h1m1 0h2m1 0h1m4 0h1m2 0h2m4 0h1m1 0h2m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h2m5 0h1m1 0h1m1 0h2m3 0h2m-32 1h1m5 0h1m1 0h1m1 0h1m1 0h1m3 0h1m2 0h4m6 0h2m-31 1h7m1 0h2m1 0h4m2 0h1m1 0h1m2 0h1m1 0h3m2 0h1m1 0h1"/></svg></div><p>Scan to follow it on your phone</p></div>
+    <div class="warn"><i class="ph-fill ph-warning"></i><span>This is not proof of payment. Wait for the alert from your own bank.</span></div></div>
+    <div class="foot"><button class="pill press" id="flip" type="button"><i class="ph ph-arrows-clockwise"></i><span id="flipT">Turn it to face them</span></button></div>
+  </section>
 
-  <div class="shade" id="shade" hidden></div>
-  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden>
-    <h2 class="h1" id="shT">You've already sent this</h2>
-    <p class="lead">The first one is still moving. If both land, you pay twice.</p>
-    <div class="card two">
-      <div class="tw"><i class="ph-fill ph-hourglass-medium" style="color:var(--amber)"></i><span>First transfer<small>Still on its way</small></span><b>₦18,500</b></div>
-      <div class="tw"><i class="ph ph-plus-circle" style="color:var(--ink-3)"></i><span>Sending again<small>To the same account</small></span><b>₦18,500</b></div>
-      <div class="tw sum"><span>You could pay</span><b>₦37,000</b></div>
-    </div>
-    <div class="cta"><button class="btn" id="keep" type="button">Wait for the first one</button><button class="hold" id="hold" type="button"><span class="f"></span><span>Hold to send again anyway</span></button></div>
-  </div>
-  <div class="toast" id="toast" role="status" hidden><span class="ti"><i class="ph ph-check"></i></span><span class="tt" id="toastT"></span></div>
+  <div class="shade" id="shade"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" inert><div class="gr"></div><div id="shB"></div></div>
+  <div class="toast" id="toast" role="status" hidden><i class="ph ph-check"></i><span id="toastT"></span></div>
   <div class="homebar"></div>
 </div></div></div>
 
-<div class="controls"><button class="ghost" id="skip" type="button"><i class="ph ph-fast-forward"></i><span id="skipT">Skip to 4 minutes</span></button><button class="ghost" id="replay" type="button"><i class="ph ph-arrow-counter-clockwise"></i>Replay</button></div>
-<p class="hint"><b>Show</b> the seller · try to <b>send again</b> · <b>skip</b> ahead in time · <b>H</b> hides controls · sample data</p>
-<p class="sr" aria-live="polite" id="live"></p>
+<div class="controls">
+  <div class="seg" role="group" aria-label="What Cowry Bank does next"><span>Cowry Bank</span><button type="button" data-out="stuck" aria-pressed="true">Gets stuck</button><button type="button" data-out="lands" aria-pressed="false">Pays out</button></div>
+  <button class="ghost press" id="skip" type="button"><i class="ph ph-fast-forward"></i>Skip ahead</button>
+  <button class="ghost press" id="reset" type="button"><i class="ph ph-arrow-counter-clockwise"></i>Start over</button>
+  <button class="sound press" id="sound" type="button" aria-pressed="true" aria-label="Turn sounds off"><i class="ph ph-speaker-high on"></i><i class="ph ph-speaker-slash off"></i></button>
+</div>
+<p class="hint">Sample data. While money is moving, a minute takes 6 seconds. Press H to hide these controls.</p>
+<p class="sr" aria-live="assertive" id="live"></p>
 
 <script>
 {
-const $ = s => document.querySelector(s);
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const N = n => Math.round(n).toLocaleString('en-US'), money = n => '₦' + N(n), big = n => `<i>₦</i>${N(n)}`;
 
-/* ---------- sound, Glass Slider style ---------- */
+/* ---------- sound and touch, shared with the series ---------- */
 const Sound = {
   ctx:null, buf:null, out:null, on:(() => { try { return localStorage.getItem('gs-sound') !== 'off'; } catch (e) { return true; } })(),
   ensure(){ try {
@@ -319,98 +286,293 @@ const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e)
 
 
 
-const live = $('#live');
-let toastT = 0;
-function toast(msg, icon = 'ph-info', color = '#5a5f6c'){
-  const t = $('#toast'); $('#toastT').textContent = msg; t.querySelector('.ti i').className = 'ph ' + icon; t.style.setProperty('--tc', color);
-  live.textContent = msg; clearTimeout(toastT);
-  if (t.hidden){ t.hidden = false; if (!REDUCED) t.animate([{transform:'translate(-50%,24px) scale(.88)', opacity:0, filter:'blur(6px)'}, {transform:'translate(-50%,-3px) scale(1.02)', opacity:1, filter:'none', offset:.65}, {transform:'translate(-50%,0)', opacity:1}], {duration:500, easing:'cubic-bezier(.23,1,.32,1)'}); }
-  toastT = setTimeout(() => { if (REDUCED){ t.hidden = true; return; } t.animate([{opacity:1}, {transform:'translate(-50%,24px) scale(.92)', opacity:0, filter:'blur(4px)'}], {duration:220, easing:'cubic-bezier(.4,0,1,1)'}).finished.then(() => t.hidden = true); }, 2400);
+const FACES = {
+  you:{bg:['#e3e8f6','#c9d3ee'], skin:'#9a6243', shade:'#7d4c33', shirt:'#2d3344', hair:'#1b1411',
+    hairBack:'<circle cx="32" cy="21" r="13.5"/><circle cx="21.5" cy="25" r="8"/><circle cx="42.5" cy="25" r="8"/><circle cx="25" cy="15" r="8"/><circle cx="39" cy="15" r="8"/>',
+    hairFront:'<path d="M20.6 27.5C20 15.5 44 15.5 43.4 27.5 40.5 21 23.5 21 20.6 27.5Z"/>', extra:'<circle cx="21.2" cy="33.5" r="1.4" fill="#f2c14e"/><circle cx="42.8" cy="33.5" r="1.4" fill="#f2c14e"/>'},
+  tolu:{bg:['#fbe3d2','#f3c6a6'], skin:'#6f4429', shade:'#573420', shirt:'#e0743a', hair:'#151010',
+    hairBack:'', hairFront:'<path d="M20.4 28C19.6 14.5 44.4 14.5 43.6 28 41.5 19.5 22.5 19.5 20.4 28Z"/>',
+    extra:'<path d="M21.6 31.5C22.6 40.5 28 43 32 43s9.4-2.5 10.4-11.5C40.6 37 36.8 38.5 32 38.5s-8.6-1.5-10.4-7Z" fill="#1d1410" opacity=".92"/>'}
+};
+let fid = 0;
+function face(kind, s = 44){
+  const f = FACES[kind], id = 'fc' + (++fid);
+  return `<svg class="face" width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true">
+    <defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${f.bg[0]}"/><stop offset="1" stop-color="${f.bg[1]}"/></linearGradient><clipPath id="${id}c"><circle cx="32" cy="32" r="32"/></clipPath></defs>
+    <g clip-path="url(#${id}c)"><rect width="64" height="64" fill="url(#${id}g)"/>
+    <g fill="${f.hair}">${f.hairBack}</g>
+    <path d="M9 66C10.5 52 20 46 32 46s21.5 6 23 20Z" fill="${f.shirt}"/>
+    <path d="M26.5 38h11v9.5c0 2.6-2.5 4-5.5 4s-5.5-1.4-5.5-4Z" fill="${f.shade}"/>
+    <circle cx="20.6" cy="30" r="2.6" fill="${f.shade}"/><circle cx="43.4" cy="30" r="2.6" fill="${f.shade}"/>
+    <ellipse cx="32" cy="29" rx="11.4" ry="13" fill="${f.skin}"/>
+    <g fill="${f.hair}">${f.hairFront}</g>${f.extra}
+    <path d="M9 66C10.5 52 20 46 32 46s21.5 6 23 20Z" fill="#fff" opacity=".07"/></g></svg>`;
 }
 
-let islT = 0;
-function island(html, w, ms = 2600){ const i = $('#island'); clearTimeout(islT); i.innerHTML = html.replace(/<\/i>(.*)/, '</i><span>$1</span>'); i.style.width = w + 'px'; i.classList.add('say');
-  islT = setTimeout(() => { i.classList.remove('say'); i.style.width = ''; }, ms); }
+FACES.mum = {bg:['#f6e1ea','#eec7d6'], skin:'#7a4a2f', shade:'#5e3822', shirt:'#2f6f63', hair:'#d9822b',
+  hairBack:'<ellipse cx="32" cy="15" rx="16" ry="9"/>', hairFront:'<path d="M19 27C17 13 47 11 45 27 42 19 22 19 19 27Z"/>', extra:'<circle cx="21.2" cy="33.5" r="1.4" fill="#f2c14e"/><circle cx="42.8" cy="33.5" r="1.4" fill="#f2c14e"/>'};
+FACES.ada = {bg:['#e3f1ec','#c4e3d7'], skin:'#8a5636', shade:'#6d4128', shirt:'#e0a33a', hair:'#191210',
+  hairBack:'<circle cx="32" cy="11" r="7"/><path d="M19.5 30C18.5 14 45.5 14 44.5 30 46 40 44 46 43 49L41 31C38 23 26 23 23 31L21 49C20 46 18 40 19.5 30Z"/>',
+  hairFront:'<path d="M20.6 27.5C20 15.5 44 15.5 43.4 27.5 40.5 21 23.5 21 20.6 27.5Z"/>', extra:''};
 
-/* ---------- the clock: a transfer gets 4 minutes ---------- */
-const LIMIT = 240;
-let secs = 102, stage = 0;
-const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-function paintClock(){ $('#wait').textContent = $('#wait2').textContent = mmss(secs); $('#ringP').setAttribute('stroke-dasharray', `${secs / LIMIT * 100} 100`);
-  $('#clock').textContent = stage === 3 ? '5:30' : '2:' + (14 + Math.floor(secs / 60)); }
-setInterval(() => { if (stage < 2 && secs < LIMIT){ secs++; paintClock(); if (secs === LIMIT) late(); } }, 1000);
 
-/* ---------- moving between screens ---------- */
-const stages = [...document.querySelectorAll('.stage')];
-const SKIP = ['Skip to 4 minutes', 'Skip to 4 minutes', 'Skip to the refund', ''];
-function go(n){
-  if (n === stage) return;
-  const dir = n > stage ? 1 : -1, from = stages[stage], to = stages[n]; stage = n; to.hidden = false;
-  if (!REDUCED){
-    from.animate([{opacity:1, transform:'none', filter:'blur(0)'}, {opacity:0, transform:`translateX(${-32 * dir}px)`, filter:'blur(6px)'}], {duration:240, easing:'cubic-bezier(.4,0,1,1)'}).finished.then(() => { if (stages[stage] !== from) from.hidden = true; });
-    to.animate([{opacity:0, transform:`translateX(${40 * dir}px)`, filter:'blur(6px)'}, {opacity:1, transform:'none', filter:'blur(0)'}], {duration:520, delay:80, easing:'cubic-bezier(.23,1,.32,1)', fill:'backwards'});
-  } else from.hidden = true;
-  $('#back').innerHTML = `<i class="ph ${n === 1 ? 'ph-caret-left' : 'ph-x'}"></i>`; $('#back').setAttribute('aria-label', n === 1 ? 'Back' : 'Close');
-  $('#ttl').textContent = n === 1 ? 'For the seller' : 'Transfer';
-  $('#skip').style.display = n === 3 ? 'none' : ''; $('#skipT').textContent = SKIP[n];
-  if (n !== 1) flip(false);
-  paintClock(); Sound.click(.1, 2600); buzz(4); live.textContent = to.getAttribute('aria-label');
+
+/* ---------- people and state ---------- */
+const PEOPLE = {
+  mama:{n:'Mama Nkechi', f:'mum', bank:'Cowry Bank', slow:true, alt:'Moni Bank'},
+  tolu:{n:'Tolu Adebayo', f:'tolu', bank:'Lumen Bank'},
+  ada:{n:'Ada Obi', f:'ada', bank:'Harbor Bank'}
+};
+const first = p => p.n.startsWith('Mama') ? p.n : p.n.split(' ')[0];
+const feeOf = a => a <= 5000 ? 10 : a <= 50000 ? 25 : 50;
+const LIMIT = 4;                                  // minutes the receiving bank gets
+const H = 60, DAY = 24 * H;
+let T = 14 * H + 14, seq = 4821, outcome = 'stuck';  // T = the phone's clock, in minutes
+const S = {bal:142800, hide:false, txs:[
+  {id:1, p:'tolu', bank:'Lumen Bank', a:12000, fee:25, ref:'TRF 4790', t0:11 * H + 5, st:'landed', t1:11 * H + 5},
+  {id:2, p:'ada', bank:'Harbor Bank', a:4500, fee:10, ref:'TRF 4771', t0:9 * H + 42, st:'landed', t1:9 * H + 42},
+  {id:3, p:'mama', bank:'Moni Bank', a:7200, fee:25, ref:'TRF 4702', t0:-6 * H, st:'landed', t1:-6 * H},
+  {id:4, p:'tolu', bank:'Lumen Bank', a:3000, fee:10, ref:'TRF 4688', t0:-9 * H, st:'landed', t1:-9 * H}]};
+const draft = {p:'mama', alt:false, s:'', from:null};
+let cur = null;                                   // the transfer on the Track screen
+
+const tm = t => { const m = Math.floor(((t % DAY) + DAY) % DAY), h = Math.floor(m / 60); return `${h % 12 || 12}:${String(m % 60).padStart(2, '0')}`; };
+const ap = t => (((t % DAY) + DAY) % DAY) < 12 * H ? 'AM' : 'PM';
+const at = t => `${tm(t)} ${ap(t)}`;
+const day = t => t < 0 ? 'Yesterday' : t >= DAY ? 'Tomorrow' : 'Today';
+const leftOf = x => { const s = Math.max(0, Math.ceil((x.t0 + LIMIT - T) * 60)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const moving = () => S.txs.filter(x => x.st === 'waiting');
+
+/* ---------- toast and island ---------- */
+let toT = 0, isT = 0, alerting = false;
+function toast(msg, icon = 'ph-check'){ const t = $('#toast'); $('#toastT').textContent = msg; t.firstElementChild.className = 'ph ' + icon; clearTimeout(toT);
+  if (t.hidden){ t.hidden = false; if (!REDUCED) t.animate([{transform:'translate(-50%,-22px) scale(.9)', opacity:0, filter:'blur(6px)'}, {transform:'translateX(-50%)', opacity:1, filter:'none'}], {duration:380, easing:'cubic-bezier(.23,1,.32,1)'}); }
+  toT = setTimeout(() => { const end = () => t.hidden = true; if (REDUCED) end(); else t.animate([{opacity:1}, {transform:'translate(-50%,-16px) scale(.95)', opacity:0}], {duration:200}).finished.then(end); }, 2200); }
+function island(html, w){ const i = $('#island'); if (html == null){ i.classList.remove('say'); i.style.width = ''; return; } if (i.firstElementChild.innerHTML !== html) i.firstElementChild.innerHTML = html; i.classList.add('say'); i.style.width = w + 'px'; }
+function alertIsland(html, w){ alerting = true; $('#island').classList.add('alert'); island(html, w); clearTimeout(isT); isT = setTimeout(() => { alerting = false; $('#island').classList.remove('alert'); island(null); }, 2600); }
+
+/* ---------- navigation: push goes deeper, back leaves the way it came ---------- */
+let stack = ['home'];
+const top_ = () => stack[stack.length - 1], el = id => $('#' + id);
+const EASE = {duration:460, easing:'cubic-bezier(.32,.72,0,1)'};
+function settle(){ $$('.view').forEach(v => { const on = v.id === top_(); v.classList.toggle('on', on); v.inert = !on; v.style.zIndex = on ? 3 : 1; v.style.transform = ''; }); }
+function slideViews(a, b, dir, x0 = 0){
+  [a, b].forEach(v => { v.getAnimations().forEach(n => n.cancel()); v.classList.add('on'); v.style.transform = ''; });
+  const W = $('#screen').clientWidth, over = dir > 0 ? b : a, under = dir > 0 ? a : b; over.style.zIndex = 4; under.style.zIndex = 2; b.inert = false; a.inert = true;
+  if (REDUCED){ settle(); return; }
+  const k = dir > 0 ? [`translateX(${W}px)`, 'none'] : [`translateX(${x0}px)`, `translateX(${W}px)`], u = -W * .28;
+  over.animate([{transform:k[0]}, {transform:k[1]}], EASE);
+  under.animate(dir > 0 ? [{transform:'none', filter:'none'}, {transform:`translateX(${u}px)`, filter:'brightness(.9)'}] : [{transform:`translateX(${u * (1 - x0 / W)}px)`, filter:'brightness(.92)'}, {transform:'none', filter:'none'}], EASE).finished.then(settle, () => {});
 }
-$('#back').addEventListener('click', () => stage === 1 ? go(0) : toast(stage === 3 ? 'All done' : "We'll notify you when it changes", 'ph-bell', '#586cef'));
+function push(id, replace){ const a = top_(); if (a === id) return; if (replace) stack.pop(); stack.push(id); render(); slideViews(el(a), el(id), 1); Sound.click(.07, 2600); }
+function pop(x0 = 0){ if (stack.length < 2) return; const a = stack.pop(); if (a === 'seller') flip(false); render(); slideViews(el(a), el(top_()), -1, x0); Sound.click(.06, 2200); }
+$$('[data-back]').forEach(b => b.addEventListener('click', () => pop()));
+{ let d = null; const sc = $('#screen');               // swipe back from the left edge
+  sc.addEventListener('pointerdown', e => { const r = sc.getBoundingClientRect(), k = r.width / sc.clientWidth; if ((e.clientX - r.left) / k < 22 && stack.length > 1 && !sheetOn) d = {x:e.clientX, k, id:e.pointerId, dx:0, v:0, t:e.timeStamp}; });
+  addEventListener('pointermove', e => { if (!d || e.pointerId !== d.id) return; const dx = Math.max(0, (e.clientX - d.x) / d.k); d.v = (dx - d.dx) / Math.max(1, e.timeStamp - d.t); d.dx = dx; d.t = e.timeStamp;
+    const W = sc.clientWidth, a = el(top_()), b = el(stack[stack.length - 2]); b.classList.add('on'); b.style.zIndex = 2; a.style.zIndex = 4; a.style.transform = `translateX(${dx}px)`; b.style.transform = `translateX(${-W * .28 * (1 - dx / W)}px)`; });
+  const up = () => { if (!d) return; const {dx, v} = d; d = null; if (!dx) return; if (dx + v * 240 > sc.clientWidth * .5) pop(dx); else { const a = el(top_()); a.animate([{transform:`translateX(${dx}px)`}, {transform:'none'}], {duration:260, easing:'cubic-bezier(.23,1,.32,1)'}).finished.then(settle); a.style.transform = ''; } };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up); }
 
-/* ---------- 2 · turn the screen round for the person across the counter ---------- */
+/* ---------- sheet: drag down to dismiss ---------- */
+let sheetOn = false, shA = null, shFocus = null;
+const sheet = $('#sheet'), shade = $('#shade');
+function openSheet(html, bind){ shFocus = document.activeElement; $('#shB').innerHTML = html; sheetOn = true; sheet.inert = false; el(top_()).inert = true; sheet.style.visibility = 'visible'; shade.style.pointerEvents = 'auto'; moveSheet(0, sheet.offsetHeight + 20); bind && bind(); const f = $('#shB button'); f && f.focus({preventScroll:true}); Sound.click(.08, 2000); }
+function closeSheet(){ if (!sheetOn) return; sheetOn = false; sheet.inert = true; el(top_()).inert = false; shade.style.pointerEvents = 'none'; moveSheet(sheet.offsetHeight + 20).then(() => { if (!sheetOn) sheet.style.visibility = 'hidden'; }); shFocus && shFocus.isConnected && shFocus.focus({preventScroll:true}); }
+function moveSheet(y, from){ const h = sheet.offsetHeight + 20, y0 = from ?? new DOMMatrix(getComputedStyle(sheet).transform).f, o0 = from != null ? 0 : +getComputedStyle(shade).opacity; shA && shA.forEach(a => a.cancel());
+  sheet.style.transform = `translateY(${y}px)`; shade.style.opacity = y ? 0 : 1; if (REDUCED) return Promise.resolve();
+  const o = {duration:y ? 260 : 440, easing:'cubic-bezier(.32,.72,0,1)'}; shA = [sheet.animate([{transform:`translateY(${y0}px)`}, {transform:`translateY(${y}px)`}], o), shade.animate([{opacity:o0}, {opacity:y ? 0 : 1}], o)]; return shA[0].finished.catch(() => {}); }
+shade.addEventListener('click', closeSheet);
+{ let d = null; sheet.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; sheet.setPointerCapture(e.pointerId); const y = new DOMMatrix(getComputedStyle(sheet).transform).f; shA && shA.forEach(a => a.cancel()); d = {y0:e.clientY - y, y, v:0, t:e.timeStamp}; });
+  sheet.addEventListener('pointermove', e => { if (!d) return; let y = e.clientY - d.y0; if (y < 0) y = -(-y * 40 * .55) / (40 + .55 * -y); d.v = (y - d.y) / Math.max(1, e.timeStamp - d.t); d.t = e.timeStamp; d.y = y; sheet.style.transform = `translateY(${y}px)`; shade.style.opacity = clamp(1 - y / sheet.offsetHeight, 0, 1); });
+  const up = () => { if (!d) return; const {y, v} = d; d = null; if (y + v * 200 > sheet.offsetHeight * .4) closeSheet(); else moveSheet(0); };
+  sheet.addEventListener('pointerup', up); sheet.addEventListener('pointercancel', up); }
+
+/* ---------- home ---------- */
+$('#ppl').innerHTML = Object.entries(PEOPLE).map(([k, p]) => `<button class="pp press" type="button" data-p="${k}">${face(p.f, 52)}${first(p)}<span class="m">${p.bank}</span></button>`).join('');
+$$('[data-p]').forEach(b => b.addEventListener('click', () => startSend(b.dataset.p)));
+$('#new').addEventListener('click', () => startSend('mama'));
+$('#eye').addEventListener('click', e => { S.hide = !S.hide; e.currentTarget.setAttribute('aria-pressed', S.hide); e.currentTarget.setAttribute('aria-label', S.hide ? 'Show balance' : 'Hide balance'); e.currentTarget.innerHTML = `<i class="ph ${S.hide ? 'ph-eye-slash' : 'ph-eye'}"></i>`; render(); });
+const LINE = x => x.st === 'waiting' ? ['w', `With ${x.bank}, still moving`] : x.st === 'returning' ? ['w', `Coming back by ${at(x.due)} tomorrow`] : x.st === 'returned' ? ['g', 'Returned to you'] : ['', `${day(x.t0)}, ${at(x.t0)}`];
+let shownBal = S.bal, balT = 0, balTo = S.bal;
+function paintBal(){ $('#bal').innerHTML = S.hide ? '<i>₦</i>•••••' : big(shownBal); }
+function rollBal(){ if (balTo === S.bal) return; balTo = S.bal; cancelAnimationFrame(balT); const a = shownBal, b = S.bal; if (a === b || REDUCED){ shownBal = b; paintBal(); return; } const t0 = performance.now() + 250; (function f(t){ const k = clamp((t - t0) / 800, 0, 1); shownBal = a + (b - a) * (1 - Math.pow(1 - k, 4)); paintBal(); if (k < 1) balT = requestAnimationFrame(f); })(performance.now()); }
+let homeKey = '';
+function renderHome(){
+  if (top_() === 'home') rollBal(); paintBal();
+  const key = S.txs.map(x => x.id + x.st).join(); if (key !== homeKey){ homeKey = key;
+    $('#lives').innerHTML = S.txs.filter(x => x.st === 'waiting' || x.st === 'returning').slice(0, 1).map(x => `<button class="live press" type="button" data-t="${x.id}">${face(PEOPLE[x.p].f, 44)}<b>${money(x.a)} to ${first(PEOPLE[x.p])}</b><time class="num">${x.st === 'waiting' ? '' : '24h'}</time><small>${x.st === 'waiting' ? `${x.bank} hasn't added it yet` : "Didn't land. It's coming back"}</small>${x.st === 'waiting' ? `<div class="sg">${'<i></i>'.repeat(4)}</div>` : ''}</button>`).join('');
+    $('#acts').innerHTML = S.txs.map(x => { const l = LINE(x); return `<button class="ac" type="button" data-t="${x.id}">${face(PEOPLE[x.p].f, 42)}<span><b>${PEOPLE[x.p].n}</b><small class="${l[0]}">${l[1]}</small></span><em class="${x.st === 'returned' ? 'x' : ''}">${money(x.a)}</em></button>`; }).join('');
+    $$('#home [data-t]').forEach(b => b.addEventListener('click', () => openTx(+b.dataset.t))); }
+  const w = moving(); $('#moving').textContent = w.length ? `${w.length} moving` : '';
+  const lv = $('#lives .sg'); if (lv && w[0]){ const x = S.txs.find(q => q.id === +lv.parentNode.dataset.t); lv.parentNode.querySelector('time').textContent = leftOf(x); [...lv.children].forEach((i, k) => i.style.setProperty('--p', clamp(T - x.t0 - k, 0, 1))); }
+}
+
+/* ---------- send: who, how much, slide the coin ---------- */
+$('#keys').innerHTML = ['1','2','3','4','5','6','7','8','9','000','0','<'].map(k => `<button type="button" data-k="${k}" ${k === '<' ? 'aria-label="Delete"' : ''}>${k === '<' ? '<i class="ph ph-backspace"></i>' : k}</button>`).join('');
+$$('[data-k]').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); key(b.dataset.k); }));
+$$('[data-k]').forEach(b => b.addEventListener('click', e => { if (e.detail === 0) key(b.dataset.k); }));
+const amount = () => +draft.s || 0, short = () => amount() + feeOf(amount()) - S.bal;
+function key(k){ const o = draft.s; let s = k === '<' ? o.slice(0, -1) : (o + k).replace(/^0+/, ''); if (s.length > 7){ nope($('#amt')); return; } draft.s = s; Sound.click(.07, k === '<' ? 1900 : 2500 + s.length * 90); buzz(2); renderSend(k !== '<' && s !== o); }
+const nope = n => { if (!REDUCED) n.animate([0, -7, 6, -3, 0].map(x => ({transform:`translateX(${x}px)`})), {duration:320}); buzz([8, 30, 8]); Sound.tone(220, .03, .18); };
+function startSend(p, o = {}){ draft.p = p; draft.alt = !!o.alt; draft.s = o.a ? String(o.a) : ''; draft.from = o.from || null; resetKnob(); push('send'); }
+function renderSend(grew){
+  const p = PEOPLE[draft.p], bank = draft.alt ? p.alt : p.bank, a = amount(), sh = short();
+  $('#who').innerHTML = `${face(p.f, 36)}<span>${first(p)}</span><i class="ph ph-caret-down"></i>`; $('#who').setAttribute('aria-label', `Sending to ${p.n}. Change person`);
+  $('#slow').className = 'slow' + (p.slow && !draft.alt ? '' : ' ok');
+  $('#slow').innerHTML = p.slow && !draft.alt ? `<i class="ph-fill ph-hourglass-medium"></i><span>${bank} is slow today, so this may take a few minutes. <button type="button" id="useAlt">Use ${p.alt}</button></span>` : `<i class="ph ph-lightning"></i><span>${bank}. Transfers are landing in seconds.</span>`;
+  const u = $('#useAlt'); if (u) u.addEventListener('click', () => { draft.alt = true; Sound.click(.08, 2600); renderSend(); });
+  const m = $('#amt'), t = N(a); m.innerHTML = `<i>₦</i>${t.slice(0, -1)}<span>${t.slice(-1)}</span>`; m.style.fontSize = t.length > 7 ? '44px' : t.length > 6 ? '52px' : ''; if (!a) m.style.color = 'var(--pale)'; else m.style.color = '';
+  if (grew && !REDUCED) m.lastElementChild.animate([{transform:'translateY(14px)', opacity:0, filter:'blur(4px)'}, {transform:'none', opacity:1, filter:'none'}], {duration:240, easing:'cubic-bezier(.23,1,.32,1)'});
+  $('#left').className = 'l' + (sh > 0 && a ? ' bad' : ''); $('#left').innerHTML = !a ? `<span class="m">You have</span><b>${money(S.bal)}</b>` : sh > 0 ? `<span class="m">Too much by</span><b>${money(sh)}</b>` : `<span class="m">After ₦${feeOf(a)} fee</span><b>${money(-sh)}</b>`;
+  const ok = a > 0 && sh <= 0; $('#slide').classList.toggle('no', !ok); $('#knob').setAttribute('aria-disabled', !ok); $('#slideT').textContent = !a ? 'Enter an amount' : sh > 0 ? 'Not enough money' : `Slide to send ${money(a)}`;
+}
+$('#who').addEventListener('click', () => openSheet(`<h2 id="shT">Send to</h2><div class="opts">${Object.entries(PEOPLE).flatMap(([k, p]) => [[k, p, p.bank, 0], ...(p.alt ? [[k, p, p.alt, 1]] : [])]).map(([k, p, b, alt]) => `<button class="op press" type="button" data-w="${k}" data-alt="${alt}">${face(p.f, 44)}<span><b>${p.n}</b><small>${b}${p.slow && !alt ? ', slow today' : ''}</small></span>${k === draft.p && !!alt === draft.alt ? '<i class="ph ph-check" style="background:none"></i>' : ''}</button>`).join('')}</div>`, () => $$('[data-w]').forEach(b => b.addEventListener('click', () => { draft.p = b.dataset.w; draft.alt = b.dataset.alt === '1'; renderSend(); closeSheet(); }))));
+
+/* the coin on a spring; it needs a real push to go */
+const knob = $('#knob'); let kx = 0, kv = 0, kt = 0, kr = 0, kd = null, sent = false;
+const kMax = () => $('#slide').clientWidth - 66;
+function kPaint(){ knob.style.transform = `translateX(${kx}px) rotate(${kx * 1.6}deg)`; $('#fill').style.width = 66 + kx + 'px'; $('#slideT').style.opacity = clamp(1 - kx / (kMax() * .5), 0, 1); }
+function kGo(to, v = 0, done){ cancelAnimationFrame(kr); kt = to; kv = v; if (REDUCED){ kx = to; kPaint(); done && done(); return; } let l = performance.now(); (function f(t){ const dt = Math.min(.032, (t - l) / 1000); l = t; const w = Math.PI * 2 / .34; for (let i = 0; i < 4; i++){ kv += (-w * w * (kx - kt) - 2 * .9 * w * kv) * dt / 4; kx += kv * dt / 4; } kPaint(); if (Math.abs(kx - kt) < .4 && Math.abs(kv) < 8){ kx = kt; kPaint(); done && done(); } else kr = requestAnimationFrame(f); })(l); }
+function resetKnob(){ cancelAnimationFrame(kr); sent = false; kx = 0; kPaint(); }
+const canSend = () => amount() > 0 && short() <= 0 && !sent;
+knob.addEventListener('pointerdown', e => { if (!canSend()){ nope($('#slide')); return; } knob.setPointerCapture(e.pointerId); cancelAnimationFrame(kr); const k = $('#slide').getBoundingClientRect().width / $('#slide').clientWidth; kd = {x:e.clientX / k - kx, k, v:0, t:e.timeStamp, tick:0}; });
+knob.addEventListener('pointermove', e => { if (!kd) return; let x = e.clientX / kd.k - kd.x; const M = kMax(); if (x < 0) x *= .25; if (x > M) x = M + (x - M) * .15; kd.v = (x - kx) / Math.max(1, e.timeStamp - kd.t) * 1000; kd.t = e.timeStamp; kx = x; kPaint(); const q = Math.floor(x / M * 8); if (q !== kd.tick){ kd.tick = q; Sound.click(.05, 1800 + q * 160); buzz(2); } });
+const kUp = () => { if (!kd) return; const v = kd.v, M = kMax(); kd = null; if (kx > M * .5 && kx + v * .2 > M * .85) commit(v); else kGo(0, v); };
+knob.addEventListener('pointerup', kUp); knob.addEventListener('pointercancel', kUp);
+knob.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); if (canSend()) commit(600); else nope($('#slide')); } });
+function commit(v){ sent = true; kGo(kMax(), v, () => { const p = PEOPLE[draft.p], bank = draft.alt ? p.alt : p.bank, dup = S.txs.find(x => x.st === 'waiting' && x.p === draft.p); if (dup) guard(dup, bank); else doSend(bank); }); }
+
+/* ---------- the guard: one is still moving ---------- */
+function guard(x, bank){
+  const n = first(PEOPLE[x.p]); let ok = false; Sound.tone(330, .035, .3); buzz([8, 30, 8]);
+  openSheet(`<h2 id="shT">${x.a === amount() ? "You've already sent this" : `One to ${n} is still moving`}</h2><p>If the first one lands too, ${n} gets both.</p><div class="sum"><span><b>${money(x.a)}</b>moving now</span><i>+</i><span><b>${money(amount())}</b>this one</span><i>=</i><span class="bad"><b class="bad">${money(x.a + amount())}</b>in total</span></div><button class="pill press" type="button" id="gW">Wait for the first one</button><button class="hold" type="button" id="gH"><span>Hold to send both</span></button>`, () => {
+    $('#gW').addEventListener('click', () => { closeSheet(); cur = x; pick = null; stack = ['home', 'send']; push('track', true); });
+    const h = $('#gH'); let t = 0; const st = () => { if (t) return; h.classList.add('go'); t = setTimeout(() => { closeSheet(); doSend(bank); }, 1200); }, en = () => { h.classList.remove('go'); clearTimeout(t); t = 0; };
+    h.addEventListener('pointerdown', st); ['pointerup', 'pointerleave', 'pointercancel', 'blur', 'keyup'].forEach(k => h.addEventListener(k, en)); h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); if (!e.repeat) st(); } }); h.addEventListener('contextmenu', e => e.preventDefault()); });
+  const w = setInterval(() => { if (!sheetOn){ clearInterval(w); if (top_() === 'send' && !ok && draft.s){ sent = false; kGo(0); } } }, 80);
+}
+function doSend(bank){
+  const a = amount(), fee = feeOf(a), slow = PEOPLE[draft.p].slow && !draft.alt;
+  const x = {id:Date.now(), p:draft.p, bank, a, fee, ref:'TRF ' + (++seq), t0:T, st:'waiting', land:slow ? (outcome === 'lands' ? 2.3 : null) : .35};
+  if (draft.from){ const o = S.txs.find(q => q.id === draft.from); if (o) o.paid = bank; }
+  S.bal -= a + fee; S.txs.unshift(x); draft.s = ''; cur = x; pick = null; coinsAt = null; stack = ['home', 'send']; push('track', true);
+  Sound.tone(660, .035, .3); buzz(8); $('#live').textContent = `${money(a)} left your account. Waiting for ${bank}.`; setTimeout(() => cur === x && fly(0, 1), REDUCED ? 0 : 420);
+}
+
+/* ---------- track: three piles, one ticket ---------- */
+let coins = [], coinsAt = null, pick = null, pickAt = -1, trackKey = '';
+const table = $('#table'), spotX = i => table.clientWidth * (i + .5) / 3 - 32, pileY = k => 176 - 32 - 27 - 2 - k * 7;
+const posOf = x => x.st === 'waiting' || x.st === 'returning' ? 1 : x.st === 'landed' ? 2 : 0;
+const jit = i => [0, 1.5, -1, .5, -1.5, 1, 0, -.5, 1.2, -1.2, .4, 0][i % 12];
+function layCoins(x, where){ coins.forEach(c => c.remove()); const n = clamp(Math.round(Math.sqrt(x.a) / 17), 3, 13); coins = Array.from({length:n}, (_, i) => { const c = document.createElement('div'); c.className = 'coin'; c.innerHTML = '<svg aria-hidden="true"><use href="#coin"/></svg>'; c.style.zIndex = i + 1; c.style.transform = `translate(${spotX(where) + jit(i)}px,${pileY(i)}px)`; table.append(c); return c; }); coinsAt = {id:x.id, where}; lightSpot(where); }
+const lightSpot = w => $$('.spot').forEach((s, i) => s.classList.toggle('on', i === w));
+function fly(a, b){                                    // top coin leaves first and becomes the bottom of the next pile
+  if (!cur || (coinsAt && coinsAt.where === b && coinsAt.id === cur.id)) return; if (!coinsAt || coinsAt.id !== cur.id) layCoins(cur, a);
+  coinsAt.where = b; const n = coins.length, old = coins.slice().reverse(); coins = old; lightSpot(b);
+  old.forEach((c, k) => { const from = `translate(${spotX(a) + jit(n - 1 - k)}px,${pileY(n - 1 - k)}px)`, x1 = spotX(b) + jit(k), y1 = pileY(k), to = `translate(${x1}px,${y1}px)`; c.getAnimations().forEach(q => q.cancel()); c.style.transform = to;
+    if (REDUCED){ c.style.zIndex = k + 1; return; } c.style.zIndex = 40 + n - k; const d = k * 62, mx = (spotX(a) + spotX(b)) / 2;
+    c.animate([{transform:from, easing:'cubic-bezier(.2,.7,.4,1)'}, {transform:`translate(${mx}px,${-4 + k * 1.5}px) rotate(${b > a ? 200 : -200}deg)`, easing:'cubic-bezier(.6,0,.8,.4)', offset:.52}, {transform:`translate(${x1}px,${y1}px) rotate(${b > a ? 360 : -360}deg)`}], {duration:620, delay:d, fill:'backwards'}).finished.then(() => { c.style.zIndex = k + 1; }, () => {});
+    Sound.click(.07, 3200 + k * 130, (d + 610) / 1000); });
+}
+function model(x){                                     // what each column says, for each state
+  const p = PEOPLE[x.p], n = first(p), B = x.bank, e = T - x.t0;
+  if (x.st === 'returning' || x.st === 'returned'){
+    const c = x.t0 + LIMIT, back = x.st === 'returned', ts = [c, c + 3 * H, c + 7 * H, c + 18 * H, c + DAY];
+    return {ts, now:back ? 1 : 0, back:true, cols:ts.map(t => [day(t) === 'Tomorrow' ? 'Tmrw' : 'Today', `${Math.floor(((t % DAY) / 60)) % 12 || 12} ${ap(t)}`]), d:[
+      [at(c), 'Complaint filed', `We filed it with ${B} for you. That starts their 24 hours to send it back.`],
+      back ? [at(x.t1), 'Your money is back', `${money(x.a)} and the ₦${x.fee} fee. ${x.paid ? `You already paid ${n} ${x.paid === 'cash' ? 'in cash' : 'through ' + x.paid}.` : `${n} was not paid for this one.`}`] : [at(ts[1]), 'We check with them', `If ${B} releases it early, it goes straight to your balance.`],
+      back ? [at(ts[2]), 'Nothing left to do', 'It came back before this check.'] : [at(ts[2]), 'We check again', 'You get an alert the moment anything changes.'],
+      back ? [at(ts[3]), 'Nothing left to do', 'It came back before this check.'] : [at(ts[3]), 'A person steps in', `Our team calls ${B} if it is still not back.`],
+      [at(ts[4]), back ? 'This was the deadline' : 'The latest it can take', back ? 'You got it back well before.' : `${money(x.a + x.fee)} back with you by now. If not, we take it up with the CBN.`]]};
+  }
+  const land = x.st === 'landed', m = land ? clamp(Math.floor(x.t1 - x.t0), 0, 4) : clamp(Math.floor(e), 0, 3), ts = [0, 1, 2, 3, 4].map(i => x.t0 + i);
+  const d = ts.map((t, i) => {
+    if (land && i === m) return [at(x.t1), `${n} has it`, `${B} added it to ${n}'s account.`];
+    if (land && i > m) return [at(t), 'Nothing left to do', 'It landed before this.'];
+    if (i === m) return [at(T), `${B} has it`, `It left you at ${at(x.t0)}. They haven't added it to ${n}'s account yet.`];
+    if (i === 0) return [at(t), 'You sent it', `It left your account and reached ${B} straight away.`];
+    if (i < m) return [at(t), 'Still with ' + B, `We checked. It wasn't in ${n}'s account yet.`];
+    if (i === 4) return [at(t), 'We get it back', `If it hasn't landed by now, we file the complaint and your money starts coming back.`];
+    return [at(t), 'We keep checking', `If it lands, you both hear about it straight away.`]; });
+  return {ts, now:m, land, cols:ts.map(t => [ap(t), tm(t)]), d};
+}
+let pillX = null;
+function renderTrack(){
+  const x = cur; if (!x) return; const p = PEOPLE[x.p], n = first(p), M = model(x), w = posOf(x);
+  if (pick != null && M.now !== pickAt) pick = null;     // time moved on: follow it again
+  const i = pick ?? M.now, ST = {waiting:['w', 'On its way'], landed:['g', 'Delivered'], returning:['w', 'Coming back'], returned:['g', 'Back with you']}[x.st];
+  const k = [x.id, x.st, M.now, i, x.paid].join();
+  if (k !== trackKey){ const same = trackKey.split(',')[0] == x.id; trackKey = k;
+    $('#tSt').className = 'st ' + ST[0]; if ($('#tSt').textContent !== ST[1]) $('#tSt').textContent = ST[1]; $('#tAmt').innerHTML = big(x.a); $('#tAmt').style.fontSize = N(x.a).length > 6 ? '40px' : ''; $('#tTo').textContent = n; $('#tFee').textContent = x.st === 'returned' ? 'Returned' : '₦' + x.fee;
+    $('#spB').textContent = x.bank; $('#spC').textContent = n; table.setAttribute('aria-label', `The money is with ${['you', x.bank, n][w]}`);
+    if (!same || !$('#code').textContent) $('#code').innerHTML = [...x.ref].map(c => `<span>${c}</span>`).join('');
+    if (!coinsAt || coinsAt.id !== x.id) layCoins(x, x.st === 'waiting' && T - x.t0 < .02 ? 0 : w); else if (coinsAt.where !== w && !(x.st === 'waiting')) fly(coinsAt.where, w);
+    $$('.col').forEach(c => c.remove());
+    $('#strip').insertAdjacentHTML('beforeend', M.cols.map((c, q) => { const dn = q < M.now || (q === M.now && (M.land || x.st === 'returned')), nw = q === M.now && !dn; return `<button class="col ${dn ? 'dn' : nw ? 'nw' : ''} ${q === i ? 'sl' : ''}" type="button" data-c="${q}" aria-pressed="${q === i}" aria-label="${M.d[q][0]}: ${M.d[q][1]}">${c[0]}<b>${c[1]}</b><u>${dn ? '<i class="ph ph-check"></i>' : nw ? '<i></i>' : ''}</u></button>`; }).join(''));
+    $('#sel').style.transform = `translateX(${i * 100}%)`;
+    const D = $('#det'), swap = () => { D.innerHTML = `<div class="r"><span id="dA"></span><span class="m" id="dB"></span></div><h2>${M.d[i][1]}</h2><p>${M.d[i][2]}</p>`; tickDet(); };
+    if (REDUCED || !same) swap(); else { swap(); [...D.children].forEach((c, q) => c.animate([{opacity:0, transform:`translateX(${i >= (pillX ?? 0) ? 10 : -10}px)`}, {opacity:1, transform:'none'}], {duration:280, delay:q * 25, easing:'cubic-bezier(.23,1,.32,1)', fill:'backwards'})); } pillX = i;
+    const show = `<button class="pill ${x.st === 'returning' && !x.paid ? 'lt' : ''} press" type="button" data-do="show"><i class="ph ph-device-rotate"></i>Show ${x.p === 'mama' ? 'the seller' : n}</button>`;
+    $('#tFoot').innerHTML = x.st === 'waiting' ? show : x.st === 'landed' ? '<button class="pill press" type="button" data-do="done">Done</button>' : x.st === 'returning' ? (x.paid ? show : `<button class="pill press" type="button" data-do="other">Pay another way</button>${show}`) : x.paid ? '<button class="pill press" type="button" data-do="done">Done</button>' : '<button class="pill press" type="button" data-do="again">Send it again</button><button class="pill lt press" type="button" data-do="done">Done</button>';
+    if (document.activeElement === document.body && top_() === 'track' && lastC != null){ const f = $(`[data-c="${lastC}"]`); f && f.focus({preventScroll:true}); }
+  }
+  tickDet();
+  function tickDet(){ const a = $('#dA'), b = $('#dB'); if (!a) return; const nowT = i === M.now && x.st === 'waiting'; a.textContent = nowT ? `Now, ${at(T)}` : M.back ? `${day(M.ts[i])}, ${M.d[i][0]}` : M.d[i][0]; b.textContent = nowT ? `${leftOf(x)} left` : i > M.now && !M.land && x.st !== 'returned' ? 'Not yet' : ''; }
+}
+let lastC = null;
+function choose(q, quiet){ if (!cur) return; const M = model(cur); if ((pick ?? M.now) === q) return; pick = q; pickAt = M.now; lastC = q; Sound.click(.09, 2300 + q * 220); buzz(3); renderTrack(); }
+{ let on = false; const s = $('#strip'), at_ = e => { const r = s.getBoundingClientRect(); return clamp(Math.floor((e.clientX - r.left - 12) / (r.width - 24) * 5), 0, 4); };   // tap or scrub through time
+  s.addEventListener('pointerdown', e => { on = true; choose(at_(e)); }); addEventListener('pointermove', e => { if (on) choose(at_(e)); }); addEventListener('pointerup', () => on = false); addEventListener('pointercancel', () => on = false);
+  s.addEventListener('click', e => { const c = e.target.closest('[data-c]'); if (c && e.detail === 0) choose(+c.dataset.c); });
+  s.addEventListener('keydown', e => { const k = {ArrowLeft:-1, ArrowRight:1}[e.key]; if (k){ e.preventDefault(); choose(clamp((pick ?? model(cur).now) + k, 0, 4)); } }); }
+function openTx(id){ cur = S.txs.find(x => x.id === id); pick = null; lastC = null; push('track'); }
+$('#tFoot').addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) return; const x = cur, p = PEOPLE[x.p], n = first(p);
+  ({show:() => push('seller'), done:() => pop(), again:() => { stack = ['home', 'track']; startSend(x.p, {a:x.a, alt:!!p.alt}); },
+    other:() => openSheet(`<h2 id="shT">Pay ${n} now</h2><p>This one can't land any more, so you won't pay twice.</p><div class="opts">${p.alt ? `<button class="op press" type="button" id="oA"><i class="ph ph-bank"></i><span><b>Send to ${p.alt}</b><small>${n}'s other account, landing in seconds</small></span></button>` : ''}<button class="op press" type="button" id="oC"><i class="ph ph-money"></i><span><b>I'll pay cash</b><small>We won't ask you to send it again</small></span></button></div>`, () => {
+      const a = $('#oA'); a && a.addEventListener('click', () => { closeSheet(); startSend(x.p, {a:x.a, alt:true, from:x.id}); });
+      $('#oC').addEventListener('click', () => { x.paid = 'cash'; closeSheet(); toast('Noted: paid in cash', 'ph-money'); render(); }); })})[b.dataset.do](); });
+
+/* copy: the letters get pulled into the button, then deal themselves back */
+let copying = false;
+$('#copy').addEventListener('click', async () => { if (copying || !cur) return; copying = true; const b = $('#copy'), text = cur.ref; let ok = true;
+  try { await navigator.clipboard.writeText(text); } catch (e) { ok = false; }
+  const L = $$('#code span'), k = $('#device').getBoundingClientRect().width / $('#device').offsetWidth, br = b.getBoundingClientRect(), n = L.length;
+  if (!REDUCED){ const A = L.map((s, i) => { const r = s.getBoundingClientRect(), dx = (br.left + 22 * k - r.left) / k, dy = (br.top + br.height / 2 - r.top - r.height / 2) / k, q = n - 1 - i; Sound.click(.05, 2000 + q * 170, q * .035 + .25);
+      return s.animate([{transform:'none', opacity:1}, {transform:`translate(${dx * .35}px,${dy - 15}px) rotate(-14deg) scale(1.15,.9)`, opacity:1, offset:.45, easing:'cubic-bezier(.5,0,.9,.5)'}, {transform:`translate(${dx}px,${dy}px) rotate(24deg) scale(1.5,.15)`, opacity:0}], {duration:430, delay:q * 35, easing:'cubic-bezier(.3,0,.5,1)', fill:'both'}); });
+    await Promise.all(A.map(a => a.finished)); b.animate([{transform:'scale(1)'}, {transform:'scale(1.08)'}, {transform:'scale(1)'}], {duration:260});
+    A.forEach((a, i) => { L[i].animate([{transform:'translateY(12px)', opacity:0, filter:'blur(4px)'}, {transform:'none', opacity:1, filter:'none'}], {duration:320, delay:260 + i * 32, easing:'cubic-bezier(.23,1,.32,1)', fill:'backwards'}); a.cancel(); }); }
+  b.innerHTML = `<i class="ph ${ok ? 'ph-check' : 'ph-warning'}"></i>${ok ? 'Copied' : 'Copy'}`; toast(ok ? 'Reference copied' : `Copying is blocked here: ${text}`, ok ? 'ph-check' : 'ph-warning'); buzz(6); if (ok) Sound.tone(880, .03, .25);
+  setTimeout(() => { b.innerHTML = '<i class="ph ph-copy"></i>Copy'; copying = false; }, 1500); });
+
+/* ---------- the seller's side of the counter ---------- */
+function renderSeller(){ const x = cur; if (!x) return; const n = first(PEOPLE[x.p]), t = {waiting:['Not in your account yet', `From Hafsoh. ${x.bank} has it, and has ${leftOf(x)} left to add it.`], landed:[`${x.bank} says it's in`, 'From Hafsoh. Check your own alert before you hand anything over.'], returning:["This one didn't land", "It's going back to Hafsoh. Ask for another payment."], returned:['This one was returned', 'It went back to Hafsoh. Ask for another payment.']}[x.st];
+  if ($('#sT').textContent !== t[0]) $('#sT').textContent = t[0]; $('#sP').textContent = t[1]; const h = big(x.a); if ($('#sA').innerHTML !== h) $('#sA').innerHTML = h; }
 function flip(on){ $('#turn').classList.toggle('flip', on); $('#flipT').textContent = on ? 'Turn it back to me' : 'Turn it to face them'; }
-$('#show').addEventListener('click', () => go(1));
-$('#flip').addEventListener('click', () => { flip(!$('#turn').classList.contains('flip')); Sound.click(.12, 1900); Sound.click(.08, 2600, .5); buzz([4, 60, 4]); });
+$('#flip').addEventListener('click', () => { flip(!$('#turn').classList.contains('flip')); Sound.click(.1, 1900); buzz([4, 60, 4]); });
 
-/* ---------- 3 · the guard against paying twice ---------- */
-const sheet = $('#sheet'), shade = $('#shade'), appEl = $('.app');
-function openSheet(){ sheet.hidden = shade.hidden = false; appEl.inert = true; Sound.tone(330, .035, .3); buzz([8, 30, 8]);
-  if (!REDUCED){ shade.animate([{opacity:0}, {opacity:1}], {duration:240}); sheet.animate([{transform:'translateY(105%)'}, {transform:'none'}], {duration:520, easing:'cubic-bezier(.32,.72,0,1)'}); }
-  $('#keep').focus({preventScroll:true}); }
-function closeSheet(refocus = true){ if (sheet.hidden) return; appEl.inert = false; const end = () => { sheet.hidden = shade.hidden = true; };
-  if (REDUCED) end(); else { shade.animate([{opacity:1}, {opacity:0}], {duration:240, fill:'forwards'}).finished.then(a => { end(); a.cancel(); }); sheet.animate([{transform:'none'}, {transform:'translateY(105%)'}], {duration:240, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards'}).finished.then(a => a.cancel()); }
-  if (refocus) $('#again').focus({preventScroll:true}); }
-$('#again').addEventListener('click', openSheet);
-shade.addEventListener('click', () => closeSheet());
-$('#keep').addEventListener('click', () => { closeSheet(); Sound.click(.1, 2600); toast("We'll tell you the moment it lands", 'ph-bell', '#586cef'); });
-{ const h = $('#hold'), f = h.querySelector('.f'); let a = null;
-  const start = () => { if (a) return; a = f.animate([{transform:'scaleX(0)'}, {transform:'scaleX(1)'}], {duration:1400, fill:'forwards'});
-    a.onfinish = () => { a.cancel(); a = null; closeSheet(); Sound.tone(660, .035, .3); buzz(10); toast("Second transfer sent. We'll track both.", 'ph-paper-plane-tilt', '#586cef'); }; };
-  const stop = () => { if (a){ a.onfinish = null; a.cancel(); a = null; } };
-  h.addEventListener('pointerdown', start); ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(e => h.addEventListener(e, stop));
-  h.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat){ e.preventDefault(); start(); } }); h.addEventListener('keyup', stop);
-  h.addEventListener('contextmenu', e => e.preventDefault()); }
-
-/* ---------- 4 · four minutes are up ---------- */
-function late(){ closeSheet(false); secs = LIMIT; go(2); island('<i class="ph-fill ph-arrow-u-up-left"></i>Getting ₦18,510 back', 236); Sound.tone(520, .035, .4); Sound.tone(660, .03, .4, .1); }
-$('#other').addEventListener('click', () => toast('Opens your other accounts and card', 'ph-wallet', '#586cef'));
-$('#tell').addEventListener('click', () => toast('Seller told: it was reversed', 'ph-paper-plane-tilt', '#586cef'));
-
-/* ---------- 5 · back ---------- */
-async function refund(){
-  if (!REDUCED){ $('#dueT').style.width = '14%'; $('#left').textContent = '20h 48m'; Sound.tone(880, .03, .3); await new Promise(r => setTimeout(r, 1000)); }
-  go(3); island('<i class="ph-fill ph-check-circle"></i>₦18,510 is back', 196);
-  Sound.tone(660, .04, .5); Sound.tone(990, .035, .5, .09); Sound.tone(1320, .03, .6, .18); buzz([6, 40, 6, 40, 10]);
-  if (REDUCED) return;
-  const ok = $('.okc');
-  ok.querySelector('.dot').animate([{transform:'scale(.4)', opacity:0}, {transform:'scale(1.08)', opacity:1, offset:.6}, {transform:'scale(1)'}], {duration:600, delay:200, easing:'cubic-bezier(.3,1.4,.5,1)', fill:'backwards'});
-  ok.querySelector('.halo').animate([{transform:'scale(.6)', opacity:0}, {transform:'scale(1.15)', opacity:1, offset:.5}, {transform:'scale(1)', opacity:1}], {duration:800, delay:280, easing:'cubic-bezier(.23,1,.32,1)', fill:'backwards'});
-  const t0 = performance.now() + 450, A = 124290, B = 142800;
-  (function step(t){ const k = Math.min(1, Math.max(0, (t - t0) / 1100)), e = 1 - Math.pow(1 - k, 4); $('#balV').textContent = '₦' + Math.round(A + (B - A) * e).toLocaleString('en-US'); if (k < 1) requestAnimationFrame(step); })(performance.now());
-}
-let skipping = false;
-$('#skip').addEventListener('click', async () => { if (skipping) return; skipping = true; if (stage < 2) late(); else await refund(); setTimeout(() => skipping = false, 500); });
-$('#resend').addEventListener('click', () => toast('Opens a new transfer, already filled in', 'ph-paper-plane-tilt', '#586cef'));
-$('#done').addEventListener('click', () => location.reload());
-
-/* ---------- page chrome ---------- */
-$('#replay').addEventListener('click', () => { Sound.click(.12, 2600); setTimeout(() => location.reload(), 120); });
-addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.key === 'Escape'){ if (!sheet.hidden) closeSheet(); else if (stage === 1) go(0); }
+/* ---------- time ---------- */
+function render(){ $('#clock').textContent = tm(T); const v = top_(); if (v === 'home') renderHome(); if (v === 'send') renderSend(); if (v === 'track') renderTrack(); if (v === 'seller') renderSeller();
+  const w = moving(), r = S.txs.some(x => x.st === 'returning'); $('#skip').disabled = !w.length && !r;
+  if (!alerting){ const x = w[0]; if (x && v !== 'track' && v !== 'seller' && v !== 'home') island(`<svg width="22" height="22"><use href="#disc"/></svg><b>${leftOf(x)}</b>`, 178); else island(null); } }
+function change(x, st){ x.st = st; const n = first(PEOPLE[x.p]);
+  if (st === 'landed'){ x.t1 = x.t0 + x.land; alertIsland(`<i class="ph-fill ph-check-circle"></i>${n} has it`, n.length > 6 ? 200 : 160); Sound.tone(660, .035, .4, .5); Sound.tone(990, .03, .5, .6); buzz([6, 40, 10]); $('#live').textContent = `Delivered. ${n} has ${money(x.a)}.`; }
+  if (st === 'returning'){ x.due = x.t0 + LIMIT + DAY; x.real = performance.now(); alertIsland(`<i class="ph-fill ph-arrow-u-up-left"></i>Getting ${money(x.a)} back`, 226); Sound.tone(520, .03, .4); Sound.tone(440, .03, .4, .1); buzz([8, 30, 8]); $('#live').textContent = `It did not land. We filed a complaint and ${money(x.a + x.fee)} is coming back.`; }
+  if (st === 'returned'){ x.t1 = Math.max(T, x.t0 + LIMIT + 3 * H + 8); T = x.t1; S.bal += x.a + x.fee; alertIsland(`<i class="ph-fill ph-check-circle"></i>${money(x.a + x.fee)} is back`, 206); [660, 990, 1320].forEach((f, i) => Sound.tone(f, .035 - i * .004, .5, .6 + i * .09)); buzz([6, 40, 6, 40, 10]); $('#live').textContent = `${money(x.a + x.fee)} is back in your balance.`; }
+  pick = null; render(); }
+let last = performance.now();
+setInterval(() => { const t = performance.now(), dt = Math.min(1, (t - last) / 1000); last = t; const w = moving(); T += dt * (w.length ? 1 / 6 : 1 / 60);
+  w.forEach(x => { if (x.land != null && T - x.t0 >= x.land) change(x, 'landed'); else if (T - x.t0 >= LIMIT) change(x, 'returning'); });
+  if (!moving().length) S.txs.filter(x => x.st === 'returning').forEach(x => { if (t - x.real > 20000 && !sheetOn && top_() !== 'send') change(x, 'returned'); });
+  render(); }, 200);
+$('#skip').addEventListener('click', () => { const w = moving(); if (w.length) T = Math.min(...w.map(x => x.t0 + (x.land != null ? Math.min(x.land, Math.floor(T - x.t0) + 1) : Math.floor(T - x.t0 + .001) + 1))) + .001; else { const x = S.txs.find(q => q.st === 'returning'); if (x) change(x, 'returned'); } Sound.click(.1, 2600); });
+$$('[data-out]').forEach(b => b.addEventListener('click', () => { outcome = b.dataset.out; $$('[data-out]').forEach(q => q.setAttribute('aria-pressed', q === b)); moving().forEach(x => { if (PEOPLE[x.p].slow && x.bank === PEOPLE[x.p].bank) x.land = outcome === 'lands' ? Math.max(2.3, T - x.t0 + .3) : null; }); Sound.click(.1, 2600); }));
+$('#reset').addEventListener('click', () => location.reload());
+addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'Escape'){ sheetOn ? closeSheet() : pop(); return; }
+  if (top_() === 'send' && !sheetOn){ if (/^\d$/.test(e.key)) key(e.key); if (e.key === 'Backspace') key('<'); }
   if (e.key.toLowerCase() === 'h') document.body.classList.toggle('clean'); });
 
-paintClock();
+settle(); render();
 }
 </script>
 </body>

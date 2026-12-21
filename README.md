@@ -46,19 +46,23 @@ Springs for the box, squash and lid · canvas confetti and spinning coins · ton
 
 ## Transfer Pending, Redesigned
 
-A working redesign of the most awkward minutes at a Nigerian counter: you've been debited, but the seller hasn't been credited. Second in the "Nigerian flows, redesigned" series after BVN verification. All data is mock. Stills for posting are in `media/transfer-pending-1…5.png`.
+A working money transfer flow built around the most awkward minutes at a Nigerian counter: you've been debited, but the seller hasn't been credited. Second in the "Nigerian flows, redesigned" series. All data is mock. Stills are in `media/transfer-pending-1…5.png`.
 
 ![Transfer pending, redesigned](media/transfer-pending.png)
 
-1. **Say where it is:** the word "Pending" becomes three steps with real times, so you can see which bank the money is waiting on. A ring fills over the 4 minutes the receiving bank has.
-2. **Help them face the seller:** a live status card with a QR code. One tap turns the content upside down so the person across the counter can read it. It says plainly that it isn't proof of payment.
-3. **Stop the double payment:** "Send again" opens a sheet showing you could pay ₦37,000. Waiting is one tap; sending again takes a hold.
-4. **Do the chasing:** at 4 minutes the app files the complaint itself, which starts the 24-hour reversal deadline, and shows a time you can plan around.
-5. **Close the loop:** the balance counts back up, fee included, with how long it took.
+Visual inspiration: [Sina Pasha's travel expense tracker](https://x.com/sinvpasha/status/2134966899041792206) (ticket, time strip, coin stacks) and [Divan Raj's copy interaction](https://x.com/desdivj/status/2134954793047392655) (letters pulled into the button).
+
+- **Send:** pick a person, type on the keypad, then slide the coin across. It warns you before you send if their bank is slow, and offers their other account. Fees, balance and "not enough money" all work.
+- **Coins that show who has the money:** three spots for you, their bank and them. The stack hops to whoever is holding it.
+- **A ticket you can scrub:** tap or drag across the minutes to see what already happened and what happens next. After a bounce the strip switches from minutes to hours.
+- **Show the seller:** a live status that flips upside down for the person across the counter, and says it isn't proof of payment.
+- **No double payments:** sending to someone with a transfer still moving shows the total you could pay. Sending both takes a hold.
+- **It chases for you:** at 4 minutes the complaint is filed and the 24-hour deadline starts. Meanwhile, pay their other account or say you paid cash, and it won't ask you to send again.
+- **Copy the reference:** the letters get pulled into the button, then deal themselves back.
 
 The 4-minute and 24-hour limits come from the CBN's 2018 regulation on instant transfers, where both penalties apply after a complaint.
 
-"Skip" moves time forward · Esc closes the sheet · soft clicks, tones and haptics (shared sound toggle) · keyboard and reduced-motion support · **H** hides the controls
+Outside the phone: choose whether Cowry Bank pays out or gets stuck, skip ahead, or start over · springs with velocity hand-off · swipe back from the edge, drag sheets down · keyboard, screen reader and reduced-motion support · sounds with a mute button · **H** hides the controls
 
 [Live demo](https://dhunidesigns.github.io/Engineering-Playground/transfer-pending/) · [Source](transfer-pending/index.html)
 
