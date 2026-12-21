@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f4f5">
+<title>BVN Verification, Redesigned</title>
+<meta name="claude:search" content="Five phone screens showing a redesigned Nigerian BVN verification flow: why we ask and what we can see, entering the 11-digit BVN with help to find it, a one-time code sent to a masked number with a backup route, a clear error that explains a date-of-birth mismatch, and a success screen showing what is unlocked. Light glass UI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<style>
+/* BVN verification, redesigned: five static screens for a LinkedIn breakdown. */
+:root{
+  color-scheme:light;
+  --ink:#14161b; --ink-2:#5a5f6c; --ink-3:#979dab; --ink-4:#b7bcc6; --ground:#f4f4f5;
+  --green:#0f9f5a; --green-ink:#0b7a45; --green-2:#34c77f; --green-3:#e6f7ee;
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sh-1:0 0 0 1px rgba(20,30,60,.05),0 1px 2px rgba(20,30,60,.05),0 4px 10px -4px rgba(20,30,60,.08);
+  --sh-2:0 0 0 1px rgba(20,30,60,.04),0 1px 2px rgba(20,30,60,.05),0 8px 16px -8px rgba(20,30,60,.1),0 24px 40px -24px rgba(20,30,60,.2);
+  --ease-out:cubic-bezier(.23,1,.32,1); --sheet:cubic-bezier(.32,.72,0,1);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{min-height:100svh;background:var(--ground);color:var(--ink);font:15px/1.4 var(--sans);-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px 16px 40px;overflow-x:clip}
+::selection{background:var(--green-3);color:var(--ink)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+.face{display:block;border-radius:50%;flex:none}
+
+/* page */
+body{gap:28px;padding:48px 24px 56px}
+.intro{max-width:760px;text-align:center}
+.intro h1{margin:0;font-size:34px;font-weight:650;letter-spacing:-.035em}
+.intro p{margin:8px 0 0;font-size:15px;color:var(--ink-2)}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:36px 28px}
+.shot{display:flex;flex-direction:column;align-items:center;gap:14px}
+.cap{max-width:380px;text-align:center}
+.cap b{display:block;font:500 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.cap span{display:block;margin-top:4px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+
+/* device (from the series) */
+.device{position:relative;flex:none;width:414px;height:868px;border-radius:66px;padding:12px;background:#0d0d0f;
+  box-shadow:0 0 0 1.5px #2a2a2e,inset 0 0 0 1.5px #3a3a40,0 50px 90px -40px rgba(20,25,45,.45),0 18px 40px -20px rgba(20,25,45,.25)}
+.screen{position:relative;width:390px;height:844px;border-radius:54px;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;
+  background:radial-gradient(110% 60% at 0% 0%,#fff,transparent 62%),radial-gradient(90% 55% at 100% 100%,#e4efe9,transparent 72%),#f1f2f4}
+.status{height:54px;flex:none;position:relative}
+.status .t{position:absolute;left:44px;top:17px;font:600 16px/20px var(--sans)}
+.status .r{position:absolute;right:30px;top:19px;display:flex;gap:6px;font-size:17px}
+.island{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;border-radius:18px;background:#000;z-index:3}
+.homebar{position:absolute;left:50%;bottom:8px;width:136px;height:5px;margin-left:-68px;border-radius:3px;background:#111}
+.top{display:flex;align-items:center;gap:12px;padding:10px 20px 0;height:56px}
+.cb{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:#fff;box-shadow:var(--sh-1)}
+.top .ttl{flex:1;text-align:center;font-size:15px;font-weight:600;letter-spacing:-.01em;margin-right:56px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:14px 20px 0}
+.steps i{height:4px;border-radius:2px;background:rgba(20,30,60,.08)}
+.steps i.on{background:var(--ink)}
+.pg{flex:1;display:flex;flex-direction:column;padding:24px 20px 34px;min-height:0}
+.h1{margin:0;font-size:27px;font-weight:650;letter-spacing:-.035em;line-height:1.15}
+.lead{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink-2)}
+.cta{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.btn{height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;color:#fff;background:linear-gradient(180deg,#2c3039,#14161b);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 18px -10px rgba(10,12,20,.55)}
+.btn.soft{color:var(--ink);background:#fff;box-shadow:var(--sh-1)}
+.btn.dim{opacity:.35}
+.link{text-align:center;font-size:14px;font-weight:550;color:var(--ink-2)}
+.note{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--ink-3)}
+.note i{font-size:14px}
+.card{border-radius:24px;background:#fff;box-shadow:var(--sh-1)}
+
+/* 1 · why we ask */
+.hero{position:relative;width:96px;height:96px;margin:6px 0 22px;border-radius:30px;display:grid;place-items:center;font-size:44px;color:#fff;
+  background:linear-gradient(160deg,#3a3e47,#14161b);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 30px -16px rgba(10,12,20,.6)}
+.hero .badge{position:absolute;right:-8px;bottom:-8px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:#fff;background:var(--green);box-shadow:0 0 0 4px #f4f5f6}
+.cols{margin-top:22px;padding:6px 18px}
+.cl{display:flex;gap:12px;align-items:flex-start;padding:12px 0}
+.cl + .cl{box-shadow:0 -1px 0 #f0f1f4}
+.cl .ic{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:17px}
+.cl .ic.y{color:var(--green-ink);background:var(--green-3)}
+.cl .ic.n{color:#c4352d;background:#fde8e6}
+.cl b{display:block;font-size:14.5px;font-weight:600;letter-spacing:-.01em}
+.cl small{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--ink-3)}
+
+/* 2 · enter BVN */
+.boxes{display:flex;gap:4px;margin-top:26px;align-items:center;width:100%}
+.boxes span{flex:1 1 0;min-width:0;height:50px;border-radius:12px;display:grid;place-items:center;font:600 19px var(--mono);background:#fff;box-shadow:var(--sh-1)}
+.boxes span.cur{box-shadow:0 0 0 2px var(--ink)}
+.boxes span.cur::after{content:"";width:2px;height:22px;border-radius:1px;background:var(--ink)}
+.boxes em{width:5px;flex:none}
+.live{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.lv{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2)}
+.lv i{font-size:16px}
+.lv.ok i{color:var(--green)}
+.lv.wait i{color:var(--ink-4)}
+.help{margin-top:22px;padding:16px;display:flex;gap:14px;align-items:center}
+.help .ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:21px;color:var(--ink);background:#f2f3f5}
+.help b{display:block;font-size:14.5px;font-weight:600}
+.help small{display:block;margin-top:2px;font-size:13px;color:var(--ink-3)}
+.help .dial{margin-left:auto;flex:none;height:36px;padding:0 14px;border-radius:18px;display:flex;align-items:center;gap:6px;font:600 13px var(--mono);color:#fff;background:var(--ink)}
+.paste{margin-top:10px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:550;color:var(--ink-2);background:rgba(20,30,60,.05)}
+
+/* 3 · code */
+.who{margin-top:20px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.who .av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:var(--ink);background:#f2f3f5}
+.who b{display:block;font:600 15px var(--mono);letter-spacing:.02em}
+.who small{display:block;font-size:12.5px;color:var(--ink-3)}
+.who .tag{margin-left:auto;height:26px;padding:0 10px;border-radius:13px;display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--green-ink);background:var(--green-3)}
+.otp{display:flex;gap:8px;margin-top:22px}
+.otp span{flex:1;height:58px;border-radius:15px;display:grid;place-items:center;font:600 24px var(--mono);background:#fff;box-shadow:var(--sh-1)}
+.otp span.cur{box-shadow:0 0 0 2px var(--ink)}
+.otp span.cur::after{content:"";width:2px;height:24px;background:var(--ink);border-radius:1px}
+.resend{margin-top:14px;display:flex;justify-content:space-between;font-size:13.5px;color:var(--ink-3)}
+.resend b{font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.alt{margin-top:26px}
+.alt > small{display:block;margin:0 0 10px 2px;font-size:13px;font-weight:550;color:var(--ink-2)}
+.alts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.alts div{padding:14px;border-radius:20px;background:#fff;box-shadow:var(--sh-1)}
+.alts i{font-size:22px}
+.alts b{display:block;margin-top:8px;font-size:14px;font-weight:600}
+.alts small{display:block;font-size:12px;color:var(--ink-3)}
+
+/* 4 · mismatch */
+.warn{width:56px;height:56px;margin-bottom:18px;border-radius:18px;display:grid;place-items:center;font-size:28px;color:#a3620a;background:#fdf1dc}
+.cmp{margin-top:22px;padding:6px 16px}
+.cr{display:flex;align-items:center;padding:13px 0;font-size:14px}
+.cr + .cr{box-shadow:0 -1px 0 #f0f1f4}
+.cr span{flex:1;color:var(--ink-3)}
+.cr b{font-weight:600}
+.cr.bad b{color:#c4352d}
+.cr .chk{margin-left:8px;font-size:16px}
+.cr.ok .chk{color:var(--green)}
+.cr.bad .chk{color:#c4352d}
+.fixes{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.fx{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.fx .ic{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:#f2f3f5}
+.fx b{display:block;font-size:14.5px;font-weight:600}
+.fx small{display:block;font-size:12.5px;color:var(--ink-3)}
+.fx .go{margin-left:auto;font-size:16px;color:var(--ink-3)}
+
+/* 5 · done */
+.done{width:88px;height:88px;margin:8px 0 22px;border-radius:50%;display:grid;place-items:center;font-size:42px;color:#fff;background:var(--green);box-shadow:0 0 0 10px var(--green-3)}
+.lim{margin-top:22px;padding:18px}
+.lim small{font-size:12.5px;color:var(--ink-3)}
+.lbar{margin-top:10px;display:flex;align-items:baseline;gap:8px}
+.lbar b{font-size:28px;font-weight:650;letter-spacing:-.035em}
+.lbar s{font-size:14px;color:var(--ink-4)}
+.track{margin-top:12px;height:8px;border-radius:4px;background:#eef0f2;overflow:hidden}
+.track i{display:block;height:100%;width:72%;border-radius:4px;background:linear-gradient(90deg,#3fd08a,#0f9f5a)}
+.unl{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.unl div{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:18px;background:#fff;box-shadow:var(--sh-1);font-size:13.5px;font-weight:550}
+.unl i{font-size:19px;color:var(--green)}
+</style>
+</head>
+<body>
+<div class="intro"><h1>BVN verification, redesigned</h1><p>Five screens that fix where people actually get stuck: not knowing why, not knowing their BVN, an old phone number, and errors that don't say what's wrong.</p></div>
+<div class="row">
+
+<!-- 1 -->
+<div class="shot"><div class="device"><div class="screen">
+  <div class="status"><span class="t">9:41</span><span class="r"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-high"></i></span></div><div class="island"></div>
+  <div class="top"><span class="cb"><i class="ph ph-x"></i></span><span class="ttl">Verify your identity</span></div>
+  <div class="steps"><i class="on"></i><i></i><i></i></div>
+  <div class="pg">
+    <div class="hero"><i class="ph-fill ph-identification-card"></i><span class="badge"><i class="ph-fill ph-lock-simple"></i></span></div>
+    <h2 class="h1">Why we need your BVN</h2>
+    <p class="lead">The CBN asks every bank to confirm who you are. It takes about a minute, and you only do it once.</p>
+    <div class="card cols">
+      <div class="cl"><span class="ic y"><i class="ph ph-eye"></i></span><span><b>What we can see</b><small>Your name, date of birth and the phone number on your BVN.</small></span></div>
+      <div class="cl"><span class="ic n"><i class="ph ph-eye-slash"></i></span><span><b>What we can't see or do</b><small>Your balances at other banks, or move any money.</small></span></div>
+    </div>
+    <div class="cta"><div class="btn">Continue</div><div class="note"><i class="ph ph-shield-check"></i>Checked with NIBSS. Takes about 1 minute.</div></div>
+  </div><div class="homebar"></div>
+</div></div><div class="cap"><b>01 · Trust first</b><span>Say why you're asking, and what you can't see</span></div></div>
+
+<!-- 2 -->
+<div class="shot"><div class="device"><div class="screen">
+  <div class="status"><span class="t">9:41</span><span class="r"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-high"></i></span></div><div class="island"></div>
+  <div class="top"><span class="cb"><i class="ph ph-caret-left"></i></span><span class="ttl">Verify your identity</span></div>
+  <div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
+  <div class="pg">
+    <h2 class="h1">Enter your BVN</h2>
+    <p class="lead">It's 11 digits. Grouped so it's easy to check.</p>
+    <div class="boxes"><span>2</span><span>2</span><span>3</span><em></em><span>4</span><span>5</span><span>8</span><span>1</span><em></em><span>9</span><span class="cur"></span><span></span><span></span></div>
+    <div class="live"><div class="lv ok"><i class="ph-fill ph-check-circle"></i>Starts with 22, looks like a BVN</div><div class="lv wait"><i class="ph ph-circle-dashed"></i>3 more digits</div></div>
+    <div class="card help"><span class="ic"><i class="ph ph-phone-call"></i></span><span><b>Don't know it?</b><small>Dial from the line you opened it with</small></span><span class="dial"><i class="ph-fill ph-phone"></i>*565*0#</span></div>
+    <div class="paste"><i class="ph ph-clipboard-text"></i>Paste from SMS: 22345819062</div>
+    <div class="cta"><div class="btn dim">Continue</div></div>
+  </div><div class="homebar"></div>
+</div></div><div class="cap"><b>02 · Help them find it</b><span>One-tap USSD, paste detection, checks as they type</span></div></div>
+
+<!-- 3 -->
+<div class="shot"><div class="device"><div class="screen">
+  <div class="status"><span class="t">9:41</span><span class="r"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-high"></i></span></div><div class="island"></div>
+  <div class="top"><span class="cb"><i class="ph ph-caret-left"></i></span><span class="ttl">Verify your identity</span></div>
+  <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+  <div class="pg">
+    <h2 class="h1">Enter the code</h2>
+    <p class="lead">We sent it to the number linked to your BVN, not the one on this app.</p>
+    <div class="card who"><span class="av"><i class="ph ph-device-mobile"></i></span><span><b>0803 ••• 4417</b><small>Number on your BVN record</small></span><span class="tag">Sent</span></div>
+    <div class="otp"><span>4</span><span>8</span><span>1</span><span class="cur"></span><span></span><span></span></div>
+    <div class="resend"><span>Didn't get it?</span><b>Resend in 0:42</b></div>
+    <div class="alt"><small>Don't have this number anymore?</small>
+      <div class="alts"><div><i class="ph ph-scan-smiley"></i><b>Take a selfie</b><small>Matched to your BVN photo</small></div><div><i class="ph ph-identification-badge"></i><b>Use your NIN</b><small>Code goes to your NIN phone</small></div></div></div>
+    <div class="cta"><div class="note"><i class="ph ph-info"></i>Codes expire after 10 minutes</div></div>
+  </div><div class="homebar"></div>
+</div></div><div class="cap"><b>03 · Plan for the old SIM</b><span>Show where the code went, with a way out if that number is gone</span></div></div>
+
+<!-- 4 -->
+<div class="shot"><div class="device"><div class="screen">
+  <div class="status"><span class="t">9:41</span><span class="r"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-high"></i></span></div><div class="island"></div>
+  <div class="top"><span class="cb"><i class="ph ph-caret-left"></i></span><span class="ttl">Verify your identity</span></div>
+  <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+  <div class="pg">
+    <div class="warn"><i class="ph-fill ph-calendar-x"></i></div>
+    <h2 class="h1">One detail doesn't match</h2>
+    <p class="lead">Your BVN was found, but the date of birth you entered is different from your bank record.</p>
+    <div class="card cmp">
+      <div class="cr ok"><span>Name</span><b>Hafsoh Bashar</b><i class="ph-fill ph-check-circle chk"></i></div>
+      <div class="cr bad"><span>Date of birth</span><b>14 Mar 1999</b><i class="ph-fill ph-x-circle chk"></i></div>
+      <div class="cr ok"><span>Phone</span><b>0803 ••• 4417</b><i class="ph-fill ph-check-circle chk"></i></div>
+    </div>
+    <div class="fixes">
+      <div class="card fx"><span class="ic"><i class="ph ph-pencil-simple"></i></span><span><b>Fix a typo</b><small>Edit your date of birth and try again</small></span><i class="ph ph-caret-right go"></i></div>
+      <div class="card fx"><span class="ic"><i class="ph ph-bank"></i></span><span><b>My bank has it wrong</b><small>How to update your BVN record</small></span><i class="ph ph-caret-right go"></i></div>
+    </div>
+    <div class="cta"><div class="note"><i class="ph ph-floppy-disk"></i>Your progress is saved. Nothing to re-enter.</div></div>
+  </div><div class="homebar"></div>
+</div></div><div class="cap"><b>04 · Errors that explain</b><span>Show which field failed, and the fix for each cause</span></div></div>
+
+<!-- 5 -->
+<div class="shot"><div class="device"><div class="screen">
+  <div class="status"><span class="t">9:41</span><span class="r"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-high"></i></span></div><div class="island"></div>
+  <div class="top"><span class="cb"><i class="ph ph-x"></i></span><span class="ttl">Verify your identity</span></div>
+  <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+  <div class="pg">
+    <div class="done"><i class="ph-fill ph-check-fat"></i></div>
+    <h2 class="h1">You're verified, Hafsoh</h2>
+    <p class="lead">That's it. You won't be asked for your BVN again on this account.</p>
+    <div class="card lim"><small>Daily transfer limit</small><div class="lbar"><b>₦5,000,000</b><s>₦50,000</s></div><div class="track"><i></i></div></div>
+    <div class="unl"><div><i class="ph-fill ph-check-circle"></i>Send to any bank</div><div><i class="ph-fill ph-check-circle"></i>Get a debit card</div><div><i class="ph-fill ph-check-circle"></i>Save &amp; earn 12%</div><div><i class="ph-fill ph-check-circle"></i>Higher limits</div></div>
+    <div class="cta"><div class="btn">Start using your account</div></div>
+  </div><div class="homebar"></div>
+</div></div><div class="cap"><b>05 · Show the reward</b><span>Make it clear what verifying unlocked</span></div></div>
+
+</div>
+</body>
+</html>

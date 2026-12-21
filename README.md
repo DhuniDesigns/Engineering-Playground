@@ -11,17 +11,19 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 
 ## BVN Verification, Redesigned
 
-A process piece: five static screens that redesign Nigerian BVN verification around the places people actually get stuck. All data is mock.
+A working redesign of Nigerian BVN verification, built around the places people actually get stuck. All data is mock. The five still screens for posting are in [screens.html](bvn-verify/screens.html) and `media/bvn-verify-1…5.png`.
 
 ![BVN verification, redesigned](media/bvn-verify.png)
 
 1. **Trust first:** before asking for anything, say why (the CBN requires it), how long it takes, and what the app can and can't see.
-2. **Help them find it:** an 11-digit input grouped 3-4-4, checks as you type, a one-tap `*565*0#` dial for people who don't know their BVN, and paste detection from SMS.
-3. **Plan for the old SIM:** show the masked number the code went to (the one on the BVN, not the app), with backup routes (selfie match or NIN) if that number is gone.
-4. **Errors that explain:** instead of "Verification failed", show which field didn't match and a fix for each cause, with progress saved.
-5. **Show the reward:** what verifying unlocked, such as higher limits, any-bank transfers and a card.
+2. **Help them find it:** type into an 11-digit field grouped 3-4-4. Digits pop in, it checks the "22" prefix as you type (and shakes if it's wrong), and turns green when complete. "Don't know it?" runs `*565*0#` and shows the network's pop-up with your BVN and "Use this BVN". You can also paste from SMS.
+3. **Plan for the old SIM:** the masked number the code went to (the one on the BVN, not the app), a live resend countdown, and backup routes (selfie match or NIN) if that number is gone. Any 6 digits submit in the demo.
+4. **Errors that explain:** the first attempt shows which field didn't match (date of birth) instead of "Verification failed". "Fix a typo" opens day / month / year fields in place, and the row turns green when it matches. "My bank has it wrong" opens the steps to update your record. Progress is saved.
+5. **Show the reward:** the check pops in with a halo, the daily limit counts up from ₦50,000 to ₦5,000,000, and what's unlocked staggers in.
 
-[Live page](https://dhunidesigns.github.io/Engineering-Playground/bvn-verify/) · [Source](bvn-verify/index.html)
+Back button and Esc on every step · dark glass toasts · soft clicks, tones and haptics (shared sound toggle) · reduced-motion support · **H** hides the controls
+
+[Live demo](https://dhunidesigns.github.io/Engineering-Playground/bvn-verify/) · [Still screens](https://dhunidesigns.github.io/Engineering-Playground/bvn-verify/screens.html) · [Source](bvn-verify/index.html)
 
 ---
 

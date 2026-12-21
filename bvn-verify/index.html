@@ -33,220 +33,545 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .num{font-variant-numeric:tabular-nums}
 .face{display:block;border-radius:50%;flex:none}
+/* page chrome, as in the series */
+.sound{position:fixed;z-index:30;top:calc(18px + env(safe-area-inset-top,0px));right:calc(18px + env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);font-size:22px;transition:transform 160ms var(--ease-out),color .2s}
+.sound:active{transform:scale(.94)}
+.sound .off{display:none}.sound[aria-pressed="false"] .on{display:none}.sound[aria-pressed="false"] .off{display:block}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.ghost{height:46px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--ink-2);background:rgba(20,24,40,.06);
+  box-shadow:inset 0 1.5px 2.5px rgba(10,15,30,.06),inset 0 -1px 0 rgba(255,255,255,.75);transition:transform 160ms var(--ease-out),color .2s}
+.ghost:active{transform:scale(.96)}
+.ghost i{font-size:17px}
+.hint{margin:0;font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);text-align:center}
+.hint b{font-weight:500;color:var(--ink-2)}
+@media (hover:hover) and (pointer:fine){.ghost:hover,.sound:hover{color:var(--ink)}}
+.clean .controls,.clean .hint,.clean .sound{visibility:hidden}
 
-/* page */
-body{gap:28px;padding:48px 24px 56px}
-.intro{max-width:760px;text-align:center}
-.intro h1{margin:0;font-size:34px;font-weight:650;letter-spacing:-.035em}
-.intro p{margin:8px 0 0;font-size:15px;color:var(--ink-2)}
-.row{display:flex;flex-wrap:wrap;justify-content:center;gap:36px 28px}
-.shot{display:flex;flex-direction:column;align-items:center;gap:14px}
-.cap{max-width:380px;text-align:center}
-.cap b{display:block;font:500 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
-.cap span{display:block;margin-top:4px;font-size:15px;font-weight:600;letter-spacing:-.01em}
-
-/* device (from the series) */
-.device{position:relative;flex:none;width:414px;height:868px;border-radius:66px;padding:12px;background:#0d0d0f;
+/* device */
+.stagewrap{display:flex;justify-content:center}
+.device{position:relative;flex:none;width:414px;height:868px;border-radius:66px;padding:12px;background:#0d0d0f;transform-origin:top center;
   box-shadow:0 0 0 1.5px #2a2a2e,inset 0 0 0 1.5px #3a3a40,0 50px 90px -40px rgba(20,25,45,.45),0 18px 40px -20px rgba(20,25,45,.25)}
-.screen{position:relative;width:390px;height:844px;border-radius:54px;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;
+.device::before,.device::after{content:"";position:absolute;width:4px;border-radius:2px;background:#1c1c20}
+.device::before{left:-4px;top:170px;height:62px;box-shadow:0 84px 0 #1c1c20}
+.device::after{right:-4px;top:230px;height:96px}
+.screen{position:relative;width:390px;height:844px;border-radius:54px;overflow:hidden;isolation:isolate;
   background:radial-gradient(110% 60% at 0% 0%,#fff,transparent 62%),radial-gradient(90% 55% at 100% 100%,#e4efe9,transparent 72%),#f1f2f4}
-.status{height:54px;flex:none;position:relative}
-.status .t{position:absolute;left:44px;top:17px;font:600 16px/20px var(--sans)}
-.status .r{position:absolute;right:30px;top:19px;display:flex;gap:6px;font-size:17px}
-.island{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;border-radius:18px;background:#000;z-index:3}
-.homebar{position:absolute;left:50%;bottom:8px;width:136px;height:5px;margin-left:-68px;border-radius:3px;background:#111}
-.top{display:flex;align-items:center;gap:12px;padding:10px 20px 0;height:56px}
-.cb{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:#fff;box-shadow:var(--sh-1)}
+.status{position:absolute;inset:0 0 auto;height:54px;z-index:3;pointer-events:none}
+.status .t{position:absolute;left:44px;top:17px;font:600 16px/20px var(--sans);letter-spacing:-.01em}
+.status .r{position:absolute;right:30px;top:19px;display:flex;gap:6px;align-items:center;font-size:17px}
+.homebar{position:absolute;left:50%;bottom:8px;width:136px;height:5px;margin-left:-68px;border-radius:3px;background:#111;z-index:20}
+
+/* the island doubles as the toast */
+.island{position:absolute;left:50%;top:11px;z-index:25;height:36px;width:124px;border-radius:18px;background:#000;color:#fff;transform:translateX(-50%);
+  display:flex;align-items:center;justify-content:center;gap:8px;overflow:hidden;white-space:nowrap;font-size:13.5px;font-weight:600;letter-spacing:-.01em;
+  transition:width .5s var(--sheet)}
+.island>*{opacity:0;filter:blur(4px);transition:opacity .2s ease,filter .2s ease}
+.island.say>*{opacity:1;filter:none;transition-delay:.16s}
+.island i{font-size:17px;color:var(--green-2)}
+
+/* ---------- app frame ---------- */
+.app{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:58px}
+.top{display:flex;align-items:center;gap:12px;padding:6px 20px 0;height:56px}
+.cb{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:var(--ink);background:#fff;box-shadow:var(--sh-1);transition:transform 160ms var(--ease-out)}
+.cb:active{transform:scale(.94)}
 .top .ttl{flex:1;text-align:center;font-size:15px;font-weight:600;letter-spacing:-.01em;margin-right:56px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:14px 20px 0}
-.steps i{height:4px;border-radius:2px;background:rgba(20,30,60,.08)}
-.steps i.on{background:var(--ink)}
-.pg{flex:1;display:flex;flex-direction:column;padding:24px 20px 34px;min-height:0}
-.h1{margin:0;font-size:27px;font-weight:650;letter-spacing:-.035em;line-height:1.15}
-.lead{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink-2)}
-.cta{margin-top:auto;display:flex;flex-direction:column;gap:10px}
-.btn{height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;color:#fff;background:linear-gradient(180deg,#2c3039,#14161b);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 18px -10px rgba(10,12,20,.55)}
-.btn.soft{color:var(--ink);background:#fff;box-shadow:var(--sh-1)}
-.btn.dim{opacity:.35}
-.link{text-align:center;font-size:14px;font-weight:550;color:var(--ink-2)}
+.steps i{display:block;height:4px;border-radius:2px;background:rgba(20,30,60,.08);position:relative;overflow:hidden}
+.steps i::after{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--ease-out)}
+.steps i.on::after{transform:none}
+.stages{position:relative;flex:1;min-height:0}
+.stage{position:absolute;inset:0;display:flex;flex-direction:column;padding:24px 20px 34px;user-select:none;-webkit-user-select:none}
+.stage[hidden]{display:flex!important;visibility:hidden;pointer-events:none}
+.h1{margin:0;font-size:27px;font-weight:650;letter-spacing:-.035em;line-height:1.15;transition:opacity .17s ease,filter .17s ease}
+.lead{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink-2);text-wrap:pretty;transition:opacity .17s ease,filter .17s ease}
+.swap{opacity:0!important;filter:blur(4px)}
+.cta{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+.btn{position:relative;height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;letter-spacing:-.01em;color:#fff;
+  background:linear-gradient(180deg,#2c3039,#14161b);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 18px -10px rgba(10,12,20,.55);transition:transform 160ms var(--ease-out),opacity .25s ease}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.3;pointer-events:none}
+.btn .bl{display:flex;align-items:center;gap:8px;transition:opacity .17s ease,filter .17s ease}
+.btn .sp{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .note{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--ink-3)}
 .note i{font-size:14px}
 .card{border-radius:24px;background:#fff;box-shadow:var(--sh-1)}
+.press{transition:transform 160ms var(--ease-out),background-color .2s ease}
+.press:active{transform:scale(.97)}
 
-/* 1 · why we ask */
-.hero{position:relative;width:96px;height:96px;margin:6px 0 22px;border-radius:30px;display:grid;place-items:center;font-size:44px;color:#fff;
+/* ---------- 1 · why ---------- */
+.hero{position:relative;width:92px;height:92px;margin:4px 0 22px;border-radius:28px;display:grid;place-items:center;font-size:42px;color:#fff;
   background:linear-gradient(160deg,#3a3e47,#14161b);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 30px -16px rgba(10,12,20,.6)}
-.hero .badge{position:absolute;right:-8px;bottom:-8px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:#fff;background:var(--green);box-shadow:0 0 0 4px #f4f5f6}
-.cols{margin-top:22px;padding:6px 18px}
-.cl{display:flex;gap:12px;align-items:flex-start;padding:12px 0}
+.hero .badge{position:absolute;right:-8px;bottom:-8px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:17px;color:#fff;background:var(--green);box-shadow:0 0 0 4px #f3f4f5}
+.cols{margin-top:22px;padding:4px 18px}
+.cl{display:flex;gap:12px;align-items:flex-start;padding:14px 0}
 .cl + .cl{box-shadow:0 -1px 0 #f0f1f4}
 .cl .ic{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:17px}
 .cl .ic.y{color:var(--green-ink);background:var(--green-3)}
 .cl .ic.n{color:#c4352d;background:#fde8e6}
 .cl b{display:block;font-size:14.5px;font-weight:600;letter-spacing:-.01em}
 .cl small{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--ink-3)}
+.meta3{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.meta3 div{padding:12px;border-radius:18px;background:rgba(20,30,60,.04);text-align:center}
+.meta3 b{display:block;font-size:15px;font-weight:650;letter-spacing:-.02em}
+.meta3 small{display:block;font-size:11.5px;color:var(--ink-3)}
 
-/* 2 · enter BVN */
-.boxes{display:flex;gap:4px;margin-top:26px;align-items:center;width:100%}
-.boxes span{flex:1 1 0;min-width:0;height:50px;border-radius:12px;display:grid;place-items:center;font:600 19px var(--mono);background:#fff;box-shadow:var(--sh-1)}
-.boxes span.cur{box-shadow:0 0 0 2px var(--ink)}
-.boxes span.cur::after{content:"";width:2px;height:22px;border-radius:1px;background:var(--ink)}
-.boxes em{width:5px;flex:none}
-.live{margin-top:14px;display:flex;flex-direction:column;gap:8px}
-.lv{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2)}
-.lv i{font-size:16px}
+/* ---------- 2 · BVN input ---------- */
+.field{position:relative;margin-top:26px}
+.field input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;caret-color:transparent;cursor:text}
+.boxes{display:flex;gap:4px;align-items:center;pointer-events:none}
+.boxes > span{flex:1 1 0;min-width:0;height:52px;border-radius:12px;display:grid;place-items:center;font:600 19px var(--mono);background:#fff;box-shadow:var(--sh-1);transition:box-shadow .2s ease,background-color .2s ease}
+.boxes em{width:6px;flex:none}
+.boxes > span.cur{box-shadow:0 0 0 2px var(--ink)}
+.boxes > span.cur::after{content:"";width:2px;height:22px;border-radius:1px;background:var(--ink);animation:blink 1s steps(1) infinite}
+.boxes.done > span{box-shadow:0 0 0 1.5px rgba(15,159,90,.45),0 4px 10px -6px rgba(15,159,90,.4)}
+.boxes.bad > span.filled{box-shadow:0 0 0 1.5px rgba(229,72,77,.55)}
+.field.blur .boxes > span.cur{box-shadow:var(--sh-1)}
+.field.blur .boxes > span.cur::after{display:none}
+@keyframes blink{50%{opacity:0}}
+.d{display:inline-block}
+.live{margin-top:14px;display:flex;flex-direction:column;gap:8px;min-height:50px}
+.lv{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2);transition:color .2s ease}
+.lv i{font-size:16px;flex:none}
 .lv.ok i{color:var(--green)}
 .lv.wait i{color:var(--ink-4)}
-.help{margin-top:22px;padding:16px;display:flex;gap:14px;align-items:center}
-.help .ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:21px;color:var(--ink);background:#f2f3f5}
+.lv.bad{color:#c4352d}
+.help{margin-top:18px;padding:14px 14px 14px 16px;display:flex;gap:12px;align-items:center}
+.help .ic{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:20px;background:#f2f3f5}
 .help b{display:block;font-size:14.5px;font-weight:600}
-.help small{display:block;margin-top:2px;font-size:13px;color:var(--ink-3)}
-.help .dial{margin-left:auto;flex:none;height:36px;padding:0 14px;border-radius:18px;display:flex;align-items:center;gap:6px;font:600 13px var(--mono);color:#fff;background:var(--ink)}
-.paste{margin-top:10px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:550;color:var(--ink-2);background:rgba(20,30,60,.05)}
+.help small{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;color:var(--ink-3)}
+.dial{margin-left:auto;flex:none;height:38px;padding:0 14px;border-radius:19px;display:flex;align-items:center;gap:6px;font:600 13px var(--mono);color:#fff;background:var(--ink)}
+.paste{margin-top:10px;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:550;color:var(--ink-2);background:rgba(20,30,60,.05)}
+.paste b{font:600 13px var(--mono);color:var(--ink)}
 
-/* 3 · code */
+/* USSD sheet (looks like the system pop-up a carrier sends) */
+.ussd{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:rgba(10,12,18,.28);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.ussd[hidden]{display:none}
+.ub{width:286px;border-radius:22px;overflow:hidden;background:rgba(250,250,252,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 30px 60px -20px rgba(10,12,20,.5);text-align:center}
+.ub .ut{padding:20px 18px 16px}
+.ub small{display:block;font:500 12px var(--mono);color:var(--ink-3)}
+.ub p{margin:8px 0 0;font-size:14.5px;line-height:1.4}
+.ub p b{font:600 17px var(--mono);letter-spacing:.02em}
+.ub .ua{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(20,30,60,.1)}
+.ub .ua button{height:46px;font-size:15px;font-weight:550;color:#2a6ad8}
+.ub .ua button + button{border-left:1px solid rgba(20,30,60,.1);font-weight:650}
+.ub .ld{display:flex;align-items:center;justify-content:center;gap:10px;padding:26px 18px;font-size:14px;color:var(--ink-2)}
+.ub .ld .sp{width:18px;height:18px;border-radius:50%;border:2px solid rgba(20,30,60,.12);border-top-color:var(--ink);animation:spin .7s linear infinite}
+
+/* ---------- 3 · code ---------- */
 .who{margin-top:20px;padding:14px 16px;display:flex;align-items:center;gap:12px}
-.who .av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:var(--ink);background:#f2f3f5}
+.who .av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:#f2f3f5}
 .who b{display:block;font:600 15px var(--mono);letter-spacing:.02em}
 .who small{display:block;font-size:12.5px;color:var(--ink-3)}
-.who .tag{margin-left:auto;height:26px;padding:0 10px;border-radius:13px;display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--green-ink);background:var(--green-3)}
-.otp{display:flex;gap:8px;margin-top:22px}
-.otp span{flex:1;height:58px;border-radius:15px;display:grid;place-items:center;font:600 24px var(--mono);background:#fff;box-shadow:var(--sh-1)}
-.otp span.cur{box-shadow:0 0 0 2px var(--ink)}
-.otp span.cur::after{content:"";width:2px;height:24px;background:var(--ink);border-radius:1px}
-.resend{margin-top:14px;display:flex;justify-content:space-between;font-size:13.5px;color:var(--ink-3)}
-.resend b{font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tag{margin-left:auto;flex:none;height:26px;padding:0 10px;border-radius:13px;display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--green-ink);background:var(--green-3)}
+.otpf{position:relative;margin-top:22px}
+.otpf input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;caret-color:transparent}
+.otp{display:flex;gap:8px;pointer-events:none}
+.otp > span{flex:1;height:58px;border-radius:15px;display:grid;place-items:center;font:600 24px var(--mono);background:#fff;box-shadow:var(--sh-1);transition:box-shadow .2s ease}
+.otp > span.cur{box-shadow:0 0 0 2px var(--ink)}
+.otp > span.cur::after{content:"";width:2px;height:24px;background:var(--ink);border-radius:1px;animation:blink 1s steps(1) infinite}
+.otp.done > span{box-shadow:0 0 0 1.5px rgba(15,159,90,.45)}
+.otpf.blur .otp > span.cur{box-shadow:var(--sh-1)}
+.otpf.blur .otp > span.cur::after{display:none}
+.resend{margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--ink-3)}
+.resend button{font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.resend button[disabled]{cursor:default}
+.resend button:not([disabled]){color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .alt{margin-top:26px}
 .alt > small{display:block;margin:0 0 10px 2px;font-size:13px;font-weight:550;color:var(--ink-2)}
 .alts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.alts div{padding:14px;border-radius:20px;background:#fff;box-shadow:var(--sh-1)}
+.alts button{padding:14px;border-radius:20px;background:#fff;box-shadow:var(--sh-1);text-align:left}
 .alts i{font-size:22px}
 .alts b{display:block;margin-top:8px;font-size:14px;font-weight:600}
 .alts small{display:block;font-size:12px;color:var(--ink-3)}
 
-/* 4 · mismatch */
+/* ---------- 4 · mismatch ---------- */
 .warn{width:56px;height:56px;margin-bottom:18px;border-radius:18px;display:grid;place-items:center;font-size:28px;color:#a3620a;background:#fdf1dc}
-.cmp{margin-top:22px;padding:6px 16px}
+.cmp{margin-top:20px;padding:4px 16px}
 .cr{display:flex;align-items:center;padding:13px 0;font-size:14px}
 .cr + .cr{box-shadow:0 -1px 0 #f0f1f4}
 .cr span{flex:1;color:var(--ink-3)}
-.cr b{font-weight:600}
-.cr.bad b{color:#c4352d}
+.cr b{font-weight:600;font-variant-numeric:tabular-nums}
 .cr .chk{margin-left:8px;font-size:16px}
 .cr.ok .chk{color:var(--green)}
+.cr.bad b{color:#c4352d}
 .cr.bad .chk{color:#c4352d}
-.fixes{margin-top:18px;display:flex;flex-direction:column;gap:10px}
-.fx{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.fixes{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.fx{border-radius:22px;background:#fff;box-shadow:var(--sh-1);overflow:hidden}
+.fx > button{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;text-align:left}
 .fx .ic{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:#f2f3f5}
 .fx b{display:block;font-size:14.5px;font-weight:600}
 .fx small{display:block;font-size:12.5px;color:var(--ink-3)}
-.fx .go{margin-left:auto;font-size:16px;color:var(--ink-3)}
+.fx .go{margin-left:auto;font-size:16px;color:var(--ink-3);transition:transform .3s var(--ease-out)}
+.fx.open .go{transform:rotate(90deg)}
+.fxb{padding:0 16px 16px}
+.fxb[hidden]{display:none}
+.dob{display:grid;grid-template-columns:1fr 1.2fr 1.4fr;gap:8px}
+.dob label{display:block;padding:8px 12px;border-radius:14px;background:#f4f5f7;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .2s ease}
+.dob label:focus-within{box-shadow:inset 0 0 0 1.5px var(--ink);background:#fff}
+.dob small{font-size:11px;color:var(--ink-3)}
+.dob input{width:100%;border:0;background:none;padding:0;font:600 16px var(--sans);color:var(--ink);font-variant-numeric:tabular-nums;outline:0}
+.retry{margin-top:10px;width:100%;height:44px;border-radius:22px;font-size:14.5px;font-weight:600;color:#fff;background:var(--ink);transition:opacity .2s ease,transform 160ms var(--ease-out)}
+.retry[disabled]{opacity:.3}
+.steps2{margin:0;padding:0 0 0 18px;font-size:13px;line-height:1.55;color:var(--ink-2)}
 
-/* 5 · done */
-.done{width:88px;height:88px;margin:8px 0 22px;border-radius:50%;display:grid;place-items:center;font-size:42px;color:#fff;background:var(--green);box-shadow:0 0 0 10px var(--green-3)}
+/* ---------- 5 · done ---------- */
+.okc{position:relative;width:88px;height:88px;margin:6px 0 22px}
+.okc .dot{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font-size:40px;color:#fff;background:var(--green)}
+.okc .halo{position:absolute;inset:-10px;border-radius:50%;background:var(--green-3)}
 .lim{margin-top:22px;padding:18px}
 .lim small{font-size:12.5px;color:var(--ink-3)}
-.lbar{margin-top:10px;display:flex;align-items:baseline;gap:8px}
-.lbar b{font-size:28px;font-weight:650;letter-spacing:-.035em}
+.lbar{margin-top:8px;display:flex;align-items:baseline;gap:8px}
+.lbar b{font-size:30px;font-weight:650;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .lbar s{font-size:14px;color:var(--ink-4)}
 .track{margin-top:12px;height:8px;border-radius:4px;background:#eef0f2;overflow:hidden}
-.track i{display:block;height:100%;width:72%;border-radius:4px;background:linear-gradient(90deg,#3fd08a,#0f9f5a)}
+.track i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#3fd08a,#0f9f5a)}
 .unl{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .unl div{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:18px;background:#fff;box-shadow:var(--sh-1);font-size:13.5px;font-weight:550}
 .unl i{font-size:19px;color:var(--green)}
+
+/* ---------- glass toast ---------- */
+.toast{position:absolute;left:50%;bottom:110px;z-index:50;height:40px;padding:0 6px;border-radius:20px;display:flex;align-items:center;gap:9px;max-width:350px;
+  color:rgba(255,255,255,.86);background:linear-gradient(180deg,rgba(28,29,33,.8),rgba(8,8,10,.88));-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+  box-shadow:0 5px 11px rgba(0,0,0,.2),0 20px 20px -6px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.08);transform:translateX(-50%)}
+.toast[hidden]{display:none}
+.toast .ti{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:#fff;background:var(--tc,#586cef)}
+.toast .tt{font-size:13px;font-weight:500;white-space:nowrap;padding-right:6px}
+
+@media (hover:hover) and (pointer:fine){.paste:hover,.alts button:hover{background-color:#fff}.fx > button:hover .go{color:var(--ink)}}
+@media (max-width:500px){
+  body{padding:0;gap:18px;justify-content:flex-start}
+  .stagewrap{width:100%;height:auto!important}
+  .device{width:100vw;height:844px;padding:0;border-radius:0;box-shadow:none;transform:none!important;background:none}
+  .device::before,.device::after{display:none}
+  .screen{width:100%;border-radius:0}
+  .status,.homebar{display:none}
+  .app{padding-top:14px}
+  .sound{position:static;background:rgba(20,24,40,.06);width:46px;height:46px}
+  .hint{padding:0 16px 28px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
 </style>
 </head>
 <body>
-<div class="intro"><h1>BVN verification, redesigned</h1><p>Five screens that fix where people actually get stuck: not knowing why, not knowing their BVN, an old phone number, and errors that don't say what's wrong.</p></div>
-<div class="row">
+<button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Turn sounds off"><i class="ph ph-speaker-high on"></i><i class="ph ph-speaker-slash off"></i></button>
 
-<!-- 1 -->
-<div class="shot"><div class="device"><div class="screen">
-  <div class="status"><span class="t">9:41</span><span class="r"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-high"></i></span></div><div class="island"></div>
-  <div class="top"><span class="cb"><i class="ph ph-x"></i></span><span class="ttl">Verify your identity</span></div>
-  <div class="steps"><i class="on"></i><i></i><i></i></div>
-  <div class="pg">
-    <div class="hero"><i class="ph-fill ph-identification-card"></i><span class="badge"><i class="ph-fill ph-lock-simple"></i></span></div>
-    <h2 class="h1">Why we need your BVN</h2>
-    <p class="lead">The CBN asks every bank to confirm who you are. It takes about a minute, and you only do it once.</p>
-    <div class="card cols">
-      <div class="cl"><span class="ic y"><i class="ph ph-eye"></i></span><span><b>What we can see</b><small>Your name, date of birth and the phone number on your BVN.</small></span></div>
-      <div class="cl"><span class="ic n"><i class="ph ph-eye-slash"></i></span><span><b>What we can't see or do</b><small>Your balances at other banks, or move any money.</small></span></div>
+<div class="stagewrap" id="stagewrap">
+<div class="device" id="device">
+<div class="screen" id="screen">
+  <div class="status" aria-hidden="true"><span class="t" id="clock">9:41</span><span class="r"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-high"></i></span></div>
+  <div class="island" id="island" aria-hidden="true"></div>
+
+  <div class="app">
+    <div class="top"><button class="cb" id="back" type="button" aria-label="Close"><i class="ph ph-x"></i></button><span class="ttl">Verify your identity</span></div>
+    <div class="steps" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="stages">
+
+      <section class="stage" id="s0" aria-label="Why we need your BVN">
+        <div class="hero"><i class="ph-fill ph-identification-card"></i><span class="badge"><i class="ph-fill ph-lock-simple"></i></span></div>
+        <h2 class="h1">Why we need your BVN</h2>
+        <p class="lead">The CBN asks every bank to confirm who you are. You only do this once.</p>
+        <div class="card cols">
+          <div class="cl"><span class="ic y"><i class="ph ph-eye"></i></span><span><b>What we can see</b><small>Your name, date of birth and the phone number on your BVN.</small></span></div>
+          <div class="cl"><span class="ic n"><i class="ph ph-eye-slash"></i></span><span><b>What we can't see or do</b><small>Your balances at other banks, or move any money.</small></span></div>
+        </div>
+        <div class="meta3"><div><b>~1 min</b><small>to finish</small></div><div><b>3 steps</b><small>BVN, code, done</small></div><div><b>Once</b><small>never again</small></div></div>
+        <div class="cta"><button class="btn" id="go0" type="button"><span class="bl">Continue</span></button><div class="note"><i class="ph ph-shield-check"></i>Checked with NIBSS, encrypted end to end</div></div>
+      </section>
+
+      <section class="stage" id="s1" hidden aria-label="Enter your BVN">
+        <h2 class="h1">Enter your BVN</h2>
+        <p class="lead">It's 11 digits, grouped so it's easy to check.</p>
+        <div class="field blur" id="bvnF">
+          <div class="boxes" id="bvnB"></div>
+          <input id="bvnI" inputmode="numeric" autocomplete="off" maxlength="11" aria-label="Bank Verification Number, 11 digits">
+        </div>
+        <div class="live" id="live1"></div>
+        <div class="card help"><span class="ic"><i class="ph ph-phone-call"></i></span><span><b>Don't know it?</b><small>Dial from the line you opened your bank account with</small></span><button class="dial press" id="dial" type="button"><i class="ph-fill ph-phone"></i>*565*0#</button></div>
+        <button class="paste press" id="paste" type="button"><i class="ph ph-clipboard-text"></i>Paste from SMS <b>223 4581 9062</b></button>
+        <div class="cta"><button class="btn" id="go1" type="button" disabled><span class="bl">Continue</span></button></div>
+      </section>
+
+      <section class="stage" id="s2" hidden aria-label="Enter the code">
+        <h2 class="h1">Enter the code</h2>
+        <p class="lead">We sent it to the number on your BVN record, not the one on this app.</p>
+        <div class="card who"><span class="av"><i class="ph ph-device-mobile"></i></span><span><b>0803 ••• 4417</b><small>Number on your BVN record</small></span><span class="tag">Sent</span></div>
+        <div class="otpf blur" id="otpF"><div class="otp" id="otpB"></div><input id="otpI" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code"></div>
+        <div class="resend"><span>Didn't get it?</span><button type="button" id="resend" disabled>Resend in 0:45</button></div>
+        <div class="alt"><small>Don't have this number anymore?</small>
+          <div class="alts"><button class="press" type="button" data-alt="selfie"><i class="ph ph-scan-smiley"></i><b>Take a selfie</b><small>Matched to your BVN photo</small></button><button class="press" type="button" data-alt="nin"><i class="ph ph-identification-badge"></i><b>Use your NIN</b><small>Code goes to your NIN phone</small></button></div></div>
+        <div class="cta"><div class="note"><i class="ph ph-info"></i>Tip: type any 6 digits, this is a demo</div></div>
+      </section>
+
+      <section class="stage" id="s3" hidden aria-label="One detail doesn't match">
+        <div class="warn"><i class="ph-fill ph-calendar-x"></i></div>
+        <h2 class="h1">One detail doesn't match</h2>
+        <p class="lead">We found your BVN, but the date of birth on this app is different from your bank's record.</p>
+        <div class="card cmp">
+          <div class="cr ok"><span>Name</span><b>Hafsoh Bashar</b><i class="ph-fill ph-check-circle chk"></i></div>
+          <div class="cr bad" id="dobRow"><span>Date of birth</span><b id="dobT">14 Mar 1999</b><i class="ph-fill ph-x-circle chk"></i></div>
+          <div class="cr ok"><span>Phone</span><b>0803 ••• 4417</b><i class="ph-fill ph-check-circle chk"></i></div>
+        </div>
+        <div class="fixes">
+          <div class="fx" id="fxA"><button type="button" aria-expanded="false"><span class="ic"><i class="ph ph-pencil-simple"></i></span><span><b>Fix a typo</b><small>Edit your date of birth and try again</small></span><i class="ph ph-caret-right go"></i></button>
+            <div class="fxb" hidden><div class="dob"><label><small>Day</small><input id="dd" inputmode="numeric" maxlength="2" value="14"></label><label><small>Month</small><input id="mm" inputmode="numeric" maxlength="2" value="03"></label><label><small>Year</small><input id="yy" inputmode="numeric" maxlength="4" value="1999"></label></div><button class="retry" id="retry" type="button" disabled>Try again</button></div></div>
+          <div class="fx" id="fxB"><button type="button" aria-expanded="false"><span class="ic"><i class="ph ph-bank"></i></span><span><b>My bank has it wrong</b><small>How to update your BVN record</small></span><i class="ph ph-caret-right go"></i></button>
+            <div class="fxb" hidden><ol class="steps2"><li>Visit any branch of the bank you opened your BVN with.</li><li>Bring a valid ID showing the right date of birth.</li><li>Ask for a BVN data update. It usually takes 2–5 days.</li></ol></div></div>
+        </div>
+        <div class="cta"><div class="note"><i class="ph ph-floppy-disk"></i>Your progress is saved. Nothing to re-enter.</div></div>
+      </section>
+
+      <section class="stage" id="s4" hidden aria-label="You're verified">
+        <div class="okc"><span class="halo"></span><span class="dot"><i class="ph-fill ph-check-fat"></i></span></div>
+        <h2 class="h1">You're verified, Hafsoh</h2>
+        <p class="lead">That's it. You won't be asked for your BVN again on this account.</p>
+        <div class="card lim"><small>Daily transfer limit</small><div class="lbar"><b id="limV">₦50,000</b><s>₦50,000</s></div><div class="track"><i id="limT"></i></div></div>
+        <div class="unl" id="unl"><div><i class="ph-fill ph-check-circle"></i>Send to any bank</div><div><i class="ph-fill ph-check-circle"></i>Get a debit card</div><div><i class="ph-fill ph-check-circle"></i>Save &amp; earn 12%</div><div><i class="ph-fill ph-check-circle"></i>Higher limits</div></div>
+        <div class="cta"><button class="btn" id="go4" type="button"><span class="bl">Start using your account</span></button></div>
+      </section>
     </div>
-    <div class="cta"><div class="btn">Continue</div><div class="note"><i class="ph ph-shield-check"></i>Checked with NIBSS. Takes about 1 minute.</div></div>
-  </div><div class="homebar"></div>
-</div></div><div class="cap"><b>01 · Trust first</b><span>Say why you're asking, and what you can't see</span></div></div>
+  </div>
 
-<!-- 2 -->
-<div class="shot"><div class="device"><div class="screen">
-  <div class="status"><span class="t">9:41</span><span class="r"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-high"></i></span></div><div class="island"></div>
-  <div class="top"><span class="cb"><i class="ph ph-caret-left"></i></span><span class="ttl">Verify your identity</span></div>
-  <div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
-  <div class="pg">
-    <h2 class="h1">Enter your BVN</h2>
-    <p class="lead">It's 11 digits. Grouped so it's easy to check.</p>
-    <div class="boxes"><span>2</span><span>2</span><span>3</span><em></em><span>4</span><span>5</span><span>8</span><span>1</span><em></em><span>9</span><span class="cur"></span><span></span><span></span></div>
-    <div class="live"><div class="lv ok"><i class="ph-fill ph-check-circle"></i>Starts with 22, looks like a BVN</div><div class="lv wait"><i class="ph ph-circle-dashed"></i>3 more digits</div></div>
-    <div class="card help"><span class="ic"><i class="ph ph-phone-call"></i></span><span><b>Don't know it?</b><small>Dial from the line you opened it with</small></span><span class="dial"><i class="ph-fill ph-phone"></i>*565*0#</span></div>
-    <div class="paste"><i class="ph ph-clipboard-text"></i>Paste from SMS: 22345819062</div>
-    <div class="cta"><div class="btn dim">Continue</div></div>
-  </div><div class="homebar"></div>
-</div></div><div class="cap"><b>02 · Help them find it</b><span>One-tap USSD, paste detection, checks as they type</span></div></div>
-
-<!-- 3 -->
-<div class="shot"><div class="device"><div class="screen">
-  <div class="status"><span class="t">9:41</span><span class="r"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-high"></i></span></div><div class="island"></div>
-  <div class="top"><span class="cb"><i class="ph ph-caret-left"></i></span><span class="ttl">Verify your identity</span></div>
-  <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
-  <div class="pg">
-    <h2 class="h1">Enter the code</h2>
-    <p class="lead">We sent it to the number linked to your BVN, not the one on this app.</p>
-    <div class="card who"><span class="av"><i class="ph ph-device-mobile"></i></span><span><b>0803 ••• 4417</b><small>Number on your BVN record</small></span><span class="tag">Sent</span></div>
-    <div class="otp"><span>4</span><span>8</span><span>1</span><span class="cur"></span><span></span><span></span></div>
-    <div class="resend"><span>Didn't get it?</span><b>Resend in 0:42</b></div>
-    <div class="alt"><small>Don't have this number anymore?</small>
-      <div class="alts"><div><i class="ph ph-scan-smiley"></i><b>Take a selfie</b><small>Matched to your BVN photo</small></div><div><i class="ph ph-identification-badge"></i><b>Use your NIN</b><small>Code goes to your NIN phone</small></div></div></div>
-    <div class="cta"><div class="note"><i class="ph ph-info"></i>Codes expire after 10 minutes</div></div>
-  </div><div class="homebar"></div>
-</div></div><div class="cap"><b>03 · Plan for the old SIM</b><span>Show where the code went, with a way out if that number is gone</span></div></div>
-
-<!-- 4 -->
-<div class="shot"><div class="device"><div class="screen">
-  <div class="status"><span class="t">9:41</span><span class="r"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-high"></i></span></div><div class="island"></div>
-  <div class="top"><span class="cb"><i class="ph ph-caret-left"></i></span><span class="ttl">Verify your identity</span></div>
-  <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
-  <div class="pg">
-    <div class="warn"><i class="ph-fill ph-calendar-x"></i></div>
-    <h2 class="h1">One detail doesn't match</h2>
-    <p class="lead">Your BVN was found, but the date of birth you entered is different from your bank record.</p>
-    <div class="card cmp">
-      <div class="cr ok"><span>Name</span><b>Hafsoh Bashar</b><i class="ph-fill ph-check-circle chk"></i></div>
-      <div class="cr bad"><span>Date of birth</span><b>14 Mar 1999</b><i class="ph-fill ph-x-circle chk"></i></div>
-      <div class="cr ok"><span>Phone</span><b>0803 ••• 4417</b><i class="ph-fill ph-check-circle chk"></i></div>
-    </div>
-    <div class="fixes">
-      <div class="card fx"><span class="ic"><i class="ph ph-pencil-simple"></i></span><span><b>Fix a typo</b><small>Edit your date of birth and try again</small></span><i class="ph ph-caret-right go"></i></div>
-      <div class="card fx"><span class="ic"><i class="ph ph-bank"></i></span><span><b>My bank has it wrong</b><small>How to update your BVN record</small></span><i class="ph ph-caret-right go"></i></div>
-    </div>
-    <div class="cta"><div class="note"><i class="ph ph-floppy-disk"></i>Your progress is saved. Nothing to re-enter.</div></div>
-  </div><div class="homebar"></div>
-</div></div><div class="cap"><b>04 · Errors that explain</b><span>Show which field failed, and the fix for each cause</span></div></div>
-
-<!-- 5 -->
-<div class="shot"><div class="device"><div class="screen">
-  <div class="status"><span class="t">9:41</span><span class="r"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-high"></i></span></div><div class="island"></div>
-  <div class="top"><span class="cb"><i class="ph ph-x"></i></span><span class="ttl">Verify your identity</span></div>
-  <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
-  <div class="pg">
-    <div class="done"><i class="ph-fill ph-check-fat"></i></div>
-    <h2 class="h1">You're verified, Hafsoh</h2>
-    <p class="lead">That's it. You won't be asked for your BVN again on this account.</p>
-    <div class="card lim"><small>Daily transfer limit</small><div class="lbar"><b>₦5,000,000</b><s>₦50,000</s></div><div class="track"><i></i></div></div>
-    <div class="unl"><div><i class="ph-fill ph-check-circle"></i>Send to any bank</div><div><i class="ph-fill ph-check-circle"></i>Get a debit card</div><div><i class="ph-fill ph-check-circle"></i>Save &amp; earn 12%</div><div><i class="ph-fill ph-check-circle"></i>Higher limits</div></div>
-    <div class="cta"><div class="btn">Start using your account</div></div>
-  </div><div class="homebar"></div>
-</div></div><div class="cap"><b>05 · Show the reward</b><span>Make it clear what verifying unlocked</span></div></div>
-
+  <div class="ussd" id="ussd" hidden><div class="ub" role="dialog" aria-label="USSD response" id="ub"></div></div>
+  <div class="toast" id="toast" role="status" hidden><span class="ti"><i class="ph ph-check"></i></span><span class="tt" id="toastT"></span></div>
+  <div class="homebar"></div>
 </div>
+</div>
+</div>
+
+<div class="controls"><button class="ghost" id="replay" type="button"><i class="ph ph-arrow-counter-clockwise"></i>Replay</button></div>
+<p class="hint"><b>Type</b> or <b>dial</b> for your BVN · <b>any 6 digits</b> for the code · <b>fix</b> the date · <b>H</b> hides controls</p>
+<p class="sr" aria-live="polite" id="live"></p>
+
+<script>
+
+{
+const $ = s => document.querySelector(s);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const wait = ms => new Promise(r => setTimeout(r, REDUCED ? Math.min(ms, 60) : ms));
+const rubber = (o, dim = 200, c = .55) => (o * dim * c) / (dim + c * Math.abs(o));
+
+/* ---------- springs (damping ratio + response) ---------- */
+const TAU = Math.PI * 2;
+class Spring{
+  constructor(x, d = .8, r = .45){ this.x = x; this.v = 0; this.t = x; this.d = d; this.r = r; }
+  step(dt){
+    if (REDUCED){ this.x = this.t; this.v = 0; return true; }
+    const k = (TAU / this.r) ** 2, c = 4 * Math.PI * this.d / this.r, n = 4, h = dt / n;
+    for (let i = 0; i < n; i++){ this.v += (-k * (this.x - this.t) - c * this.v) * h; this.x += this.v * h; }
+    if (Math.abs(this.v) < .02 && Math.abs(this.x - this.t) < .02){ this.x = this.t; this.v = 0; return true; }
+    return false;
+  }
+}
+
+/* ---------- sound, Glass Slider style ---------- */
+const Sound = {
+  ctx:null, buf:null, out:null, on:(() => { try { return localStorage.getItem('gs-sound') !== 'off'; } catch (e) { return true; } })(),
+  ensure(){ try {
+    if (!this.ctx){ const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      this.ctx = new C(); const n = Math.floor(this.ctx.sampleRate * .03);
+      this.buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate); const d = this.buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6);
+      this.out = this.ctx.createDynamicsCompressor(); this.out.connect(this.ctx.destination); }
+    if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
+  ok(){ return this.on && this.ctx && this.ctx.state === 'running'; },
+  click(g = .12, f = 3000, at = 0){ if (!this.ok()) return; const c = this.ctx, t = c.currentTime + .002 + at;
+    const s = c.createBufferSource(), bp = c.createBiquadFilter(), gn = c.createGain(); s.buffer = this.buf; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 3;
+    gn.gain.setValueAtTime(g, t); gn.gain.exponentialRampToValueAtTime(.0001, t + .03); s.connect(bp).connect(gn).connect(this.out); s.start(t); s.stop(t + .035); },
+  tone(f, g = .045, dur = .36, at = 0){ if (!this.ok()) return; const c = this.ctx, t = c.currentTime + .002 + at;
+    [1, 2.01].forEach((m, i) => { const o = c.createOscillator(), gn = c.createGain(); o.frequency.value = f * m;
+      gn.gain.setValueAtTime(.0001, t); gn.gain.exponentialRampToValueAtTime(g / (i ? 4 : 1), t + .01); gn.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(gn).connect(this.out); o.start(t); o.stop(t + dur + .02); }); }
+};
+addEventListener('pointerdown', () => Sound.ensure(), {capture:true, passive:true});
+addEventListener('keydown', () => Sound.ensure(), true);
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+
+
+const live = $('#live'), screen = $('#screen');
+const stages = [...document.querySelectorAll('.stage')];
+const STEP = [0, 1, 2, 2, 3];          // which progress bar each screen fills to
+let stage = 0, busy = false;
+
+/* ---------- helpers ---------- */
+function swap(el, html){ if (REDUCED){ el.innerHTML = html; return; } el.classList.add('swap'); setTimeout(() => { el.innerHTML = html; el.classList.remove('swap'); }, 170); }
+let toastT = 0;
+function toast(msg, icon = 'ph-info', color = '#5a5f6c'){
+  const t = $('#toast'); $('#toastT').textContent = msg; t.querySelector('.ti i').className = 'ph ' + icon; t.style.setProperty('--tc', color);
+  live.textContent = msg; clearTimeout(toastT);
+  if (t.hidden){ t.hidden = false; if (!REDUCED) t.animate([{transform:'translate(-50%,24px) scale(.88)', opacity:0, filter:'blur(6px)'}, {transform:'translate(-50%,-3px) scale(1.02)', opacity:1, filter:'none', offset:.65}, {transform:'translate(-50%,0)', opacity:1}], {duration:500, easing:'cubic-bezier(.23,1,.32,1)'}); }
+  toastT = setTimeout(() => { if (REDUCED){ t.hidden = true; return; } t.animate([{opacity:1}, {transform:'translate(-50%,24px) scale(.92)', opacity:0, filter:'blur(4px)'}], {duration:220, easing:'cubic-bezier(.4,0,1,1)'}).finished.then(() => t.hidden = true); }, 2400);
+}
+const shake = el => { if (!REDUCED) el.animate([{transform:'translateX(0)'}, {transform:'translateX(-7px)'}, {transform:'translateX(6px)'}, {transform:'translateX(-3px)'}, {transform:'translateX(0)'}], {duration:360, easing:'ease-out'}); buzz([8, 30, 8]); };
+async function loading(btn, label, ms){
+  const bl = btn.querySelector('.bl'), old = bl.innerHTML; btn.disabled = false; btn.style.pointerEvents = 'none';
+  swap(bl, `<span class="sp"></span>${label}`); await wait(ms); bl.innerHTML = old; btn.style.pointerEvents = '';
+}
+
+/* ---------- moving between screens ---------- */
+function go(n){
+  if (n === stage || n < 0 || n > 4) return;
+  const dir = n > stage ? 1 : -1, from = stages[stage], to = stages[n]; stage = n; to.hidden = false;
+  if (!REDUCED){
+    from.animate([{opacity:1, transform:'none', filter:'blur(0)'}, {opacity:0, transform:`translateX(${-32 * dir}px)`, filter:'blur(6px)'}], {duration:240, easing:'cubic-bezier(.4,0,1,1)'}).finished.then(() => { if (stages[stage] !== from) from.hidden = true; });
+    to.animate([{opacity:0, transform:`translateX(${40 * dir}px)`, filter:'blur(6px)'}, {opacity:1, transform:'none', filter:'blur(0)'}], {duration:520, delay:80, easing:'cubic-bezier(.23,1,.32,1)', fill:'backwards'});
+  } else from.hidden = true;
+  document.querySelectorAll('.steps i').forEach((b, i) => b.classList.toggle('on', i < STEP[n]));
+  $('#back').innerHTML = `<i class="ph ${n === 0 || n === 4 ? 'ph-x' : 'ph-caret-left'}"></i>`; $('#back').setAttribute('aria-label', n === 0 || n === 4 ? 'Close' : 'Back');
+  Sound.click(.1, 2600); buzz(4); live.textContent = to.getAttribute('aria-label');
+  if (n === 1) setTimeout(() => $('#bvnI').focus({preventScroll:true}), 450);
+  if (n === 2){ startResend(); otpSet(''); setTimeout(() => $('#otpI').focus({preventScroll:true}), 450); }
+  if (n === 4) celebrate();
+}
+$('#back').addEventListener('click', () => {
+  if (stage === 0 || stage === 4){ toast(stage === 0 ? 'You can verify later from Settings' : 'All done', 'ph-info'); return; }
+  go(stage === 3 ? 2 : stage - 1);
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && stage > 0 && stage < 4 && $('#ussd').hidden) go(stage === 3 ? 2 : stage - 1); });
+$('#go0').addEventListener('click', () => go(1));
+$('#go4').addEventListener('click', () => location.reload());
+
+/* ---------- 2 · BVN: grouped boxes over one real input ---------- */
+const BVN = '22345819062';
+const bvnB = $('#bvnB'), bvnI = $('#bvnI'), bvnF = $('#bvnF');
+bvnB.innerHTML = Array.from({length:11}, (_, i) => (i === 3 || i === 7 ? '<em></em>' : '') + '<span></span>').join('');
+const bBoxes = [...bvnB.querySelectorAll(':scope > span')];
+let bPrev = '';
+function bvnPaint(v){
+  bBoxes.forEach((b, i) => {
+    const ch = v[i] || '';
+    if (b.textContent !== ch){ b.innerHTML = ch ? `<span class="d">${ch}</span>` : '';
+      if (ch && !REDUCED) b.firstChild.animate([{transform:'translateY(6px) scale(.7)', opacity:0, filter:'blur(3px)'}, {transform:'none', opacity:1, filter:'none'}], {duration:260, easing:'cubic-bezier(.3,1.4,.5,1)'}); }
+    b.classList.toggle('filled', !!ch); b.classList.toggle('cur', i === v.length);
+  });
+  const prefixOK = v.length < 2 ? null : v.startsWith('22');
+  bvnB.classList.toggle('done', v.length === 11 && prefixOK);
+  bvnB.classList.toggle('bad', prefixOK === false);
+  const rows = [];
+  if (prefixOK === false) rows.push('<div class="lv bad"><i class="ph-fill ph-warning-circle"></i>BVNs start with 22. Check the first digits.</div>');
+  else if (prefixOK) rows.push('<div class="lv ok"><i class="ph-fill ph-check-circle"></i>Starts with 22, looks like a BVN</div>');
+  else rows.push('<div class="lv wait"><i class="ph ph-circle-dashed"></i>Every BVN starts with 22</div>');
+  rows.push(v.length === 11 ? '<div class="lv ok"><i class="ph-fill ph-check-circle"></i>All 11 digits in</div>' : `<div class="lv wait"><i class="ph ph-circle-dashed"></i>${11 - v.length} more ${11 - v.length === 1 ? 'digit' : 'digits'}</div>`);
+  const html = rows.join(''); if ($('#live1').dataset.h !== html){ $('#live1').dataset.h = html; $('#live1').innerHTML = html; }
+  $('#go1').disabled = !(v.length === 11 && prefixOK);
+  if (v.length > bPrev.length){ Sound.click(.06, 2200 + v.length * 80); buzz(2); }
+  if (v.length === 11 && bPrev.length < 11 && prefixOK){ Sound.tone(880, .035, .28); buzz([5, 30, 5]); }
+  if (prefixOK === false && bPrev.length < v.length && v.length === 2) shake(bvnB);
+  bPrev = v;
+}
+bvnI.addEventListener('input', () => { bvnI.value = bvnI.value.replace(/\D/g, '').slice(0, 11); bvnPaint(bvnI.value); });
+bvnI.addEventListener('focus', () => bvnF.classList.remove('blur'));
+bvnI.addEventListener('blur', () => bvnF.classList.add('blur'));
+bvnI.addEventListener('keydown', e => { if (e.key === 'Enter' && !$('#go1').disabled) $('#go1').click(); });
+async function typeIn(s){ bvnI.value = ''; bvnPaint(''); for (const c of s){ bvnI.value += c; bvnPaint(bvnI.value); await wait(55); } }
+$('#paste').addEventListener('click', () => { typeIn(BVN); toast('Pasted from Messages', 'ph-clipboard-text', '#586cef'); });
+// the USSD pop-up, as the network would show it
+$('#dial').addEventListener('click', async () => {
+  const u = $('#ussd'), ub = $('#ub'); u.hidden = false; Sound.click(.1, 2400); buzz(4);
+  ub.innerHTML = '<div class="ld"><span class="sp"></span>Running USSD code…</div>';
+  if (!REDUCED){ u.animate([{opacity:0}, {opacity:1}], {duration:200}); ub.animate([{transform:'scale(1.12)', opacity:0}, {transform:'scale(1)', opacity:1}], {duration:320, easing:'cubic-bezier(.23,1,.32,1)'}); }
+  await wait(1100);
+  ub.innerHTML = `<div class="ut"><small>*565*0#</small><p>Your BVN is<br><b>223 4581 9062</b></p></div><div class="ua"><button type="button" id="uX">Dismiss</button><button type="button" id="uU">Use this BVN</button></div>`;
+  if (!REDUCED) ub.firstChild.animate([{opacity:0, filter:'blur(4px)'}, {opacity:1, filter:'none'}], {duration:240});
+  const close = () => { if (REDUCED){ u.hidden = true; return; } ub.animate([{transform:'scale(1)', opacity:1}, {transform:'scale(.94)', opacity:0}], {duration:180, easing:'cubic-bezier(.4,0,1,1)'}); u.animate([{opacity:1}, {opacity:0}], {duration:200}).finished.then(() => u.hidden = true); };
+  $('#uX').addEventListener('click', close);
+  $('#uU').addEventListener('click', () => { close(); setTimeout(() => typeIn(BVN), 200); });
+});
+$('#go1').addEventListener('click', async () => { bvnI.blur(); await loading($('#go1'), 'Finding your BVN…', 1100); go(2); });
+
+/* ---------- 3 · code ---------- */
+const otpB = $('#otpB'), otpI = $('#otpI'), otpF = $('#otpF');
+otpB.innerHTML = '<span></span>'.repeat(6);
+const oBoxes = [...otpB.querySelectorAll(':scope > span')];
+let oPrev = '', resendT = 0, attempts = 0;
+function otpSet(v){
+  otpI.value = v;
+  oBoxes.forEach((b, i) => { const ch = v[i] || '';
+    if (b.textContent !== ch){ b.innerHTML = ch ? `<span class="d">${ch}</span>` : '';
+      if (ch && !REDUCED) b.firstChild.animate([{transform:'translateY(6px) scale(.7)', opacity:0}, {transform:'none', opacity:1}], {duration:240, easing:'cubic-bezier(.3,1.4,.5,1)'}); }
+    b.classList.toggle('cur', i === v.length); });
+  otpB.classList.toggle('done', v.length === 6);
+  oPrev = v;
+}
+otpI.addEventListener('input', async () => {
+  const v = otpI.value.replace(/\D/g, '').slice(0, 6); const grew = v.length > oPrev.length; otpSet(v);
+  if (grew){ Sound.click(.06, 2400 + v.length * 100); buzz(2); }
+  if (v.length === 6 && !busy){ busy = true; otpI.blur(); Sound.tone(880, .03, .25);
+    toast('Checking with NIBSS…', 'ph-shield-check', '#586cef'); await wait(1200); busy = false;
+    attempts++; go(attempts === 1 ? 3 : 4); }
+});
+otpI.addEventListener('focus', () => otpF.classList.remove('blur'));
+otpI.addEventListener('blur', () => otpF.classList.add('blur'));
+function startResend(){
+  clearInterval(resendT); let s = 45; const b = $('#resend'); b.disabled = true;
+  const paint = () => { b.textContent = s > 0 ? `Resend in 0:${String(s).padStart(2, '0')}` : 'Resend code'; b.disabled = s > 0; };
+  paint(); resendT = setInterval(() => { s--; paint(); if (s <= 0) clearInterval(resendT); }, 1000);
+}
+$('#resend').addEventListener('click', () => { toast('New code sent to 0803 ••• 4417', 'ph-paper-plane-tilt', '#586cef'); startResend(); });
+document.querySelectorAll('[data-alt]').forEach(b => b.addEventListener('click', () => toast(b.dataset.alt === 'selfie' ? 'Opening camera for a selfie check' : 'Code sent to your NIN phone', b.dataset.alt === 'selfie' ? 'ph-camera' : 'ph-identification-badge', '#586cef')));
+
+/* ---------- 4 · mismatch: fixes open in place ---------- */
+document.querySelectorAll('.fx').forEach(fx => {
+  const btn = fx.querySelector(':scope > button'), body = fx.querySelector('.fxb');
+  btn.addEventListener('click', () => {
+    const open = body.hidden;
+    document.querySelectorAll('.fx').forEach(o => { o.classList.remove('open'); o.querySelector('.fxb').hidden = true; o.querySelector(':scope > button').setAttribute('aria-expanded', 'false'); });
+    if (open){ body.hidden = false; fx.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
+      if (!REDUCED) body.animate([{opacity:0, transform:'translateY(-6px)', filter:'blur(3px)'}, {opacity:1, transform:'none', filter:'none'}], {duration:280, easing:'cubic-bezier(.23,1,.32,1)'});
+      if (fx.id === 'fxA') setTimeout(() => $('#yy').focus(), 120); }
+    Sound.click(.08, 2600); buzz(3);
+  });
+});
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function dobCheck(){
+  const d = +$('#dd').value, m = +$('#mm').value, y = +$('#yy').value;
+  const valid = d >= 1 && d <= 31 && m >= 1 && m <= 12 && y >= 1930 && y <= 2008 && $('#yy').value.length === 4;
+  const changed = !(d === 14 && m === 3 && y === 1999);
+  $('#retry').disabled = !(valid && changed);
+  if (valid) $('#dobT').textContent = `${d} ${MON[m - 1]} ${y}`;
+}
+['dd', 'mm', 'yy'].forEach(id => $('#' + id).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); dobCheck();
+  if (id === 'dd' && e.target.value.length === 2) $('#mm').focus(); if (id === 'mm' && e.target.value.length === 2) $('#yy').focus(); }));
+$('#retry').addEventListener('click', async () => {
+  const r = $('#retry'); r.disabled = true; r.textContent = 'Checking…'; await wait(1000);
+  const row = $('#dobRow'); row.classList.remove('bad'); row.classList.add('ok'); row.querySelector('.chk').className = 'ph-fill ph-check-circle chk';
+  if (!REDUCED) row.querySelector('.chk').animate([{transform:'scale(.4)'}, {transform:'scale(1.2)'}, {transform:'scale(1)'}], {duration:400, easing:'cubic-bezier(.3,1.4,.5,1)'});
+  Sound.tone(880, .035, .3); buzz(5); r.textContent = 'Matched';
+  await wait(700); go(4);
+});
+
+/* ---------- 5 · success: limit counts up, unlocks stagger in ---------- */
+function celebrate(){
+  Sound.tone(660, .04, .5); Sound.tone(990, .035, .5, .09); Sound.tone(1320, .03, .6, .18); buzz([6, 40, 6, 40, 10]);
+  const ok = $('.okc');
+  if (!REDUCED){
+    ok.querySelector('.dot').animate([{transform:'scale(.4)', opacity:0}, {transform:'scale(1.08)', opacity:1, offset:.6}, {transform:'scale(1)'}], {duration:600, delay:200, easing:'cubic-bezier(.3,1.4,.5,1)', fill:'backwards'});
+    ok.querySelector('.halo').animate([{transform:'scale(.6)', opacity:0}, {transform:'scale(1.15)', opacity:1, offset:.5}, {transform:'scale(1)', opacity:1}], {duration:800, delay:280, easing:'cubic-bezier(.23,1,.32,1)', fill:'backwards'});
+    ok.querySelector('i').animate([{transform:'scale(0) rotate(-30deg)'}, {transform:'scale(1) rotate(0)'}], {duration:420, delay:460, easing:'cubic-bezier(.3,1.6,.5,1)', fill:'backwards'});
+    [...$('#unl').children].forEach((c, i) => c.animate([{opacity:0, transform:'translateY(10px) scale(.96)', filter:'blur(4px)'}, {opacity:1, transform:'none', filter:'none'}], {duration:420, delay:900 + i * 70, easing:'cubic-bezier(.23,1,.32,1)', fill:'backwards'}));
+  }
+  const t0 = performance.now() + (REDUCED ? 0 : 500), A = 50000, B = 5000000, D = REDUCED ? 1 : 1100;
+  (function step(t){ const k = Math.min(1, Math.max(0, (t - t0) / D)), e = 1 - Math.pow(1 - k, 4);
+    $('#limV').textContent = '₦' + Math.round(A + (B - A) * e).toLocaleString('en-US'); $('#limT').style.width = (8 + 64 * e) + '%';
+    if (k < 1) requestAnimationFrame(step); })(performance.now());
+}
+
+/* ---------- page chrome ---------- */
+$('#replay').addEventListener('click', () => { Sound.click(.12, 2600); setTimeout(() => location.reload(), 120); });
+addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key.toLowerCase() === 'h' && !/INPUT|TEXTAREA/.test(e.target.tagName)) document.body.classList.toggle('clean'); });
+(() => { const b = $('#sound'), paint = () => { b.setAttribute('aria-pressed', String(Sound.on)); b.setAttribute('aria-label', Sound.on ? 'Turn sounds off' : 'Turn sounds on'); };
+  paint(); b.addEventListener('click', () => { Sound.on = !Sound.on; try { localStorage.setItem('gs-sound', Sound.on ? 'on' : 'off'); } catch (e) {} paint(); if (Sound.on){ Sound.ensure(); setTimeout(() => Sound.click(.2, 3000), 40); } }); })();
+if (matchMedia('(max-width:500px)').matches) document.querySelector('.controls').append($('#sound'));
+function fit(){
+  const d = $('#device'), wrap = $('#stagewrap');
+  if (innerWidth <= 500){ wrap.style.height = ''; d.style.transform = ''; }
+  else { const s = Math.min(1, (innerHeight - 130) / 868); d.style.transform = s < 1 ? `scale(${s})` : ''; wrap.style.height = 868 * s + 'px'; }
+}
+addEventListener('resize', fit, {passive:true}); fit();
+bvnPaint('');
+}
+</script>
 </body>
 </html>
