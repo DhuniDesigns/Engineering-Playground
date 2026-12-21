@@ -9,6 +9,22 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
+## BVN Verification, Redesigned
+
+A process piece: five static screens that redesign Nigerian BVN verification around the places people actually get stuck. All data is mock.
+
+![BVN verification, redesigned](media/bvn-verify.png)
+
+1. **Trust first:** before asking for anything, say why (the CBN requires it), how long it takes, and what the app can and can't see.
+2. **Help them find it:** an 11-digit input grouped 3-4-4, checks as you type, a one-tap `*565*0#` dial for people who don't know their BVN, and paste detection from SMS.
+3. **Plan for the old SIM:** show the masked number the code went to (the one on the BVN, not the app), with backup routes (selfie match or NIN) if that number is gone.
+4. **Errors that explain:** instead of "Verification failed", show which field didn't match and a fix for each cause, with progress saved.
+5. **Show the reward:** what verifying unlocked, such as higher limits, any-bank transfers and a card.
+
+[Live page](https://dhunidesigns.github.io/Engineering-Playground/bvn-verify/) · [Source](bvn-verify/index.html)
+
+---
+
 ## Glass Split the Bill
 
 Splitting dinner at Bukka Republic in four beats, in the Glass Slider style. Inspiration came from an AI receipt animation, rotary dials that click as they turn, and swipe and drag interactions on inspora.design, 60fps.design and recent.design. All names and amounts are mock data.
