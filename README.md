@@ -15,12 +15,12 @@ Splitting dinner at Bukka Republic in four beats, in the Glass Slider style. Ins
 
 ![Glass split the bill](media/split-bill.png)
 
-- **Read the receipt:** the receipt straightens up as if just photographed, then a scan line sweeps down it. Each line sharpens as it's read, gets a brief green outline and ticks the counter ("Found 4 of 7 dishes"). When the totals are checked, it says "7 dishes · ₦52,675 with VAT" and "Split it" unlocks.
+- **Read the receipt:** an invoice-style receipt with a folded corner, the restaurant's mark, table, server and time, then item / qty / amount columns. It straightens up as if just photographed, then a scan line sweeps down it. Each line sharpens as it's read, gets a brief green outline and ticks the counter ("Found 4 of 7 dishes"). When the totals are checked, it says "7 dishes · ₦52,675 with VAT" and "Split it" unlocks.
 - **Who had what:** four faces sit above the dishes. Drag a dish onto a face: it lifts, follows your finger on a spring, leans in and shrinks as it nears a face, then drops in. The face bumps, its ring fills with that person's share of the bill and the amount rolls up. Drop the same dish on more faces to share it. Or tap a dish to open a picker in place. "Evenly" gives everything to everyone, and "By dish" brings your split back. "Add a tip" unlocks once every dish has an owner.
 - **Tip dial:** a grooved knob turns with your finger, clicks once per percent, carries your momentum and snaps to a whole number, with soft resistance past 0% and 25%. Quick chips set 0, 5, 10 or 15%. The tip is shared by what each person ate, and everyone's total updates as you turn.
 - **Send and collect:** a ring shows what's coming back to you, split into one arc per friend. Hold the button and black fills over grey, or springs back if you let go early. Paper planes fly to each friend, then the mock replies arrive: coins drop into the ring, each friend's arc draws in, and the Dynamic Island says who paid. One friend needs a nudge before paying. When everyone has paid, it reads "All settled" with Done and a copyable summary.
 
-Springs for drag, dial and rings · soft clicks, tones and haptics (shared sound toggle) · keyboard: arrow keys turn the dial, Enter sends · reduced-motion support · **H** hides the controls
+Back button on every step, plus an iOS-style swipe from the left edge (the page follows your finger and goes back past the threshold) and Esc · dark glass toasts rise above the main button with a status dot and a close button, and swipe down to dismiss · springs for drag, dial and rings · soft clicks, tones and haptics (shared sound toggle) · keyboard: arrow keys turn the dial, Enter sends · reduced-motion support · **H** hides the controls
 
 [Live demo](https://dhunidesigns.github.io/Engineering-Playground/split-bill/) · [Source](split-bill/index.html)
 
