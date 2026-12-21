@@ -9,6 +9,26 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
+## Transfer Pending, Redesigned
+
+A working redesign of the most awkward minutes at a Nigerian counter: you've been debited, but the seller hasn't been credited. Second in the "Nigerian flows, redesigned" series after BVN verification. All data is mock. Stills for posting are in `media/transfer-pending-1…5.png`.
+
+![Transfer pending, redesigned](media/transfer-pending.png)
+
+1. **Say where it is:** the word "Pending" becomes three steps with real times, so you can see which bank the money is waiting on. A ring fills over the 4 minutes the receiving bank has.
+2. **Help them face the seller:** a live status card with a QR code. One tap turns the content upside down so the person across the counter can read it. It says plainly that it isn't proof of payment.
+3. **Stop the double payment:** "Send again" opens a sheet showing you could pay ₦37,000. Waiting is one tap; sending again takes a hold.
+4. **Do the chasing:** at 4 minutes the app files the complaint itself, which starts the 24-hour reversal deadline, and shows a time you can plan around.
+5. **Close the loop:** the balance counts back up, fee included, with how long it took.
+
+The 4-minute and 24-hour limits come from the CBN's 2018 regulation on instant transfers, where both penalties apply after a complaint.
+
+"Skip" moves time forward · Esc closes the sheet · soft clicks, tones and haptics (shared sound toggle) · keyboard and reduced-motion support · **H** hides the controls
+
+[Live demo](https://dhunidesigns.github.io/Engineering-Playground/transfer-pending/) · [Source](transfer-pending/index.html)
+
+---
+
 ## BVN Verification, Redesigned
 
 A working redesign of Nigerian BVN verification, built around the places people actually get stuck. All data is mock. The five still screens for posting are in [screens.html](bvn-verify/screens.html) and `media/bvn-verify-1…5.png`.
