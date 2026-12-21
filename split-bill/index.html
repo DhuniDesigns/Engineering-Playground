@@ -136,7 +136,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .rmeta b{display:block;margin-top:2px;font-size:13.5px;font-weight:550;color:#4f5461}
 .rcol{display:grid;grid-template-columns:1fr 34px 76px;padding:2px 0 6px}
 .rcol span:nth-child(n+2){text-align:right}
-.rl{position:relative;display:grid;grid-template-columns:1fr 34px 76px;align-items:center;padding:6px 0;border-top:1px solid #f2f3f5;transition:filter .35s ease,opacity .35s ease}
+.rl{position:relative;display:grid;grid-template-columns:1fr 34px 76px;align-items:center;padding:6px 0;border-top:1px solid #f2f3f5;transition:opacity .35s ease}
+.rl span{transition:color .35s ease,text-shadow .35s ease}
 .rl span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rl span:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
 .rl .q{font:500 12px var(--mono);color:var(--ink-4)}
@@ -144,7 +145,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .rl.sm{border-top:0;padding:3px 0;color:#8a8f9b}
 .rl.sm span:last-child{color:#8a8f9b}
 #rlines + .rl.sm{margin-top:6px;border-top:1px dashed #dfe2e7;padding-top:9px}
-.rl.raw{filter:blur(1.6px);opacity:.4}
+.rl.raw{opacity:.5}
+.rl.raw span,.rl.raw span small{color:transparent!important;text-shadow:0 0 6px rgba(70,75,85,.55)}
 .rl.hit::before{content:"";position:absolute;inset:1px -8px;border-radius:7px;background:rgba(15,159,90,.08);box-shadow:inset 0 0 0 1px rgba(15,159,90,.28);animation:hit 1s var(--ease-out) forwards}
 @keyframes hit{0%{opacity:0;transform:scale(.96)}20%{opacity:1;transform:none}100%{opacity:0}}
 .rl.tot{margin-top:6px;padding-top:9px;border-top:1px solid #eef0f3;font-size:14px;font-weight:550;color:#5a5f6c}
@@ -563,7 +565,7 @@ async function runScan(){
   lines.forEach(l => l.classList.add('raw'));
   $('#go1').disabled = true; $('#s0sub').textContent = 'Hold on, picking out every dish.'; $('#s0h').textContent = 'Reading your receipt';
   $('#scanlbl').innerHTML = '<span class="sp"></span><span id="scanT">Finding the receipt</span>';
-  if (!REDUCED) await rc.animate([{transform:'rotate(-7deg) rotateX(18deg) scale(.93)', filter:'blur(1px)'}, {transform:'rotate(1deg) rotateX(-2deg) scale(1.01)', offset:.7}, {transform:'none', filter:'none'}], {duration:720, easing:'cubic-bezier(.23,1,.32,1)'}).finished;
+  if (!REDUCED) await rc.animate([{transform:'rotate(-7deg) rotateX(18deg) scale(.93)', opacity:.6}, {transform:'rotate(1deg) rotateX(-2deg) scale(1.01)', offset:.7}, {transform:'none', opacity:1}], {duration:720, easing:'cubic-bezier(.23,1,.32,1)'}).finished;
   if (run !== scanRun) return;
   beam.style.opacity = 1; let found = 0, y0 = 0;
   for (const l of lines){
@@ -578,6 +580,7 @@ async function runScan(){
   }
   if (!REDUCED) await beam.animate([{opacity:1}, {opacity:0}], {duration:240, fill:'forwards'}).finished;
   beam.style.opacity = 0; beam.getAnimations().forEach(a => a.cancel());
+  rc.style.transform = 'translateZ(0)'; void rc.offsetHeight; requestAnimationFrame(() => { rc.style.transform = ''; });   // Safari: force the cleared lines to repaint
   if (run !== scanRun) return;
   $('#scanlbl').innerHTML = `<i class="ph-fill ph-check-circle"></i><span>${ITEMS.length} dishes · ${naira(TOT)} with VAT</span>`;
   swap($('#s0sub'), 'Everything adds up. Check it, then split it.'); swap($('#s0h'), 'Your receipt');
