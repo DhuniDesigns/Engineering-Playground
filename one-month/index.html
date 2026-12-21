@@ -296,7 +296,7 @@ h2{font-weight:400;letter-spacing:-.01em}
 </style>
 <section id="booth">
   <h2 class="rv">Gb, <span class="script">a collection</span></h2>
-  <div class="s2 rv">certified the cutest boy alive</div>
+  <div class="s2 rv">certified the sweetest boy alive</div>
   <div class="strips rv" id="strips"></div>
 </section>
 
@@ -307,7 +307,9 @@ h2{font-weight:400;letter-spacing:-.01em}
 #reasons h2 .script{display:block;color:var(--pink)}
 #reasons .s2{font:700 24px var(--hand);margin-bottom:36px;opacity:.9}
 .deck{position:relative;width:min(310px,80vw);aspect-ratio:3/4;margin:0 auto}
-.rc{position:absolute;inset:0;background:#fffdf9;color:var(--cherry);border-radius:16px;padding:28px 24px;display:flex;flex-direction:column;text-align:left;box-shadow:0 20px 40px rgba(0,0,0,.3);touch-action:none;cursor:grab;transition:transform .45s var(--ease),opacity .3s;background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px);background-size:4px 4px}
+.rc{position:absolute;inset:0;background:#fffdf9;color:var(--cherry);border-radius:16px;padding:28px 24px;display:flex;flex-direction:column;text-align:left;box-shadow:none;touch-action:none;cursor:grab;transition:transform .45s var(--ease),opacity .3s;background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px);background-size:4px 4px}
+.rc:nth-last-of-type(-n+3){box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 24px rgba(40,0,8,.22)}
+.rc:nth-last-of-type(n+5){visibility:hidden}
 .rc.drag{transition:none;cursor:grabbing}
 .rc .hi{font:700 30px var(--hand)}
 .rc p{font:500 27px/1.25 var(--hand);margin:auto 0;overflow-wrap:anywhere}
@@ -354,7 +356,7 @@ h2{font-weight:400;letter-spacing:-.01em}
 .bd{color:#2a2425}
 </style>
 <section id="board">
-  <h2 class="rv">A month of <span class="script">us</span>, so far</h2>
+  <h2 class="rv">Memories of <span class="script">us</span>, so far</h2>
   <div class="hint rv">swipe along, tap a photo for a secret</div>
   <div class="track" id="track"><div class="lane" id="lane"><svg class="string" id="string"><path id="sPath"/></svg></div></div>
 </section>
@@ -422,7 +424,7 @@ const C = {
   recap: {sample:false, days:28, messages:3299, me:1571, him:1728, ily:[35,33], sorry:[34,31], baby:[204,116], miss:[32,33], busiest:"11 PM", emojis:["\ud83d\ude02","\ud83d\ude2d","\ud83d\udc95"]},
   scratch: {photo:"img/hug.jpg", caption:"my favourite hug in the world"},
   strips: [
-    {cap:"certified fine", pics:["img/agbada.jpg","img/denim.jpg","img/night.jpg","img/santa.jpg"]},
+    {cap:"my cute baby", pics:["img/agbada.jpg","img/denim.jpg","img/night.jpg","img/santa.jpg"]},
     {cap:"my silly boy", pics:["img/tongue.jpg","img/filter.jpg","img/tiktok.jpg","img/side.jpg"]},
     {cap:"thumbs up king", pics:["img/cafe.jpg","img/green.jpg","img/thumbs.jpg","img/tennis.jpg"]}
   ],
@@ -459,13 +461,13 @@ const C = {
     "I love love love youuuuuuuuuuuuu"
   ],
   photos: [
-    {src:"img/silly.jpg", cap:"us being us", note:"the faces we make when nobody's looking"},
-    {src:"img/car.jpg", cap:"matching energy", note:"you in that cap. I can't."},
-    {src:"img/smiles.jpg", cap:"this smile", note:"you make me laugh like this every day"},
-    {src:"img/shades.jpg", cap:"tongue out, again", note:"never change, please"},
-    {src:"img/hug.jpg", cap:"my favourite hug", note:"I'd stay right here forever"},
-    {src:"img/mirror.jpg", cap:"mirror selfie era", note:"my favourite person in the frame"},
-    {src:"img/facetime.jpg", cap:"facetime dates", note:"even through a screen, you're home"},
+    {src:"img/silly.jpg", cap:"us being us", note:"our kiss at Jay's hehe"},
+    {src:"img/car.jpg", cap:"owanbe lovers", note:"my odogwu spender"},
+    {src:"img/smiles.jpg", cap:"cuties", note:"we have the cutest smiles"},
+    {src:"img/shades.jpg", cap:"mama et papa", note:"let's be silly forever"},
+    {src:"img/hug.jpg", cap:"my favourite hug", note:"I miss you daily"},
+    {src:"img/mirror.jpg", cap:"mirror selfie", note:"you are my favorite person"},
+    {src:"img/facetime.jpg", cap:"facetime dates", note:"my home away from home"},
     {src:"img/you.jpg", cap:"you, being you", note:"I could look at you all day"}
   ],
   notes: ["call me,<br>but only you.", "already my<br>favourite person", "more of this<br>please", "the cutest<br>duo, sorry"]
