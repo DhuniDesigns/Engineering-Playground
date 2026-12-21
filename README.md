@@ -9,6 +9,24 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
+## Glass Boarding Pass
+
+A boarding pass you can tear. Check-in, the pass, a live gate change and boarding, in the Glass Slider style. Harmattan Air and every detail are mock data.
+
+![Glass boarding pass](media/boarding-pass.png)
+
+- **Check-in:** the route card (LOS to LHR, 6h 15m), then four steps tick through one by one: passport, seat 14A, bag 23 kg, pass ready. Each one spins, pops a green check and plays a rising tone. Then "Show boarding pass".
+- **The pass:** slides up and tilts into place, with an airline mark, big LOS and LHR codes over a dotted flight arc, times, passenger, seat, gate, boarding time and group. A QR stub sits below a perforated line with notches cut out of each side.
+- **Live gate change:** a couple of seconds in, the gate rolls from B12 to B15 with an amber highlight, and a glass toast says "Gate changed to B15 · 3 min walk".
+- **Flip it:** tap the pass and it turns over on a spring to the back: bag tag, walk to the gate, meal, Wi-Fi and when the gate closes.
+- **Tear the stub:** pull the stub down and it tears from the right along the perforation, with one soft tick for every hole. Let go early and it springs back. Past the line it rips off and falls away, the pass bounces, "You're on board" pops in, and a flight progress strip starts moving to London.
+
+Springs for flip, tear and slide-in · soft clicks, tones and haptics (shared sound toggle) · keyboard: Enter on the stub tears it · reduced-motion support · **H** hides the controls
+
+[Live demo](https://dhunidesigns.github.io/Engineering-Playground/boarding-pass/) · [Source](boarding-pass/index.html)
+
+---
+
 ## Glass Night Journal
 
 A journal page for 2am thoughts. Inspired by a lamp that follows you as you type and an eraser you rub with instead of deleting, kept in the Glass Slider style. A full-page desk scene rather than a phone.
