@@ -119,15 +119,20 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- 2 · the pass ---------- */
-.passw{position:relative;flex:1;min-height:0;margin-top:14px;perspective:1200px;display:flex;justify-content:center}
-.pass{position:relative;width:330px;height:502px;transform-style:preserve-3d;will-change:transform}
+.passw{position:relative;flex:1;min-height:0;margin-top:14px;perspective:1100px;display:flex;justify-content:center;touch-action:pan-y}
+.pass{position:relative;width:330px;height:502px;transform-style:preserve-3d;will-change:transform;cursor:grab;touch-action:pan-y}
+.pass:active{cursor:grabbing}
+.face{transform-style:preserve-3d}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .back{transform:rotateY(180deg);pointer-events:none}
 .pass.flipped .back{pointer-events:auto}
 .pass.flipped .front{pointer-events:none}
-.sheet{position:absolute;left:0;right:0;top:0;border-radius:26px;background:#fff;box-shadow:0 1px 2px rgba(20,30,60,.06),0 12px 24px -14px rgba(20,30,60,.3),0 30px 50px -30px rgba(20,30,60,.35)}
+.sheet{position:absolute;left:0;right:0;top:0;border-radius:26px;background:#fff;overflow:hidden;box-shadow:0 1px 2px rgba(20,30,60,.06),calc(var(--shx,0) * 1px) calc(12px + var(--shy,0) * 1px) 24px -14px rgba(20,30,60,.3),calc(var(--shx,0) * 2px) calc(30px + var(--shy,0) * 2px) 50px -28px rgba(20,30,60,.38)}
+.sheet::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:soft-light;opacity:var(--shine,0);transition:opacity .3s ease;background:linear-gradient(calc(115deg + var(--sa,0) * 1deg),transparent calc(30% + var(--sp,0) * 1%),rgba(255,255,255,.95) calc(46% + var(--sp,0) * 1%),transparent calc(62% + var(--sp,0) * 1%))}
+.sheet.main::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 70% at calc(50% + var(--sx,0) * 1%) calc(0% + var(--sy,0) * 1%),rgba(224,116,58,.06),transparent 60%)}
 .main{height:340px;border-radius:26px 26px 10px 10px}
-.stub{top:342px;height:160px;border-radius:10px 10px 26px 26px;transform-origin:0 0;will-change:transform;touch-action:none;cursor:grab}
+.stub{top:342px;height:160px;border-radius:10px 10px 26px 26px;transform-origin:0 0;will-change:transform;touch-action:none;cursor:grab;backface-visibility:visible}
+.stub .rip{position:absolute;left:0;right:0;top:-1px;height:6px;opacity:0;background:linear-gradient(#e9ebef,transparent);clip-path:polygon(0 0,100% 0,100% 40%,96% 90%,92% 45%,88% 100%,84% 50%,80% 95%,76% 40%,72% 90%,68% 50%,64% 100%,60% 45%,56% 95%,52% 40%,48% 90%,44% 50%,40% 100%,36% 45%,32% 95%,28% 40%,24% 90%,20% 50%,16% 100%,12% 45%,8% 95%,4% 40%,0 90%)}
 .stub:active{cursor:grabbing}
 /* the notches where the pass is perforated, cut from the page colour */
 .perf{position:absolute;left:-12px;right:-12px;top:329px;height:24px;pointer-events:none;z-index:3}
@@ -163,7 +168,15 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .qr svg{display:block;width:100%;height:100%}
 .qrt b{display:block;font-size:15px;font-weight:650;letter-spacing:-.01em}
 .qrt small{display:block;margin-top:3px;font-size:12.5px;line-height:1.4;color:var(--ink-3)}
-.tearh{margin-top:12px;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;font-size:12px;font-weight:600;color:var(--ink-2);background:#f2f3f5}
+.tearh{margin-top:12px;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;font-size:12px;font-weight:600;color:var(--ink-2);background:#f2f3f5;transition:background-color .4s ease,color .4s ease}
+.tearh.go{color:var(--green-ink);background:var(--green-3);animation:nudge 1.8s var(--ease-out) infinite}
+@keyframes nudge{0%,60%,100%{transform:none}70%{transform:translateY(3px)}80%{transform:none}88%{transform:translateY(2px)}}
+.board{display:flex;align-items:center;gap:8px;margin:0 0 12px;height:34px;padding:0 12px 0 6px;border-radius:17px;width:max-content;align-self:center;font-size:13px;font-weight:600;color:var(--ink-2);background:#fff;box-shadow:var(--sh-1);transition:color .3s ease,background-color .3s ease}
+.board i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;background:var(--ink-3);transition:background-color .3s ease}
+.board.now{color:var(--green-ink);background:var(--green-3)}
+.board.now i{background:var(--green)}
+.board .live{width:7px;height:7px;border-radius:50%;background:currentColor;animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
 .tearh i{font-size:14px}
 .boarded{position:absolute;left:50%;top:372px;white-space:nowrap;z-index:4;transform:translate(-50%,0);display:flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 8px;border-radius:22px;font-size:15px;font-weight:650;color:var(--green-ink);background:var(--green-3);box-shadow:0 10px 20px -12px rgba(15,159,90,.5);opacity:0;pointer-events:none}
 .boarded i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;color:#fff;background:var(--green)}
@@ -177,8 +190,13 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .bk .row b{display:block;font-size:14.5px;font-weight:600}
 .bk .row small{display:block;font-size:12.5px;color:var(--ink-3)}
 .bk .row .v{margin-left:auto;font:500 12.5px var(--mono);color:var(--ink-2)}
-.bk .flipb{margin-top:auto;align-self:center;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:550;color:var(--ink-3)}
-.fliph{position:absolute;right:16px;top:18px;z-index:5;display:flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:14px;font-size:12px;font-weight:600;color:var(--ink-2);background:#f2f3f5}
+.bk .flipb{margin-top:auto;align-self:center;height:40px;padding:0 16px;border-radius:20px;display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--ink-2);background:#f2f3f5;transition:transform 160ms var(--ease-out)}
+.bk .flipb:active{transform:scale(.96)}
+.bk h3 small{display:block;margin-top:2px;font-size:12.5px;font-weight:450;color:var(--ink-3);letter-spacing:0}
+.fliph{position:absolute;right:14px;top:16px;z-index:5;display:flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 10px;border-radius:15px;font-size:12.5px;font-weight:600;color:var(--ink-2);background:#f2f3f5;transition:transform 160ms var(--ease-out),background-color .2s ease,opacity .3s ease}
+.fliph:active{transform:scale(.95)}
+.fliph i{font-size:15px}
+@media (hover:hover) and (pointer:fine){.fliph:hover{background:#eceef1;color:var(--ink)}}
 
 /* in flight */
 .fly{margin-top:16px;padding:16px 18px;border-radius:22px;background:#fff;box-shadow:var(--sh-1);opacity:0}
@@ -241,12 +259,13 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
       </section>
 
       <section class="stage" id="s1" hidden aria-label="Boarding pass">
-        <div class="passw">
+        <div class="board" id="board"><i class="ph ph-clock"></i><span id="boardT">Boarding starts 22:55 · Group 3</span></div>
+        <div class="passw" id="passw">
           <div class="pass" id="pass">
             <div class="face front">
               <div class="sheet main" id="main">
                 <div class="ph1">
-                  <div class="al"><span class="mk"><i class="ph-fill ph-airplane-tilt"></i></span><span><b>Harmattan Air</b><small>HA 107 · Airbus A350</small></span><span class="cls">ECONOMY</span></div>
+                  <div class="al"><span class="mk"><i class="ph-fill ph-airplane-tilt"></i></span><span><b>Harmattan Air</b><small>HA 107 · Airbus A350</small></span></div>
                   <div class="big"><div class="ap"><b>LOS</b><small>Lagos</small></div><div class="arc"><svg viewBox="0 0 100 44" preserveAspectRatio="none"><path d="M2 40 Q50 -8 98 40"/></svg><i class="ph-fill ph-airplane pl"></i></div><div class="ap r"><b>LHR</b><small>London</small></div></div>
                   <div class="times"><span>23:40</span><span>05:55<sup> +1</sup></span></div>
                 </div>
@@ -254,17 +273,17 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
                   <div class="wide"><small>PASSENGER</small><b>Hafsoh Bashar</b></div><div><small>SEAT</small><b>14A</b></div>
                   <div class="gate" id="gate"><small>GATE</small><b><span class="roll" id="gateV"><span>B12</span></span></b></div><div><small>BOARDS</small><b>22:55</b></div><div><small>GROUP</small><b>3</b></div>
                 </div>
-                <span class="fliph" id="flipH"><i class="ph ph-arrows-clockwise"></i>Tap to flip</span>
+                <button class="fliph" id="flipH" type="button" aria-label="Flip to see trip details"><i class="ph ph-arrows-clockwise"></i>Trip details</button>
                 <div class="boarded" id="boarded"><i class="ph ph-check"></i>You're on board</div>
               </div>
               <span class="perf"></span><span class="holes"></span>
               <div class="sheet stub" id="stub" role="button" tabindex="0" aria-label="Boarding stub. Drag down or press Enter to tear it off and board.">
-                <div class="qrw"><div class="qr" id="qr"></div><div class="qrt"><b>Scan at the gate</b><small>Or tear the stub when the agent asks for it.</small><span class="tearh"><i class="ph ph-hand-grabbing"></i>Pull down to tear</span></div></div>
+                <span class="rip"></span><div class="qrw"><div class="qr" id="qr"></div><div class="qrt"><b>Scan at the gate</b><small>Or tear the stub when the agent asks for it.</small><span class="tearh" id="tearH"><i class="ph ph-hand-grabbing"></i>Pull down to tear</span></div></div>
               </div>
             </div>
             <div class="face back">
               <div class="sheet bk">
-                <h3>Your trip</h3>
+                <h3>Trip details<small>Everything you need before the gate</small></h3>
                 <div class="rows">
                   <div class="row"><span class="ic"><i class="ph ph-suitcase-rolling"></i></span><span><b>1 checked bag</b><small>Tag HA 448 912 · on the plane</small></span><span class="v">23 kg</span></div>
                   <div class="row"><span class="ic"><i class="ph ph-person-simple-walk"></i></span><span><b>Walk to the gate</b><small>Past security, turn left</small></span><span class="v">6 min</span></div>
@@ -272,7 +291,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
                   <div class="row"><span class="ic"><i class="ph ph-wifi-high"></i></span><span><b>Wi-Fi on board</b><small>Messaging free all flight</small></span><span class="v">Free</span></div>
                   <div class="row"><span class="ic"><i class="ph ph-clock"></i></span><span><b>Gate closes</b><small>Be there before</small></span><span class="v">23:20</span></div>
                 </div>
-                <span class="flipb"><i class="ph ph-arrows-clockwise"></i>Tap to flip back</span>
+                <button class="flipb" id="flipB" type="button"><i class="ph ph-arrows-clockwise"></i>Back to boarding pass</button>
               </div>
             </div>
           </div>
@@ -395,23 +414,64 @@ function gateChange(){
   if (!REDUCED) v.animate([{transform:'translateY(0)'}, {transform:'translateY(-50%)'}], {duration:620, easing:'cubic-bezier(.65,0,.35,1)', fill:'forwards'}).finished.then(() => { v.innerHTML = '<span>B15</span>'; v.getAnimations().forEach(a => a.cancel()); });
   else v.innerHTML = '<span>B15</span>';
   g.classList.add('changed'); setTimeout(() => g.classList.remove('changed'), 3400);
+  swap($('#boardT'), 'Gate B15 · boarding 22:55 · Group 3');
+  setTimeout(boardingCall, 4800);
   toast('Gate changed to B15 · 3 min walk', 'ph-arrows-left-right', '#e9951c');
   Sound.tone(880, .035, .3); Sound.tone(660, .03, .35, .12); buzz([8, 60, 8]);
 }
 
-/* ---------- flip the pass ---------- */
-const FL = new Spring(0, .62, .55);
-pass.addEventListener('click', e => {
-  if (e.target.closest('#stub') || torn || stubDrag) return;
-  flipped = !flipped; FL.t = flipped ? 180 : 0; pass.classList.toggle('flipped', flipped); Sound.click(.1, 2200); buzz(4);
-  live.textContent = flipped ? 'Back of the pass: your trip details' : 'Front of the pass';
+/* ---------- the pass is a card: it tilts toward you, and you can spin it round ---------- */
+const FL = new Spring(0, .7, .55);              // flip angle (Y)
+const TX = new Spring(0, .7, .4), TY = new Spring(0, .7, .4);   // tilt toward the pointer
+const passw = $('#passw');
+let flipDrag = null;
+const project = v => (v / 1000) * .998 / (1 - .998);
+function setFlipped(f, user){
+  flipped = f; pass.classList.toggle('flipped', f);
+  $('#flipH').setAttribute('aria-label', 'Flip to see trip details');
+  if (user){ Sound.click(.1, f ? 2000 : 2600); buzz(4); }
+  live.textContent = f ? 'Trip details: bag, walk to the gate, meal, Wi-Fi, gate closing time' : 'Boarding pass';
+}
+function flipTo(f){ const base = Math.round(FL.x / 360) * 360; FL.t = base + (f ? 180 : 0); if (Math.abs(FL.t - FL.x) > 200) FL.t += FL.t > FL.x ? -360 : 360; setFlipped(f, true); }
+$('#flipH').addEventListener('click', e => { e.stopPropagation(); flipTo(true); });
+$('#flipB').addEventListener('click', e => { e.stopPropagation(); flipTo(false); });
+pass.addEventListener('pointerdown', e => {
+  if (e.target.closest('#stub, button') || stubDrag) return;
+  flipDrag = {x:e.clientX, a:FL.x, moved:false, hist:[]}; pass.setPointerCapture(e.pointerId);
+  if (!REDUCED) pass.animate([{scale:1}, {scale:.985}], {duration:140, easing:'ease-out', fill:'forwards'});
 });
+pass.addEventListener('pointermove', e => {
+  if (!flipDrag) return;
+  const dx = (e.clientX - flipDrag.x) / devScale(); if (Math.abs(dx) > 6) flipDrag.moved = true;
+  FL.x = FL.t = flipDrag.a + dx * .6; FL.v = 0;
+  const now = performance.now(); flipDrag.hist.push([now, FL.x]); while (flipDrag.hist.length > 2 && now - flipDrag.hist[0][0] > 90) flipDrag.hist.shift();
+});
+const flipEnd = () => {
+  if (!flipDrag) return; const d = flipDrag; flipDrag = null;
+  if (!REDUCED) pass.animate([{scale:.985}, {scale:1}], {duration:320, easing:'cubic-bezier(.3,1.4,.5,1)', fill:'forwards'});
+  if (!d.moved){ flipTo(!flipped); return; }
+  let v = 0; if (d.hist.length > 1){ const [t0, a0] = d.hist[0], [t1, a1] = d.hist[d.hist.length - 1]; v = (a1 - a0) / Math.max(16, t1 - t0) * 1000; }
+  const land = Math.round((FL.x + project(v) * .25) / 180) * 180;   // carry the swing, land on a face
+  FL.t = land; FL.v = v * .5;
+  setFlipped(((land / 180) % 2 + 2) % 2 === 1, true);
+};
+pass.addEventListener('pointerup', flipEnd); pass.addEventListener('pointercancel', flipEnd);
+// tilt follows a hovering pointer; on touch it follows the finger while pressed
+passw.addEventListener('pointermove', e => {
+  if (stubDrag || torn && false) return;
+  if (e.pointerType !== 'mouse' && !flipDrag) return;
+  const r = pass.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+  TX.t = clamp(-py * 12, -8, 8); TY.t = clamp(px * 14, -9, 9);
+});
+passw.addEventListener('pointerleave', () => { TX.t = 0; TY.t = 0; });
+addEventListener('pointerup', () => { if (!matchMedia('(hover:hover)').matches){ TX.t = 0; TY.t = 0; } });
+$('#stub').addEventListener('pointerdown', e => e.stopPropagation());
 
 /* ---------- tear the stub along the perforation ---------- */
 const TD = new Spring(0, .55, .32);   // how far the stub is pulled
 let stubDrag = null, lastHole = 0;
 const TEAR = 110;
-stub.addEventListener('pointerdown', e => { if (torn || flipped) return; stubDrag = {y:e.clientY, moved:false}; stub.setPointerCapture(e.pointerId); buzz(3); });
+stub.addEventListener('pointerdown', e => { if (torn || flipped) return; e.stopPropagation(); stubDrag = {y:e.clientY, moved:false}; stub.setPointerCapture(e.pointerId); buzz(3); });
 stub.addEventListener('pointermove', e => {
   if (!stubDrag) return;
   const d = Math.max(0, (e.clientY - stubDrag.y) / devScale()); if (d > 4) stubDrag.moved = true;
@@ -434,18 +494,30 @@ function tearOff(){
   const tx = TD.x, ang = 2 + tx * .08;
   Sound.click(.12, 900); Sound.click(.08, 600, .04); buzz([10, 20, 14]);
   if (!REDUCED){
-    stub.animate([{transform:`translateY(${tx}px) rotate(${ang}deg)`}, {transform:`translate(60px,${tx + 520}px) rotate(${ang + 28}deg)`, opacity:.9}], {duration:760, easing:'cubic-bezier(.5,0,.75,0)', fill:'forwards'});
+    stub.animate([{transform:`translateY(${tx * .55}px) rotate(${ang}deg) rotateX(${-tx * .16}deg)`}, {transform:`translate(20px,${tx * .55 + 60}px) rotate(${ang + 10}deg) rotateX(-40deg) rotateY(10deg)`, offset:.3}, {transform:`translate(90px,${tx + 600}px) rotate(${ang + 46}deg) rotateX(-110deg) rotateY(40deg)`, opacity:.85}], {duration:900, easing:'cubic-bezier(.45,0,.7,.4)', fill:'forwards'});
     $('#main').animate([{transform:'translateY(0)'}, {transform:'translateY(-10px)'}, {transform:'translateY(4px)'}, {transform:'none'}], {duration:520, easing:'cubic-bezier(.3,1.4,.5,1)'});
   } else stub.style.visibility = 'hidden';
   document.querySelectorAll('.perf,.holes').forEach(p => p.style.opacity = 0);
-  $('#flipH').style.opacity = 0;
   setTimeout(() => {
     const b = $('#boarded'); b.style.opacity = 1;
     if (!REDUCED) b.animate([{transform:'translate(-50%,10px) scale(.8)', opacity:0}, {transform:'translate(-50%,0) scale(1.05)', opacity:1, offset:.6}, {transform:'translate(-50%,0) scale(1)', opacity:1}], {duration:520, easing:'cubic-bezier(.3,1.4,.5,1)', fill:'forwards'});
     Sound.tone(988, .04, .35); Sound.tone(1480, .03, .4, .08); buzz([6, 30, 6]);
     toast('Welcome aboard · seat 14A, window', 'ph-airplane-tilt', '#0f9f5a');
+    const bd = $('#board'); bd.classList.add('now'); bd.querySelector('i').className = 'ph ph-check'; swap($('#boardT'), 'Boarded · seat 14A');
     inFlight();
   }, 520);
+}
+
+/* ---------- your group is called ---------- */
+function boardingCall(){
+  if (torn) return;
+  const b = $('#board'); b.classList.add('now'); b.querySelector('i').className = 'ph ph-person-simple-walk';
+  swap($('#boardT'), '<span class="live"></span> Group 3 is boarding now');
+  $('#tearH').classList.add('go'); swap($('#tearH'), '<i class="ph ph-hand-grabbing"></i>Pull down to board');
+  toast('Group 3, you can board now · Gate B15', 'ph-person-simple-walk', '#0f9f5a');
+  Sound.tone(784, .035, .35); Sound.tone(1046, .03, .4, .14); buzz([8, 60, 8]);
+  if (flipped) flipTo(false);
+  if (!REDUCED) stub.animate([{transform:stub.style.transform}, {transform:'translateY(10px) rotateX(-4deg)'}, {transform:'translateY(0)'}], {duration:700, delay:400, easing:'cubic-bezier(.3,1.4,.5,1)'});
 }
 
 /* ---------- after boarding: the flight in progress ---------- */
@@ -463,9 +535,15 @@ function inFlight(){
 let lastT = performance.now();
 function frame(t){
   const dt = Math.min(.034, (t - lastT) / 1000); lastT = t;
-  FL.step(dt); TD.step(dt);
-  pass.style.transform = `rotateY(${FL.x.toFixed(2)}deg)`;
-  if (!torn){ const p = TD.x; stub.style.transform = `translateY(${(p * .55).toFixed(2)}px) rotate(${(p * .07).toFixed(2)}deg)`; }
+  FL.step(dt); TD.step(dt); TX.step(dt); TY.step(dt);
+  if (!pass.getAnimations().some(a => a.effect && a.effect.getKeyframes().some(k => k.transform)))
+    pass.style.transform = `rotateX(${TX.x.toFixed(2)}deg) rotateY(${(FL.x + TY.x).toFixed(2)}deg)`;
+  const spin = ((FL.x % 180) + 180) % 180, edge = Math.sin(spin * Math.PI / 180);   // 0 face-on, 1 edge-on
+  pass.style.setProperty('--shx', (-TY.x * 1.4).toFixed(2)); pass.style.setProperty('--shy', (TX.x * 1.2).toFixed(2));
+  pass.style.setProperty('--sp', (TY.x * 3 + (spin > 90 ? spin - 180 : spin) * .35).toFixed(2)); pass.style.setProperty('--sa', (TX.x * 2).toFixed(2));
+  pass.style.setProperty('--sx', (TY.x * 4).toFixed(2)); pass.style.setProperty('--sy', (-TX.x * 4).toFixed(2));
+  pass.style.setProperty('--shine', Math.min(.9, (Math.abs(TX.x) + Math.abs(TY.x)) / 9 + edge * .9).toFixed(3));
+  if (!torn){ const p = TD.x; stub.style.transform = `translateY(${(p * .55).toFixed(2)}px) rotate(${(p * .07).toFixed(2)}deg) rotateX(${(-p * .16).toFixed(2)}deg)`; stub.querySelector('.rip').style.opacity = clamp(p / 20, 0, 1); }
   requestAnimationFrame(frame);
 }
 
