@@ -9,6 +9,23 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
+## Glass Split the Bill
+
+Splitting dinner at Bukka Republic in four beats, in the Glass Slider style. Inspiration came from an AI receipt animation, rotary dials that click as they turn, and swipe and drag interactions on inspora.design, 60fps.design and recent.design. All names and amounts are mock data.
+
+![Glass split the bill](media/split-bill.png)
+
+- **Read the receipt:** the receipt straightens up as if just photographed, then a scan line sweeps down it. Each line sharpens as it's read, gets a brief green outline and ticks the counter ("Found 4 of 7 dishes"). When the totals are checked, it says "7 dishes · ₦52,675 with VAT" and "Split it" unlocks.
+- **Who had what:** four faces sit above the dishes. Drag a dish onto a face: it lifts, follows your finger on a spring, leans in and shrinks as it nears a face, then drops in. The face bumps, its ring fills with that person's share of the bill and the amount rolls up. Drop the same dish on more faces to share it. Or tap a dish to open a picker in place. "Evenly" gives everything to everyone, and "By dish" brings your split back. "Add a tip" unlocks once every dish has an owner.
+- **Tip dial:** a grooved knob turns with your finger, clicks once per percent, carries your momentum and snaps to a whole number, with soft resistance past 0% and 25%. Quick chips set 0, 5, 10 or 15%. The tip is shared by what each person ate, and everyone's total updates as you turn.
+- **Send and collect:** a ring shows what's coming back to you, split into one arc per friend. Hold the button and black fills over grey, or springs back if you let go early. Paper planes fly to each friend, then the mock replies arrive: coins drop into the ring, each friend's arc draws in, and the Dynamic Island says who paid. One friend needs a nudge before paying. When everyone has paid, it reads "All settled" with Done and a copyable summary.
+
+Springs for drag, dial and rings · soft clicks, tones and haptics (shared sound toggle) · keyboard: arrow keys turn the dial, Enter sends · reduced-motion support · **H** hides the controls
+
+[Live demo](https://dhunidesigns.github.io/Engineering-Playground/split-bill/) · [Source](split-bill/index.html)
+
+---
+
 ## Glass Airtime Top-up
 
 Airtime and data top-up reimagined as a pop-up, instead of a form with a "Successful" toast. Live: https://dhunidesigns.github.io/Engineering-Playground/airtime-topup/
