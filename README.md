@@ -9,6 +9,24 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
+## Glass Night Journal
+
+A journal page for 2am thoughts. Inspired by a lamp that follows you as you type and an eraser you rub with instead of deleting, kept in the Glass Slider style. A full-page desk scene rather than a phone.
+
+![Glass night journal](media/night-journal.png)
+
+- **The lamp:** a green enamel pendant hangs over the page and follows your words on a spring. It swings as it moves, every keystroke nudges it like a shaky desk, and its warm pool of light sits where you're writing. The rest of the room falls into the dark.
+- **Typewriter feel:** soft clicks on every key (lighter on space), a little ding on Return, and each new letter inks in from a slight blur. It starts mid-thought, with the first lines typing themselves until you take over.
+- **The chain:** pull the brass bead down (it stretches and springs back) to switch the lamp off into cold moonlight, and again to switch it on. The lamp button in the toolbar does the same.
+- **The eraser:** switch to Eraser and a pink-and-blue eraser follows your pointer, with the lamp following it. Rub over words and they fade over a few passes, with scratchy sounds and crumbs that fall to the desk. Each letter leaves a faint pencil ghost exactly where it was, and the gap stays (monospace, so nothing jumps). Nothing written is ever wholly gone.
+- **New page:** the old sheet slides off the desk and a fresh one slides in.
+
+Springs for the lamp, swing, light and chain · Web Audio typewriter sounds (shared sound toggle) · keyboard: Esc leaves the eraser, Enter or Space on the chain · reduced-motion support · **H** hides the controls
+
+[Live demo](https://dhunidesigns.github.io/Engineering-Playground/night-journal/) · [Source](night-journal/index.html)
+
+---
+
 ## Glass Gift Box
 
 Money, but wrapped. A playful, colourful take on sending money as a gift, inspired by game-like fintech posts (leaderboards and badges, a gumball machine timer, an eraser you rub with) and kept in the Glass Slider style. All names and amounts are mock data.
