@@ -9,6 +9,23 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
+## Glass Gift Box
+
+Money, but wrapped. A playful, colourful take on sending money as a gift, inspired by game-like fintech posts (leaderboards and badges, a gumball machine timer, an eraser you rub with) and kept in the Glass Slider style. All names and amounts are mock data.
+
+![Glass gift box](media/gift-box.png)
+
+- **Pick a box:** four wrappings (Festive, Birthday, Ocean, Jollof). The box squashes, the bow wiggles and the gift tag text changes. Swipe the box to flip through them.
+- **Fill it:** the lid lifts and floats. Tap ₦1,000, ₦5,000 or ₦10,000 coins and each one spins up in an arc and lands on the pile with a clink, while the box squashes a little and the total rolls up. Undo takes the last coin out. Write a note for the tag.
+- **Seal it:** the lid drops back with a thud. Drag your finger across and packing tape follows it, with crinkly sounds. Let go early and it peels back. Once sealed, a gift tag swings in. Send makes the box crouch, hop and fly off the screen.
+- **Open it (on Tolu's phone):** a glass notification drops in and the box falls from the sky and bounces. Shake it side to side and the coins rattle inside, with clinks on every change of direction. Then drag the tape back to peel it. The lid pops off and flies away, coins and confetti burst out, the amount counts up and the note appears. "Add to balance", then "Send one back".
+
+Springs for the box, squash and lid · canvas confetti and spinning coins · tones, clinks and haptics (shared sound toggle) · "do it for me" buttons for the drag gestures · reduced-motion support · **H** hides the controls
+
+[Live demo](https://dhunidesigns.github.io/Engineering-Playground/gift-box/) · [Source](gift-box/index.html)
+
+---
+
 ## Transfer Pending, Redesigned
 
 A working redesign of the most awkward minutes at a Nigerian counter: you've been debited, but the seller hasn't been credited. Second in the "Nigerian flows, redesigned" series after BVN verification. All data is mock. Stills for posting are in `media/transfer-pending-1…5.png`.

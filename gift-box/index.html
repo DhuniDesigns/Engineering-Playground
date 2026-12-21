@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f4f5">
+<title>Glass Gift Box</title>
+<meta name="claude:search" content="A playful, colourful send-money-as-a-gift flow on a phone. Pick a gift box colour, drop cash in as gold coins, drag tape across the lid to seal it and send it; then on the friend's phone, shake the box so the coins rattle, peel the tape and the lid pops off in a burst of coins and confetti. Light glass UI with springs, sounds and haptics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<style>
+/* Glass Slider family. Money as a gift: pick a box, fill it with coins, tape it shut, send it,
+   then shake it, peel the tape and burst it open on the other phone. */
+:root{
+  color-scheme:light;
+  --ink:#14161b; --ink-2:#5a5f6c; --ink-3:#979dab; --ink-4:#b7bcc6; --ground:#f4f4f5;
+  --green:#0f9f5a; --green-ink:#0b7a45; --green-2:#34c77f; --green-3:#e6f7ee;
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sh-1:0 0 0 1px rgba(20,30,60,.05),0 1px 2px rgba(20,30,60,.05),0 4px 10px -4px rgba(20,30,60,.08);
+  --sh-2:0 0 0 1px rgba(20,30,60,.04),0 1px 2px rgba(20,30,60,.05),0 8px 16px -8px rgba(20,30,60,.1),0 24px 40px -24px rgba(20,30,60,.2);
+  --ease-out:cubic-bezier(.23,1,.32,1); --sheet:cubic-bezier(.32,.72,0,1);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{min-height:100svh;background:var(--ground);color:var(--ink);font:15px/1.4 var(--sans);-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px 16px 40px;overflow-x:clip}
+::selection{background:var(--green-3);color:var(--ink)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+.face{display:block;border-radius:50%;flex:none}
+/* page chrome, as in the series */
+.sound{position:fixed;z-index:30;top:calc(18px + env(safe-area-inset-top,0px));right:calc(18px + env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);font-size:22px;transition:transform 160ms var(--ease-out),color .2s}
+.sound:active{transform:scale(.94)}
+.sound .off{display:none}.sound[aria-pressed="false"] .on{display:none}.sound[aria-pressed="false"] .off{display:block}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.ghost{height:46px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--ink-2);background:rgba(20,24,40,.06);
+  box-shadow:inset 0 1.5px 2.5px rgba(10,15,30,.06),inset 0 -1px 0 rgba(255,255,255,.75);transition:transform 160ms var(--ease-out),color .2s}
+.ghost:active{transform:scale(.96)}
+.ghost i{font-size:17px}
+.hint{margin:0;font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);text-align:center}
+.hint b{font-weight:500;color:var(--ink-2)}
+@media (hover:hover) and (pointer:fine){.ghost:hover,.sound:hover{color:var(--ink)}}
+.clean .controls,.clean .hint,.clean .sound{visibility:hidden}
+
+/* device */
+.stagewrap{display:flex;justify-content:center}
+.device{position:relative;flex:none;width:414px;height:868px;border-radius:66px;padding:12px;background:#0d0d0f;transform-origin:top center;
+  box-shadow:0 0 0 1.5px #2a2a2e,inset 0 0 0 1.5px #3a3a40,0 50px 90px -40px rgba(20,25,45,.45),0 18px 40px -20px rgba(20,25,45,.25)}
+.device::before,.device::after{content:"";position:absolute;width:4px;border-radius:2px;background:#1c1c20}
+.device::before{left:-4px;top:170px;height:62px;box-shadow:0 84px 0 #1c1c20}
+.device::after{right:-4px;top:230px;height:96px}
+.screen{position:relative;width:390px;height:844px;border-radius:54px;overflow:hidden;isolation:isolate;
+  background:radial-gradient(110% 60% at 0% 0%,#fff,transparent 62%),radial-gradient(90% 55% at 100% 100%,#e4efe9,transparent 72%),#f1f2f4}
+.status{position:absolute;inset:0 0 auto;height:54px;z-index:3;pointer-events:none}
+.status .t{position:absolute;left:44px;top:17px;font:600 16px/20px var(--sans);letter-spacing:-.01em}
+.status .r{position:absolute;right:30px;top:19px;display:flex;gap:6px;align-items:center;font-size:17px}
+.homebar{position:absolute;left:50%;bottom:8px;width:136px;height:5px;margin-left:-68px;border-radius:3px;background:#111;z-index:20}
+
+/* the island doubles as the toast */
+.island{position:absolute;left:50%;top:11px;z-index:25;height:36px;width:124px;border-radius:18px;background:#000;color:#fff;transform:translateX(-50%);
+  display:flex;align-items:center;justify-content:center;gap:8px;overflow:hidden;white-space:nowrap;font-size:13.5px;font-weight:600;letter-spacing:-.01em;
+  transition:width .5s var(--sheet)}
+.island>*{opacity:0;filter:blur(4px);transition:opacity .2s ease,filter .2s ease}
+.island.say>*{opacity:1;filter:none;transition-delay:.16s}
+.island i{font-size:17px;color:var(--green-2)}
+
+/* ---------- themes ---------- */
+.screen{--b1:#f0565b;--b2:#c9353b;--l1:#f6676c;--l2:#d8434a;--rb:#2fb46c;--rb2:#1d8f52;--in:#7a1f24;--dot:rgba(255,255,255,.16);--tint:#fde8e8}
+.screen[data-t="bday"]{--b1:#f47ab8;--b2:#d9508f;--l1:#f78cc2;--l2:#e2609d;--rb:#fbc93d;--rb2:#e0a81c;--in:#7d2350;--tint:#fde7f1}
+.screen[data-t="ocean"]{--b1:#4b8cf5;--b2:#2f68d6;--l1:#5f9bf7;--l2:#3b76e0;--rb:#fb8a3c;--rb2:#e06b1c;--in:#183c7d;--tint:#e5efff}
+.screen[data-t="jollof"]{--b1:#f8a632;--b2:#e3831a;--l1:#fab44d;--l2:#ec9126;--rb:#e5484d;--rb2:#c4353a;--in:#7a3d0b;--tint:#fff0dc}
+.screen{transition:background-color .5s ease}
+.screen::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(80% 45% at 50% 38%,var(--tint),transparent 70%);transition:background .5s ease}
+
+/* ---------- frame ---------- */
+.app{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:58px;overflow:clip}
+.top{display:flex;align-items:center;gap:12px;padding:6px 20px 0;height:56px}
+.cb{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:var(--ink);background:#fff;box-shadow:var(--sh-1);transition:transform 160ms var(--ease-out)}
+.cb:active{transform:scale(.94)}
+.top .ttl{flex:1;text-align:center;font-size:15px;font-weight:600;letter-spacing:-.01em;margin-right:56px;transition:opacity .17s ease,filter .17s ease}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:14px 20px 0}
+.steps i{display:block;height:4px;border-radius:2px;background:rgba(20,30,60,.08);position:relative;overflow:hidden}
+.steps i::after{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--ease-out)}
+.steps i.on::after{transform:none}
+.hd{padding:22px 20px 0;text-align:center}
+.h1{margin:0;font-size:26px;font-weight:650;letter-spacing:-.035em;line-height:1.15}
+.lead{margin:6px 0 0;font-size:14.5px;color:var(--ink-2)}
+.swap{opacity:0!important;filter:blur(4px)}
+.h1,.lead{transition:opacity .17s ease,filter .17s ease}
+
+/* ---------- the gift box ---------- */
+.gbw{position:relative;height:300px;flex:none;touch-action:none}
+.gb{position:absolute;left:50%;top:6px;width:260px;height:290px;margin-left:-130px;will-change:transform}
+.gb .shadow{position:absolute;left:30px;right:30px;bottom:2px;height:18px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,24,40,.28),transparent)}
+.gb .mouth{position:absolute;left:12px;right:12px;top:128px;height:26px;border-radius:12px 12px 0 0;background:linear-gradient(var(--in),color-mix(in srgb,var(--in) 70%,#000))}
+.gb .pile{position:absolute;left:14px;right:14px;top:40px;height:112px;overflow:hidden}
+.gb .front{position:absolute;left:10px;right:10px;top:140px;height:140px;border-radius:10px 10px 24px 24px;overflow:hidden;
+  background:radial-gradient(circle at 12px 12px,var(--dot) 0 4px,transparent 4.5px) 0 0/24px 24px,linear-gradient(180deg,var(--b1),var(--b2));
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -14px 24px -10px rgba(0,0,0,.18),0 18px 30px -18px rgba(20,24,40,.5);transform-origin:50% 100%}
+.gb .front::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:36px;margin-left:-18px;background:linear-gradient(90deg,var(--rb2),var(--rb) 30%,var(--rb) 70%,var(--rb2))}
+.gb .front::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(255,255,255,.18),transparent 40%)}
+.gb .lid{position:absolute;left:0;right:0;top:108px;height:46px;transform-origin:50% 100%;will-change:transform}
+.gb .lid .lb{position:absolute;inset:0;border-radius:12px;overflow:hidden;
+  background:radial-gradient(circle at 12px 12px,var(--dot) 0 4px,transparent 4.5px) 0 0/24px 24px,linear-gradient(180deg,var(--l1),var(--l2));
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 6px 10px -6px rgba(0,0,0,.35)}
+.gb .lid .lb::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:38px;margin-left:-19px;background:linear-gradient(90deg,var(--rb2),var(--rb) 30%,var(--rb) 70%,var(--rb2))}
+.bow{position:absolute;left:50%;top:-40px;width:120px;height:50px;margin-left:-60px}
+.bow i{position:absolute;top:4px;width:56px;height:38px;border-radius:50% 50% 45% 45%;background:linear-gradient(160deg,var(--rb),var(--rb2));box-shadow:inset 0 -6px 0 rgba(0,0,0,.12),inset 0 3px 0 rgba(255,255,255,.3)}
+.bow i:nth-child(1){left:4px;transform:rotate(-24deg);transform-origin:100% 80%}
+.bow i:nth-child(2){right:4px;transform:rotate(24deg);transform-origin:0 80%}
+.bow i::after{content:"";position:absolute;inset:9px 12px;border-radius:50%;background:rgba(0,0,0,.14)}
+.bow b{position:absolute;left:50%;top:24px;width:26px;height:24px;margin-left:-13px;border-radius:9px;background:linear-gradient(var(--rb),var(--rb2));box-shadow:inset 0 2px 0 rgba(255,255,255,.3)}
+.tape{position:absolute;left:4px;top:139px;height:28px;width:0;opacity:0;z-index:6;border-radius:3px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,253,240,.82),rgba(240,232,205,.78));box-shadow:0 2px 4px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.8);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.tape::after{content:"";position:absolute;right:-4px;top:0;bottom:0;width:8px;background:inherit;clip-path:polygon(0 0,60% 12%,100% 25%,55% 40%,100% 55%,50% 70%,100% 85%,40% 100%,0 100%)}
+.tape::before{content:"";position:absolute;inset:4px 10px;background:repeating-linear-gradient(90deg,transparent 0 22px,rgba(180,160,110,.18) 22px 24px)}
+.tag{position:absolute;right:-6px;top:58px;z-index:7;width:96px;padding:9px 10px 10px;border-radius:10px 10px 12px 12px;background:#fffdf7;transform-origin:20% 0;opacity:0;
+  box-shadow:0 8px 16px -8px rgba(20,24,40,.4),0 0 0 1px rgba(20,30,60,.06);font-size:11px;line-height:1.3;color:var(--ink-2)}
+.tag::before{content:"";position:absolute;left:14px;top:-5px;width:10px;height:10px;border-radius:50%;background:#f1f2f4;box-shadow:inset 0 0 0 2px rgba(20,30,60,.12)}
+.tag b{display:block;font:650 12.5px var(--sans);color:var(--ink)}
+.coin{position:absolute;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 13px var(--sans);color:#a46a00;
+  background:radial-gradient(circle at 34% 30%,#fff6c9 0 14%,#ffd65a 34%,#f2b21b 72%,#d18c00);box-shadow:inset 0 0 0 2.5px rgba(255,240,180,.7),inset 0 -3px 0 rgba(160,100,0,.3),0 3px 5px -2px rgba(120,70,0,.5)}
+.coin.big{width:46px;height:46px;font-size:18px}
+.coin.fly{z-index:45;pointer-events:none}
+.hand{position:absolute;z-index:8;left:8px;top:136px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:var(--ink);background:#fff;box-shadow:var(--sh-2);pointer-events:none;opacity:0}
+
+/* ---------- control panels ---------- */
+.panels{position:relative;flex:1;min-height:0}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;padding:10px 20px 34px}
+.panel[hidden]{display:flex!important;visibility:hidden;pointer-events:none}
+.cta{margin-top:auto;display:flex;gap:10px}
+.btn{flex:1;height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;letter-spacing:-.01em;color:#fff;
+  background:linear-gradient(180deg,#2c3039,#14161b);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 18px -10px rgba(10,12,20,.55);transition:transform 160ms var(--ease-out),opacity .25s ease}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.3;pointer-events:none}
+.btn.soft{flex:none;padding:0 20px;color:var(--ink);background:#fff;box-shadow:var(--sh-1)}
+.btn i{font-size:18px}
+.to{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:22px;background:#fff;box-shadow:var(--sh-1)}
+.to b{display:block;font-size:15px;font-weight:600}
+.to small{display:block;font-size:12.5px;color:var(--ink-3)}
+.to .chg{margin-left:auto;font-size:13px;font-weight:600;color:var(--ink-2)}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.sw button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 0 10px;border-radius:20px;background:#fff;box-shadow:var(--sh-1);font-size:12.5px;font-weight:600;color:var(--ink-2);transition:transform 160ms var(--ease-out),box-shadow .2s ease,color .2s ease}
+.sw button:active{transform:scale(.95)}
+.sw button.on{color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.sw .chip{width:34px;height:34px;border-radius:11px;position:relative;overflow:hidden;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+.sw .chip::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:9px;margin-left:-4.5px;background:var(--r)}
+.amt{text-align:center}
+.amt small{display:block;font-size:12.5px;color:var(--ink-3)}
+.amt b{display:block;font-size:34px;font-weight:650;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.1}
+.coins{display:flex;justify-content:center;gap:12px;margin-top:10px}
+.cbt{display:flex;flex-direction:column;align-items:center;gap:6px;width:84px;padding:10px 0 9px;border-radius:20px;background:#fff;box-shadow:var(--sh-1);font-size:12.5px;font-weight:600;color:var(--ink-2);transition:transform 160ms var(--ease-out)}
+.cbt:active{transform:scale(.94)}
+.cbt .coin{position:relative}
+.note{margin-top:12px;display:flex;align-items:center;gap:10px;padding:0 14px;height:48px;border-radius:24px;background:#fff;box-shadow:var(--sh-1)}
+.note i{font-size:18px;color:var(--ink-3)}
+.note input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 14px var(--sans);color:var(--ink)}
+.hintc{display:flex;align-items:center;justify-content:center;gap:8px;height:40px;margin:4px auto 0;padding:0 16px;border-radius:20px;width:max-content;font-size:13.5px;font-weight:550;color:var(--ink-2);background:rgba(255,255,255,.75);box-shadow:var(--sh-1);transition:opacity .17s ease,filter .17s ease}
+.hintc i{font-size:16px}
+.alt{margin-top:10px;text-align:center}
+.alt button{font-size:13px;font-weight:550;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px}
+.reveal{text-align:center;opacity:0}
+.reveal small{display:block;font-size:13px;color:var(--ink-3)}
+.reveal b{display:block;font-size:40px;font-weight:700;letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1.1}
+.reveal .msg{margin:10px auto 0;max-width:300px;padding:12px 16px;border-radius:18px;background:#fffdf7;box-shadow:var(--sh-1);font-size:14px;line-height:1.4;color:var(--ink-2)}
+.reveal .msg b{display:inline;font-size:inherit;letter-spacing:0;color:var(--ink);font-weight:600}
+
+/* receiving: a glass notification and a "Tolu's phone" pill */
+.notif{position:absolute;left:10px;right:10px;top:10px;z-index:60;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:24px;
+  background:rgba(250,250,252,.82);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 12px 30px -12px rgba(20,24,40,.35),0 0 0 1px rgba(255,255,255,.6) inset}
+.notif[hidden]{display:none}
+.notif .ap{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:20px;color:#fff;background:linear-gradient(160deg,var(--b1),var(--b2))}
+.notif b{display:block;font-size:14px;font-weight:600}
+.notif small{display:block;font-size:13px;color:var(--ink-2)}
+.notif em{margin-left:auto;align-self:flex-start;font-style:normal;font-size:12px;color:var(--ink-3)}
+.who{position:absolute;left:50%;top:66px;z-index:5;transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:30px;padding:0 12px 0 4px;border-radius:15px;font-size:12.5px;font-weight:600;color:#fff;background:rgba(20,22,27,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0}
+.who .face{box-shadow:none}
+canvas.fx{position:absolute;inset:0;z-index:44;pointer-events:none}
+
+/* glass toast */
+.toast{position:absolute;left:50%;bottom:110px;z-index:50;height:40px;padding:0 14px 0 6px;border-radius:20px;display:flex;align-items:center;gap:9px;
+  color:rgba(255,255,255,.88);background:linear-gradient(180deg,rgba(28,29,33,.8),rgba(8,8,10,.88));-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+  box-shadow:0 5px 11px rgba(0,0,0,.2),0 20px 20px -6px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.08);transform:translateX(-50%);white-space:nowrap}
+.toast[hidden]{display:none}
+.toast .ti{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:#fff;background:var(--tc,#586cef)}
+.toast .tt{font-size:13px;font-weight:500}
+
+@media (hover:hover) and (pointer:fine){.sw button:not(.on):hover,.cbt:hover{box-shadow:0 0 0 1px rgba(20,30,60,.08),0 8px 16px -8px rgba(20,30,60,.2)}}
+@media (max-width:500px){
+  body{padding:0;gap:18px;justify-content:flex-start}
+  .stagewrap{width:100%;height:auto!important}
+  .device{width:100vw;height:844px;padding:0;border-radius:0;box-shadow:none;transform:none!important;background:none}
+  .device::before,.device::after{display:none}
+  .screen{width:100%;border-radius:0}
+  .status,.homebar{display:none}
+  .app{padding-top:14px}
+  .sound{position:static;background:rgba(20,24,40,.06);width:46px;height:46px}
+  .hint{padding:0 16px 28px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Turn sounds off"><i class="ph ph-speaker-high on"></i><i class="ph ph-speaker-slash off"></i></button>
+
+<div class="stagewrap" id="stagewrap">
+<div class="device" id="device">
+<div class="screen" id="screen" data-t="festive">
+  <div class="status" aria-hidden="true"><span class="t" id="clock">21:40</span><span class="r"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-high"></i></span></div>
+  <div class="island" id="island" aria-hidden="true"></div>
+  <div class="notif" id="notif" hidden><span class="ap"><i class="ph-fill ph-gift"></i></span><span><b>Hafsoh sent you a gift</b><small>Shake it to see what's inside 🎁</small></span><em>now</em></div>
+
+  <div class="app">
+    <div class="top"><button class="cb" id="back" type="button" aria-label="Close"><i class="ph ph-x"></i></button><span class="ttl" id="ttl">Send a gift</span></div>
+    <div class="steps" id="steps" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+    <div class="hd"><h2 class="h1" id="h1">Wrap a gift for Tolu</h2><p class="lead" id="lead">Pick a box. Money's better wrapped.</p></div>
+
+    <div class="gbw" id="gbw">
+      <div class="who" id="who"></div>
+      <div class="gb" id="gb">
+        <span class="shadow"></span>
+        <span class="mouth"></span>
+        <div class="pile" id="pile"></div>
+        <div class="front" id="front"></div>
+        <div class="lid" id="lid"><div class="lb"></div><div class="bow"><i></i><i></i><b></b></div></div>
+        <div class="tape" id="tape"></div>
+        <div class="tag" id="tag"><b>To Tolu</b><span id="tagT">Merry Christmas! 🎄</span></div>
+        <span class="hand" id="hand"><i class="ph-fill ph-hand-pointing"></i></span>
+      </div>
+    </div>
+
+    <div class="panels">
+      <!-- 0 · pick -->
+      <section class="panel" id="p0" aria-label="Pick a box">
+        <div class="to"><span data-face="tolu" data-s="42"></span><span><b>Tolu Adebayo</b><small>Lumen MFB · •••• 4417</small></span><span class="chg">Change</span></div>
+        <div class="sw" id="sw">
+          <button type="button" class="on" data-t="festive"><span class="chip" style="background:linear-gradient(#f0565b,#c9353b);--r:#2fb46c"></span>Festive</button>
+          <button type="button" data-t="bday"><span class="chip" style="background:linear-gradient(#f47ab8,#d9508f);--r:#fbc93d"></span>Birthday</button>
+          <button type="button" data-t="ocean"><span class="chip" style="background:linear-gradient(#4b8cf5,#2f68d6);--r:#fb8a3c"></span>Ocean</button>
+          <button type="button" data-t="jollof"><span class="chip" style="background:linear-gradient(#f8a632,#e3831a);--r:#e5484d"></span>Jollof</button>
+        </div>
+        <div class="cta"><button class="btn" id="go0" type="button">Open it up <i class="ph ph-arrow-right"></i></button></div>
+      </section>
+
+      <!-- 1 · fill -->
+      <section class="panel" id="p1" hidden aria-label="Fill it with cash">
+        <div class="amt"><small>Inside the box</small><b id="amt">₦0</b></div>
+        <div class="coins" id="coins">
+          <button class="cbt" type="button" data-v="1000"><span class="coin">₦</span>₦1,000</button>
+          <button class="cbt" type="button" data-v="5000"><span class="coin">₦</span>₦5,000</button>
+          <button class="cbt" type="button" data-v="10000"><span class="coin big">₦</span>₦10,000</button>
+        </div>
+        <label class="note"><i class="ph ph-pencil-simple-line"></i><input id="noteI" maxlength="60" value="Merry Christmas! Buy yourself something nice 🎄" aria-label="Note for Tolu"></label>
+        <div class="cta"><button class="btn soft" id="undo" type="button" aria-label="Take a coin out" disabled><i class="ph ph-arrow-counter-clockwise"></i></button><button class="btn" id="go1" type="button" disabled>Close the lid <i class="ph ph-arrow-right"></i></button></div>
+      </section>
+
+      <!-- 2 · seal -->
+      <section class="panel" id="p2" hidden aria-label="Seal it">
+        <div class="hintc" id="sealHint"><i class="ph ph-hand-swipe-right"></i>Drag the tape across the lid</div>
+        <div class="alt"><button type="button" id="sealBtn">Seal it for me</button></div>
+        <div class="cta"><button class="btn" id="go2" type="button" disabled>Send gift</button></div>
+      </section>
+
+      <!-- 3 · open (Tolu's phone) -->
+      <section class="panel" id="p3" hidden aria-label="Open your gift">
+        <div class="hintc" id="openHint"><i class="ph ph-hand-swipe-left"></i>Shake the box side to side</div>
+        <div class="alt" id="openAlt"><button type="button" id="openBtn">Shake it for me</button></div>
+        <div class="reveal" id="reveal"><small>Hafsoh sent you</small><b id="revAmt">₦0</b><div class="msg" id="revMsg"></div></div>
+        <div class="cta"><button class="btn" id="go3" type="button" disabled>Add to balance</button></div>
+      </section>
+    </div>
+  </div>
+  <canvas class="fx" id="fx" width="780" height="1688"></canvas>
+  <div class="toast" id="toast" role="status" hidden><span class="ti"><i class="ph ph-check"></i></span><span class="tt" id="toastT"></span></div>
+  <div class="homebar"></div>
+</div>
+</div>
+</div>
+
+<div class="controls"><button class="ghost" id="replay" type="button"><i class="ph ph-arrow-counter-clockwise"></i>Replay</button></div>
+<p class="hint"><b>Tap</b> coins in · <b>drag</b> the tape across · <b>shake</b> the box · <b>peel</b> it open · <b>H</b> hides controls</p>
+<p class="sr" aria-live="polite" id="live"></p>
+
+<script>
+
+{
+const $ = s => document.querySelector(s);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const wait = ms => new Promise(r => setTimeout(r, REDUCED ? Math.min(ms, 60) : ms));
+const rubber = (o, dim = 200, c = .55) => (o * dim * c) / (dim + c * Math.abs(o));
+
+/* ---------- springs (damping ratio + response) ---------- */
+const TAU = Math.PI * 2;
+class Spring{
+  constructor(x, d = .8, r = .45){ this.x = x; this.v = 0; this.t = x; this.d = d; this.r = r; }
+  step(dt){
+    if (REDUCED){ this.x = this.t; this.v = 0; return true; }
+    const k = (TAU / this.r) ** 2, c = 4 * Math.PI * this.d / this.r, n = 4, h = dt / n;
+    for (let i = 0; i < n; i++){ this.v += (-k * (this.x - this.t) - c * this.v) * h; this.x += this.v * h; }
+    if (Math.abs(this.v) < .02 && Math.abs(this.x - this.t) < .02){ this.x = this.t; this.v = 0; return true; }
+    return false;
+  }
+}
+
+/* ---------- sound, Glass Slider style ---------- */
+const Sound = {
+  ctx:null, buf:null, out:null, on:(() => { try { return localStorage.getItem('gs-sound') !== 'off'; } catch (e) { return true; } })(),
+  ensure(){ try {
+    if (!this.ctx){ const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      this.ctx = new C(); const n = Math.floor(this.ctx.sampleRate * .03);
+      this.buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate); const d = this.buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6);
+      this.out = this.ctx.createDynamicsCompressor(); this.out.connect(this.ctx.destination); }
+    if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
+  ok(){ return this.on && this.ctx && this.ctx.state === 'running'; },
+  click(g = .12, f = 3000, at = 0){ if (!this.ok()) return; const c = this.ctx, t = c.currentTime + .002 + at;
+    const s = c.createBufferSource(), bp = c.createBiquadFilter(), gn = c.createGain(); s.buffer = this.buf; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 3;
+    gn.gain.setValueAtTime(g, t); gn.gain.exponentialRampToValueAtTime(.0001, t + .03); s.connect(bp).connect(gn).connect(this.out); s.start(t); s.stop(t + .035); },
+  tone(f, g = .045, dur = .36, at = 0){ if (!this.ok()) return; const c = this.ctx, t = c.currentTime + .002 + at;
+    [1, 2.01].forEach((m, i) => { const o = c.createOscillator(), gn = c.createGain(); o.frequency.value = f * m;
+      gn.gain.setValueAtTime(.0001, t); gn.gain.exponentialRampToValueAtTime(g / (i ? 4 : 1), t + .01); gn.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(gn).connect(this.out); o.start(t); o.stop(t + dur + .02); }); }
+};
+addEventListener('pointerdown', () => Sound.ensure(), {capture:true, passive:true});
+addEventListener('keydown', () => Sound.ensure(), true);
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+
+const FACES = {
+  you:{bg:['#e3e8f6','#c9d3ee'], skin:'#9a6243', shade:'#7d4c33', shirt:'#2d3344', hair:'#1b1411',
+    hairBack:'<circle cx="32" cy="21" r="13.5"/><circle cx="21.5" cy="25" r="8"/><circle cx="42.5" cy="25" r="8"/><circle cx="25" cy="15" r="8"/><circle cx="39" cy="15" r="8"/>',
+    hairFront:'<path d="M20.6 27.5C20 15.5 44 15.5 43.4 27.5 40.5 21 23.5 21 20.6 27.5Z"/>', extra:'<circle cx="21.2" cy="33.5" r="1.4" fill="#f2c14e"/><circle cx="42.8" cy="33.5" r="1.4" fill="#f2c14e"/>'},
+  tolu:{bg:['#fbe3d2','#f3c6a6'], skin:'#6f4429', shade:'#573420', shirt:'#e0743a', hair:'#151010',
+    hairBack:'', hairFront:'<path d="M20.4 28C19.6 14.5 44.4 14.5 43.6 28 41.5 19.5 22.5 19.5 20.4 28Z"/>',
+    extra:'<path d="M21.6 31.5C22.6 40.5 28 43 32 43s9.4-2.5 10.4-11.5C40.6 37 36.8 38.5 32 38.5s-8.6-1.5-10.4-7Z" fill="#1d1410" opacity=".92"/>'}
+};
+let fid = 0;
+function face(kind, s = 44){
+  const f = FACES[kind], id = 'fc' + (++fid);
+  return `<svg class="face" width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true">
+    <defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${f.bg[0]}"/><stop offset="1" stop-color="${f.bg[1]}"/></linearGradient><clipPath id="${id}c"><circle cx="32" cy="32" r="32"/></clipPath></defs>
+    <g clip-path="url(#${id}c)"><rect width="64" height="64" fill="url(#${id}g)"/>
+    <g fill="${f.hair}">${f.hairBack}</g>
+    <path d="M9 66C10.5 52 20 46 32 46s21.5 6 23 20Z" fill="${f.shirt}"/>
+    <path d="M26.5 38h11v9.5c0 2.6-2.5 4-5.5 4s-5.5-1.4-5.5-4Z" fill="${f.shade}"/>
+    <circle cx="20.6" cy="30" r="2.6" fill="${f.shade}"/><circle cx="43.4" cy="30" r="2.6" fill="${f.shade}"/>
+    <ellipse cx="32" cy="29" rx="11.4" ry="13" fill="${f.skin}"/>
+    <g fill="${f.hair}">${f.hairFront}</g>${f.extra}
+    <path d="M9 66C10.5 52 20 46 32 46s21.5 6 23 20Z" fill="#fff" opacity=".07"/></g></svg>`;
+}
+
+document.querySelectorAll('[data-face]').forEach(el => el.insertAdjacentHTML('afterbegin', face(el.dataset.face, +(el.dataset.s || 44))));
+const live = $('#live'), screen = $('#screen'), gb = $('#gb'), lid = $('#lid'), front = $('#front'), tape = $('#tape'), pile = $('#pile');
+const naira = v => '₦' + Math.round(v).toLocaleString('en-US');
+const two = n => String(n).padStart(2, '0');
+{ const d = new Date(); $('#clock').textContent = `${two(d.getHours())}:${two(d.getMinutes())}`; }
+const panels = [...document.querySelectorAll('.panel')];
+let stage = 0, total = 0, coins = [], taped = 0, sealed = false, sending = false;
+
+/* ---------- helpers ---------- */
+function swap(el, html){ if (REDUCED){ el.innerHTML = html; return; } el.classList.add('swap'); setTimeout(() => { el.innerHTML = html; el.classList.remove('swap'); }, 170); }
+const devScale = () => innerWidth <= 500 ? 1 : ($('#device').getBoundingClientRect().height / 868 || 1);
+const rel = el => { const r = el.getBoundingClientRect(), s = screen.getBoundingClientRect(), k = devScale(); return {x:(r.left - s.left) / k, y:(r.top - s.top) / k, w:r.width / k, h:r.height / k}; };
+let toastT = 0;
+function toast(msg, icon = 'ph-check', color = '#0f9f5a'){
+  const t = $('#toast'); $('#toastT').textContent = msg; t.querySelector('.ti i').className = 'ph ' + icon; t.style.setProperty('--tc', color);
+  live.textContent = msg; clearTimeout(toastT);
+  if (t.hidden){ t.hidden = false; if (!REDUCED) t.animate([{transform:'translate(-50%,24px) scale(.88)', opacity:0, filter:'blur(6px)'}, {transform:'translate(-50%,-3px) scale(1.02)', opacity:1, filter:'none', offset:.65}, {transform:'translate(-50%,0)'}], {duration:500, easing:'cubic-bezier(.23,1,.32,1)'}); }
+  toastT = setTimeout(() => { if (REDUCED){ t.hidden = true; return; } t.animate([{opacity:1}, {transform:'translate(-50%,24px) scale(.92)', opacity:0, filter:'blur(4px)'}], {duration:220}).finished.then(() => t.hidden = true); }, 2400);
+}
+const clink = (k = 0) => { Sound.tone(2200 + k * 90, .03, .12); Sound.tone(3300 + k * 60, .018, .09, .03); };
+const ease = 'cubic-bezier(.23,1,.32,1)';
+
+/* the box lives on springs: position, tilt and squash */
+const BX = new Spring(0, .55, .35), BR = new Spring(0, .5, .35), BS = new Spring(1, .45, .3);   // shake x, tilt, squash
+const LY = new Spring(0, .7, .4), LR = new Spring(0, .7, .4);                                    // lid lift and tilt
+const squash = (amt = .06) => { BS.x = 1 - amt; BS.v = 0; BS.t = 1; };
+
+/* ---------- panels ---------- */
+function go(n){
+  if (n === stage) return;
+  const from = panels[stage], to = panels[n], dir = n > stage ? 1 : -1; stage = n; to.hidden = false;
+  if (!REDUCED){
+    from.animate([{opacity:1, transform:'none', filter:'blur(0)'}, {opacity:0, transform:`translateY(${10 * dir}px)`, filter:'blur(6px)'}], {duration:220, easing:'cubic-bezier(.4,0,1,1)'}).finished.then(() => { if (panels[stage] !== from) from.hidden = true; });
+    to.animate([{opacity:0, transform:`translateY(${-14 * dir}px)`, filter:'blur(6px)'}, {opacity:1, transform:'none', filter:'none'}], {duration:480, delay:80, easing:ease, fill:'backwards'});
+  } else from.hidden = true;
+  document.querySelectorAll('#steps i').forEach((b, i) => b.classList.toggle('on', i <= n));
+  $('#back').innerHTML = `<i class="ph ${n === 0 || n === 3 ? 'ph-x' : 'ph-caret-left'}"></i>`;
+  Sound.click(.1, 2600); buzz(4); live.textContent = to.getAttribute('aria-label');
+}
+function head(h, l){ swap($('#h1'), h); swap($('#lead'), l); }
+
+/* ---------- 0 · pick a box ---------- */
+document.querySelectorAll('#sw button').forEach(b => b.addEventListener('click', () => {
+  if (b.classList.contains('on')) return;
+  document.querySelectorAll('#sw button').forEach(x => x.classList.toggle('on', x === b));
+  screen.dataset.t = b.dataset.t; squash(.08); BR.v = 120;
+  if (!REDUCED) $('.bow').animate([{transform:'scale(1)'}, {transform:'scale(1.18,.86)'}, {transform:'scale(.94,1.08)'}, {transform:'scale(1)'}], {duration:520, easing:'cubic-bezier(.3,1.4,.5,1)'});
+  Sound.tone(520 + [...b.parentNode.children].indexOf(b) * 120, .03, .22); buzz(4);
+  $('#tagT').textContent = {festive:'Merry Christmas! 🎄', bday:'Happy birthday! 🎂', ocean:'Just because 🌊', jollof:'For jollof, obviously 🍛'}[b.dataset.t];
+  $('#noteI').value = {festive:'Merry Christmas! Buy yourself something nice 🎄', bday:'Happy birthday Tolu! Treat yourself 🎂', ocean:'Just because you deserve it 🌊', jollof:'For jollof, obviously. Enjoy 🍛'}[b.dataset.t];
+}));
+// swipe the box left/right to change the wrapping too
+{ let sx = null; $('#gbw').addEventListener('pointerdown', e => { if (stage === 0) sx = e.clientX; });
+  addEventListener('pointerup', e => { if (sx === null) return; const d = (e.clientX - sx) / devScale(); sx = null; if (Math.abs(d) < 40 || stage !== 0) return;
+    const bs = [...document.querySelectorAll('#sw button')], i = bs.findIndex(b => b.classList.contains('on')); bs[(i + (d < 0 ? 1 : -1) + bs.length) % bs.length].click(); }); }
+$('#go0').addEventListener('click', () => {
+  LY.t = -86; LR.t = -8; Sound.click(.12, 1600); buzz([4, 30, 4]); squash(.04);
+  head('Fill it with cash', 'Every coin you drop in lands in the box.'); go(1);
+});
+
+/* ---------- 1 · fill: coins fly in, stack, rattle ---------- */
+function landSpot(){
+  const n = coins.length, row = Math.floor(n / 6), col = n % 6;
+  const x = 18 + col * 34 + (row % 2) * 16 + (Math.random() * 6 - 3);
+  return {x:Math.min(x, 196), y:112 - 28 - row * 10 - Math.random() * 3, r:Math.random() * 40 - 20};
+}
+document.querySelectorAll('.cbt').forEach(b => b.addEventListener('click', () => {
+  if (total >= 200000){ toast('That\'s a generous box. ₦200,000 max', 'ph-info', '#5a5f6c'); return; }
+  const v = +b.dataset.v, src = rel(b.querySelector('.coin')), spot = landSpot(), pr = rel(pile);
+  const tx = pr.x + spot.x, ty = pr.y + spot.y, big = v === 10000;
+  total += v; coins.push(v); $('#undo').disabled = false; $('#go1').disabled = false;
+  const AM = $('#amt'), from = total - v, t0 = performance.now();
+  (function roll(t){ const k = Math.min(1, (t - t0) / 420); AM.textContent = naira(from + v * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(roll); })(t0);
+  if (!REDUCED) b.animate([{transform:'scale(1)'}, {transform:'scale(.92)'}, {transform:'scale(1)'}], {duration:240, easing:'cubic-bezier(.3,1.4,.5,1)'});
+  const c = document.createElement('span'); c.className = 'coin fly' + (big ? ' big' : ''); c.textContent = '₦'; screen.append(c);
+  const sz = big ? 46 : 30, mx = (src.x + tx) / 2, my = Math.min(src.y, ty) - 120;
+  Sound.click(.06, 3000); buzz(3);
+  const done = () => { c.remove();
+    const p = document.createElement('span'); p.className = 'coin' + (big ? ' big' : ''); p.textContent = '₦';
+    p.style.left = spot.x + 'px'; p.style.top = spot.y + 'px'; p.style.transform = `rotate(${spot.r}deg)`; pile.append(p);
+    if (!REDUCED) p.animate([{transform:`translateY(-14px) rotate(${spot.r}deg)`}, {transform:`translateY(3px) rotate(${spot.r}deg) scale(1.05,.9)`}, {transform:`rotate(${spot.r}deg)`}], {duration:300, easing:'cubic-bezier(.3,1.4,.5,1)'});
+    clink(coins.length % 5); squash(big ? .07 : .045); buzz(5);
+    live.textContent = `${naira(total)} in the box.`;
+  };
+  if (REDUCED) return done();
+  c.animate([
+    {transform:`translate(${src.x}px,${src.y}px) scale(1) rotate(0deg)`},
+    {transform:`translate(${mx}px,${my}px) scale(1.25) rotate(200deg)`, offset:.45},
+    {transform:`translate(${tx}px,${ty}px) scale(1) rotate(${360 + spot.r}deg)`}
+  ], {duration:620, easing:'cubic-bezier(.45,0,.3,1)'}).finished.then(done);
+}));
+$('#undo').addEventListener('click', () => {
+  if (!coins.length) return; const v = coins.pop(), last = pile.lastElementChild; total -= v;
+  if (last){ if (!REDUCED) last.animate([{transform:last.style.transform, opacity:1}, {transform:'translateY(-60px) scale(.6)', opacity:0}], {duration:300, easing:'cubic-bezier(.4,0,1,1)'}).finished.then(() => last.remove()); else last.remove(); }
+  $('#amt').textContent = naira(total); $('#undo').disabled = !coins.length; $('#go1').disabled = !coins.length; Sound.click(.08, 1800); buzz(3);
+});
+$('#noteI').addEventListener('input', e => { $('#tagT').textContent = e.target.value || '🎁'; });
+$('#noteI').addEventListener('pointerdown', e => e.stopPropagation());
+$('#go1').addEventListener('click', () => {
+  LY.t = 0; LR.t = 0; setTimeout(() => { squash(.1); Sound.click(.16, 900); Sound.tone(180, .05, .12); buzz([10, 20, 6]); }, 260);
+  head('Seal it', `${naira(total)} for Tolu. Tape it shut.`); go(2);
+  setTimeout(hintHand, 900);
+});
+
+/* ---------- 2 · seal: drag tape across the lid ---------- */
+function hintHand(){
+  if (REDUCED || taped > .05 || stage !== 2) return;
+  $('#hand').animate([{opacity:0, transform:'translateX(0)'}, {opacity:1, transform:'translateX(0)', offset:.15}, {opacity:1, transform:'translateX(190px)', offset:.8}, {opacity:0, transform:'translateX(200px)'}], {duration:1500, easing:'cubic-bezier(.45,0,.3,1)'});
+}
+const setTape = p => { taped = clamp(p, 0, 1); tape.style.opacity = taped > .005 ? 1 : 0; tape.style.width = `calc(${(taped * 100).toFixed(2)}% - ${8 * taped}px)`; };
+function sealDone(){
+  if (sealed) return; sealed = true; setTape(1);
+  Sound.tone(660, .04, .3); Sound.tone(990, .03, .32, .08); buzz([6, 30, 8]); squash(.05);
+  swap($('#sealHint'), '<i class="ph-fill ph-check-circle" style="color:var(--green)"></i>Sealed with love');
+  $('#sealBtn').parentNode.style.visibility = 'hidden';
+  const tag = $('#tag'); tag.style.opacity = 1;
+  if (!REDUCED) tag.animate([{transform:'rotate(-40deg) translateY(-10px)', opacity:0}, {transform:'rotate(14deg)', opacity:1, offset:.5}, {transform:'rotate(4deg)', offset:.75}, {transform:'rotate(8deg)'}], {duration:900, easing:'ease-out', fill:'forwards'});
+  else tag.style.transform = 'rotate(8deg)';
+  $('#go2').disabled = false; $('#go2').textContent = `Send ${naira(total)} gift`;
+}
+{ let tp = null, last = 0;
+  $('#gbw').addEventListener('pointerdown', e => { if (stage !== 2 || sealed) return; tp = e.pointerId; $('#gbw').setPointerCapture(e.pointerId); });
+  $('#gbw').addEventListener('pointermove', e => {
+    if (tp !== e.pointerId || stage !== 2 || sealed) return;
+    const r = rel(gb), s = screen.getBoundingClientRect(), x = (e.clientX - s.left) / devScale() - r.x;
+    const p = Math.max(taped, (x - 4) / (r.w - 8));
+    if (p > taped){ if (p - last > .035){ last = p; Sound.click(.05, 700 + Math.random() * 500); buzz(1); } setTape(p); }
+    if (taped > .92) sealDone();
+  });
+  const up = () => { tp = null; if (!sealed && taped > 0 && taped < .92){ const p0 = taped, t0 = performance.now();
+    (function back(t){ const k = Math.min(1, (t - t0) / 260); setTape(p0 * (1 - (1 - Math.pow(1 - k, 3)))); if (k < 1 && !sealed) requestAnimationFrame(back); else last = 0; })(t0); } };
+  $('#gbw').addEventListener('pointerup', up); $('#gbw').addEventListener('pointercancel', up); }
+$('#sealBtn').addEventListener('click', () => { const t0 = performance.now();
+  (function run(t){ const k = Math.min(1, (t - t0) / 600); setTape(k); if (Math.floor(k * 12) !== Math.floor(((t - 16 - t0) / 600) * 12)) Sound.click(.04, 900); if (k < 1) requestAnimationFrame(run); else sealDone(); })(t0); });
+
+/* send: the box lifts, wiggles and flies off; then we're on Tolu's phone */
+$('#go2').addEventListener('click', async () => {
+  if (sending) return; sending = true; $('#go2').disabled = true;
+  Sound.click(.12, 1400); buzz([6, 20, 6]);
+  if (!REDUCED){
+    await gb.animate([{transform:'translateY(0) scale(1)'}, {transform:'translateY(10px) scale(1.04,.94)'}, {transform:'translateY(-30px) scale(.96,1.06) rotate(-3deg)', offset:.55}, {transform:'translateY(-620px) scale(.5) rotate(-14deg)', opacity:.9}], {duration:900, easing:'cubic-bezier(.5,0,.6,1)'}).finished;
+  }
+  gb.style.visibility = 'hidden'; toast(`Gift sent to Tolu`, 'ph-paper-plane-tilt', '#586cef');
+  await wait(900); receive();
+});
+
+/* ---------- 3 · on Tolu's phone: shake, peel, burst ---------- */
+let energy = 0, phase = 'shake', peel = 1;
+async function receive(){
+  head('Hafsoh sent you a gift', 'Shake it. Something\'s rattling…'); swap($('#ttl'), 'Gifts'); go(3);
+  $('#who').innerHTML = `${face('tolu', 22)}Tolu's phone`; $('#who').style.opacity = 1;
+  if (!REDUCED) $('#who').animate([{opacity:0, transform:'translate(-50%,-8px)'}, {opacity:1, transform:'translate(-50%,0)'}], {duration:400, easing:ease});
+  $('#tag').style.opacity = 0;
+  const n = $('#notif'); n.hidden = false; Sound.tone(1175, .04, .35); Sound.tone(1568, .03, .4, .12); buzz([8, 60, 8]);
+  if (!REDUCED) n.animate([{transform:'translateY(-120px) scale(.96)', opacity:0}, {transform:'translateY(6px)', opacity:1, offset:.7}, {transform:'none', opacity:1}], {duration:620, easing:ease});
+  setTimeout(() => { if (REDUCED){ n.hidden = true; return; } n.animate([{transform:'none', opacity:1}, {transform:'translateY(-120px)', opacity:0}], {duration:360, easing:'cubic-bezier(.4,0,1,1)'}).finished.then(() => n.hidden = true); }, 2600);
+  await wait(500);
+  gb.style.visibility = ''; gb.getAnimations().forEach(a => a.cancel());
+  if (!REDUCED) gb.animate([{transform:'translateY(-560px) rotate(10deg)'}, {transform:'translateY(0) rotate(0) scale(1.06,.9)', offset:.62}, {transform:'translateY(-24px) scale(.98,1.03)', offset:.8}, {transform:'none'}], {duration:900, easing:'cubic-bezier(.5,0,.4,1)'});
+  setTimeout(() => { Sound.click(.18, 600); Sound.tone(140, .06, .15); buzz(10); }, 560);
+  idleWiggle();
+}
+let wigT = 0;
+function idleWiggle(){ clearTimeout(wigT); if (stage !== 3 || phase !== 'shake' || REDUCED) return;
+  wigT = setTimeout(() => { if (phase === 'shake' && !shk){ BR.v = 160; clink(1); } idleWiggle(); }, 2200); }
+let shk = null;
+$('#gbw').addEventListener('pointerdown', e => {
+  if (stage !== 3) return;
+  if (phase === 'shake'){ shk = {x:e.clientX, lx:e.clientX, dir:0}; $('#gbw').setPointerCapture(e.pointerId); }
+  if (phase === 'peel'){ shk = {peel:true}; $('#gbw').setPointerCapture(e.pointerId); }
+});
+$('#gbw').addEventListener('pointermove', e => {
+  if (!shk || stage !== 3) return;
+  if (shk.peel){
+    const r = rel(gb), s = screen.getBoundingClientRect(), x = (e.clientX - s.left) / devScale() - r.x;
+    const p = Math.min(peel, (x - 4) / (r.w - 8)); if (p < peel - .03){ Sound.click(.06, 500 + Math.random() * 400); buzz(1); }
+    if (p < peel){ peel = Math.max(0, p); setTape(peel); }
+    if (peel < .12) burst();
+    return;
+  }
+  const k = devScale(), dx = (e.clientX - shk.x) / k, step = (e.clientX - shk.lx) / k; shk.lx = e.clientX;
+  BX.t = BX.x = clamp(dx * .7, -70, 70); BR.t = BR.x = clamp(dx * .12, -12, 12);
+  const d = Math.sign(step);
+  if (d && d !== shk.dir && Math.abs(step) > 1){ shk.dir = d; energy += 1; const n = 2 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) setTimeout(() => clink(Math.random() * 6), i * 40); buzz(6);
+    [...pile.children].forEach(c => c.style.translate = `${(Math.random() * 8 - 4).toFixed(1)}px ${(Math.random() * -6).toFixed(1)}px`);
+    if (energy > 7) readyToPeel(); }
+});
+const shkEnd = () => { if (!shk) return; shk = null; BX.t = 0; BR.t = 0; [...pile.children].forEach(c => c.style.translate = ''); };
+$('#gbw').addEventListener('pointerup', shkEnd); $('#gbw').addEventListener('pointercancel', shkEnd);
+function readyToPeel(){
+  if (phase !== 'shake') return; phase = 'peel'; shk = null; BX.t = 0; BR.t = 0; clearTimeout(wigT);
+  head('Sounds like money 👀', 'Now peel the tape off.');
+  swap($('#openHint'), '<i class="ph ph-hand-swipe-left"></i>Drag the tape back to peel it');
+  swap($('#openBtn'), 'Peel it for me');
+  if (!REDUCED) tape.animate([{transform:'none'}, {transform:'rotate(-2deg) translateY(-3px)'}, {transform:'none'}], {duration:500, easing:'cubic-bezier(.3,1.4,.5,1)'});
+  Sound.tone(880, .03, .25); buzz([5, 30, 5]);
+}
+$('#openBtn').addEventListener('click', async () => {
+  if (phase === 'shake'){ for (let i = 0; i < 8; i++){ BX.v = (i % 2 ? -1 : 1) * 900; BR.v = (i % 2 ? -1 : 1) * 180; clink(Math.random() * 6); buzz(5); await wait(110); } readyToPeel(); return; }
+  if (phase === 'peel'){ const t0 = performance.now(); (function run(t){ const k = Math.min(1, (t - t0) / 500); peel = 1 - k; setTape(peel); if (k < 1 && phase === 'peel') requestAnimationFrame(run); else burst(); })(t0); }
+});
+
+/* the big moment: tape flies, lid pops, coins and confetti burst out */
+const fx = $('#fx'), cx = fx.getContext('2d'); let parts = [], fxOn = false;
+function burst(){
+  if (phase !== 'peel') return; phase = 'open'; shk = null;
+  setTape(0); $('#openAlt').style.visibility = 'hidden';
+  LY.v = -1400; LY.t = -150; LR.v = -500; LR.t = -24;
+  setTimeout(() => { LY.t = -520; LR.t = -40; }, 380);
+  squash(.12); Sound.click(.2, 500); Sound.tone(392, .05, .2); Sound.tone(784, .04, .3, .06); Sound.tone(1175, .03, .45, .14); buzz([10, 30, 14, 30, 20]);
+  const r = rel(gb), ox = r.x + r.w / 2, oy = r.y + 140;
+  const cols = [getComputedStyle(screen).getPropertyValue('--b1'), getComputedStyle(screen).getPropertyValue('--rb'), '#fbc93d', '#4b8cf5', '#f47ab8', '#2fb46c'];
+  if (!REDUCED){
+    for (let i = 0; i < 120; i++){ const a = -Math.PI / 2 + (Math.random() - .5) * 1.9, sp = 380 + Math.random() * 520;
+      parts.push({x:ox + (Math.random() - .5) * 160, y:oy, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp, r:Math.random() * 6.28, vr:(Math.random() - .5) * 14, w:6 + Math.random() * 6, h:9 + Math.random() * 8, c:cols[i % cols.length].trim(), coin:false, life:0}); }
+    for (let i = 0; i < Math.min(26, 6 + coins.length * 2); i++){ const a = -Math.PI / 2 + (Math.random() - .5) * 1.3, sp = 420 + Math.random() * 420;
+      parts.push({x:ox + (Math.random() - .5) * 120, y:oy, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp, r:0, vr:(Math.random() - .5) * 6, w:26, h:26, coin:true, life:0}); }
+    if (!fxOn){ fxOn = true; requestAnimationFrame(fxStep); }
+  }
+  pile.innerHTML = '';
+  head('Surprise! 🎉', '');
+  setTimeout(() => { swap($('#openHint'), '<i class="ph-fill ph-gift"></i>From Hafsoh, with love'); const rv = $('#reveal'); rv.style.opacity = 1;
+    $('#revMsg').innerHTML = `<b>Hafsoh:</b> ${($('#noteI').value || '🎁').replace(/</g, '&lt;')}`;
+    if (!REDUCED){ rv.animate([{opacity:0, transform:'translateY(14px) scale(.96)', filter:'blur(6px)'}, {opacity:1, transform:'none', filter:'none'}], {duration:600, easing:ease}); }
+    const t0 = performance.now(); (function roll(t){ const k = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - k, 4); $('#revAmt').textContent = naira(total * e); if (Math.floor(k * 14) > Math.floor(((t - 30 - t0) / 1100) * 14)) clink(k * 6); if (k < 1) requestAnimationFrame(roll); })(t0);
+    $('#go3').disabled = false; live.textContent = `Hafsoh sent you ${naira(total)}. ${$('#noteI').value}`;
+  }, 650);
+}
+let lastF = performance.now();
+function fxStep(t){
+  const dt = Math.min(.033, (t - lastF) / 1000); lastF = t; const K = 2;
+  cx.clearRect(0, 0, fx.width, fx.height);
+  parts = parts.filter(p => p.y < 900 && p.life < 5);
+  parts.forEach(p => { p.life += dt; p.vy += 1500 * dt; p.vx *= .992; p.vy *= p.coin ? .995 : .985; if (!p.coin){ p.vx += Math.sin(p.life * 6 + p.w) * 6; } p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+    cx.save(); cx.translate(p.x * K, p.y * K); cx.rotate(p.r);
+    if (p.coin){ cx.scale(Math.cos(p.life * 7), 1); const g = cx.createRadialGradient(-8, -8, 2, 0, 0, 26); g.addColorStop(0, '#fff6c9'); g.addColorStop(.35, '#ffd65a'); g.addColorStop(.8, '#f2b21b'); g.addColorStop(1, '#d18c00');
+      cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, 26, 0, 6.283); cx.fill(); cx.fillStyle = 'rgba(164,106,0,.8)'; cx.font = '800 24px Geist, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('₦', 0, 1); }
+    else { cx.scale(1, Math.cos(p.life * 9 + p.w)); cx.fillStyle = p.c; cx.fillRect(-p.w, -p.h, p.w * 2, p.h * 2); }
+    cx.restore(); });
+  if (parts.length) requestAnimationFrame(fxStep); else { fxOn = false; cx.clearRect(0, 0, fx.width, fx.height); }
+}
+$('#go3').addEventListener('click', () => {
+  toast(`${naira(total)} added to your balance`, 'ph-check', '#0f9f5a'); Sound.tone(880, .04, .35); Sound.tone(1320, .03, .4, .08); buzz([6, 30, 6]);
+  $('#go3').outerHTML = '<button class="btn soft" id="again" type="button" aria-label="Replay"><i class="ph ph-arrow-counter-clockwise"></i></button><button class="btn" id="back4" type="button"><i class="ph-fill ph-gift"></i>Send one back</button>';
+  $('#again').addEventListener('click', reset); $('#back4').addEventListener('click', reset);
+});
+
+/* ---------- frame loop ---------- */
+let lastT = performance.now();
+function frame(t){
+  const dt = Math.min(.034, (t - lastT) / 1000); lastT = t;
+  BX.step(dt); BR.step(dt); BS.step(dt); LY.step(dt); LR.step(dt);
+  if (gb.style.visibility !== 'hidden' && !gb.getAnimations().length)
+    gb.style.transform = `translateX(${BX.x.toFixed(2)}px) rotate(${BR.x.toFixed(2)}deg)`;
+  front.style.transform = `scale(${(2 - BS.x).toFixed(4)},${BS.x.toFixed(4)})`;
+  const bob = stage === 1 ? Math.sin(t / 600) * 4 : 0;
+  lid.style.transform = `translateY(${(LY.x + bob + (1 - BS.x) * 140).toFixed(2)}px) rotate(${LR.x.toFixed(2)}deg)`;
+  requestAnimationFrame(frame);
+}
+
+/* ---------- back / replay / chrome ---------- */
+function reset(){ Sound.click(.12, 2600); setTimeout(() => location.reload(), 140); }
+$('#back').addEventListener('click', () => {
+  if (stage === 1){ LY.t = 0; LR.t = 0; head('Wrap a gift for Tolu', 'Pick a box. Money\'s better wrapped.'); go(0); return; }
+  if (stage === 2 && !sealed){ LY.t = -86; LR.t = -8; setTape(0); head('Fill it with cash', 'Every coin you drop in lands in the box.'); go(1); return; }
+  toast(stage === 3 ? 'Open your gift first 🎁' : 'Taped up. Send it or replay', 'ph-info', '#5a5f6c');
+});
+$('#replay').addEventListener('click', reset);
+addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key.toLowerCase() === 'h' && !/INPUT|TEXTAREA/.test(e.target.tagName)) document.body.classList.toggle('clean'); });
+(() => { const b = $('#sound'), paint = () => { b.setAttribute('aria-pressed', String(Sound.on)); b.setAttribute('aria-label', Sound.on ? 'Turn sounds off' : 'Turn sounds on'); };
+  paint(); b.addEventListener('click', () => { Sound.on = !Sound.on; try { localStorage.setItem('gs-sound', Sound.on ? 'on' : 'off'); } catch (e) {} paint(); if (Sound.on){ Sound.ensure(); setTimeout(() => Sound.click(.2, 3000), 40); } }); })();
+if (matchMedia('(max-width:500px)').matches) document.querySelector('.controls').append($('#sound'));
+function fit(){
+  const d = $('#device'), wrap = $('#stagewrap');
+  if (innerWidth <= 500){ wrap.style.height = ''; d.style.transform = ''; }
+  else { const s = Math.min(1, (innerHeight - 130) / 868); d.style.transform = s < 1 ? `scale(${s})` : ''; wrap.style.height = 868 * s + 'px'; }
+}
+addEventListener('resize', fit, {passive:true}); fit();
+// the phone screen never scrolls (the lid and flying coins can push past its edges)
+[screen, document.querySelector('.app'), $('#gbw')].forEach(el => el.addEventListener('scroll', () => { el.scrollTop = 0; el.scrollLeft = 0; }));
+requestAnimationFrame(frame);
+// a little hello: the box hops when the page opens
+setTimeout(() => { BS.x = .9; BR.v = 140; Sound.click(.08, 1200); }, 500);
+}
+</script>
+</body>
+</html>
