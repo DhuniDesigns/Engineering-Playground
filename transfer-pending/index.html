@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f4f5">
 <title>Transfer Pending, Redesigned</title>
-<meta name="claude:search" content="A working money transfer prototype on a phone, built for the Nigerian 'debited but not credited' moment. Pick a person, type an amount on the keypad and slide to send, then watch a rolled bundle of naira move between you, their bank and them. A ticket with a time strip says what happens each minute, and a stuck transfer comes back by itself. Soft grey UI with sample data.">
+<meta name="claude:search" content="A working money transfer prototype on a phone, built for the Nigerian 'debited but not credited' moment. Pick a person, type an amount on the keypad and slide to send, then watch a rolled bundle of naira move between you, their bank and them. Three plain steps say where the money is and what happens next, and a stuck transfer comes back by itself. Soft grey UI with sample data.">
 <meta name="description" content="You've been debited, the seller hasn't seen it. A working redesign of that moment.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://dhunidesigns.github.io/Engineering-Playground/transfer-pending/">
 <meta property="og:title" content="You've been debited. The seller hasn't seen it."><meta property="og:description" content="A working redesign of the 'transfer pending' moment. Try it yourself.">
@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
 <style>
 /* Transfer pending, redesigned: a working transfer flow that always answers "where is my money?"
    Type: one family, five roles. Amount 48-62/650, title 24-26/650, label 15-16/600, body 15/450, meta 13-14/500. Nothing under 13px.
@@ -138,22 +139,25 @@ h2,p{margin:0}
 .spot.on::before{background:radial-gradient(closest-side,#a9adb8,#d3d5da 88%,#e1e2e5)}.spot.on{color:var(--ink);font-weight:650}
 .roll{position:absolute;left:0;bottom:33px;aspect-ratio:300/508;background:var(--roll) center/100% 100% no-repeat;transform-origin:50% 100%;will-change:transform}
 .tkw{flex:none;margin-top:16px;filter:drop-shadow(0 1px 1px rgba(20,24,40,.05)) drop-shadow(0 8px 10px rgba(20,24,40,.07))}
-.tk{border-radius:28px;background:#fbfbfc;--n:var(--th,104px);-webkit-mask:radial-gradient(circle 10px at 0 var(--n),#0000 95%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% var(--n),#0000 95%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 10px at 0 var(--n),#0000 95%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% var(--n),#0000 95%,#000) right/51% 100% no-repeat}
-.strip{position:relative;display:grid;grid-template-columns:repeat(5,1fr);height:var(--th,104px);padding:14px 14px 0;touch-action:pan-y}
-.strip::after{content:"";position:absolute;left:20px;right:20px;bottom:0;border-bottom:1.5px dashed #dcdde1}
-.sel{position:absolute;left:14px;top:14px;width:calc((100% - 28px)/5);height:76px;padding:0 6px;transition:transform .42s var(--sheet)}
-.sel::before{content:"";display:block;height:100%;border-radius:22px;background:linear-gradient(180deg,#26272a,#3a3b3f);box-shadow:0 5px 9px -4px rgba(20,24,40,.4)}
-.col{position:relative;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 13px/1 var(--sans);color:var(--ink-3);transition:color .25s}
-.col b{font:650 18px/1.15 var(--sans);letter-spacing:-.02em;color:var(--ink);transition:color .25s;font-variant-numeric:tabular-nums}
-.col u{height:14px;display:grid;place-items:center;text-decoration:none;font-size:13px}
-.col u::before{content:"";width:5px;height:5px;border-radius:50%;background:#c6c8cd}
-.col.dn u::before,.col.nw u::before{content:none}.col.nw u i{width:7px;height:7px;border-radius:50%;background:#dba63a;animation:pl 1.6s ease-out infinite}.col.nw.g u i{background:var(--green-2)}
-@keyframes pl{0%{box-shadow:0 0 0 0 rgba(219,166,58,.5)}75%,100%{box-shadow:0 0 0 8px rgba(219,166,58,0)}}
-.col.sl,.col.sl b{color:#fff}
-.det{padding:16px 20px 18px;min-height:138px}
-.det .r{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:15px;font-weight:600}.det .r .m{font-size:15px;font-weight:600;color:var(--ink-2)}
-.det h2{margin-top:8px;font-size:24px;line-height:1.15;font-weight:650;letter-spacing:-.022em}
-.det p{margin-top:5px;font-size:15px;line-height:1.42;color:var(--ink-2);text-wrap:pretty}
+.tk{--st:64px;--n:calc(100% - var(--st));border-radius:28px;background:#fbfbfc;-webkit-mask:radial-gradient(circle 10px at 0 var(--n),#0000 95%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% var(--n),#0000 95%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 10px at 0 var(--n),#0000 95%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% var(--n),#0000 95%,#000) right/51% 100% no-repeat}
+.steps{list-style:none;margin:0;padding:20px 20px 18px}
+.sp{position:relative;display:grid;grid-template-columns:28px 1fr auto;column-gap:14px;min-height:28px}
+.sp+.sp{margin-top:20px}
+.sp .n{grid-row:span 2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;color:#fff;background:var(--green)}
+.sp b{font-size:17px;line-height:28px;font-weight:600;letter-spacing:-.015em;white-space:nowrap}
+.sp time{font-size:15px;line-height:28px;font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sp p{grid-column:2/-1;font-size:15px;line-height:21px;color:var(--ink-2)}
+.sp:not(:last-child)::before,.sp .fill{content:"";position:absolute;left:12.5px;top:31px;bottom:-17px;width:3px;border-radius:2px;background:#e3e4e8}
+.sp.ok:not(:last-child)::before{background:var(--green)}.sp .fill{background:#d6992c;transform-origin:50% 0;transform:scaleY(var(--p,0));transition:transform .3s linear}
+.sp.now b,.sp.end b{font-weight:650}
+.sp.now .n{background:var(--gold-3)}.sp.now .n::after{content:"";width:12px;height:12px;border-radius:50%;background:#d6992c;animation:pl 1.8s ease-out infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(214,153,44,.45)}75%,100%{box-shadow:0 0 0 9px rgba(214,153,44,0)}}
+.sp.now time{font-weight:650;color:var(--gold-ink)}
+.sp.off .n{background:none;box-shadow:inset 0 0 0 2.5px #d3d5da}.sp.off b{font-weight:500;color:var(--ink-3)}
+.sp.bad .n{color:var(--red);background:#f8dedb}
+.stub{position:relative;height:var(--st);padding:0 20px;display:flex;align-items:center;gap:14px;font-size:15px;line-height:20px;font-weight:500;color:var(--ink-2)}
+.stub::before{content:"";position:absolute;left:20px;right:20px;top:-1px;border-top:1.5px dashed #d3d5da}
+.stub i{flex:none;width:28px;text-align:center;font-size:20px;color:var(--ink)}.stub span{text-wrap:pretty}
 .ref{flex:none;margin-top:12px;height:64px;padding:0 10px 0 20px;display:flex;align-items:center;justify-content:space-between;border-radius:32px;background:#f6f6f8;box-shadow:inset 0 0 0 1px rgba(20,24,40,.045)}
 .ref small{display:block;font-size:14px;line-height:1.3;font-weight:500;color:var(--ink-3)}
 .code{display:flex;font-size:18px;line-height:1.25;font-weight:650;letter-spacing:.015em;font-variant-numeric:tabular-nums}.code span{display:inline-block;white-space:pre;will-change:transform}
@@ -197,7 +201,7 @@ h2,p{margin:0}
 @media (max-width:500px) and (max-height:779px){                /* a phone browser with its bars showing */
   .view{padding:8px 20px 18px;--fb:18px}.bar{height:48px}.pill{height:54px}.hh{padding-top:12px}.sec{margin:20px 0 10px}
   .hd{margin-top:4px}.hd .big{font-size:42px}.hd .st{margin-bottom:4px}.table{--rk:.68;min-height:124px;margin-top:4px}.roll{bottom:31px}
-  .tkw{margin-top:10px;--th:90px}.strip{padding-top:9px}.sel{top:9px;height:71px}.col{height:71px;gap:2px}.det{padding:11px 20px 13px;min-height:119px}.det h2{margin-top:4px;font-size:22px}.det p{margin-top:3px}
+  .tkw{margin-top:10px}.tk{--st:54px}.steps{padding:14px 20px 12px}.sp+.sp{margin-top:11px}.sp:not(:last-child)::before,.sp .fill{bottom:-8px}.sp p{line-height:20px;margin-top:-2px}.stub{line-height:19px}
   .ref{margin-top:10px;height:56px;padding-right:6px}.foot{margin-top:14px}.keys{margin-bottom:16px}
   .turn{margin-top:4px}.pass{padding:14px}.pass h2{font-size:23px}.pass .big{font-size:46px;margin:8px 0 6px}.qr{width:138px;height:138px;margin:14px 0 8px;padding:12px}.warn{padding:12px 18px}
 }
@@ -232,7 +236,7 @@ h2,p{margin:0}
     <div class="bar"><button class="cb press" data-back type="button" aria-label="Back"><i class="ph ph-caret-left"></i></button><b>Transfer</b></div>
     <div class="hd"><div><span class="st" id="tSt" aria-live="polite"></span><div class="big" id="tAmt"></div></div><dl><div><dt>To</dt><dd id="tTo"></dd></div><div><dt>Fee</dt><dd id="tFee"></dd></div></dl></div>
     <div class="table" id="table" role="img"><div class="spot" style="left:0">You</div><div class="spot" style="left:33.33%" id="spB"></div><div class="spot" style="left:66.66%" id="spC"></div></div>
-    <div class="tkw"><div class="tk"><div class="strip" id="strip"><div class="sel" id="sel"></div></div><div class="det" id="det"></div></div></div>
+    <div class="tkw"><div class="tk"><ol class="steps" id="steps"><li class="sp"></li><li class="sp"></li><li class="sp"></li></ol><div class="stub" id="stub"></div></div></div>
     <div class="ref"><div><small>Reference</small><div class="code" id="code"></div></div><button class="copy press" id="copy" type="button"><i class="ph ph-copy"></i>Copy</button></div>
     <div class="foot" id="tFoot"></div>
   </section>
@@ -453,7 +457,7 @@ function commit(v){ sent = true; kGo(kMax(), v, () => { const p = PEOPLE[draft.p
 function guard(x, bank){
   const n = first(PEOPLE[x.p]); let ok = false; Sound.tone(330, .035, .3); buzz([8, 30, 8]);
   openSheet(`<h2 id="shT">${x.a === amount() ? "You've already sent this" : `One to ${n} is still moving`}</h2><p>If the first one lands too, ${n} gets both.</p><div class="sum"><span><b>${money(x.a)}</b>moving now</span><i>+</i><span><b>${money(amount())}</b>this one</span><i>=</i><span class="bad"><b class="bad">${money(x.a + amount())}</b>in total</span></div><button class="pill press" type="button" id="gW">Wait for the first one</button><button class="hold" type="button" id="gH"><span>Hold to send both</span></button>`, () => {
-    $('#gW').addEventListener('click', () => { closeSheet(); cur = x; pick = null; stack = ['home', 'send']; push('track', true); });
+    $('#gW').addEventListener('click', () => { closeSheet(); cur = x; stack = ['home', 'send']; push('track', true); });
     const h = $('#gH'); let t = 0; const st = () => { if (t) return; h.classList.add('go'); t = setTimeout(() => { closeSheet(); doSend(bank); }, 1200); }, en = () => { h.classList.remove('go'); clearTimeout(t); t = 0; };
     h.addEventListener('pointerdown', st); ['pointerup', 'pointerleave', 'pointercancel', 'blur', 'keyup'].forEach(k => h.addEventListener(k, en)); h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); if (!e.repeat) st(); } }); h.addEventListener('contextmenu', e => e.preventDefault()); });
   const w = setInterval(() => { if (!sheetOn){ clearInterval(w); if (top_() === 'send' && !ok && draft.s){ sent = false; kGo(0); } } }, 80);
@@ -462,12 +466,12 @@ function doSend(bank){
   const a = amount(), fee = feeOf(a), slow = PEOPLE[draft.p].slow && !draft.alt;
   const x = {id:Date.now(), p:draft.p, bank, a, fee, ref:'TRF ' + (++seq), t0:T, st:'waiting', land:slow ? (outcome === 'lands' ? 2.3 : null) : .35};
   if (draft.from){ const o = S.txs.find(q => q.id === draft.from); if (o) o.paid = bank; }
-  S.bal -= a + fee; S.txs.unshift(x); draft.s = ''; cur = x; pick = null; rollAt = null; stack = ['home', 'send']; push('track', true);
+  S.bal -= a + fee; S.txs.unshift(x); draft.s = ''; cur = x; rollAt = null; stack = ['home', 'send']; push('track', true);
   Sound.tone(660, .035, .3); buzz(8); $('#live').textContent = `${money(a)} left your account. Waiting for ${bank}.`; setTimeout(() => cur === x && fly(0, 1), REDUCED ? 0 : 420);
 }
 
-/* ---------- track: three piles, one ticket ---------- */
-let roll = null, rollAt = null, pick = null, pickAt = -1, trackKey = '';
+/* ---------- track: where the money is, and three steps ---------- */
+let roll = null, rollAt = null, trackKey = '';
 const table = $('#table'), posOf = x => x.st === 'waiting' || x.st === 'returning' ? 1 : x.st === 'landed' ? 2 : 0;
 const spotX = i => table.clientWidth * (i + .5) / 3 - roll.offsetWidth / 2, lightSpot = w => $$('.spot').forEach((s, i) => s.classList.toggle('on', i === w));
 const seat = () => { if (roll) roll.style.transform = `translateX(${spotX(rollAt.where)}px)`; };
@@ -482,58 +486,37 @@ function fly(a, b){                                    // picked up, carried ove
   Sound.click(.05, 2200); Sound.click(.16, 700, .61); Sound.click(.07, 1500, .625); setTimeout(() => buzz(9), 610);
 }
 addEventListener('resize', () => { if (cur && rollAt && top_() === 'track'){ const w = rollAt.where; layRoll(cur, w); } });
-function model(x){                                     // what each column says, for each state
-  const p = PEOPLE[x.p], n = first(p), B = x.bank, e = T - x.t0;
-  if (x.st === 'returning' || x.st === 'returned'){
-    const c = x.t0 + LIMIT, back = x.st === 'returned', ts = [c, c + 3 * H, c + 7 * H, c + 18 * H, c + DAY];
-    return {ts, now:back ? 1 : 0, back:true, cols:ts.map(t => [day(t) === 'Tomorrow' ? 'Tmrw' : 'Today', `${Math.floor(((t % DAY) / 60)) % 12 || 12} ${ap(t)}`]), d:[
-      [at(c), 'Complaint filed', `We filed it with ${B} for you. That starts their 24 hours to send it back.`],
-      back ? [at(x.t1), 'Your money is back', `${money(x.a)} and the ₦${x.fee} fee. ${x.paid ? `You paid ${n} ${x.paid === 'cash' ? 'in cash' : 'through ' + x.paid}.` : `${n} was not paid for this one.`}`] : [at(ts[1]), 'We check with them', `If ${B} releases it early, it goes straight to your balance.`],
-      back ? [at(ts[2]), 'Nothing left to do', 'It came back before this check.'] : [at(ts[2]), 'We check again', 'You get an alert the moment anything changes.'],
-      back ? [at(ts[3]), 'Nothing left to do', 'It came back before this check.'] : [at(ts[3]), 'A person steps in', `Our team calls ${B} if it is still not back.`],
-      [at(ts[4]), back ? 'This was the deadline' : 'The latest it can take', back ? 'You got it back well before.' : `${money(x.a + x.fee)} is back by now. If not, we take it to the CBN.`]]};
-  }
-  const land = x.st === 'landed', m = land ? clamp(Math.floor(x.t1 - x.t0), 0, 4) : clamp(Math.floor(e), 0, 3), ts = [0, 1, 2, 3, 4].map(i => x.t0 + i);
-  const d = ts.map((t, i) => {
-    if (land && i === m) return [at(x.t1), `${n} has it`, `${B} added it to ${n}'s account.`];
-    if (land && i > m) return [at(t), 'Nothing left to do', 'It landed before this.'];
-    if (i === m) return [at(T), `${B} has it`, `It left you at ${at(x.t0)}. They haven't added it to ${n}'s account yet.`];
-    if (i === 0) return [at(t), 'You sent it', `It left your account and reached ${B} straight away.`];
-    if (i < m) return [at(t), 'Still with ' + B, `We checked. It wasn't in ${n}'s account yet.`];
-    if (i === 4) return [at(t), 'We get it back', `If it hasn't landed, we file the complaint and start getting it back.`];
-    return [at(t), 'We keep checking', `If it lands, you both hear about it straight away.`]; });
-  return {ts, now:m, land, cols:ts.map(t => [ap(t), tm(t)]), d};
+const when = t => t < 0 ? 'Yesterday' : at(t);
+function steps(x){                                     // always the same three questions: sent? where is it? how does it end?
+  const n = first(PEOPLE[x.p]), B = x.bank, by = at(x.t0 + LIMIT), one = ['ok', 'You sent it', when(x.t0)], took = Math.max(1, Math.round((x.t1 || 0) - x.t0));
+  return {
+    waiting:() => [[one, ['now', `With ${B}`, '', `They have ${LIMIT} minutes to pass it on.`], ['off', `${n} gets it`, `by ${by}`]], ['ph-arrow-u-up-left', `Not there by ${by}? We get your money back for you.`]],
+    landed:() => [[one, ['ok', `${B} passed it on`, when(x.t1)], ['ok end', `${n} got it`, when(x.t1), `It's in their ${B} account.`]], ['ph-check-circle', x.t1 - x.t0 < 1 ? 'Arrived in seconds. Nothing left to do.' : `Arrived in ${took} minute${took > 1 ? 's' : ''}. Nothing left to do.`]],
+    returning:() => [[one, ['bad', `Stuck at ${B}`, by], ['now', 'Coming back to you', '', `By ${at(x.due)} tomorrow, fee included.`]], ['ph-shield-check', x.paid ? `You paid ${n} ${x.paid === 'cash' ? 'in cash' : 'through ' + x.paid}. This one is just coming back.` : "We've reported it. You don't need to call your bank."]],
+    returned:() => [[one, ['bad', `Stuck at ${B}`, by], ['ok end', 'Your money is back', at(x.t1), `${money(x.a + x.fee)}, fee included.`]], x.paid ? ['ph-check-circle', `You paid ${n} ${x.paid === 'cash' ? 'in cash' : 'through ' + x.paid}, so you're settled.`] : ['ph-info', `${n} still needs to be paid.`]]
+  }[x.st]();
 }
-let pillX = null;
+const ICON = {ok:'ph-check', bad:'ph-x'};
 function renderTrack(){
-  const x = cur; if (!x) return; const p = PEOPLE[x.p], n = first(p), M = model(x), w = posOf(x);
-  if (pick != null && M.now !== pickAt) pick = null;     // time moved on: follow it again
-  const i = pick ?? M.now, ST = {waiting:['w', 'On its way'], landed:['g', 'Delivered'], returning:['w', 'Coming back'], returned:['g', 'Back with you']}[x.st];
-  const k = [x.id, x.st, M.now, i, x.paid].join();
+  const x = cur; if (!x) return; const p = PEOPLE[x.p], n = first(p), w = posOf(x), ST = {waiting:['w', 'On its way'], landed:['g', 'Delivered'], returning:['w', 'Coming back'], returned:['g', 'Back with you']}[x.st];
+  const k = [x.id, x.st, x.paid].join();
   if (k !== trackKey){ const same = trackKey.split(',')[0] == x.id; trackKey = k;
     $('#tSt').className = 'st ' + ST[0]; if ($('#tSt').textContent !== ST[1]) $('#tSt').textContent = ST[1]; $('#tAmt').innerHTML = big(x.a); $('#tAmt').style.fontSize = N(x.a).length > 6 ? '40px' : ''; $('#tTo').textContent = n; $('#tFee').textContent = x.st === 'returned' ? 'Returned' : '₦' + x.fee;
     $('#spB').textContent = x.bank; $('#spC').textContent = n; table.setAttribute('aria-label', `The money is with ${['you', x.bank, n][w]}`);
     if (!same || !$('#code').textContent) $('#code').innerHTML = [...x.ref].map(c => `<span>${c}</span>`).join('');
-    if (!rollAt || rollAt.id !== x.id) layRoll(x, x.st === 'waiting' && T - x.t0 < .02 ? 0 : w); else if (rollAt.where !== w && !(x.st === 'waiting')) fly(rollAt.where, w);
-    $$('.col').forEach(c => c.remove());
-    $('#strip').insertAdjacentHTML('beforeend', M.cols.map((c, q) => { const dn = q < M.now || (q === M.now && (M.land || x.st === 'returned')), nw = q === M.now && !dn; return `<button class="col ${dn ? 'dn' : nw ? 'nw' : ''} ${q === i ? 'sl' : ''}" type="button" data-c="${q}" aria-pressed="${q === i}" aria-label="${M.d[q][0]}: ${M.d[q][1]}">${c[0]}<b${c[1].length > 4 ? ' style="font-size:15.5px;line-height:21px"' : ''}>${c[1]}</b><u>${dn ? '<i class="ph ph-check"></i>' : nw ? '<i></i>' : ''}</u></button>`; }).join(''));
-    $('#sel').style.transform = `translateX(${i * 100}%)`;
-    const D = $('#det'), swap = () => { D.innerHTML = `<div class="r"><span id="dA"></span><span class="m" id="dB"></span></div><h2>${M.d[i][1]}</h2><p>${M.d[i][2]}</p>`; tickDet(); };
-    if (REDUCED || !same) swap(); else { swap(); [...D.children].forEach((c, q) => c.animate([{opacity:0, transform:`translateX(${i >= (pillX ?? 0) ? 10 : -10}px)`}, {opacity:1, transform:'none'}], {duration:280, delay:q * 25, easing:'cubic-bezier(.23,1,.32,1)', fill:'backwards'})); } pillX = i;
+    if (!rollAt || rollAt.id !== x.id) layRoll(x, x.st === 'waiting' && T - x.t0 < .02 ? 0 : w); else if (rollAt.where !== w && x.st !== 'waiting') fly(rollAt.where, w);
+    const [rows, stub] = steps(x), move = same && !REDUCED, E = 'cubic-bezier(.23,1,.32,1)';
+    $$('.sp').forEach((li, i) => { const q = rows[i], sig = q.join('|'); if (li.dataset.s === sig) return; li.dataset.s = sig; li.className = 'sp ' + q[0];      // only the step that changed updates
+      const ic = ICON[q[0].split(' ')[0]]; li.innerHTML = `<span class="n">${ic ? `<i class="ph-bold ${ic}"></i>` : ''}</span><b>${q[1]}</b><time>${q[2]}</time>${q[3] ? `<p>${q[3]}</p>` : ''}${x.st === 'waiting' && i === 1 ? '<span class="fill"></span>' : ''}`;
+      if (q[0].startsWith('now')) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+      if (move){ li.querySelector('.n').animate([{transform:'scale(.8)', opacity:.3}, {transform:'none', opacity:1}], {duration:260, delay:i * 60, easing:E, fill:'backwards'}); [...li.children].slice(1).forEach(c => c.className !== 'fill' && c.animate([{opacity:0, transform:'translateY(6px)'}, {opacity:1, transform:'none'}], {duration:260, delay:i * 60, easing:E, fill:'backwards'})); } });
+    $('#stub').innerHTML = `<i class="ph ${stub[0]}"></i><span>${stub[1]}</span>`; if (move) $('#stub span').animate([{opacity:0}, {opacity:1}], {duration:220, delay:160, fill:'backwards'});
     const show = `<button class="pill ${x.st === 'returning' && !x.paid ? 'lt' : ''} press" type="button" data-do="show"><i class="ph ph-device-rotate"></i>Show ${x.p === 'mama' ? 'the seller' : n}</button>`;
     $('#tFoot').innerHTML = x.st === 'waiting' ? show : x.st === 'landed' ? '<button class="pill press" type="button" data-do="done">Done</button>' : x.st === 'returning' ? (x.paid ? show : `<button class="pill press" type="button" data-do="other">Pay another way</button>${show}`) : x.paid ? '<button class="pill press" type="button" data-do="done">Done</button>' : '<button class="pill press" type="button" data-do="again">Send it again</button><button class="pill lt press" type="button" data-do="done">Done</button>';
-    if (document.activeElement === document.body && top_() === 'track' && lastC != null){ const f = $(`[data-c="${lastC}"]`); f && f.focus({preventScroll:true}); }
   }
-  tickDet();
-  function tickDet(){ const a = $('#dA'), b = $('#dB'); if (!a) return; const nowT = i === M.now && x.st === 'waiting'; a.textContent = nowT ? `Now, ${at(T)}` : M.back ? `${day(M.ts[i])}, ${M.d[i][0]}` : M.d[i][0]; b.textContent = nowT ? `${leftOf(x)} left` : i > M.now && !M.land && x.st !== 'returned' ? 'Not yet' : ''; }
+  if (x.st === 'waiting'){ $('.sp.now time').textContent = `${leftOf(x)} left`; $('.sp .fill').style.setProperty('--p', clamp((T - x.t0) / LIMIT, 0, 1)); }
 }
-let lastC = null;
-function choose(q, quiet){ if (!cur) return; const M = model(cur); if ((pick ?? M.now) === q) return; pick = q; pickAt = M.now; lastC = q; Sound.click(.09, 2300 + q * 220); buzz(3); renderTrack(); }
-{ let on = false; const s = $('#strip'), at_ = e => { const r = s.getBoundingClientRect(); return clamp(Math.floor((e.clientX - r.left - 14) / (r.width - 28) * 5), 0, 4); };   // tap or scrub through time
-  s.addEventListener('pointerdown', e => { on = true; choose(at_(e)); }); addEventListener('pointermove', e => { if (on) choose(at_(e)); }); addEventListener('pointerup', () => on = false); addEventListener('pointercancel', () => on = false);
-  s.addEventListener('click', e => { const c = e.target.closest('[data-c]'); if (c && e.detail === 0) choose(+c.dataset.c); });
-  s.addEventListener('keydown', e => { const k = {ArrowLeft:-1, ArrowRight:1}[e.key]; if (k){ e.preventDefault(); choose(clamp((pick ?? model(cur).now) + k, 0, 4)); } }); }
-function openTx(id){ cur = S.txs.find(x => x.id === id); pick = null; lastC = null; push('track'); }
+function openTx(id){ cur = S.txs.find(x => x.id === id); push('track'); }
 $('#tFoot').addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) return; const x = cur, p = PEOPLE[x.p], n = first(p);
   ({show:() => push('seller'), done:() => pop(), again:() => { stack = ['home', 'track']; startSend(x.p, {a:x.a, alt:!!p.alt}); },
     other:() => openSheet(`<h2 id="shT">Pay ${n} now</h2><p>This one can't land any more, so you won't pay twice.</p><div class="opts">${p.alt ? `<button class="op press" type="button" id="oA"><i class="ph ph-bank"></i><span><b>Send to ${p.alt}</b><small>${n}'s other account, landing in seconds</small></span></button>` : ''}<button class="op press" type="button" id="oC"><i class="ph ph-money"></i><span><b>I'll pay cash</b><small>We won't ask you to send it again</small></span></button></div>`, () => {
@@ -566,7 +549,7 @@ function change(x, st){ x.st = st; const n = first(PEOPLE[x.p]);
   if (st === 'landed'){ x.t1 = x.t0 + x.land; alertIsland(`<i class="ph-fill ph-check-circle"></i>${n} has it`, n.length > 6 ? 200 : 160); Sound.tone(660, .035, .4, .5); Sound.tone(990, .03, .5, .6); buzz([6, 40, 10]); $('#live').textContent = `Delivered. ${n} has ${money(x.a)}.`; }
   if (st === 'returning'){ x.due = x.t0 + LIMIT + DAY; x.real = performance.now(); alertIsland(`<i class="ph-fill ph-arrow-u-up-left"></i>Getting ${money(x.a)} back`, 226); Sound.tone(520, .03, .4); Sound.tone(440, .03, .4, .1); buzz([8, 30, 8]); $('#live').textContent = `It did not land. We filed a complaint and ${money(x.a + x.fee)} is coming back.`; }
   if (st === 'returned'){ x.t1 = Math.max(T, x.t0 + LIMIT + 3 * H + 8); T = x.t1; S.bal += x.a + x.fee; alertIsland(`<i class="ph-fill ph-check-circle"></i>${money(x.a + x.fee)} is back`, 206); [660, 990, 1320].forEach((f, i) => Sound.tone(f, .035 - i * .004, .5, .6 + i * .09)); buzz([6, 40, 6, 40, 10]); $('#live').textContent = `${money(x.a + x.fee)} is back in your balance.`; }
-  pick = null; render(); }
+  render(); }
 let last = performance.now();
 setInterval(() => { const t = performance.now(), dt = Math.min(1, (t - last) / 1000); last = t; const w = moving(); T += dt * (w.length ? 1 / 6 : 1 / 60);
   w.forEach(x => { if (x.land != null && T - x.t0 >= x.land) change(x, 'landed'); else if (T - x.t0 >= LIMIT) change(x, 'returning'); });
