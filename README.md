@@ -68,10 +68,10 @@ A working money transfer flow built around the most awkward minutes at a Nigeria
 
 ![Transfer pending, redesigned](media/transfer-pending.png)
 
-Visual inspiration: [Sina Pasha's travel expense tracker](https://x.com/sinvpasha/status/2134966899041792206) (ticket, time strip, coin stacks) and [Divan Raj's copy interaction](https://x.com/desdivj/status/2134954793047392655) (letters pulled into the button).
+Visual inspiration: [Sina Pasha's travel expense tracker](https://x.com/sinvpasha/status/2134966899041792206) (ticket, time strip, big amount) and [Divan Raj's copy interaction](https://x.com/desdivj/status/2134954793047392655) (letters pulled into the button).
 
-- **Send:** pick a person, type on the keypad, then slide the coin across. It warns you before you send if their bank is slow, and offers their other account. Fees, balance and "not enough money" all work.
-- **Coins that show who has the money:** three spots for you, their bank and them. The stack hops to whoever is holding it.
+- **Send:** pick a person, type on the keypad, then slide to send. It warns you before you send if their bank is slow, and offers their other account. Fees, balance and "not enough money" all work.
+- **A naira roll that shows who has the money:** three spots for you, their bank and them. The roll is carried to whoever is holding it. It is modelled and rendered in Blender, with invented note artwork (no portraits, serials or signatures).
 - **A ticket you can scrub:** tap or drag across the minutes to see what already happened and what happens next. After a bounce the strip switches from minutes to hours.
 - **Show the seller:** a live status that flips upside down for the person across the counter, and says it isn't proof of payment.
 - **No double payments:** sending to someone with a transfer still moving shows the total you could pay. Sending both takes a hold.
