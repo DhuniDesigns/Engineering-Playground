@@ -98,7 +98,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .price{font:600 15px var(--sans);letter-spacing:-.01em;color:var(--ink-2);padding-bottom:4px}
 .lead{min-height:22px}
 
-.cupw{position:relative;flex:1;min-height:300px;margin-top:4px}
+.cupw{position:relative;flex:1;min-height:0;margin-top:4px}
 .c3{position:absolute;left:50%;bottom:0;width:340px;height:620px;margin-left:-170px;pointer-events:none;z-index:1}
 .c3 canvas{display:block;width:340px!important;height:620px!important}
 .ld{position:absolute;left:0;right:0;bottom:0;height:300px;display:grid;place-items:center;font-size:13px;color:var(--ink-3);transition:opacity .4s ease}
@@ -109,9 +109,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .pourchip.on{transform:scale(.95);background:#f6efe6}
 
 /* size dial */
-.dial{position:relative;height:104px;margin:6px auto 0;width:330px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.dial{position:relative;height:86px;margin:6px auto 0;width:330px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .dial:active{cursor:grabbing}
-.dial svg{position:absolute;inset:0;width:330px;height:104px;overflow:visible}
+.dial svg{position:absolute;inset:0;width:330px;height:86px;overflow:visible}
 .dial .tk{stroke:#d9d5cf;stroke-width:1.2;stroke-linecap:round}
 .dial .tk.big{stroke:transparent}
 .dial .dot{fill:#cfcac3;transition:fill .3s ease}
@@ -140,7 +140,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 
 /* build card */
 .build{margin-top:10px;padding:6px 16px;border-radius:24px;background:#fff;box-shadow:var(--sh-1)}
-.brow{display:flex;align-items:center;gap:12px;height:52px}
+.brow{display:flex;align-items:center;gap:10px;height:50px}
 .brow + .brow{box-shadow:0 -1px 0 #f2f1ee}
 .brow > b{font-size:14.5px;font-weight:600;letter-spacing:-.01em;flex:1}
 .brow > b small{display:block;font-size:12px;font-weight:450;color:var(--ink-3);letter-spacing:0}
@@ -192,6 +192,33 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .wl-glass{fill:rgba(255,255,255,.22);stroke:rgba(70,50,35,.3);stroke-width:1.3}
 .wl-hi{fill:none;stroke:#fff;stroke-width:1.6;opacity:.95}
 .wtext{font-family:var(--sans);font-weight:700;letter-spacing:.02em}
+
+:root{--bean:url(assets/bean.png)}
+.build{padding:4px 14px 4px 10px}
+.th{flex:none;width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(60,40,20,.16))}
+.brow > b{display:flex;flex-direction:column;justify-content:center}
+.ml{display:flex;align-items:center;gap:6px}
+.mt{display:inline-flex;align-items:center;gap:2px;height:22px;padding:0 6px 0 8px;border-radius:11px;font-size:12px;font-weight:600;color:var(--ink-2);background:#f3f2ef;transition:opacity .25s ease}
+.mt i{font-size:11px;color:var(--ink-3)}
+.mt.off{opacity:.4}
+.step{gap:8px}
+.beans{width:84px;gap:1px}
+.bean{width:26px;height:26px}
+.lvl{display:flex;align-items:flex-end;gap:4px;width:84px;justify-content:center;height:22px}
+.lvl i{width:10px;border-radius:3px;background:#ebe8e3;transition:background-color .3s ease,transform .45s cubic-bezier(.3,1.5,.5,1);box-shadow:inset 0 0 0 1px rgba(60,40,20,.04)}
+.lvl i:nth-child(1){height:9px}.lvl i:nth-child(2){height:15px}.lvl i:nth-child(3){height:21px}
+.lvl i.on{background:linear-gradient(180deg,#fbf6ee,#e9dcc6);box-shadow:inset 0 0 0 1px rgba(120,90,50,.18),0 1px 2px rgba(60,40,20,.12)}
+.cubes{display:flex;align-items:center;gap:3px;width:84px;justify-content:center}
+.cubes i{width:12px;height:12px;border-radius:3.5px;background:#efedea;transition:background-color .3s ease,transform .45s cubic-bezier(.3,1.5,.5,1)}
+.cubes i.on{background:linear-gradient(135deg,#ffffff,#d7e9f5 60%,#bcd6e8);box-shadow:inset 0 0 0 1px rgba(90,140,180,.3),0 1px 2px rgba(40,70,100,.15);transform:rotate(-6deg)}
+.cubes i.on:nth-child(even){transform:rotate(7deg)}
+.dial{margin-top:2px}
+.cta{margin-top:12px}
+
+.dial .lb small{opacity:0;transition:opacity .25s ease}
+.dial .lb.on small{opacity:1}
+.cta{margin-top:10px}
+.build{margin-top:6px}
 /* glass toast */
 .toast{position:absolute;left:50%;top:58px;z-index:50;height:40px;padding:0 14px 0 6px;border-radius:20px;display:flex;align-items:center;gap:9px;white-space:nowrap;
   color:rgba(255,255,255,.88);background:linear-gradient(180deg,rgba(28,29,33,.82),rgba(8,8,10,.9));-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
@@ -231,9 +258,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
         <p class="lead" id="sum">Medium · 2 shots · oat milk · ice</p>
 
         <div class="cupw" id="cupw">
-          <button class="icechip fade" id="ice" type="button" aria-pressed="true"><i class="ph ph-snowflake"></i>Ice</button>
           <div class="c3" id="cup3d"><span class="ld" id="ld">Pouring your cup…</span></div>
-          <button class="pourchip fade" id="pourBtn" type="button" aria-label="Hold to pour milk"><i class="ph ph-drop"></i><span id="jtip">Hold to pour</span></button>
           <svg id="word" viewBox="0 0 350 170" aria-hidden="true">
             <defs><linearGradient id="refl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f0eb" stop-opacity=".55"/><stop offset=".7" stop-color="#f3f0eb" stop-opacity="1"/></linearGradient>
               <linearGradient id="liqG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9875c" id="lq0"/><stop offset="1" stop-color="#5a3622" id="lq1"/></linearGradient></defs>
@@ -247,7 +272,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
         </div>
 
         <div class="dial fade" id="dial" aria-label="Cup size">
-          <svg viewBox="0 0 330 104" id="dialsvg" aria-hidden="true"></svg>
+          <svg viewBox="0 0 330 86" id="dialsvg" aria-hidden="true"></svg>
           <button class="lb" id="lb0" type="button" data-i="0"><b>Small</b><small>240 ml</small></button>
           <button class="lb" id="lb1" type="button" data-i="1"><b>Medium</b><small>350 ml</small></button>
           <button class="lb" id="lb2" type="button" data-i="2"><b>Large</b><small>470 ml</small></button>
@@ -255,10 +280,12 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
         </div>
 
         <div class="build fade">
-          <div class="brow"><b>Espresso<small id="shotT">Double shot</small></b>
+          <div class="brow"><img class="th" src="assets/shot.png" alt=""><b>Espresso<small id="shotT">Double shot</small></b>
             <div class="step"><button class="rb" id="minus" type="button" aria-label="Remove a shot"><i class="ph ph-minus"></i></button><span class="beans" id="beans"><i class="bean"></i><i class="bean"></i><i class="bean"></i></span><button class="rb" id="plus" type="button" aria-label="Add a shot"><i class="ph ph-plus"></i></button></div></div>
-          <div class="brow"><b>Milk<small id="milkT">Hold the jug</small></b>
-            <div class="seg" id="milkSeg" role="radiogroup" aria-label="Milk"><span class="pill" id="pill"></span><button type="button" role="radio" aria-checked="false" data-m="none">None</button><button type="button" role="radio" aria-checked="false" data-m="whole">Whole</button><button type="button" role="radio" aria-checked="true" data-m="oat">Oat</button><button type="button" role="radio" aria-checked="false" data-m="almond">Almond</button></div></div>
+          <div class="brow"><img class="th" src="assets/milk.png" alt=""><b><span class="ml">Milk<button class="mt" id="milkType" type="button" aria-label="Change milk"><span id="milkTypeT">Oat</span><i class="ph ph-caret-up-down"></i></button></span><small id="milkT">Regular</small></b>
+            <div class="step"><button class="rb" id="mMinus" type="button" aria-label="Less milk"><i class="ph ph-minus"></i></button><span class="lvl" id="mLvl"><i></i><i></i><i></i></span><button class="rb" id="mPlus" type="button" aria-label="More milk"><i class="ph ph-plus"></i></button></div></div>
+          <div class="brow"><img class="th" src="assets/ice.png" alt=""><b>Ice<small id="iceT">Regular ice</small></b>
+            <div class="step"><button class="rb" id="iMinus" type="button" aria-label="Less ice"><i class="ph ph-minus"></i></button><span class="cubes" id="iLvl"><i></i><i></i><i></i><i></i><i></i></span><button class="rb" id="iPlus" type="button" aria-label="More ice"><i class="ph ph-plus"></i></button></div></div>
         </div>
 
         <div class="cta fade"><button class="btn" id="order" type="button">Order <span class="pv" id="pv">· ₦3,200</span></button></div>
@@ -281,7 +308,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 </div>
 
 <div class="controls"><button class="ghost" id="replay" type="button"><i class="ph ph-arrow-counter-clockwise"></i>Replay</button></div>
-<p class="hint"><b>Turn</b> the dial for size · <b>tap +</b> for shots · <b>hold</b> the jug to pour milk · <b>H</b> hides controls</p>
+<p class="hint"><b>Turn</b> the dial for size · <b>+ / −</b> for espresso, milk and ice · <b>drag</b> the cup to spin it · <b>H</b> hides controls</p>
 <p class="sr" aria-live="polite" id="live"></p>
 
 <script>
@@ -351,7 +378,9 @@ function toast(msg, icon = 'ph-check', color = '#0f9f5a'){
 const SIZES = [{n:'Small', s:.84, p:2200}, {n:'Medium', s:.95, p:2700}, {n:'Large', s:1.06, p:3200}];
 const MILK = {none:{c:'#efe3cf', n:'no milk'}, whole:{c:'#f6f1e8', n:'whole milk'}, oat:{c:'#efe1c9', n:'oat milk'}, almond:{c:'#f2e6d6', n:'almond milk'}};
 const SHOT = 20, CAP = 196, ICE_UP = 14;
-let size = 1, shots = 2, ice = true, milk = 'oat', ordered = false;
+let size = 1, shots = 2, ice = true, milk = 'oat', ordered = false, milkLvl = 2, iceN = 3, pourTarget = 0;
+const MPX = [0, 34, 92, 999], MLV = ['No milk', 'A splash', 'Regular', 'Extra'];
+const iceWord = n => n === 0 ? 'No ice' : n <= 2 ? 'Light ice' : n === 3 ? 'Regular ice' : 'Extra ice';
 
 const SZ = new Spring(.95, .7, .5);            // cup scale
 const E = new Spring(0, .75, .6);              // espresso height (local px)
@@ -361,16 +390,16 @@ const ICEK = new Spring(0, .9, .4);            // how much ice is in (raises the
 const P = new Spring(0, .78, .38);             // jug: 0 resting, 1 pouring
 const A = new Spring(0, .72, .38);             // dial angle
 const LID = new Spring(-170, .55, .42), STR = new Spring(-220, .8, .5);
-const cubes = [{x:52, r:-12, o:2}, {x:86, r:9, o:7}, {x:117, r:-5, o:3}].map(c => ({...c, Y:new Spring(-260, .55, .5), g:null, landed:false}));
+const cubes = [...Array(5)].map(() => ({Y:new Spring(-900, .55, .5), landed:false, fall:false, vy:0, bounces:0, on:false}));
 
 const name = () => {
-  const r = M.t / Math.max(1, E.t), hasMilk = milk !== 'none' && M.t > 2;
+  const r = M.t / Math.max(1, E.t), hasMilk = milkLvl > 0 && M.t > 2;
   const mt = milk === 'oat' || milk === 'almond' ? milk + ' ' : '';
   if (!hasMilk){ const b = ['Espresso', 'Doppio', 'Triple shot'][shots - 1]; return ice ? b + ' on ice' : b; }
   const kind = r < .5 ? 'macchiato' : r < 1.4 ? 'cortado' : r < 2.4 ? 'flat white' : 'latte';
   const s = (ice ? 'Iced ' : '') + mt + kind; return s[0].toUpperCase() + s.slice(1);
 };
-const summary = () => `${SIZES[size].n} · ${shots === 1 ? '1 shot' : shots + ' shots'} · ${milk === 'none' || M.t <= 2 ? 'no milk' : MILK[milk].n}${ice ? ' · ice' : ''}`;
+const summary = () => `${SIZES[size].n} · ${shots === 1 ? '1 shot' : shots + ' shots'} · ${milkLvl === 0 || M.t <= 2 ? 'no milk' : MILK[milk].n}${ice ? ' · ice' : ''}`;
 const price = () => SIZES[size].p + (shots - 1) * 500 + (milk === 'oat' || milk === 'almond' ? 300 : 0);
 let shownPrice = price(), beansReady = false;
 function refresh(){
@@ -384,16 +413,30 @@ function refresh(){
   });
   $('#minus').disabled = shots <= 1; $('#plus').disabled = shots >= 3;
 }
-const room = () => CAP - E.t - (ice ? ICE_UP : 0);
+const room = () => CAP - E.t - iceN * 5;
 
-function setIce(on, quiet){
-  ice = on; $('#ice').setAttribute('aria-pressed', String(on)); ICEK.t = on ? 1 : 0;
+function setIceN(n, quiet){
+  n = clamp(n, 0, 5); const prev = iceN; iceN = n; ice = n > 0; ICEK.t = n / 3;
   cubes.forEach((c, i) => {
-    if (on){ c.Y.x = -880 - i * 150; c.Y.v = 0; c.Y.t = 0; c.vy = 0; c.fall = true; c.bounces = 0; c.landed = false; }
-    else { c.fall = false; c.Y.t = -640; }
+    if (i < n && !c.on){ c.on = true; c.Y.x = -900 - (i - prev) * 120; c.Y.v = 0; c.Y.t = 0; c.vy = 0; c.fall = true; c.bounces = 0; c.landed = false; }
+    else if (i >= n && c.on){ c.on = false; c.fall = false; c.Y.t = -1000; }      // lifted out, straight up
   });
-  if (on && M.t > room()) M.t = Math.max(0, room());
-  if (!quiet){ Sound.click(.1, on ? 2600 : 1800); buzz(4); refresh(); }
+  if (M.t > room()) M.t = Math.max(0, room());
+  $('#iceT').textContent = iceWord(n);
+  document.querySelectorAll('#iLvl i').forEach((e, i) => e.classList.toggle('on', i < n));
+  $('#iMinus').disabled = n <= 0; $('#iPlus').disabled = n >= 5;
+  if (!quiet){ Sound.click(.1, n > prev ? 2600 : 1800); buzz(4); refresh(); }
+}
+function setMilkLvl(l, quiet){
+  l = clamp(l, 0, 3); const prev = milkLvl; milkLvl = l;
+  $('#milkT').textContent = MLV[l];
+  document.querySelectorAll('#mLvl i').forEach((e, i) => e.classList.toggle('on', i < l));
+  $('#mMinus').disabled = l <= 0; $('#mPlus').disabled = l >= 3;
+  $('#milkType').classList.toggle('off', l === 0);
+  if (quiet) return;
+  if (l > prev){ pourTarget = Math.min(room(), MPX[l]); startPour(); }
+  else { stopPour(true); M.t = Math.min(M.t, MPX[l]); W.v += 30; Sound.click(.09, 1700); buzz(3); }
+  refresh();
 }
 
 let S = 0;                                       // swirl energy: rises while pouring, settles to a marble
@@ -420,38 +463,18 @@ function removeShot(){
 $('#plus').addEventListener('click', addShot);
 $('#minus').addEventListener('click', removeShot);
 
-/* ---------- milk: hold the steel jug to pour ---------- */
-const jug = $('#pourBtn');
-let pouring = false, fullWarned = false, pourTick = 0, pouredOnce = false;
-function startPour(e){
-  if (ordered) return; if (e) e.preventDefault();
-  if (milk === 'none') setMilk('oat', true);
-  pouring = true; P.t = 1; fullWarned = false; jug.classList.add('on'); $('#jtip').textContent = 'Pouring…'; Sound.click(.08, 1400); buzz(4);
-  if (e && e.pointerId != null) jug.setPointerCapture(e.pointerId);
-}
-function stopPour(){ if (!pouring) return; pouring = false; P.t = 0; jug.classList.remove('on'); $('#jtip').textContent = 'Hold to pour'; refresh(); }
-jug.addEventListener('pointerdown', startPour);
-jug.addEventListener('pointerup', stopPour); jug.addEventListener('pointercancel', stopPour); jug.addEventListener('lostpointercapture', stopPour);
-jug.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && !pouring) startPour(e); });
-jug.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') stopPour(); });
-jug.addEventListener('contextmenu', e => e.preventDefault());
-
-function setMilk(m, quiet){
-  milk = m;
-  document.querySelectorAll('#milkSeg button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.m === m)));
-  movePill(!quiet);
-  if (m === 'none'){ M.t = 0; W.v += 30; swap($('#milkT'), 'Black'); }
-  else swap($('#milkT'), M.t > 2 ? 'Hold for more' : 'Hold the jug');
-  if (!quiet){ Sound.click(.09, 2200); buzz(3); refresh(); }
-}
-function movePill(anim){
-  const b = $(`#milkSeg button[data-m="${milk}"]`), pill = $('#pill');
-  if (!anim) pill.style.transition = 'none';
-  pill.style.width = b.offsetWidth + 'px'; pill.style.transform = `translateX(${b.offsetLeft}px)`;
-  if (!anim){ pill.offsetWidth; pill.style.transition = ''; }
-}
-document.querySelectorAll('#milkSeg button').forEach(b => b.addEventListener('click', () => { if (!ordered && b.dataset.m !== milk) setMilk(b.dataset.m); }));
-$('#ice').addEventListener('click', () => { if (!ordered) setIce(!ice); });
+/* ---------- milk: the jug lowers from the top and pours to the level you pick ---------- */
+let pouring = false, fullWarned = false, pourTick = 0;
+function startPour(){ if (ordered) return; pouring = true; P.t = 1; fullWarned = false; Sound.click(.08, 1400); buzz(4); }
+function stopPour(quiet){ if (!pouring) return; pouring = false; P.t = 0; if (!quiet) refresh(); }
+$('#mPlus').addEventListener('click', () => { if (!ordered) setMilkLvl(milkLvl + 1); });
+$('#mMinus').addEventListener('click', () => { if (!ordered) setMilkLvl(milkLvl - 1); });
+$('#iPlus').addEventListener('click', () => { if (!ordered) setIceN(iceN + 1); });
+$('#iMinus').addEventListener('click', () => { if (!ordered) setIceN(iceN - 1); });
+const MT = ['whole', 'oat', 'almond'], MTN = {whole:'Whole', oat:'Oat', almond:'Almond'};
+function setMilk(m, quiet){ milk = m; $('#milkTypeT').textContent = MTN[m]; if (!quiet){ Sound.click(.09, 2200); buzz(3); refresh(); } }
+$('#milkType').addEventListener('click', () => { if (ordered) return; setMilk(MT[(MT.indexOf(milk) + 1) % 3]);
+  if (!REDUCED) $('#milkType').animate([{transform:'scale(.94)'}, {transform:'none'}], {duration:260, easing:'cubic-bezier(.3,1.5,.5,1)'}); });
 
 /* ---------- spin the cup with a drag ---------- */
 { const c3 = $('#cupw'); let d = null;
@@ -470,7 +493,7 @@ const arcD = (d0, d1, off = 0) => { const [ax, ay] = arcPt(d0), [bx, by] = arcPt
     h += `<line class="tk" x1="${(x1 + Math.sin(t) * -11).toFixed(1)}" y1="${(y1 - Math.cos(t) * -11 - 22).toFixed(1)}" x2="${(x1 + Math.sin(t) * -11).toFixed(1)}" y2="${(y1 - Math.cos(t) * -11 - 18).toFixed(1)}" transform="rotate(${d} ${x1.toFixed(1)} ${(y1 - 20).toFixed(1)})"/>`; }
   DET.forEach((d, i) => { const [x, y] = arcPt(d); h += `<circle class="dot" id="dot${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6"/>`; });
   $('#dialsvg').innerHTML = h;
-  DET.forEach((d, i) => { const [x, y] = arcPt(d); const lb = $('#lb' + i); lb.style.left = x + 'px'; lb.style.top = (y + 24) + 'px'; }); }
+  DET.forEach((d, i) => { const [x, y] = arcPt(d); const lb = $('#lb' + i); lb.style.left = x + 'px'; lb.style.top = (y + 16) + 'px'; }); }
 const knob = $('#knob'), dial = $('#dial');
 function setSize(i, quiet){
   if (i === size && quiet !== 'force') return; size = i;
@@ -514,7 +537,7 @@ knob.addEventListener('keydown', e => {
 
 /* ---------- the splash: coffee, beans and ice burst out ---------- */
 function splash(){
-  if (window.Cup3D) Cup3D.splash(MILK[milk === 'none' ? 'oat' : milk].c, milk !== 'none' && M.t > 2, ice);
+  if (window.Cup3D) Cup3D.splash(MILK[milkLvl === 0 ? 'oat' : milk].c, milkLvl > 0 && M.t > 2, ice);
   W.v += 90; S = 1; Sound.click(.18, 700); Sound.click(.12, 500, .03); Sound.click(.08, 1200, .07); buzz([12, 30, 8]);
 }
 
@@ -524,7 +547,7 @@ $('#order').addEventListener('click', async () => {
   if (ordered) return; ordered = true; stopPour();
   $('#s0').classList.add('ordered'); Sound.click(.12, 1800); buzz(6);
   $('#tName').textContent = name(); $('#tDet').textContent = summary();
-  const milkWord = milk === 'none' || M.t <= 2 ? 'NO MILK' : milk.toUpperCase();
+  const milkWord = milkLvl === 0 || M.t <= 2 ? 'NO MILK' : milk.toUpperCase();
   swap($('#sum'), 'Order #27 · sent to the bar');
   splash();
   await wait(760);
@@ -551,7 +574,7 @@ $('#order').addEventListener('click', async () => {
 
 async function progress(){
   const steps = [['Order received', '~4 min', 1500], ['Pulling your shots', '~3 min', 2400],
-                 [milk === 'none' || M.t <= 2 ? (ice ? 'Pouring over ice' : 'Finishing up') : `Pouring ${milk === 'whole' ? 'the' : milk} milk`, '~1 min', 2200], ['Ready at counter 2', 'now', 1200]];
+                 [milkLvl === 0 || M.t <= 2 ? (ice ? 'Pouring over ice' : 'Finishing up') : `Pouring ${milk === 'whole' ? 'the' : milk} milk`, '~1 min', 2200], ['Ready at counter 2', 'now', 1200]];
   const segs = [...document.querySelectorAll('#segs i')];
   for (const [i, [label, eta, ms]] of steps.entries()){
     prog.i = i; prog.t0 = performance.now(); prog.ms = ms;
@@ -572,7 +595,7 @@ async function progress(){
 const prog = {i:-1, t0:0, ms:1, done:false};
 let letters = [], wordOn = false;
 function drinkWord(){
-  const r = M.t / Math.max(1, E.t), hasMilk = milk !== 'none' && M.t > 2;
+  const r = M.t / Math.max(1, E.t), hasMilk = milkLvl > 0 && M.t > 2;
   if (!hasMilk) return ['ESPRESSO', 'DOPPIO', 'TRIPLE'][shots - 1];
   return r < .5 ? 'MACCHIATO' : r < 1.4 ? 'CORTADO' : r < 2.4 ? 'FLAT WHITE' : 'LATTE';
 }
@@ -655,22 +678,23 @@ function frame(now){
   if (pouring && P.x > .82){
     const max = Math.max(0, room());
     S = Math.min(1, S + dt * 1.6);
-    if (M.t < max){ M.t = Math.min(max, M.t + 78 * dt); W.v += 60 * dt; if (!pouredOnce){ pouredOnce = true; } }
-    else if (!fullWarned){ fullWarned = true; W.v += 50; toast("That's a full cup", 'ph-drop', '#5a5f6c'); buzz([10, 40, 10]); }
+    const goal = Math.min(max, pourTarget);
+    if (M.t < goal - .5){ M.t = Math.min(goal, M.t + 70 * dt); W.v += 60 * dt; }
+    else { if (pourTarget > max + 1 && !fullWarned){ fullWarned = true; W.v += 50; toast("That's a full cup", 'ph-drop', '#5a5f6c'); buzz([10, 40, 10]); } stopPour(); }
     pourTick += dt; if (pourTick > .1){ pourTick = 0; Sound.click(.025, 500 + Math.random() * 400); }
     if (name() !== $('#name').dataset.n){ $('#name').dataset.n = name(); refresh(); }
   }
   const mh = Math.max(0, M.x);
   if (!pouring) S += ((mh > 2 ? .3 : 0) - S) * Math.min(1, dt * .45);
-  cubes.forEach((c, i) => { if (!c.landed && ice && c.Y.x > -6){ c.landed = true; Sound.click(.09, 3400 - i * 300); buzz(3); W.v += 24; if (window.Cup3D) Cup3D.plop(milk !== 'none' && M.t > 2 ? '#e8d6bd' : '#4a2a18'); } });
+  cubes.forEach((c, i) => { if (!c.landed && c.on && c.Y.x > -6){ c.landed = true; Sound.click(.09, 3400 - i * 300); buzz(3); W.v += 24; if (window.Cup3D) Cup3D.plop(milkLvl > 0 && M.t > 2 ? '#e8d6bd' : '#4a2a18'); } });
   if (ordered && !lidSnapped2 && LID.x > -3){ lidSnapped2 = true; Sound.click(.2, 1500); Sound.click(.12, 3200, .02); buzz(8); W.v += 30; }
 
   // the cup idles with a slow turn; a drag spins it with momentum
   yawV *= Math.pow(.05, dt); yaw += yawV * dt;
   if (window.Cup3D){
     Cup3D.update({dt, phase, scale:SZ.x, yaw:yaw + (ordered ? 0 : Math.sin(phase * .12) * .22), esp:Math.max(0, E.x), milk:mh, iceK:ICEK.x, iceY:cubes.map(c => c.Y.x),
-      wob:W.x, swirl:S, milkCol:MILK[milk === 'none' ? 'oat' : milk].c, hasMilk:milk !== 'none' && mh > 2, pour:P.x,
-      flowing:pouring && P.x > .82 && M.t <= room() + .5 && !fullWarned, lid:ordered ? LID.x : -999, straw:ordered ? STR.x : -999, label:view.label});
+      wob:W.x, swirl:S, milkCol:MILK[milkLvl === 0 ? 'oat' : milk].c, hasMilk:milkLvl > 0 && mh > 2, pour:P.x,
+      flowing:pouring && P.x > .82 && M.t < Math.min(room(), pourTarget) - .5, lid:ordered ? LID.x : -999, straw:ordered ? STR.x : -999, label:view.label});
   }
 
   const [kx, ky] = arcPt(A.x); knob.style.transform = `translate(${kx.toFixed(2)}px,${ky.toFixed(2)}px)`; $('#ind').style.transform = `rotate(${(A.x * 4).toFixed(2)}deg)`; $('#fillarc').setAttribute('d', arcD(-30, Math.max(-29.9, A.x)));
@@ -695,14 +719,13 @@ addEventListener('resize', fit, {passive:true}); fit();
 [$('#screen'), document.querySelector('.app')].forEach(el => el.addEventListener('scroll', () => { el.scrollTop = 0; }));
 
 // start: the cup fills itself in
-setSize(1, true); setMilk('oat', true); refresh();
-document.fonts && document.fonts.ready.then(() => movePill(false)); movePill(false);
+setSize(1, true); setMilk('oat', true); setMilkLvl(2, true); { const keep = iceN; iceN = 0; $('#iceT').textContent = iceWord(keep); document.querySelectorAll('#iLvl i').forEach((e, i) => e.classList.toggle('on', i < keep)); iceN = keep; } refresh();
 function begin(){
   $('#ld').style.opacity = 0;
   if (Cup3D.beanIcon) document.documentElement.style.setProperty('--bean', `url(${Cup3D.beanIcon})`);
   setTimeout(() => { E.t = shots * SHOT; beansReady = true; }, 250);
-  setTimeout(() => { M.t = 118; W.v += 30; S = .9; refresh(); }, 650);
-  setTimeout(() => setIce(true, true), 1000);
+  setTimeout(() => { M.t = MPX[2]; W.v += 30; S = .9; refresh(); }, 650);
+  setTimeout(() => { iceN = 0; setIceN(3, true); }, 1000);
 }
 if (window.Cup3D) begin(); else document.addEventListener('cup3d-ready', begin, {once:true});
 requestAnimationFrame(frame);
@@ -715,6 +738,8 @@ requestAnimationFrame(frame);
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
 
 /* A real 3D iced coffee: refracting glass, a steel milk jug, clear ice, and liquid whose
    side texture is repainted each frame so the milk can marble into the espresso. */
@@ -730,6 +755,9 @@ const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
 scene.environmentIntensity = .85;
+const ASSETS = (document.querySelector('meta[name=assets]') || {}).content || 'assets/';
+new EXRLoader().load(ASSETS + 'studio.exr', t => { t.mapping = THREE.EquirectangularReflectionMapping; const env = pmrem.fromEquirectangular(t).texture;
+  scene.environment = env; scene.environmentIntensity = 1.0; scene.environmentRotation = new THREE.Euler(0, -.6, 0); t.dispose(); }, undefined, () => {});
 const cam = new THREE.PerspectiveCamera(27, W / (H - UP), .1, 60);
 cam.setViewOffset(W, H - UP, 0, -UP, W, H);
 cam.position.set(0, 1.85, 6.2); cam.lookAt(0, 1.0, 0);
@@ -883,7 +911,8 @@ const noiseTex = (() => { const cv = document.createElement('canvas'); cv.width 
   g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
 const beanGeo = makeBeanGeo();
 const beanMat = new THREE.MeshPhysicalMaterial({vertexColors:true, roughness:.4, roughnessMap:noiseTex, bumpMap:noiseTex, bumpScale:.35, clearcoat:.9, clearcoatRoughness:.18, sheen:.35, sheenColor:new THREE.Color(0x7a5236), specularIntensity:.8, envMapIntensity:1.1});
-const bean = () => new THREE.Mesh(beanGeo, beanMat);
+let beanGeoLive = null, beanLoaded = false, smallIceGeo = null;
+const bean = () => new THREE.Mesh(beanGeoLive || beanGeo, beanMat);
 
 /* ---------- condensation on the cold glass ---------- */
 const dewTex = (() => { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512; const g = cv.getContext('2d');
@@ -900,8 +929,8 @@ dew.renderOrder = 5; cup.add(dew);
 
 /* ---------- ice ---------- */
 const iceMat = new THREE.MeshPhysicalMaterial({color:0xf2f8fc, roughness:.06, clearcoat:1, clearcoatRoughness:.04, transparent:true, opacity:.92, envMapIntensity:3, depthWrite:false});
-const cubes = [[-.17, .06, .3], [.15, -.1, -.2], [.02, .16, .6]].map(([x, z, r]) => {
-  const m = new THREE.Mesh(new RoundedBoxGeometry(.22, .2, .22, 4, .045), iceMat); m.userData = {x, z, r}; cup.add(m); return m; });
+const cubes = [[-.17, .06, .3, 0], [.15, -.1, -.2, 0], [.02, .16, .6, 0], [-.05, -.15, 1.1, .12], [.12, .12, -.8, .14]].map(([x, z, r, ly]) => {
+  const m = new THREE.Mesh(new RoundedBoxGeometry(.22, .2, .22, 4, .045), iceMat); m.userData = {x, z, r, ly}; m.visible = false; cup.add(m); return m; });
 
 /* ---------- lid, straw, label (for the order) ---------- */
 const lidMat = new THREE.MeshPhysicalMaterial({color:0xffffff, roughness:.04, clearcoat:1, transparent:true, opacity:.22, envMapIntensity:2.2, side:THREE.DoubleSide, depthWrite:false});
@@ -916,7 +945,7 @@ label.visible = false; cup.add(label);
 
 /* ---------- the steel milk jug ---------- */
 const jug = new THREE.Group(); scene.add(jug);
-const steel = new THREE.MeshStandardMaterial({color:0xdfe2e6, metalness:1, roughness:.2, envMapIntensity:1.25, side:THREE.DoubleSide});
+const steel = new THREE.MeshStandardMaterial({color:0xf0f2f5, metalness:1, roughness:.17, envMapIntensity:1.7, side:THREE.DoubleSide});
 const jp = [[0, 0], [.25, 0], [.27, .02], [.275, .18], [.25, .38], [.215, .5], [.225, .56], [.24, .6], [.234, .605]].map(([x, y]) => new THREE.Vector2(x, y));
 const jugBody = new THREE.Mesh(new THREE.LatheGeometry(jp, 64), steel); jug.add(jugBody);
 const spout = new THREE.Mesh(new THREE.ConeGeometry(.07, .16, 24, 1, true), steel); spout.rotation.z = Math.PI / 2 + .5; spout.position.set(-.26, .58, 0); jug.add(spout);
@@ -982,7 +1011,7 @@ window.Cup3D = {
       addBit(m, new THREE.Vector3(Math.cos(a) * .15, top + .05, Math.sin(a) * .15), new THREE.Vector3(Math.cos(a) * 1.3, 4.2 + Math.random() * 1.2, Math.sin(a) * .9));
     }
     if (withIce) for (let i = 0; i < 4; i++){
-      const a = (i / 4) * Math.PI * 2 + .4, m = new THREE.Mesh(smallIce, iceMat);
+      const a = (i / 4) * Math.PI * 2 + .4, m = new THREE.Mesh(smallIceGeo || smallIce, iceMat); if (smallIceGeo) m.scale.setScalar(.6);
       addBit(m, new THREE.Vector3(Math.cos(a) * .12, top + .05, Math.sin(a) * .12), new THREE.Vector3(Math.cos(a) * 1.1, 3.8 + Math.random(), Math.sin(a) * .8));
     }
   },
@@ -1002,11 +1031,11 @@ window.Cup3D = {
     cubes.forEach((m, i) => {
       m.renderOrder = 1;
       const u = m.userData, off = s.iceY[i] * K;
-      const fy = Math.min(TOPY - .1, Math.max(BASE + .12, topY - .02)) + Math.sin(s.phase * .55 + i * 1.7) * .012;
+      const fy = Math.min(TOPY - .1, Math.max(BASE + .12 + u.ly, topY - .02 + u.ly * .6)) + Math.sin(s.phase * .55 + i * 1.7) * .012;
       const land = Math.min(1, Math.max(0, 1 + off / 4.2)), ez = land * land * (3 - 2 * land), tumble = (1 - land) * 4;
       m.position.set(u.x * (rIn(fy) / .5) * ez, fy - off, u.z * (rIn(fy) / .5) * ez);
       m.rotation.set(Math.sin(s.phase * .4 + i) * .08 + tumble * 1.3, u.r + Math.sin(s.phase * .3 + i) * .1 + tumble, Math.cos(s.phase * .5 + i) * .07 + tumble * .7);
-      m.visible = off > -7;
+      m.visible = off > -6.5;
     });
     // jug: rests on the right, tilts in over the cup to pour
     const p = s.pour, tilt = Math.min(1.1, Math.max(0, (p - .35) / .65)), ang = 1.05 * tilt;
@@ -1048,7 +1077,17 @@ window.Cup3D = {
   jugScreen(){ cam.updateMatrixWorld(); const pr = (x, y, z) => { tmp.set(x, y, z).project(cam); return [(tmp.x + 1) / 2 * W, (1 - tmp.y) / 2 * H]; };
     const a = pr(1.22, .66, .15), b = pr(1.22, 0, .15); return [a[0], a[1], b[1]]; }
 };
-// render one bean to an image for the shots stepper
+// swap in the Blender-made models once they load
+new GLTFLoader().load(ASSETS + 'ice.glb', g => { const geos = []; g.scene.traverse(o => { if (o.isMesh) geos.push(o.geometry); });
+  geos.forEach(gg => { gg.computeBoundingBox(); const b = gg.boundingBox, sz = new THREE.Vector3(); b.getSize(sz); const k = .22 / Math.max(sz.x, sz.y, sz.z); gg.center(); gg.scale(k, k, k); });
+  cubes.forEach((m, i) => { m.geometry = geos[i % geos.length]; }); smallIceGeo = geos[0]; }, undefined, () => {});
+new GLTFLoader().load(ASSETS + 'jug.glb', g => { const parts = []; g.scene.traverse(o => { if (o.isMesh) parts.push(o); });
+  if (!parts.length) return; jugBody.visible = spout.visible = handle.visible = false;
+  parts.forEach(o => { o.updateWorldMatrix(true, false); const m = new THREE.Mesh(o.geometry.clone().applyMatrix4(o.matrixWorld), steel); jug.add(m); }); }, undefined, () => {});
+new GLTFLoader().load(ASSETS + 'bean.glb', g => { g.scene.traverse(o => { if (o.isMesh && !beanLoaded){ beanLoaded = true; const gg = o.geometry;
+  gg.computeBoundingBox(); const sz = new THREE.Vector3(); gg.boundingBox.getSize(sz); const k = 2 / Math.max(sz.x, sz.y, sz.z); gg.center(); gg.scale(k, k, k); beanGeoLive = gg; } }); }, undefined, () => {});
+window.Cup3D.beanIcon = ASSETS + 'bean.png';
+if (false)
 { const r2 = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true}); r2.setSize(200, 200); r2.setPixelRatio(1);
   r2.toneMapping = THREE.NeutralToneMapping; r2.outputColorSpace = THREE.SRGBColorSpace; r2.setClearColor(0, 0);
   const sc = new THREE.Scene(), pm = new THREE.PMREMGenerator(r2); sc.environment = pm.fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .9;
