@@ -92,18 +92,21 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .mono{font-family:var(--mono)}
 
 /* ---------- coffee ---------- */
-.screen{background:linear-gradient(180deg,#f7f5f2 0%,#f1eee9 100%)}
+.screen{background:#f3f0ec}
 .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .hd .h1{white-space:nowrap}
 .price{font:600 15px var(--sans);letter-spacing:-.01em;color:var(--ink-2);padding-bottom:4px}
 .lead{min-height:22px}
 
 .cupw{position:relative;flex:1;min-height:0;margin-top:4px;display:flex;align-items:center;justify-content:center;will-change:transform}
-.cupw svg{width:340px;height:100%;max-height:310px;overflow:visible;touch-action:none}
-.jug{cursor:grab;outline:none}
-.jug:active{cursor:grabbing}
-.jug:focus-visible .jbody{stroke:var(--green);stroke-width:2.5}
-.jtip{font:600 10.5px var(--sans);fill:var(--ink-3);letter-spacing:.01em;transition:opacity .3s ease}
+.c3{position:relative;width:340px;height:300px;flex:none;touch-action:pan-y;cursor:grab}
+.c3:active{cursor:grabbing}
+.c3 canvas{display:block;width:340px!important;height:300px!important}
+.ld{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--ink-3);transition:opacity .4s ease}
+.jugbtn{position:absolute;width:96px;height:116px;border-radius:20px;left:50%;top:50%;touch-action:none}
+.jugbtn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.jugbtn .jtip{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:600;color:var(--ink-3);transition:opacity .3s ease}
+.ordered .jugbtn{opacity:0;pointer-events:none}
 
 /* size dial */
 .dial{position:relative;height:86px;margin:6px auto 0;width:330px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
@@ -170,8 +173,6 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .icechip[aria-pressed="true"]{color:var(--ink)}
 .icechip[aria-pressed="true"] i{color:#3b8fd9;transform:rotate(60deg)}
 .icechip:active{transform:scale(.95)}
-.jug{transition:opacity .3s ease}
-.ordered .jug,.ordered .jtip{opacity:0;pointer-events:none}
 
 #word{position:absolute;left:50%;top:50%;width:350px;height:170px;margin:-85px 0 0 -175px;overflow:visible;opacity:0;pointer-events:none}
 .wl-glass{fill:rgba(255,255,255,.22);stroke:rgba(70,50,35,.3);stroke-width:1.3}
@@ -217,59 +218,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 
         <div class="cupw" id="cupw">
           <button class="icechip fade" id="ice" type="button" aria-pressed="true"><i class="ph ph-snowflake"></i>Ice</button>
-          <svg id="art" viewBox="0 0 340 300" aria-hidden="true">
-            <defs>
-              <clipPath id="inner"><path d="M22 22 L178 22 L160.5 243 Q159 250 152 250 L48 250 Q41 250 39.5 243 Z"/></clipPath>
-              <linearGradient id="blend" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1e5d1" stop-opacity="0" id="b0"/><stop offset="1" stop-color="#3b2418" id="b1"/></linearGradient>
-              <linearGradient id="hl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-              <linearGradient id="glassF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset=".8" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient>
-              <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>
-              <radialGradient id="shad" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3a2a1c" stop-opacity=".22"/><stop offset="1" stop-color="#3a2a1c" stop-opacity="0"/></radialGradient>
-            </defs>
-            <g id="cup">
-              <ellipse cx="100" cy="262" rx="96" ry="12" fill="url(#shad)" id="shadow"/>
-              <ellipse cx="100" cy="20" rx="80" ry="6" fill="rgba(255,255,255,.4)" stroke="rgba(30,25,20,.08)"/>
-              <g clip-path="url(#inner)">
-                <rect x="0" y="0" width="200" height="260" fill="rgba(255,255,255,.35)"/>
-                <path id="milk" fill="#efe3cf"/>
-                <path id="esp" fill="#3b2418"/>
-                <rect id="blendR" x="0" width="200" fill="url(#blend)"/>
-                <g id="swirl" filter="url(#soft)"></g>
-                <path id="crema" fill="#a66a3e" opacity="0"/>
-                <ellipse id="surf" cx="100" rx="70" ry="5" fill="#fff" opacity=".35"/>
-                <rect id="straw" x="118" y="-120" width="11" height="330" rx="5.5" fill="#24201d" opacity=".9" transform="rotate(9 123 100)" visibility="hidden"/>
-                <g id="cubes"></g>
-                <rect x="40" y="246" width="120" height="8" fill="rgba(255,255,255,.55)"/>
-              </g>
-              <path d="M18 18 L182 18 L164 246 Q162 254 154 254 L46 254 Q38 254 36 246 Z" fill="url(#glassF)" stroke="rgba(30,25,20,.14)" stroke-width="1.5"/>
-              <path d="M32 30 L42 30 L54 232 L48 232 Z" fill="url(#hl)" opacity=".8"/>
-              <path d="M166 34 L170 34 L156 226 L154 226 Z" fill="#fff" opacity=".5"/>
-              <path d="M20 20 Q100 34 180 20" fill="none" stroke="rgba(30,25,20,.12)" stroke-width="1.5"/>
-              <g id="sticker" opacity="0">
-                <rect x="64" y="104" width="72" height="34" rx="6" fill="#fff" stroke="rgba(30,25,20,.08)"/>
-                <text x="100" y="119" text-anchor="middle" style="font:600 10px var(--sans);fill:#14161b">HAFSOH</text>
-                <text x="100" y="131" text-anchor="middle" style="font:500 8.5px var(--mono);fill:#979dab">#27 · OAT · ICE</text>
-              </g>
-              <g id="lid" opacity="0">
-                <path d="M12 18 Q100 30 188 18 L188 12 Q100 22 12 12 Z" fill="rgba(255,255,255,.75)" stroke="rgba(30,25,20,.16)" stroke-width="1.2"/>
-                <path d="M20 12 Q24 -38 100 -42 Q176 -38 180 12 Q100 22 20 12 Z" fill="rgba(255,255,255,.4)" stroke="rgba(30,25,20,.16)" stroke-width="1.2"/>
-                <path d="M44 0 Q52 -28 92 -34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
-              </g>
-            </g>
-            <path id="stream" fill="none" stroke="#efe3cf" stroke-width="6" stroke-linecap="round" opacity="0"/>
-            <g id="splash"></g>
-            <g id="drops"></g>
-            <g class="jug" id="jug" role="button" tabindex="0" aria-label="Milk jug. Hold to pour milk">
-              <rect x="-14" y="-10" width="90" height="104" fill="transparent"/>
-              <path d="M10 8 L1 1 L6 15" fill="#fff" stroke="rgba(30,25,20,.16)" stroke-width="1.4" stroke-linejoin="round"/>
-              <path d="M56 22 C74 22 74 54 57 58" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
-              <path d="M56 22 C74 22 74 54 57 58" fill="none" stroke="rgba(30,25,20,.14)" stroke-width="1.2"/>
-              <path class="jbody" d="M8 8 L54 8 Q57 8 57 12 L59 70 Q59 78 51 78 L15 78 Q7 78 7 70 L8 12 Q8 8 8 8 Z" fill="#fff" stroke="rgba(30,25,20,.16)" stroke-width="1.4"/>
-              <path d="M8.6 34 L58 34 L59 70 Q59 78 51 78 L15 78 Q7 78 7 70 Z" fill="#efe3cf" id="jmilk" opacity=".85"/>
-              <path d="M14 14 L16 66" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
-            </g>
-            <text class="jtip" id="jtip" x="292" y="292" text-anchor="middle">Hold to pour</text>
-          </svg>
+          <div class="c3" id="cup3d"><span class="ld" id="ld">Pouring your cup…</span></div>
+          <button class="jugbtn" id="jugBtn" type="button" aria-label="Milk jug. Hold to pour milk"><span class="jtip" id="jtip">Hold to pour</span></button>
           <svg id="word" viewBox="0 0 350 170" aria-hidden="true">
             <defs><linearGradient id="refl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f0eb" stop-opacity=".55"/><stop offset=".7" stop-color="#f3f0eb" stop-opacity="1"/></linearGradient>
               <linearGradient id="liqG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9875c" id="lq0"/><stop offset="1" stop-color="#5a3622" id="lq1"/></linearGradient></defs>
@@ -417,19 +367,6 @@ function refresh(){
 }
 const room = () => CAP - E.t - (ice ? ICE_UP : 0);
 
-/* ---------- cup geometry: local cup coords → svg coords ---------- */
-const cupG = $('#cup'), milkP = $('#milk'), espP = $('#esp'), blendR = $('#blendR'), crema = $('#crema'), surf = $('#surf');
-const hw = y => 78 - (y - 22) * (17.5 / 221);
-const gx = lx => 170 + (lx - 100) * SZ.x, gy = ly => 284 + (ly - 262) * SZ.x;
-let phase = 0;
-const wave = (y, amp, ph) => { let d = `M-10 ${y.toFixed(2)}`; for (let x = 0; x <= 210; x += 10) d += ` L${x} ${(y + Math.sin(x * .045 + ph) * amp).toFixed(2)}`; return d + ' L210 270 L-10 270 Z'; };
-
-// ice cubes
-cubes.forEach(c => {
-  const g = document.createElementNS(NS, 'g');
-  g.innerHTML = `<rect x="-15" y="-14" width="30" height="28" rx="7" fill="rgba(255,255,255,.42)" stroke="rgba(255,255,255,.95)" stroke-width="1.4"/><path d="M-9 -8 L2 -9" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/><rect x="-15" y="4" width="30" height="10" rx="5" fill="rgba(160,200,230,.18)"/>`;
-  $('#cubes').append(g); c.g = g;
-});
 function setIce(on, quiet){
   ice = on; $('#ice').setAttribute('aria-pressed', String(on)); ICEK.t = on ? 1 : 0;
   cubes.forEach((c, i) => {
@@ -440,30 +377,15 @@ function setIce(on, quiet){
   if (!quiet){ Sound.click(.1, on ? 2600 : 1800); buzz(4); refresh(); }
 }
 
-/* ---------- milk marbles into the espresso ---------- */
 let S = 0;                                       // swirl energy: rises while pouring, settles to a marble
-const ribbons = [...Array(7)].map((_, i) => {
-  const p = document.createElementNS(NS, 'path'); $('#swirl').append(p);
-  return {el:p, x:46 + i * 18 + (i % 2) * 6, down:i % 3 !== 1, w:8 + (i * 5) % 6, seed:i * 1.73};
-});
-function ribbonPath(r, a, b, ph){
-  const L = [], R = [], n = 18;
-  for (let k = 0; k <= n; k++){
-    const t = k / n, y = a + (b - a) * t;
-    const x = r.x + Math.sin(y * .045 + ph * .6 + r.seed) * (8 + 14 * t) + Math.sin(y * .09 - ph * .4 + r.seed * 2) * 6 * t;
-    const w = r.w * (1 - t * .55) * (1 + .4 * Math.sin(t * 6 + ph + r.seed));
-    L.push(`${(x - w).toFixed(1)} ${y.toFixed(1)}`); R.unshift(`${(x + w).toFixed(1)} ${y.toFixed(1)}`);
-  }
-  return 'M' + L.join(' L') + ' L' + R.join(' L') + ' Z';
-}
+let phase = 0, yaw = 0, yawV = 0;
+const view = {label:null};
 
 /* ---------- shots drop in ---------- */
-const drops = [];
 function addShot(){
-  if (ordered || shots >= 3) return;
+  if (ordered || shots >= 3 || !window.Cup3D) return;
   shots++; refresh();
-  const c = document.createElementNS(NS, 'path'); c.setAttribute('d', 'M0 -9 C4 -3 6 0 6 3 A6 6 0 0 1 -6 3 C-6 0 -4 -3 0 -9 Z'); c.setAttribute('fill', '#3b2418');
-  $('#drops').append(c); drops.push({el:c, y:-20, v:0, x:170 + (Math.random() * 16 - 8)});
+  Cup3D.dropShot(() => { E.t = shots * SHOT; if (M.t > room()) M.t = Math.max(0, room()); W.v += 45; S = Math.min(1, S + .25); Sound.tone(220, .03, .18); Sound.click(.08, 900); buzz(5); refresh(); });
   Sound.click(.07, 2400); buzz(3);
 }
 function removeShot(){
@@ -473,8 +395,8 @@ function removeShot(){
 $('#plus').addEventListener('click', addShot);
 $('#minus').addEventListener('click', removeShot);
 
-/* ---------- milk: hold the jug to pour ---------- */
-const jug = $('#jug'), stream = $('#stream');
+/* ---------- milk: hold the steel jug to pour ---------- */
+const jug = $('#jugBtn');
 let pouring = false, fullWarned = false, pourTick = 0, pouredOnce = false;
 function startPour(e){
   if (ordered) return; if (e) e.preventDefault();
@@ -487,12 +409,12 @@ jug.addEventListener('pointerdown', startPour);
 jug.addEventListener('pointerup', stopPour); jug.addEventListener('pointercancel', stopPour); jug.addEventListener('lostpointercapture', stopPour);
 jug.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && !pouring) startPour(e); });
 jug.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') stopPour(); });
+jug.addEventListener('contextmenu', e => e.preventDefault());
 
 function setMilk(m, quiet){
   milk = m;
   document.querySelectorAll('#milkSeg button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.m === m)));
   movePill(!quiet);
-  const col = MILK[m].c; milkP.setAttribute('fill', col); $('#b0').setAttribute('stop-color', col); stream.setAttribute('stroke', col); $('#jmilk').setAttribute('fill', col);
   if (m === 'none'){ M.t = 0; W.v += 30; swap($('#milkT'), 'Black'); }
   else swap($('#milkT'), M.t > 2 ? 'Hold for more' : 'Hold the jug');
   if (!quiet){ Sound.click(.09, 2200); buzz(3); refresh(); }
@@ -505,6 +427,14 @@ function movePill(anim){
 }
 document.querySelectorAll('#milkSeg button').forEach(b => b.addEventListener('click', () => { if (!ordered && b.dataset.m !== milk) setMilk(b.dataset.m); }));
 $('#ice').addEventListener('click', () => { if (!ordered) setIce(!ice); });
+
+/* ---------- spin the cup with a drag ---------- */
+{ const c3 = $('#cup3d'); let d = null;
+  c3.addEventListener('pointerdown', e => { if (ordered) return; d = {x:e.clientX, y:yaw, h:[]}; c3.setPointerCapture(e.pointerId); });
+  c3.addEventListener('pointermove', e => { if (!d) return; const dx = (e.clientX - d.x) / devScale(); yaw = d.y + dx * .012; yawV = 0;
+    const n = performance.now(); d.h.push([n, yaw]); while (d.h.length > 2 && n - d.h[0][0] > 90) d.h.shift(); });
+  const end = () => { if (!d) return; const h = d.h; d = null; if (h.length > 1) yawV = (h[h.length - 1][1] - h[0][1]) / Math.max(16, h[h.length - 1][0] - h[0][0]) * 1000; };
+  c3.addEventListener('pointerup', end); c3.addEventListener('pointercancel', end); }
 
 /* ---------- the size dial ---------- */
 const R = 240, CX = 165, CY = 17 + R, DET = [-26, 0, 26];
@@ -553,45 +483,9 @@ knob.addEventListener('keydown', e => {
 });
 
 /* ---------- the splash: coffee, beans and ice burst out ---------- */
-const parts = [];
 function splash(){
-  const lx = gx(100), ly = gy(250 - (E.t + M.t) * 1.05), col = M.t > 2 ? '#c49668' : '#4a2c1c', cream = MILK[milk === 'none' ? 'oat' : milk].c;
-  const add = (html, o) => { const g = document.createElementNS(NS, 'g'); g.innerHTML = html; $('#splash').append(g); parts.push({el:g, ...o}); };
-  for (let i = 0; i < 26; i++){
-    const r = 2 + Math.random() * 4.5, a = -Math.PI / 2 + (Math.random() - .5) * 2.1, sp = 380 + Math.random() * 520;
-    add(`<circle r="${r.toFixed(1)}" fill="${i % 3 ? col : cream}"/>`, {x:lx + (Math.random() - .5) * 120 * SZ.x, y:ly, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp, rot:0, vr:0, life:0});
-  }
-  for (let i = 0; i < 5; i++){
-    const a = -Math.PI / 2 + (i - 2) * .38 + (Math.random() - .5) * .2, sp = 620 + Math.random() * 260;
-    add(`<ellipse rx="6" ry="8.5" fill="#5b3522"/><path d="M0 -6 Q-2.5 0 0 6" stroke="#2b170d" stroke-width="1.4" fill="none"/><ellipse cx="-2.2" cy="-3" rx="1.6" ry="2.4" fill="#fff" opacity=".25"/>`,
-      {x:lx + (i - 2) * 14, y:ly, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp, rot:Math.random() * 90, vr:(Math.random() - .5) * 700, life:0});
-  }
-  if (ice) for (let i = 0; i < 3; i++){
-    const a = -Math.PI / 2 + (i - 1) * .55, sp = 560 + Math.random() * 200;
-    add(`<rect x="-10" y="-9" width="20" height="18" rx="5" fill="rgba(255,255,255,.6)" stroke="#fff" stroke-width="1.3"/><path d="M-5 -4 L2 -5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
-      {x:lx + (i - 1) * 30, y:ly, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp, rot:0, vr:(Math.random() - .5) * 500, life:0});
-  }
-  // a crown of liquid tongues around the rim
-  for (let i = 0; i < 9; i++){
-    const ang = (i / 8 - .5) * 150;
-    add(`<path d="M-5 0 Q-6 -20 0 -34 Q6 -20 5 0 Z" fill="${i % 2 ? col : cream}"/><circle cy="-38" r="3.4" fill="${i % 2 ? col : cream}"/>`,
-      {x:lx + (i / 8 - .5) * 150 * SZ.x, y:ly + 4, vx:0, vy:0, rot:ang * .55, vr:0, life:0, crown:true, k:.8 + Math.random() * .6});
-  }
-  W.v += 90; Sound.click(.18, 700); Sound.click(.12, 500, .03); Sound.click(.08, 1200, .07); buzz([12, 30, 8]);
-}
-function stepParts(dt){
-  for (let i = parts.length - 1; i >= 0; i--){
-    const p = parts[i]; p.life += dt;
-    if (p.crown){
-      const t = p.life / .55, sc = t < .4 ? t / .4 : Math.max(0, 1 - (t - .4) / .6);
-      p.el.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.rot.toFixed(1)}) scale(${(.6 + sc * .4).toFixed(3)} ${(sc * p.k).toFixed(3)})`);
-      if (t >= 1){ p.el.remove(); parts.splice(i, 1); } continue;
-    }
-    p.vy += 1900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
-    const fade = p.life > .7 ? Math.max(0, 1 - (p.life - .7) / .3) : 1;
-    p.el.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.rot.toFixed(1)})`); p.el.style.opacity = fade;
-    if (p.life > 1.05 || p.y > 420){ p.el.remove(); parts.splice(i, 1); }
-  }
+  if (window.Cup3D) Cup3D.splash(MILK[milk === 'none' ? 'oat' : milk].c, milk !== 'none' && M.t > 2, ice);
+  W.v += 90; S = 1; Sound.click(.18, 700); Sound.click(.12, 500, .03); Sound.click(.08, 1200, .07); buzz([12, 30, 8]);
 }
 
 /* ---------- order: the lid snaps on, off to the bar ---------- */
@@ -601,22 +495,19 @@ $('#order').addEventListener('click', async () => {
   $('#s0').classList.add('ordered'); Sound.click(.12, 1800); buzz(6);
   $('#tName').textContent = name(); $('#tDet').textContent = summary();
   const milkWord = milk === 'none' || M.t <= 2 ? 'NO MILK' : milk.toUpperCase();
-  $('#sticker').querySelectorAll('text')[1].textContent = `#27 · ${milkWord}${ice ? ' · ICE' : ''}`;
   swap($('#sum'), 'Order #27 · sent to the bar');
   splash();
   await wait(760);
-  $('#lid').setAttribute('opacity', '1'); LID.t = 0;
+  LID.t = 0;
   await wait(420);
-  $('#straw').setAttribute('visibility', 'visible'); STR.t = 0; Sound.click(.06, 3200);
+  STR.t = 0; Sound.click(.06, 3200);
   await wait(420);
-  const st = $('#sticker'); st.setAttribute('opacity', '1');
-  if (!REDUCED) st.animate([{transform:'scale(.6) rotate(-8deg)', opacity:0}, {transform:'scale(1.06) rotate(1deg)', opacity:1, offset:.7}, {transform:'scale(1) rotate(-1.5deg)', opacity:1}], {duration:460, easing:ease, fill:'forwards'});
-  else st.style.transform = 'rotate(-1.5deg)';
+  view.label = ['HAFSOH', `#27 · ${milkWord}${ice ? ' · ICE' : ''}`]; yawV = 0; yaw = Math.round(yaw / (Math.PI * 2)) * Math.PI * 2;
   Sound.click(.08, 2800); buzz(4);
   await wait(500);
   const cw = $('#cupw'), tix = $('#tix');
   buildWord();
-  const art = $('#art'), word = $('#word');
+  const art = $('#cup3d'), word = $('#word');
   if (!REDUCED){
     art.animate([{opacity:1, transform:'none', filter:'blur(0)'}, {opacity:0, transform:'translateY(-30px) scale(.85)', filter:'blur(8px)'}], {duration:520, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards'});
     word.animate([{opacity:0, transform:'translateY(24px) scale(.94)', filter:'blur(8px)'}, {opacity:1, transform:'none', filter:'blur(0)'}], {duration:620, delay:260, easing:ease, fill:'forwards'});
@@ -722,12 +613,11 @@ function stepWord(dt){
 $('#again').addEventListener('click', () => { Sound.click(.12, 2600); setTimeout(() => location.reload(), 140); });
 
 /* ---------- every frame ---------- */
-let last = performance.now();
+let last = performance.now(), lidSnapped2 = false;
 function frame(now){
   const dt = Math.min(.05, (now - last) / 1000); last = now; phase += dt * 3.2;
-  [SZ, E, M, W, ICEK, P, A, LID, STR].forEach(s => s.step(dt)); stepParts(dt); stepWord(dt); cubes.forEach(c => c.Y.step(dt));
+  [SZ, E, M, W, ICEK, P, A, LID, STR].forEach(s => s.step(dt)); cubes.forEach(c => c.Y.step(dt)); stepWord(dt);
 
-  // pour
   if (pouring && P.x > .82){
     const max = Math.max(0, room());
     S = Math.min(1, S + dt * 1.6);
@@ -736,64 +626,19 @@ function frame(now){
     pourTick += dt; if (pourTick > .1){ pourTick = 0; Sound.click(.025, 500 + Math.random() * 400); }
     if (name() !== $('#name').dataset.n){ $('#name').dataset.n = name(); refresh(); }
   }
+  const mh = Math.max(0, M.x);
+  if (!pouring) S += ((mh > 2 ? .3 : 0) - S) * Math.min(1, dt * .45);
+  cubes.forEach((c, i) => { if (!c.landed && ice && c.Y.x > -6){ c.landed = true; Sound.click(.07, 3400 - i * 300); W.v += 18; } });
+  if (ordered && !lidSnapped2 && LID.x > -3){ lidSnapped2 = true; Sound.click(.2, 1500); Sound.click(.12, 3200, .02); buzz(8); W.v += 30; }
 
-  // levels, local coords
-  const eh = Math.max(0, E.x), mh = Math.max(0, M.x), liq = eh + mh;
-  const k = liq > .5 ? (liq + ICE_UP * ICEK.x) / liq : 1;
-  const top = 250 - liq * k, espTop = 250 - eh * k, amp = W.x;
-  cupG.setAttribute('transform', `translate(170 284) scale(${SZ.x.toFixed(4)}) translate(-100 -262)`);
-  milkP.setAttribute('d', wave(top, amp, phase)); milkP.style.opacity = mh > .5 ? 1 : 0;
-  espP.setAttribute('d', wave(espTop, amp * (mh > 2 ? .35 : 1), phase + .8));
-  const showBlend = mh > 2;
-  blendR.setAttribute('y', (espTop - 26).toFixed(2)); blendR.setAttribute('height', 30); blendR.style.opacity = showBlend ? Math.min(1, mh / 30) : 0;
-  crema.setAttribute('d', wave(espTop, amp, phase + .8).replace(' L210 270 L-10 270 Z', ` L210 ${espTop + 5} L-10 ${espTop + 5} Z`)); crema.setAttribute('opacity', mh > 2 ? 0 : 1);
-  surf.setAttribute('cy', (top + Math.sin(100 * .045 + phase) * amp).toFixed(2)); surf.setAttribute('rx', hw(top).toFixed(2));
-  surf.setAttribute('opacity', liq > 3 ? (mh > 2 ? .4 : .18) : 0);
-  if (!pouring) S += ((mh > 2 ? .32 : 0) - S) * Math.min(1, dt * .45);
-  const marb = mh > 2 && eh > 4 ? Math.min(1, mh / 25) : 0, milkCol = MILK[milk === 'none' ? 'oat' : milk].c;
-  ribbons.forEach((r, i) => {
-    if (!marb){ r.el.style.opacity = 0; return; }
-    const depth = 14 + 46 * S + (i % 3) * 6, up = 10 + 30 * S;
-    const a = r.down ? espTop - 8 : espTop + 6, b = r.down ? Math.min(249, espTop + depth) : Math.max(top + 4, espTop - up);
-    r.el.setAttribute('d', ribbonPath(r, a, b, phase * (.35 + S * .5)));
-    r.el.setAttribute('fill', r.down ? milkCol : '#b98a62');
-    r.el.style.opacity = (r.down ? (.22 + .45 * S) : (.15 + .3 * S)) * marb;
-  });
-
-  // ice floats at the surface
-  cubes.forEach((c, i) => {
-    const floatY = Math.min(222, top - 9 + c.o + Math.sin(phase * .55 + i * 1.7) * 1.6);
-    const y = floatY + c.Y.x;
-    if (!c.landed && ice && c.Y.x > -6){ c.landed = true; Sound.click(.07, 3400 - i * 300); W.v += 18; }
-    c.g.setAttribute('transform', `translate(${c.x + Math.sin(phase * .4 + i) * 1.5} ${y.toFixed(2)}) rotate(${c.r + Math.sin(phase * .5 + i) * 3})`);
-    c.g.style.opacity = c.Y.x < -200 ? 0 : 1;
-  });
-
-  // the lid and straw
-  if (ordered){
-    $('#lid').setAttribute('transform', `translate(0 ${LID.x.toFixed(2)})`);
-    if (!lidSnapped && LID.x > -3){ lidSnapped = true; Sound.click(.2, 1500); Sound.click(.12, 3200, .02); buzz(8); W.v += 30; }
-    $('#straw').setAttribute('transform', `translate(0 ${STR.x.toFixed(2)}) rotate(9 123 100)`);
+  // the cup idles with a slow turn; a drag spins it with momentum
+  yawV *= Math.pow(.05, dt); yaw += yawV * dt;
+  if (window.Cup3D){
+    Cup3D.update({dt, phase, scale:SZ.x, yaw:yaw + (ordered ? 0 : Math.sin(phase * .12) * .22), esp:Math.max(0, E.x), milk:mh, iceK:ICEK.x, iceY:cubes.map(c => c.Y.x),
+      wob:W.x, swirl:S, milkCol:MILK[milk === 'none' ? 'oat' : milk].c, hasMilk:milk !== 'none' && mh > 2, pour:P.x,
+      flowing:pouring && P.x > .82 && M.t <= room() + .5 && !fullWarned, lid:ordered ? LID.x : -999, straw:ordered ? STR.x : -999, label:view.label});
   }
 
-  // jug: resting on the right, tilts over the cup to pour
-  const p = P.x, jx = 274 + (214 - 274) * p, jy = 186 + (28 - 186) * p, ja = -50 * clamp(p, 0, 1.15);
-  jug.setAttribute('transform', `translate(${jx.toFixed(2)} ${jy.toFixed(2)}) rotate(${ja.toFixed(2)})`);
-  const t = ja * Math.PI / 180, sx = jx + (1 * Math.cos(t) - 1 * Math.sin(t)), sy = jy + (1 * Math.sin(t) + 1 * Math.cos(t));
-  const flowing = pouring && p > .82 && M.t <= room() + .5 && !fullWarned;
-  const endY = gy(top), wob = Math.sin(phase * 3) * 1.5;
-  stream.setAttribute('d', `M${sx.toFixed(1)} ${sy.toFixed(1)} Q${(sx - 6).toFixed(1)} ${(sy + 30).toFixed(1)} ${(sx - 8 + wob).toFixed(1)} ${endY.toFixed(1)}`);
-  stream.style.opacity = flowing ? .95 : 0; stream.setAttribute('stroke-width', flowing ? 5 + Math.sin(phase * 5) : 0);
-
-  // shots falling
-  for (let i = drops.length - 1; i >= 0; i--){
-    const d = drops[i]; d.v += 1900 * dt; d.y += d.v * dt;
-    const hitY = gy(top);
-    if (d.y >= hitY){ d.el.remove(); drops.splice(i, 1); E.t = shots * SHOT; if (M.t > room()) M.t = Math.max(0, room()); W.v += 45; Sound.tone(220, .03, .18); Sound.click(.08, 900); buzz(5); refresh(); continue; }
-    d.el.setAttribute('transform', `translate(${d.x.toFixed(1)} ${d.y.toFixed(1)}) scale(${1 + Math.min(.4, d.v / 3000)} ${1 + Math.min(.6, d.v / 2000)})`);
-  }
-
-  // dial knob + price
   const [kx, ky] = arcPt(A.x); knob.style.transform = `translate(${kx.toFixed(2)}px,${ky.toFixed(2)}px)`;
   const target = price(); shownPrice += (target - shownPrice) * Math.min(1, dt * 14); if (Math.abs(target - shownPrice) < 5) shownPrice = target;
   $('#pv').textContent = '· ₦' + (Math.round(shownPrice / 10) * 10).toLocaleString('en-NG');
@@ -818,11 +663,232 @@ addEventListener('resize', fit, {passive:true}); fit();
 // start: the cup fills itself in
 setSize(1, true); setMilk('oat', true); refresh();
 document.fonts && document.fonts.ready.then(() => movePill(false)); movePill(false);
-setTimeout(() => { E.t = shots * SHOT; }, 250);
-setTimeout(() => { M.t = 118; W.v += 30; S = .9; refresh(); }, 650);
-setTimeout(() => setIce(true, true), 1000);
+function begin(){
+  $('#ld').style.opacity = 0;
+  const [jx, jy] = Cup3D.jugScreen(), jb = $('#jugBtn'), c3 = $('#cup3d');
+  jb.style.left = (c3.offsetLeft + jx - 48) + 'px'; jb.style.top = (c3.offsetTop + jy - 70) + 'px';
+  setTimeout(() => { E.t = shots * SHOT; }, 250);
+  setTimeout(() => { M.t = 118; W.v += 30; S = .9; refresh(); }, 650);
+  setTimeout(() => setIce(true, true), 1000);
+}
+if (window.Cup3D) begin(); else document.addEventListener('cup3d-ready', begin, {once:true});
 requestAnimationFrame(frame);
+
 }
 </script>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+/* A real 3D iced coffee: refracting glass, a steel milk jug, clear ice, and liquid whose
+   side texture is repainted each frame so the milk can marble into the espresso. */
+const host = document.getElementById('cup3d');
+const W = 340, H = 300;
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(W, H);
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+host.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+scene.environmentIntensity = .85;
+const cam = new THREE.PerspectiveCamera(27, W / H, .1, 60);
+cam.position.set(0, 1.9, 6.4); cam.lookAt(.28, 1.02, 0);
+const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-3, 5, 4); scene.add(key);
+const rim = new THREE.DirectionalLight(0xfff1e0, 1.1); rim.position.set(3, 2, -3); scene.add(rim);
+
+renderer.setClearColor(0xf3f0ec, 1);
+// soft contact shadow
+const shadowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, 'rgba(60,40,25,.38)'); gr.addColorStop(.55, 'rgba(60,40,25,.12)'); gr.addColorStop(1, 'rgba(60,40,25,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+const shadowMat = () => new THREE.MeshBasicMaterial({map:shadowTex, transparent:true, depthWrite:false, toneMapped:false});
+
+/* ---------- the glass ---------- */
+const BASE = .09, TOPY = 1.6;
+const rIn = y => .385 + (y - BASE) / (TOPY - BASE) * .148;
+const cup = new THREE.Group(); scene.add(cup);
+const cupShadow = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7), shadowMat()); cupShadow.rotation.x = -Math.PI / 2; cupShadow.position.y = .002; cup.add(cupShadow);
+const prof = [[0, BASE], [.36, BASE], [.385, BASE + .02], [rIn(TOPY), TOPY], [rIn(TOPY) + .012, TOPY + .014], [rIn(TOPY) + .026, TOPY], [.418, .03], [.4, 0], [0, 0]]
+  .map(([x, y]) => new THREE.Vector2(x, y));
+// glass as a thin, reflective shell drawn over the liquid (keeps the coffee crisp and cheap on phones)
+const glassGeo = new THREE.LatheGeometry(prof, 96);
+const glassBack = new THREE.Mesh(glassGeo, new THREE.MeshPhysicalMaterial({color:0xffffff, roughness:.08, transparent:true, opacity:.10, side:THREE.BackSide, depthWrite:false, envMapIntensity:1.2}));
+const glass = new THREE.Mesh(glassGeo, new THREE.MeshPhysicalMaterial({color:0xffffff, roughness:.03, clearcoat:1, clearcoatRoughness:.03, transparent:true, opacity:.07, side:THREE.FrontSide, depthWrite:false, envMapIntensity:2.6, specularIntensity:1}));
+glassBack.renderOrder = 2; glass.renderOrder = 4; cup.add(glassBack, glass);
+const rimRing = new THREE.Mesh(new THREE.TorusGeometry(rIn(TOPY) + .013, .012, 12, 96), new THREE.MeshPhysicalMaterial({color:0xffffff, roughness:.05, clearcoat:1, transparent:true, opacity:.55, envMapIntensity:2, depthWrite:false}));
+rimRing.rotation.x = Math.PI / 2; rimRing.position.y = TOPY + .006; rimRing.renderOrder = 5; cup.add(rimRing);
+const baseDisk = new THREE.Mesh(new THREE.CylinderGeometry(.4, .418, BASE, 72), new THREE.MeshPhysicalMaterial({color:0xf4f7f6, roughness:.05, clearcoat:1, transparent:true, opacity:.5, envMapIntensity:1.6, depthWrite:false}));
+baseDisk.position.y = BASE / 2; baseDisk.renderOrder = 3; cup.add(baseDisk);
+// light streaks that stay put as the cup turns, like a studio softbox on glass
+const streakTex = (() => { const cv = document.createElement('canvas'); cv.width = 64; cv.height = 256; const g = cv.getContext('2d');
+  const gx = g.createLinearGradient(0, 0, 64, 0); gx.addColorStop(0, 'rgba(255,255,255,0)'); gx.addColorStop(.5, 'rgba(255,255,255,1)'); gx.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gx; g.fillRect(0, 0, 64, 256); g.globalCompositeOperation = 'destination-in';
+  const gy = g.createLinearGradient(0, 0, 0, 256); gy.addColorStop(0, 'rgba(0,0,0,0)'); gy.addColorStop(.12, 'rgba(0,0,0,1)'); gy.addColorStop(.85, 'rgba(0,0,0,.9)'); gy.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gy; g.fillRect(0, 0, 64, 256); return new THREE.CanvasTexture(cv); })();
+const streaks = new THREE.Group(); scene.add(streaks);
+[[-.35, .09, .38], [-.27, .03, .22], [.37, .045, .26]].forEach(([x, w, o]) => {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 1.3), new THREE.MeshBasicMaterial({map:streakTex, transparent:true, opacity:o, depthWrite:false, toneMapped:false, blending:THREE.AdditiveBlending}));
+  m.position.set(x, .84, .56); m.rotation.z = x < 0 ? -.09 : .09; m.renderOrder = 6; streaks.add(m); });
+
+/* ---------- liquid with a painted side ---------- */
+const tc = document.createElement('canvas'); tc.width = 256; tc.height = 256; const tg = tc.getContext('2d');
+const liqTex = new THREE.CanvasTexture(tc); liqTex.colorSpace = THREE.SRGBColorSpace; liqTex.wrapS = THREE.RepeatWrapping;
+const sideMat = new THREE.MeshPhysicalMaterial({map:liqTex, roughness:.3, clearcoat:.25, clearcoatRoughness:.2, envMapIntensity:.3});
+const capMat = new THREE.MeshPhysicalMaterial({color:0xefe1c9, roughness:.22, clearcoat:.8, clearcoatRoughness:.1, envMapIntensity:.6});
+const liquid = new THREE.Mesh(new THREE.CylinderGeometry(.4, .38, .1, 72, 1), [sideMat, capMat, capMat]); cup.add(liquid);
+let lastH = -1;
+function shapeLiquid(h){
+  if (Math.abs(h - lastH) < .0015) return; lastH = h;
+  liquid.geometry.dispose();
+  liquid.geometry = new THREE.CylinderGeometry(rIn(BASE + h) - .006, rIn(BASE) - .008, Math.max(.001, h), 72, 1);
+  liquid.position.y = BASE + h / 2;
+}
+const RIB = [...Array(9)].map((_, i) => ({x:(i + .5) / 9, down:i % 3 !== 1, w:7 + (i * 5) % 7, seed:i * 1.73}));
+function paint(espF, s, ph, milkCol, hasMilk){
+  const g = tg, Wd = 256, Hd = 256, by = Hd * (1 - espF);           // canvas y of the espresso line (top = liquid top)
+  g.filter = 'none'; g.fillStyle = hasMilk ? milkCol : '#a8693f'; g.fillRect(0, 0, Wd, Hd);
+  const es = g.createLinearGradient(0, by - (hasMilk ? 26 : 2), 0, Hd);
+  es.addColorStop(0, hasMilk ? 'rgba(120,74,44,0)' : '#7a4a2a'); es.addColorStop(hasMilk ? .25 : .03, '#4a2c1c'); es.addColorStop(1, '#2a160c');
+  g.fillStyle = es; g.fillRect(0, by - (hasMilk ? 26 : 2), Wd, Hd);
+  if (!hasMilk){ g.fillStyle = '#b07648'; g.fillRect(0, 0, Wd, 5); liqTex.needsUpdate = true; return; }
+  g.filter = 'blur(5px)';
+  RIB.forEach(r => {
+    const depth = (18 + 70 * s) * (r.down ? 1 : .6);
+    const a = r.down ? by - 10 : by + 8, b = r.down ? Math.min(Hd, by + depth) : Math.max(4, by - depth);
+    g.beginPath(); const L = [], R = [];
+    for (let k = 0; k <= 16; k++){
+      const t = k / 16, y = a + (b - a) * t;
+      const x = r.x * Wd + Math.sin(y * .05 + ph * .6 + r.seed) * (8 + 18 * t) + Math.sin(y * .11 - ph * .4 + r.seed * 2) * 7 * t;
+      const w = r.w * (1 - t * .5) * (1 + .4 * Math.sin(t * 6 + ph + r.seed));
+      L.push([x - w, y]); R.unshift([x + w, y]);
+    }
+    [...L, ...R].forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y));
+    g.closePath(); g.fillStyle = r.down ? milkCol : '#b98a62'; g.globalAlpha = r.down ? .35 + .5 * s : .25 + .35 * s; g.fill();
+    g.globalAlpha = 1;
+  });
+  g.filter = 'none'; liqTex.needsUpdate = true;
+}
+
+/* ---------- ice ---------- */
+const iceMat = new THREE.MeshPhysicalMaterial({color:0xf2f8fc, roughness:.06, clearcoat:1, clearcoatRoughness:.04, transparent:true, opacity:.85, envMapIntensity:2.6, depthWrite:false});
+const cubes = [[-.17, .06, .3], [.15, -.1, -.2], [.02, .16, .6]].map(([x, z, r]) => {
+  const m = new THREE.Mesh(new RoundedBoxGeometry(.22, .2, .22, 4, .045), iceMat); m.userData = {x, z, r}; cup.add(m); return m; });
+
+/* ---------- lid, straw, label (for the order) ---------- */
+const lidMat = new THREE.MeshPhysicalMaterial({color:0xffffff, roughness:.04, clearcoat:1, transparent:true, opacity:.22, envMapIntensity:2.2, side:THREE.DoubleSide, depthWrite:false});
+const lid = new THREE.Mesh(new THREE.LatheGeometry([[0, .36], [.18, .345], [.38, .26], [.5, .13], [.56, .03], [.57, .0], [.6, -.005], [.6, -.04], [.565, -.045]].map(([x, y]) => new THREE.Vector2(x, y)), 72), lidMat);
+lid.visible = false; lid.renderOrder = 7; cup.add(lid);
+const straw = new THREE.Mesh(new THREE.CylinderGeometry(.034, .034, 2.3, 24), new THREE.MeshPhysicalMaterial({color:0x1d1b1a, roughness:.35, clearcoat:.6}));
+straw.visible = false; straw.rotation.z = -.17; cup.add(straw);
+const lc = document.createElement('canvas'); lc.width = 256; lc.height = 128;
+const labelTex = new THREE.CanvasTexture(lc); labelTex.colorSpace = THREE.SRGBColorSpace;
+const label = new THREE.Mesh(new THREE.PlaneGeometry(.5, .25), new THREE.MeshStandardMaterial({map:labelTex, roughness:.7, transparent:true}));
+label.visible = false; cup.add(label);
+
+/* ---------- the steel milk jug ---------- */
+const jug = new THREE.Group(); scene.add(jug);
+const steel = new THREE.MeshStandardMaterial({color:0xdfe2e6, metalness:1, roughness:.2, envMapIntensity:1.25, side:THREE.DoubleSide});
+const jp = [[0, 0], [.25, 0], [.27, .02], [.275, .18], [.25, .38], [.215, .5], [.225, .56], [.24, .6], [.234, .605]].map(([x, y]) => new THREE.Vector2(x, y));
+const jugBody = new THREE.Mesh(new THREE.LatheGeometry(jp, 64), steel); jug.add(jugBody);
+const spout = new THREE.Mesh(new THREE.ConeGeometry(.07, .16, 24, 1, true), steel); spout.rotation.z = Math.PI / 2 + .5; spout.position.set(-.26, .58, 0); jug.add(spout);
+const handle = new THREE.Mesh(new THREE.TorusGeometry(.13, .026, 16, 32, Math.PI * 1.15), steel); handle.rotation.z = -Math.PI / 2 - .25; handle.position.set(.27, .33, 0); jug.add(handle);
+const jugMilk = new THREE.Mesh(new THREE.CircleGeometry(.214, 48), new THREE.MeshPhysicalMaterial({color:0xefe1c9, roughness:.25, clearcoat:.6})); jugMilk.rotation.x = -Math.PI / 2; jugMilk.position.y = .5; jug.add(jugMilk);
+const jugShadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), shadowMat()); jugShadow.rotation.x = -Math.PI / 2; jugShadow.position.y = .002; scene.add(jugShadow);
+const streamMat = new THREE.MeshPhysicalMaterial({color:0xefe1c9, roughness:.2, clearcoat:.7});
+const stream = new THREE.Mesh(new THREE.CylinderGeometry(.026, .02, 1, 16, 1, true), streamMat); stream.visible = false; scene.add(stream);
+
+/* ---------- falling things: shots, splash ---------- */
+const bits = [];
+const coffeeMat = new THREE.MeshPhysicalMaterial({color:0x3a2015, roughness:.15, clearcoat:.8});
+const beanMat = new THREE.MeshStandardMaterial({color:0x4a2a18, roughness:.45});
+const sph = new THREE.SphereGeometry(1, 20, 14), smallIce = new RoundedBoxGeometry(.13, .12, .13, 3, .03);
+function addBit(mesh, p, v, opts = {}){ mesh.position.copy(p); scene.add(mesh); bits.push({mesh, v, life:0, spin:new THREE.Vector3((Math.random() - .5) * 8, (Math.random() - .5) * 8, (Math.random() - .5) * 8), ...opts}); }
+
+const tmp = new THREE.Vector3();
+let liqTopWorld = 0, yaw = 0, cupScale = 1;
+window.Cup3D = {
+  ready:true,
+  canvas:renderer.domElement,
+  dropShot(onHit){
+    const m = new THREE.Mesh(sph, coffeeMat); m.scale.set(.05, .065, .05);
+    addBit(m, new THREE.Vector3((Math.random() - .5) * .1, 2.9, 0), new THREE.Vector3(0, 0, 0), {shot:true, onHit});
+  },
+  splash(milkCol, hasMilk, withIce){
+    const top = liqTopWorld, c1 = new THREE.MeshPhysicalMaterial({color:hasMilk ? 0xb98a5e : 0x3a2015, roughness:.15, clearcoat:.8}), c2 = new THREE.MeshPhysicalMaterial({color:new THREE.Color(milkCol), roughness:.2, clearcoat:.7});
+    for (let i = 0; i < 34; i++){
+      const a = Math.random() * Math.PI * 2, r = Math.random() * .4 * cupScale, s = .025 + Math.random() * .045;
+      const m = new THREE.Mesh(sph, i % 3 ? c1 : c2); m.scale.setScalar(s);
+      addBit(m, new THREE.Vector3(Math.cos(a) * r, top, Math.sin(a) * r), new THREE.Vector3(Math.cos(a) * (.6 + Math.random() * 1.4), 3 + Math.random() * 2.6, Math.sin(a) * (.6 + Math.random() * 1.2)));
+    }
+    for (let i = 0; i < 6; i++){
+      const a = (i / 6) * Math.PI * 2 + Math.random(), m = new THREE.Mesh(sph, beanMat); m.scale.set(.06, .045, .085);
+      addBit(m, new THREE.Vector3(Math.cos(a) * .15, top + .05, Math.sin(a) * .15), new THREE.Vector3(Math.cos(a) * 1.3, 4.2 + Math.random() * 1.2, Math.sin(a) * .9));
+    }
+    if (withIce) for (let i = 0; i < 4; i++){
+      const a = (i / 4) * Math.PI * 2 + .4, m = new THREE.Mesh(smallIce, iceMat);
+      addBit(m, new THREE.Vector3(Math.cos(a) * .12, top + .05, Math.sin(a) * .12), new THREE.Vector3(Math.cos(a) * 1.1, 3.8 + Math.random(), Math.sin(a) * .8));
+    }
+  },
+  update(s){
+    const K = 1.32 / 196;                                          // the 2D model's px → world units
+    cupScale = s.scale; cup.scale.setScalar(s.scale); streaks.scale.setScalar(s.scale);
+    yaw += (s.yaw - yaw) * .2; cup.rotation.y = yaw;
+    const esp = s.esp * K, milk = s.milk * K, liq = esp + milk;
+    const k = liq > .004 ? (liq + .095 * s.iceK) / liq : 1, h = liq * k;
+    shapeLiquid(Math.max(.001, h)); liquid.visible = h > .006;
+    liquid.rotation.z = Math.sin(s.phase * 2.2) * s.wob * .0016; liquid.rotation.x = Math.cos(s.phase * 1.9) * s.wob * .0012;
+    capMat.color.set(s.hasMilk ? s.milkCol : '#a2683f');
+    if (h > .006) paint(liq > 0 ? (esp * k) / h : 1, s.swirl, s.phase * (.35 + s.swirl * .5), s.milkCol, s.hasMilk);
+    const topY = BASE + h; liqTopWorld = topY * s.scale;
+    cubes.forEach((m, i) => {
+      m.renderOrder = 1;
+      const u = m.userData, off = s.iceY[i] * K;
+      const fy = Math.min(TOPY - .1, Math.max(BASE + .12, topY - .02)) + Math.sin(s.phase * .55 + i * 1.7) * .012;
+      m.position.set(u.x * (rIn(fy) / .5), fy + off, u.z * (rIn(fy) / .5)); m.rotation.set(Math.sin(s.phase * .4 + i) * .08, u.r + Math.sin(s.phase * .3 + i) * .1, Math.cos(s.phase * .5 + i) * .07);
+      m.visible = off > -2.5;
+    });
+    // jug: rests on the right, tilts in over the cup to pour
+    const p = s.pour, ang = 1.05 * Math.min(1.1, Math.max(0, p));
+    jug.position.set(1.22 + (.9 - 1.22) * p, 1.9 * p * s.scale + 0, .15 - .15 * p); jug.rotation.z = ang;
+    jugMilk.material.color.set(s.milkCol);
+    jugShadow.position.set(jug.position.x, .002, jug.position.z); jugShadow.material.opacity = 1 - Math.min(1, p * 1.4);
+    jug.updateMatrixWorld(true);
+    tmp.set(-.33, .6, 0); jug.localToWorld(tmp);
+    if (s.flowing){
+      const len = tmp.y - liqTopWorld; stream.visible = len > .02; stream.scale.set(1 + Math.sin(s.phase * 6) * .12, len, 1);
+      stream.position.set(tmp.x + Math.sin(s.phase * 5) * .006, liqTopWorld + len / 2, tmp.z); streamMat.color.set(s.milkCol);
+    } else stream.visible = false;
+    // lid, straw, label
+    lid.visible = s.lid > -169.5; lid.position.y = TOPY + .002 - s.lid * .012;
+    straw.visible = s.straw > -219.5; straw.position.set(.12, 1.35 - s.straw * .011, -.04);
+    if (s.label && !label.visible){
+      const g = lc.getContext('2d'); g.clearRect(0, 0, 256, 128); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(4, 4, 248, 120, 16); g.fill();
+      g.fillStyle = '#14161b'; g.font = '700 40px Geist, sans-serif'; g.textAlign = 'center'; g.fillText(s.label[0], 128, 60);
+      g.fillStyle = '#8b909c'; g.font = '500 24px "Geist Mono", monospace'; g.fillText(s.label[1], 128, 98); labelTex.needsUpdate = true;
+      label.visible = true; label.userData.t = 0;
+    }
+    if (label.visible){ label.userData.t = Math.min(1, label.userData.t + .06); const e = label.userData.t;
+      const y = .98, r = rIn(y) + .03; label.position.set(0, y, r); label.rotation.set(0, 0, -.03); label.scale.setScalar(.6 + .4 * (1 - Math.pow(1 - e, 3)) + Math.sin(e * Math.PI) * .06); }
+    // falling things
+    for (let i = bits.length - 1; i >= 0; i--){
+      const b = bits[i]; b.life += s.dt; b.v.y -= 9.8 * s.dt; b.mesh.position.addScaledVector(b.v, s.dt);
+      if (!b.shot){ b.mesh.rotation.x += b.spin.x * s.dt; b.mesh.rotation.y += b.spin.y * s.dt; }
+      if (b.shot && b.mesh.position.y <= liqTopWorld){ scene.remove(b.mesh); bits.splice(i, 1); b.onHit && b.onHit(); continue; }
+      if (b.life > 1.6 || b.mesh.position.y < -1.5){ scene.remove(b.mesh); bits.splice(i, 1); }
+    }
+    renderer.render(scene, cam);
+  },
+  // where the jug sits on screen, for the hold target
+  jugScreen(){ tmp.set(1.22, .32, .15).project(cam); return [(tmp.x + 1) / 2 * W, (1 - tmp.y) / 2 * H]; }
+};
+document.dispatchEvent(new Event('cup3d-ready'));
+</script>
+
 </body>
 </html>
