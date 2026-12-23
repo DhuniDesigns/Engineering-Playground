@@ -99,8 +99,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .lead{min-height:22px}
 
 .cupw{position:relative;flex:1;min-height:300px;margin-top:4px}
-.c3{position:absolute;left:50%;bottom:0;width:340px;height:440px;margin-left:-170px;pointer-events:none;z-index:1}
-.c3 canvas{display:block;width:340px!important;height:440px!important}
+.c3{position:absolute;left:50%;bottom:0;width:340px;height:620px;margin-left:-170px;pointer-events:none;z-index:1}
+.c3 canvas{display:block;width:340px!important;height:620px!important}
 .ld{position:absolute;left:0;right:0;bottom:0;height:300px;display:grid;place-items:center;font-size:13px;color:var(--ink-3);transition:opacity .4s ease}
 .cupw{touch-action:pan-y;cursor:grab}
 .cupw:active{cursor:grabbing}
@@ -389,7 +389,7 @@ const room = () => CAP - E.t - (ice ? ICE_UP : 0);
 function setIce(on, quiet){
   ice = on; $('#ice').setAttribute('aria-pressed', String(on)); ICEK.t = on ? 1 : 0;
   cubes.forEach((c, i) => {
-    if (on){ c.Y.x = -520 - i * 110; c.Y.v = 0; c.Y.t = 0; c.vy = 0; c.fall = true; c.bounces = 0; c.landed = false; }
+    if (on){ c.Y.x = -880 - i * 150; c.Y.v = 0; c.Y.t = 0; c.vy = 0; c.fall = true; c.bounces = 0; c.landed = false; }
     else { c.fall = false; c.Y.t = -640; }
   });
   if (on && M.t > room()) M.t = Math.max(0, room());
@@ -648,7 +648,7 @@ function frame(now){
   const dt = Math.min(.05, (now - last) / 1000); last = now; phase += dt * 3.2;
   [SZ, E, M, W, ICEK, P, A, LID, STR].forEach(s => s.step(dt)); cubes.forEach(c => {                       // ice falls under gravity from the top, bounces once, settles
     if (!c.fall){ c.Y.step(dt); return; }
-    c.vy += 2400 * dt; c.Y.x += c.vy * dt;
+    c.vy += 2600 * dt; c.Y.x += c.vy * dt;
     if (c.Y.x >= 0){ c.Y.x = 0; if (c.bounces++ < 1 && c.vy > 300){ c.vy = -c.vy * .22; } else { c.fall = false; c.Y.v = 0; c.Y.t = 0; } }
   }); stepWord(dt);
 
@@ -719,7 +719,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 /* A real 3D iced coffee: refracting glass, a steel milk jug, clear ice, and liquid whose
    side texture is repainted each frame so the milk can marble into the espresso. */
 const host = document.getElementById('cup3d');
-const W = 340, H = 440, UP = 140;
+const W = 340, H = 620, UP = 320;
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(W, H);
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1;
@@ -766,7 +766,7 @@ const causticTex = (() => { const cv = document.createElement('canvas'); cv.widt
   const gr = g.createRadialGradient(64, 64, 2, 64, 64, 64); gr.addColorStop(0, 'rgba(255,248,232,.9)'); gr.addColorStop(.35, 'rgba(255,236,205,.35)'); gr.addColorStop(1, 'rgba(255,236,205,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(cv); })();
 const caustic = new THREE.Mesh(new THREE.PlaneGeometry(.8, .5), new THREE.MeshBasicMaterial({map:causticTex, transparent:true, depthWrite:false, toneMapped:false, blending:THREE.AdditiveBlending, opacity:.5}));
-caustic.rotation.x = -Math.PI / 2; caustic.position.set(.22, .004, .34); cup.add(caustic);
+caustic.rotation.x = -Math.PI / 2; caustic.position.set(.04, .004, .36); cup.add(caustic);
 // the meniscus: a thin bright ring where the drink meets the glass
 const meniscus = new THREE.Mesh(new THREE.TorusGeometry(.5, .007, 8, 96), new THREE.MeshPhysicalMaterial({color:0xffffff, roughness:.05, clearcoat:1, transparent:true, opacity:.55, envMapIntensity:2, depthWrite:false}));
 meniscus.rotation.x = Math.PI / 2; meniscus.renderOrder = 3; cup.add(meniscus);
@@ -789,7 +789,29 @@ const streaks = new THREE.Group(); scene.add(streaks);
 const tc = document.createElement('canvas'); tc.width = 256; tc.height = 256; const tg = tc.getContext('2d');
 const liqTex = new THREE.CanvasTexture(tc); liqTex.colorSpace = THREE.SRGBColorSpace; liqTex.wrapS = THREE.RepeatWrapping;
 const sideMat = new THREE.MeshPhysicalMaterial({map:liqTex, roughness:.3, clearcoat:.25, clearcoatRoughness:.2, envMapIntensity:.3});
-const capMat = new THREE.MeshPhysicalMaterial({color:0xefe1c9, roughness:.22, clearcoat:.8, clearcoatRoughness:.1, envMapIntensity:.6});
+sideMat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
+  float frl = pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 1.8);
+  gl_FragColor.rgb *= 1.0 - frl * 0.42;`); };
+const cc = document.createElement('canvas'); cc.width = cc.height = 256; const cg = cc.getContext('2d');
+const capTex = new THREE.CanvasTexture(cc); capTex.colorSpace = THREE.SRGBColorSpace;
+const capMat = new THREE.MeshPhysicalMaterial({map:capTex, roughness:.3, clearcoat:.7, clearcoatRoughness:.12, envMapIntensity:.55});
+let capKey = '';
+function paintCap(hasMilk, milkCol, s){
+  const key = hasMilk + milkCol + Math.round(s * 4); if (key === capKey) return; capKey = key;
+  const g = cg; g.clearRect(0, 0, 256, 256);
+  const base = g.createRadialGradient(128, 128, 10, 128, 128, 128); base.addColorStop(0, '#6a3a1e'); base.addColorStop(.75, '#4e2a14'); base.addColorStop(1, '#3a1e0e');
+  g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  g.filter = 'blur(2px)';                                        // crema: tan mottling
+  for (let i = 0; i < 160; i++){ const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 120; g.fillStyle = `rgba(${170 + rnd() * 40},${110 + rnd() * 30},${60 + rnd() * 20},${.25 + rnd() * .3})`;
+    g.beginPath(); g.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 3 + rnd() * 9, 0, 6.28); g.fill(); }
+  if (hasMilk){ g.filter = 'blur(4px)'; for (let i = 0; i < 7; i++){ const a = rnd() * 6.28, r = 30 + rnd() * 80; g.strokeStyle = milkCol; g.globalAlpha = .35 + .3 * s; g.lineWidth = 4 + rnd() * 8;
+    g.beginPath(); g.arc(128, 128, r, a, a + .6 + rnd() * 1.4); g.stroke(); } g.globalAlpha = 1; }
+  g.filter = 'none';
+  for (let i = 0; i < 90; i++){ const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 118, x = 128 + Math.cos(a) * r, y = 128 + Math.sin(a) * r, rr = .6 + rnd() * 1.8;   // tiny bubbles
+    g.fillStyle = 'rgba(255,235,205,.55)'; g.beginPath(); g.arc(x, y, rr, 0, 6.28); g.fill(); g.fillStyle = 'rgba(40,20,8,.35)'; g.beginPath(); g.arc(x + rr * .4, y + rr * .4, rr * .6, 0, 6.28); g.fill(); }
+  capTex.needsUpdate = true;
+}
 const liquid = new THREE.Mesh(new THREE.CylinderGeometry(.4, .38, .1, 72, 1), [sideMat, capMat, capMat]); cup.add(liquid);
 let lastH = -1;
 function shapeLiquid(h){
@@ -810,33 +832,34 @@ function paint(espF, s, ph, milkCol, hasMilk){
   const mg = g.createLinearGradient(0, 0, 0, Hd); mg.addColorStop(0, milkCol); mg.addColorStop(1, '#fbf7f0'); g.fillStyle = mg; g.fillRect(0, 0, Wd, Hd);
   const band = Hd * espF;                          // espresso sits on top of the milk
   const eg = g.createLinearGradient(0, 0, 0, band + 30);
-  eg.addColorStop(0, '#2c160b'); eg.addColorStop(.55, '#4a2814'); eg.addColorStop(.85, 'rgba(120,70,38,.75)'); eg.addColorStop(1, 'rgba(160,110,70,0)');
+  eg.addColorStop(0, '#24110a'); eg.addColorStop(.5, '#3f2112'); eg.addColorStop(.78, 'rgba(122,66,30,.85)'); eg.addColorStop(.92, 'rgba(176,118,70,.45)'); eg.addColorStop(1, 'rgba(200,150,100,0)');
   g.fillStyle = eg; g.fillRect(0, 0, Wd, band + 30);
   // it bleeds down into the milk in curling tendrils
-  g.filter = 'blur(3px)';
+  g.filter = 'blur(6px)';
   RIB.forEach((r, i) => {
     const depth = (30 + 120 * s) * r.len, a = band - 6, b = Math.min(Hd - 4, band + depth);
     g.beginPath(); const L = [], R = [];
     for (let k = 0; k <= 18; k++){
       const t = k / 18, y = a + (b - a) * t;
-      const x = r.x * Wd + Math.sin(y * .045 + ph * .55 + r.seed) * (6 + 22 * t) + Math.sin(y * .1 - ph * .35 + r.seed * 2) * 9 * t;
+      const x = r.x * Wd + Math.sin(y * .07 + ph * .55 + r.seed) * (10 + 26 * t) + Math.sin(y * .16 - ph * .35 + r.seed * 2) * 12 * t;
       const w = r.w * (1 - t * .7) * (1 + .5 * Math.sin(t * 7 + ph + r.seed));
       L.push([x - w, y]); R.unshift([x + w, y]);
     }
     [...L, ...R].forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y));
-    g.closePath(); g.fillStyle = i % 3 ? '#5a3019' : '#9c6a44'; g.globalAlpha = (i % 3 ? .55 : .4) + .35 * s; g.fill(); g.globalAlpha = 1;
+    g.closePath(); g.fillStyle = i % 3 ? '#6a3a1e' : '#a87850'; g.globalAlpha = (i % 3 ? .4 : .3) + .3 * s; g.fill(); g.globalAlpha = 1;
   });
-  g.filter = 'blur(1px)'; g.fillStyle = 'rgba(255,240,220,.18)';      // thin light veins
-  RIB.forEach((r, i) => { if (i % 2) return; g.beginPath(); const y0 = band - 2; g.moveTo(r.x * Wd, y0);
-    for (let k = 1; k <= 8; k++){ const y = y0 + k * (10 + 8 * s); g.lineTo(r.x * Wd + Math.sin(y * .06 + ph * .5 + r.seed) * 14, y); }
-    g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,236,210,.35)'; g.stroke(); });
-  g.filter = 'none'; liqTex.needsUpdate = true;
+  g.filter = 'none';
+  let sd = 11; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 140; i++){ const x = rn() * Wd, y = band + 10 + rn() * (Hd - band - 10), r = .4 + rn() * 1.1;   // micro-bubbles in the milk
+    g.fillStyle = `rgba(255,255,255,${.35 + rn() * .4})`; g.beginPath(); g.arc(x, y, r, 0, 6.28); g.fill(); }
+  const sh = g.createLinearGradient(0, Hd * .8, 0, Hd); sh.addColorStop(0, 'rgba(120,90,60,0)'); sh.addColorStop(1, 'rgba(120,90,60,.18)'); g.fillStyle = sh; g.fillRect(0, Hd * .8, Wd, Hd * .2);
+  liqTex.needsUpdate = true;
 }
 
 /* ---------- a real coffee bean: flat side, S-shaped crease, oily sheen ---------- */
 function makeBeanGeo(){
   const geo = new THREE.SphereGeometry(1, 72, 54), p = geo.attributes.position, col = [];
-  const v = new THREE.Vector3(), dark = new THREE.Color(0x0c0402), mid = new THREE.Color(0x321508), hi = new THREE.Color(0x5e2f16), skin = new THREE.Color(0xa87a4e);
+  const v = new THREE.Vector3(), dark = new THREE.Color(0x0a0503), mid = new THREE.Color(0x2b170c), hi = new THREE.Color(0x553219), skin = new THREE.Color(0x9c7550);
   for (let i = 0; i < p.count; i++){
     v.fromBufferAttribute(p, i);
     let x = v.x * .68, y = v.y * .5, z = v.z * (1 - .06 * v.x);                    // a touch asymmetric
@@ -859,7 +882,7 @@ const noiseTex = (() => { const cv = document.createElement('canvas'); cv.width 
   for (let i = 0; i < d.data.length; i += 4){ const n = 110 + Math.random() * 120; d.data[i] = d.data[i + 1] = d.data[i + 2] = n; d.data[i + 3] = 255; }
   g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
 const beanGeo = makeBeanGeo();
-const beanMat = new THREE.MeshPhysicalMaterial({vertexColors:true, roughness:.36, roughnessMap:noiseTex, bumpMap:noiseTex, bumpScale:.5, clearcoat:.75, clearcoatRoughness:.22, sheen:.5, sheenColor:new THREE.Color(0x9a5c36), envMapIntensity:1});
+const beanMat = new THREE.MeshPhysicalMaterial({vertexColors:true, roughness:.4, roughnessMap:noiseTex, bumpMap:noiseTex, bumpScale:.35, clearcoat:.9, clearcoatRoughness:.18, sheen:.35, sheenColor:new THREE.Color(0x7a5236), specularIntensity:.8, envMapIntensity:1.1});
 const bean = () => new THREE.Mesh(beanGeo, beanMat);
 
 /* ---------- condensation on the cold glass ---------- */
@@ -971,7 +994,7 @@ window.Cup3D = {
     const k = liq > .004 ? (liq + .095 * s.iceK) / liq : 1, h = liq * k;
     shapeLiquid(Math.max(.001, h)); liquid.visible = h > .006;
     liquid.rotation.z = Math.sin(s.phase * 2.2) * s.wob * .0016; liquid.rotation.x = Math.cos(s.phase * 1.9) * s.wob * .0012;
-    capMat.color.set(s.hasMilk ? s.milkCol : '#a2683f');
+    paintCap(s.hasMilk, s.milkCol, s.swirl);
     if (h > .006) paint(liq > 0 ? (esp * k) / h : 1, s.swirl, s.phase * (.35 + s.swirl * .5), s.milkCol, s.hasMilk);
     const topY = BASE + h; liqTopWorld = topY * s.scale;
     meniscus.visible = h > .02; meniscus.position.y = topY + .002; const mr = (rIn(topY) - .004) / .5; meniscus.scale.set(mr, mr, 1);
@@ -980,8 +1003,10 @@ window.Cup3D = {
       m.renderOrder = 1;
       const u = m.userData, off = s.iceY[i] * K;
       const fy = Math.min(TOPY - .1, Math.max(BASE + .12, topY - .02)) + Math.sin(s.phase * .55 + i * 1.7) * .012;
-      m.position.set(u.x * (rIn(fy) / .5), fy - off, u.z * (rIn(fy) / .5)); m.rotation.set(Math.sin(s.phase * .4 + i) * .08, u.r + Math.sin(s.phase * .3 + i) * .1, Math.cos(s.phase * .5 + i) * .07);
-      m.visible = off > -4.5;
+      const land = Math.min(1, Math.max(0, 1 + off / 4.2)), ez = land * land * (3 - 2 * land), tumble = (1 - land) * 4;
+      m.position.set(u.x * (rIn(fy) / .5) * ez, fy - off, u.z * (rIn(fy) / .5) * ez);
+      m.rotation.set(Math.sin(s.phase * .4 + i) * .08 + tumble * 1.3, u.r + Math.sin(s.phase * .3 + i) * .1 + tumble, Math.cos(s.phase * .5 + i) * .07 + tumble * .7);
+      m.visible = off > -7;
     });
     // jug: rests on the right, tilts in over the cup to pour
     const p = s.pour, tilt = Math.min(1.1, Math.max(0, (p - .35) / .65)), ang = 1.05 * tilt;
@@ -1024,7 +1049,7 @@ window.Cup3D = {
     const a = pr(1.22, .66, .15), b = pr(1.22, 0, .15); return [a[0], a[1], b[1]]; }
 };
 // render one bean to an image for the shots stepper
-{ const r2 = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true}); r2.setSize(160, 160); r2.setPixelRatio(1);
+{ const r2 = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true}); r2.setSize(200, 200); r2.setPixelRatio(1);
   r2.toneMapping = THREE.NeutralToneMapping; r2.outputColorSpace = THREE.SRGBColorSpace; r2.setClearColor(0, 0);
   const sc = new THREE.Scene(), pm = new THREE.PMREMGenerator(r2); sc.environment = pm.fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .9;
   const bm = new THREE.Mesh(makeBeanGeo(), beanMat.clone()); bm.rotation.set(-1.45, .25, .5); sc.add(bm);
