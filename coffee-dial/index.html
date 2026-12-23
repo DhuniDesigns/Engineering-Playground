@@ -109,11 +109,14 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .ordered .jugbtn{opacity:0;pointer-events:none}
 
 /* size dial */
-.dial{position:relative;height:96px;margin:6px auto 0;width:330px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.dial{position:relative;height:104px;margin:6px auto 0;width:330px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .dial:active{cursor:grabbing}
-.dial svg{position:absolute;inset:0;width:330px;height:96px;overflow:visible}
-.dial .tk{stroke:#d5d2cc;stroke-width:1.5;stroke-linecap:round}
-.dial .tk.big{stroke:#b9b5ae;stroke-width:2}
+.dial svg{position:absolute;inset:0;width:330px;height:104px;overflow:visible}
+.dial .tk{stroke:#d9d5cf;stroke-width:1.2;stroke-linecap:round}
+.dial .tk.big{stroke:transparent}
+.dial .dot{fill:#cfcac3;transition:fill .3s ease}
+.dial .dot.on{fill:var(--ink)}
+.dial .fillarc{stroke:var(--ink);stroke-width:4;fill:none;stroke-linecap:round;opacity:.9}
 .dial .knob{position:absolute;left:0;top:0;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;will-change:transform;
   background:radial-gradient(circle at 50% 50%,#c9ccd1 0 58%,#8e939a 60%,#9ca1a8 100%);
   box-shadow:0 0 0 .5px rgba(0,0,0,.35),0 2px 3px rgba(20,25,35,.28),0 9px 16px -5px rgba(20,25,35,.45),0 18px 26px -14px rgba(20,25,35,.4)}
@@ -127,11 +130,13 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .dial .knob:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .dial .groove{stroke:#e2ded8;stroke-width:8;fill:none;stroke-linecap:round}
 .dial .groove2{stroke:rgba(255,255,255,.9);stroke-width:1;fill:none}
-.dial .lb{position:absolute;width:70px;margin-left:-35px;text-align:center;transition:color .25s ease,transform .3s var(--ease-out)}
+.dial .lb{position:absolute;width:84px;margin-left:-42px;padding:6px 0;border-radius:14px;text-align:center;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.dial .lb:active{transform:scale(.94)}
 .dial .lb b{display:block;font-size:14px;font-weight:650;letter-spacing:-.01em;color:var(--ink-4);transition:color .25s ease}
-.dial .lb small{display:block;font:500 10.5px var(--mono);color:var(--ink-4);transition:color .25s ease}
+.dial .lb small{display:block;margin-top:1px;font:500 10.5px var(--mono);color:var(--ink-4);transition:color .25s ease}
+.dial .lb.on{transform:translateY(-2px)}
 .dial .lb.on b{color:var(--ink)}
-.dial .lb.on small{color:var(--ink-3)}
+.dial .lb.on small{color:var(--ink-2)}
 
 /* build card */
 .build{margin-top:10px;padding:6px 16px;border-radius:24px;background:#fff;box-shadow:var(--sh-1)}
@@ -143,9 +148,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .rb{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:#f3f2ef;color:var(--ink);transition:transform 140ms var(--ease-out),opacity .2s ease}
 .rb:active{transform:scale(.9)}
 .rb[disabled]{opacity:.35;pointer-events:none}
-.beans{display:flex;gap:2px;width:66px;justify-content:center}
-.bean{width:22px;height:22px;background:var(--bean) center/contain no-repeat;filter:grayscale(1) brightness(1.35) opacity(.28);transform:scale(.86);transition:filter .3s ease,transform .45s cubic-bezier(.3,1.5,.5,1)}
-.bean.on{filter:drop-shadow(0 2px 2px rgba(40,20,8,.35));transform:none}
+.beans{display:flex;gap:3px;width:96px;justify-content:center}
+.bean{width:28px;height:28px;background:var(--bean) center/contain no-repeat;filter:grayscale(1) brightness(1.5) opacity(.22);transform:scale(.82) rotate(-8deg);transition:filter .35s ease,transform .5s cubic-bezier(.3,1.5,.5,1)}
+.bean.on{filter:drop-shadow(0 3px 3px rgba(40,20,8,.35)) saturate(1.1);transform:none}
 .tg{position:relative;width:52px;height:32px;border-radius:16px;background:#e7e5e1;transition:background-color .25s ease}
 .tg::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(20,30,60,.18);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
 .tg[aria-checked="true"]{background:var(--ink)}
@@ -243,9 +248,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 
         <div class="dial fade" id="dial" aria-label="Cup size">
           <svg viewBox="0 0 330 78" id="dialsvg" aria-hidden="true"></svg>
-          <div class="lb" id="lb0"><b>Small</b><small>240 ml</small></div>
-          <div class="lb" id="lb1"><b>Medium</b><small>350 ml</small></div>
-          <div class="lb" id="lb2"><b>Large</b><small>470 ml</small></div>
+          <button class="lb" id="lb0" type="button" data-i="0"><b>Small</b><small>240 ml</small></button>
+          <button class="lb" id="lb1" type="button" data-i="1"><b>Medium</b><small>350 ml</small></button>
+          <button class="lb" id="lb2" type="button" data-i="2"><b>Large</b><small>470 ml</small></button>
           <div class="knob" id="knob" role="slider" tabindex="0" aria-label="Cup size" aria-valuemin="0" aria-valuemax="2" aria-valuenow="1" aria-valuetext="Medium"><span class="ind" id="ind"></span></div>
         </div>
 
@@ -367,11 +372,16 @@ const name = () => {
 };
 const summary = () => `${SIZES[size].n} · ${shots === 1 ? '1 shot' : shots + ' shots'} · ${milk === 'none' || M.t <= 2 ? 'no milk' : MILK[milk].n}${ice ? ' · ice' : ''}`;
 const price = () => SIZES[size].p + (shots - 1) * 500 + (milk === 'oat' || milk === 'almond' ? 300 : 0);
-let shownPrice = price();
+let shownPrice = price(), beansReady = false;
 function refresh(){
   swap($('#name'), name()); swap($('#sum'), summary());
   $('#shotT').textContent = ['Single shot', 'Double shot', 'Triple shot'][shots - 1];
-  document.querySelectorAll('.bean').forEach((b, i) => b.classList.toggle('on', i < shots));
+  document.querySelectorAll('.bean').forEach((b, i) => {
+    const was = b.classList.contains('on'), on = i < shots; b.classList.toggle('on', on);
+    if (REDUCED || was === on || !beansReady) return;
+    if (on) b.animate([{transform:'translateY(-22px) rotate(-70deg) scale(.6)', opacity:0}, {transform:'translateY(2px) rotate(6deg) scale(1.08)', opacity:1, offset:.7}, {transform:'none', opacity:1}], {duration:520, easing:'cubic-bezier(.3,1.3,.5,1)'});
+    else b.animate([{transform:'none'}, {transform:'translateY(6px) rotate(40deg) scale(.9)', offset:.5}, {transform:'scale(.82) rotate(-8deg)'}], {duration:420, easing:'cubic-bezier(.4,0,.2,1)'});
+  });
   $('#minus').disabled = shots <= 1; $('#plus').disabled = shots >= 3;
 }
 const room = () => CAP - E.t - (ice ? ICE_UP : 0);
@@ -448,25 +458,28 @@ $('#ice').addEventListener('click', () => { if (!ordered) setIce(!ice); });
 /* ---------- the size dial ---------- */
 const R = 240, CX = 165, CY = 17 + R, DET = [-26, 0, 26];
 const arcPt = deg => { const t = deg * Math.PI / 180; return [CX + R * Math.sin(t), CY - R * Math.cos(t)]; };
-{ let h = '';
-  for (let d = -36; d <= 36; d += 3){ const big = DET.includes(d); const [x1, y1] = arcPt(d), t = d * Math.PI / 180, L = big ? 9 : 5;
-    h += `<line class="tk${big ? ' big' : ''}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(x1 + Math.sin(t) * L).toFixed(1)}" y2="${(y1 - Math.cos(t) * L).toFixed(1)}"/>`; }
-  { const [ax, ay] = arcPt(-30), [bx, by] = arcPt(30); h = `<path class="groove" d="M${ax} ${ay} A${R} ${R} 0 0 1 ${bx} ${by}"/><path class="groove2" d="M${ax} ${ay + 4} A${R} ${R} 0 0 1 ${bx} ${by + 4}"/>` + h.replace(/class="tk/g, 'transform="translate(0 -9)" class="tk'); }
+const arcD = (d0, d1, off = 0) => { const [ax, ay] = arcPt(d0), [bx, by] = arcPt(d1); return `M${ax.toFixed(1)} ${(ay + off).toFixed(1)} A${R} ${R} 0 0 1 ${bx.toFixed(1)} ${(by + off).toFixed(1)}`; };
+{ let h = `<path class="groove" d="${arcD(-30, 30)}"/><path class="groove2" d="${arcD(-30, 30, 4)}"/><path class="fillarc" id="fillarc" d="${arcD(-30, -29.9)}"/>`;
+  for (let d = -33; d <= 33; d += 3){ if (DET.includes(d)) continue; const [x1, y1] = arcPt(d), t = d * Math.PI / 180;
+    h += `<line class="tk" x1="${(x1 + Math.sin(t) * -11).toFixed(1)}" y1="${(y1 - Math.cos(t) * -11 - 22).toFixed(1)}" x2="${(x1 + Math.sin(t) * -11).toFixed(1)}" y2="${(y1 - Math.cos(t) * -11 - 18).toFixed(1)}" transform="rotate(${d} ${x1.toFixed(1)} ${(y1 - 20).toFixed(1)})"/>`; }
+  DET.forEach((d, i) => { const [x, y] = arcPt(d); h += `<circle class="dot" id="dot${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6"/>`; });
   $('#dialsvg').innerHTML = h;
-  DET.forEach((d, i) => { const [x, y] = arcPt(d); const lb = $('#lb' + i); lb.style.left = x + 'px'; lb.style.top = (y + 25) + 'px'; }); }
+  DET.forEach((d, i) => { const [x, y] = arcPt(d); const lb = $('#lb' + i); lb.style.left = x + 'px'; lb.style.top = (y + 24) + 'px'; }); }
 const knob = $('#knob'), dial = $('#dial');
 function setSize(i, quiet){
   if (i === size && quiet !== 'force') return; size = i;
   SZ.t = SIZES[i].s; W.v += 26; refresh();
   document.querySelectorAll('.dial .lb').forEach((l, k) => l.classList.toggle('on', k === i));
+  DET.forEach((_, k) => $('#dot' + k).classList.toggle('on', k <= i));
   knob.setAttribute('aria-valuenow', String(i)); knob.setAttribute('aria-valuetext', SIZES[i].n);
   if (quiet !== true){ Sound.click(.12, 2200 + i * 500); buzz(5); }
 }
 let dDrag = null;
 const devScale = () => innerWidth <= 500 ? 1 : ($('#device').getBoundingClientRect().height / 868 || 1);
 const angleAt = clientX => { const r = dial.getBoundingClientRect(); const x = (clientX - r.left) / devScale(); return Math.asin(clamp((x - CX) / R, -.99, .99)) * 180 / Math.PI; };
+document.querySelectorAll('.dial .lb').forEach(l => l.addEventListener('click', () => { if (ordered) return; const i = +l.dataset.i; A.t = DET[i]; setSize(i); }));
 dial.addEventListener('pointerdown', e => {
-  if (ordered) return; dial.setPointerCapture(e.pointerId);
+  if (ordered || e.target.closest('.lb')) return; dial.setPointerCapture(e.pointerId);
   dDrag = {off: angleAt(e.clientX) - A.x, hist:[]};
   if (Math.abs(dDrag.off) > 12) dDrag.off = 0;      // tapped far away: jump the knob there
   knob.animate([{scale:1}, {scale:1.12}], {duration:160, easing:'ease-out', fill:'forwards'});
@@ -650,7 +663,7 @@ function frame(now){
       flowing:pouring && P.x > .82 && M.t <= room() + .5 && !fullWarned, lid:ordered ? LID.x : -999, straw:ordered ? STR.x : -999, label:view.label});
   }
 
-  const [kx, ky] = arcPt(A.x); knob.style.transform = `translate(${kx.toFixed(2)}px,${ky.toFixed(2)}px)`; $('#ind').style.transform = `rotate(${(A.x * 4).toFixed(2)}deg)`;
+  const [kx, ky] = arcPt(A.x); knob.style.transform = `translate(${kx.toFixed(2)}px,${ky.toFixed(2)}px)`; $('#ind').style.transform = `rotate(${(A.x * 4).toFixed(2)}deg)`; $('#fillarc').setAttribute('d', arcD(-30, Math.max(-29.9, A.x)));
   const target = price(); shownPrice += (target - shownPrice) * Math.min(1, dt * 14); if (Math.abs(target - shownPrice) < 5) shownPrice = target;
   $('#pv').textContent = '· ₦' + (Math.round(shownPrice / 10) * 10).toLocaleString('en-NG');
   requestAnimationFrame(frame);
@@ -679,7 +692,7 @@ function begin(){
   if (Cup3D.beanIcon) document.documentElement.style.setProperty('--bean', `url(${Cup3D.beanIcon})`);
   const [jx, jt, jbm] = Cup3D.jugScreen(), jb = $('#jugBtn'), c3 = $('#cup3d');
   jb.style.left = (c3.offsetLeft + jx - 48) + 'px'; jb.style.top = (c3.offsetTop + jt - 8) + 'px'; jb.style.height = (jbm - jt + 22) + 'px';
-  setTimeout(() => { E.t = shots * SHOT; }, 250);
+  setTimeout(() => { E.t = shots * SHOT; beansReady = true; }, 250);
   setTimeout(() => { M.t = 118; W.v += 30; S = .9; refresh(); }, 650);
   setTimeout(() => setIce(true, true), 1000);
 }
@@ -821,13 +834,6 @@ const beanGeo = makeBeanGeo();
 const beanMat = new THREE.MeshPhysicalMaterial({vertexColors:true, roughness:.42, roughnessMap:noiseTex, bumpMap:noiseTex, bumpScale:.8, clearcoat:.55, clearcoatRoughness:.32, sheen:.4, sheenColor:new THREE.Color(0x8a5232), envMapIntensity:.9});
 const bean = () => new THREE.Mesh(beanGeo, beanMat);
 
-// a few beans resting on the table, and a few drifting in the air like the posters
-const restBeans = [[-.8, .45, 1.1, .8], [-.52, .7, 2.6, .7], [.45, .7, -.6, .65], [-1.02, .02, .3, .6]].map(([x, z, ry, s]) => {
-  const m = bean(); m.scale.setScalar(.12 * s / .7); m.position.set(x, .055 * s / .7, z); m.rotation.set(Math.PI, ry, .1); scene.add(m);
-  const sh = new THREE.Mesh(new THREE.PlaneGeometry(.3, .3), shadowMat()); sh.rotation.x = -Math.PI / 2; sh.position.set(x, .003, z); scene.add(sh); return m; });
-const floatBeans = [[-.98, 1.85, -.3], [-.62, 2.25, -.9], [.98, 2.2, -.6], [-1.18, 1.25, -.8]].map(([x, y, z], i) => {
-  const m = bean(); m.scale.setScalar(.12 - i * .008); m.position.set(x, y, z); m.userData = {x, y, z, s:Math.random() * 6}; scene.add(m); return m; });
-
 /* ---------- condensation on the cold glass ---------- */
 const dewTex = (() => { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512; const g = cv.getContext('2d');
   for (let i = 0; i < 900; i++){
@@ -947,8 +953,6 @@ window.Cup3D = {
       if (b.shot && b.mesh.position.y <= liqTopWorld){ scene.remove(b.mesh); bits.splice(i, 1); b.onHit && b.onHit(); continue; }
       if (b.life > 1.6 || b.mesh.position.y < -1.5){ scene.remove(b.mesh); bits.splice(i, 1); }
     }
-    floatBeans.forEach((m, i) => { const u = m.userData; m.position.y = u.y + Math.sin(s.phase * .35 + u.s) * .06; m.position.x = u.x + Math.cos(s.phase * .25 + u.s) * .03;
-      m.rotation.set(u.s + s.phase * .12, s.phase * .18 + i, Math.sin(s.phase * .2 + u.s) * .6); });
     renderer.render(scene, cam);
   },
   // where the jug sits on screen, for the hold target
