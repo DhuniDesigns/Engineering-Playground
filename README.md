@@ -9,6 +9,14 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
+## Coffee Order Dial
+
+[Live](https://dhunidesigns.github.io/Engineering-Playground/coffee-dial/) · `coffee-dial/index.html`
+
+![Coffee Order Dial](media/coffee-dial.png)
+
+A coffee order you build by hand in a clear iced cup. Turn the arc dial for the size (with momentum and detents), tap + to drop espresso shots in, toggle ice and watch the cubes fall and float, and hold the jug to pour milk. The drink's name updates live from the ratio, from doppio to cortado to flat white to latte. Ordering snaps a lid on, slides in a straw, sticks on a name label and tracks the order to the counter.
+
 ## Glass Boarding Pass
 
 A boarding pass you can tear. Check-in, the pass, a live gate change and boarding, in the Glass Slider style. Harmattan Air and every detail are mock data.

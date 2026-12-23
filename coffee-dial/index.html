@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f2ef">
+<title>Coffee Order Dial</title>
+<meta name="claude:search" content="A coffee ordering flow on a phone. A clear iced cup shows every layer: turn a dial to pick the size, tap to drop in espresso shots, toggle ice, and hold the milk jug to pour. The drink name changes as you build it, from espresso to cortado to latte. Order snaps a lid on and sends it to the bar with live progress. Light glass UI with springs, soft clicks and haptics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<style>
+/* Glass Slider family. A coffee order you build by hand: dial the size, drop in shots, toggle ice,
+   hold the jug to pour milk, and watch the name change. Order snaps the lid on. */
+:root{
+  color-scheme:light;
+  --ink:#14161b; --ink-2:#5a5f6c; --ink-3:#979dab; --ink-4:#b7bcc6; --ground:#f4f4f5;
+  --green:#0f9f5a; --green-ink:#0b7a45; --green-2:#34c77f; --green-3:#e6f7ee;
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sh-1:0 0 0 1px rgba(20,30,60,.05),0 1px 2px rgba(20,30,60,.05),0 4px 10px -4px rgba(20,30,60,.08);
+  --sh-2:0 0 0 1px rgba(20,30,60,.04),0 1px 2px rgba(20,30,60,.05),0 8px 16px -8px rgba(20,30,60,.1),0 24px 40px -24px rgba(20,30,60,.2);
+  --ease-out:cubic-bezier(.23,1,.32,1); --sheet:cubic-bezier(.32,.72,0,1);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{min-height:100svh;background:var(--ground);color:var(--ink);font:15px/1.4 var(--sans);-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px 16px 40px;overflow-x:clip}
+::selection{background:var(--green-3);color:var(--ink)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+.face{display:block;border-radius:50%;flex:none}
+/* page chrome, as in the series */
+.sound{position:fixed;z-index:30;top:calc(18px + env(safe-area-inset-top,0px));right:calc(18px + env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);font-size:22px;transition:transform 160ms var(--ease-out),color .2s}
+.sound:active{transform:scale(.94)}
+.sound .off{display:none}.sound[aria-pressed="false"] .on{display:none}.sound[aria-pressed="false"] .off{display:block}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.ghost{height:46px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--ink-2);background:rgba(20,24,40,.06);
+  box-shadow:inset 0 1.5px 2.5px rgba(10,15,30,.06),inset 0 -1px 0 rgba(255,255,255,.75);transition:transform 160ms var(--ease-out),color .2s}
+.ghost:active{transform:scale(.96)}
+.ghost i{font-size:17px}
+.hint{margin:0;font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);text-align:center}
+.hint b{font-weight:500;color:var(--ink-2)}
+@media (hover:hover) and (pointer:fine){.ghost:hover,.sound:hover{color:var(--ink)}}
+.clean .controls,.clean .hint,.clean .sound{visibility:hidden}
+
+/* device */
+.stagewrap{display:flex;justify-content:center}
+.device{position:relative;flex:none;width:414px;height:868px;border-radius:66px;padding:12px;background:#0d0d0f;transform-origin:top center;
+  box-shadow:0 0 0 1.5px #2a2a2e,inset 0 0 0 1.5px #3a3a40,0 50px 90px -40px rgba(20,25,45,.45),0 18px 40px -20px rgba(20,25,45,.25)}
+.device::before,.device::after{content:"";position:absolute;width:4px;border-radius:2px;background:#1c1c20}
+.device::before{left:-4px;top:170px;height:62px;box-shadow:0 84px 0 #1c1c20}
+.device::after{right:-4px;top:230px;height:96px}
+.screen{position:relative;width:390px;height:844px;border-radius:54px;overflow:hidden;isolation:isolate;
+  background:radial-gradient(110% 60% at 0% 0%,#fff,transparent 62%),radial-gradient(90% 55% at 100% 100%,#e4efe9,transparent 72%),#f1f2f4}
+.status{position:absolute;inset:0 0 auto;height:54px;z-index:3;pointer-events:none}
+.status .t{position:absolute;left:44px;top:17px;font:600 16px/20px var(--sans);letter-spacing:-.01em}
+.status .r{position:absolute;right:30px;top:19px;display:flex;gap:6px;align-items:center;font-size:17px}
+.homebar{position:absolute;left:50%;bottom:8px;width:136px;height:5px;margin-left:-68px;border-radius:3px;background:#111;z-index:20}
+
+/* the island doubles as the toast */
+.island{position:absolute;left:50%;top:11px;z-index:25;height:36px;width:124px;border-radius:18px;background:#000;color:#fff;transform:translateX(-50%);
+  display:flex;align-items:center;justify-content:center;gap:8px;overflow:hidden;white-space:nowrap;font-size:13.5px;font-weight:600;letter-spacing:-.01em;
+  transition:width .5s var(--sheet)}
+.island>*{opacity:0;filter:blur(4px);transition:opacity .2s ease,filter .2s ease}
+.island.say>*{opacity:1;filter:none;transition-delay:.16s}
+.island i{font-size:17px;color:var(--green-2)}
+
+.app{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:58px}
+.top{display:flex;align-items:center;gap:12px;padding:6px 20px 0;height:56px}
+.cb{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:var(--ink);background:#fff;box-shadow:var(--sh-1);transition:transform 160ms var(--ease-out)}
+.cb:active{transform:scale(.94)}
+.ttl{flex:1;text-align:center;margin-right:56px}
+.ttl b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.ttl small{display:block;font-size:12px;color:var(--ink-3)}
+.stages{position:relative;flex:1;min-height:0}
+.stage{position:absolute;inset:0;display:flex;flex-direction:column;padding:20px 20px 34px}
+.stage[hidden]{display:flex!important;visibility:hidden;pointer-events:none}
+.h1{margin:0;font-size:26px;font-weight:650;letter-spacing:-.035em;line-height:1.15;transition:opacity .17s ease,filter .17s ease}
+.lead{margin:6px 0 0;font-size:14.5px;color:var(--ink-2);transition:opacity .17s ease,filter .17s ease}
+.swap{opacity:0!important;filter:blur(4px)}.swap{opacity:0!important;filter:blur(4px)}
+.cta{margin-top:auto;display:flex;gap:10px}
+.btn{flex:1;height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;letter-spacing:-.01em;color:#fff;
+  background:linear-gradient(180deg,#2c3039,#14161b);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 18px -10px rgba(10,12,20,.55);transition:transform 160ms var(--ease-out),opacity .25s ease}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.3;pointer-events:none}
+.btn i{font-size:18px}
+.mono{font-family:var(--mono)}
+
+/* ---------- coffee ---------- */
+.screen{background:linear-gradient(180deg,#f7f5f2 0%,#f1eee9 100%)}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.hd .h1{white-space:nowrap}
+.price{font:600 15px var(--sans);letter-spacing:-.01em;color:var(--ink-2);padding-bottom:4px}
+.lead{min-height:22px}
+
+.cupw{position:relative;flex:1;min-height:0;margin-top:4px;display:flex;align-items:center;justify-content:center;will-change:transform}
+.cupw svg{width:340px;height:100%;max-height:310px;overflow:visible;touch-action:none}
+.jug{cursor:grab;outline:none}
+.jug:active{cursor:grabbing}
+.jug:focus-visible .jbody{stroke:var(--green);stroke-width:2.5}
+.jtip{font:600 10.5px var(--sans);fill:var(--ink-3);letter-spacing:.01em;transition:opacity .3s ease}
+
+/* size dial */
+.dial{position:relative;height:86px;margin:6px auto 0;width:330px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.dial:active{cursor:grabbing}
+.dial svg{position:absolute;inset:0;width:330px;height:86px;overflow:visible}
+.dial .tk{stroke:#d5d2cc;stroke-width:1.5;stroke-linecap:round}
+.dial .tk.big{stroke:#b9b5ae;stroke-width:2}
+.dial .knob{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(20,30,60,.06),0 2px 4px rgba(20,30,60,.1),0 8px 16px -6px rgba(20,30,60,.3);display:grid;place-items:center;will-change:transform}
+.dial .knob::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.dial .knob:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.dial .lb{position:absolute;width:70px;margin-left:-35px;text-align:center;transition:color .25s ease,transform .3s var(--ease-out)}
+.dial .lb b{display:block;font-size:14px;font-weight:650;letter-spacing:-.01em;color:var(--ink-4);transition:color .25s ease}
+.dial .lb small{display:block;font:500 10.5px var(--mono);color:var(--ink-4);transition:color .25s ease}
+.dial .lb.on b{color:var(--ink)}
+.dial .lb.on small{color:var(--ink-3)}
+
+/* build card */
+.build{margin-top:10px;padding:6px 16px;border-radius:24px;background:#fff;box-shadow:var(--sh-1)}
+.brow{display:flex;align-items:center;gap:12px;height:52px}
+.brow + .brow{box-shadow:0 -1px 0 #f2f1ee}
+.brow > b{font-size:14.5px;font-weight:600;letter-spacing:-.01em;flex:1}
+.brow > b small{display:block;font-size:12px;font-weight:450;color:var(--ink-3);letter-spacing:0}
+.step{display:flex;align-items:center;gap:10px}
+.rb{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:#f3f2ef;color:var(--ink);transition:transform 140ms var(--ease-out),opacity .2s ease}
+.rb:active{transform:scale(.9)}
+.rb[disabled]{opacity:.35;pointer-events:none}
+.beans{display:flex;gap:4px;width:52px;justify-content:center}
+.bean{width:11px;height:15px;border-radius:50%;background:#e8e4de;position:relative;transform:rotate(18deg);transition:background-color .25s ease}
+.bean::after{content:"";position:absolute;left:50%;top:2px;bottom:2px;width:1.5px;margin-left:-.75px;border-radius:2px;background:rgba(255,255,255,.55)}
+.bean.on{background:#4a2e1f}
+.tg{position:relative;width:52px;height:32px;border-radius:16px;background:#e7e5e1;transition:background-color .25s ease}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(20,30,60,.18);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.tg[aria-checked="true"]{background:var(--ink)}
+.tg[aria-checked="true"]::after{transform:translateX(20px)}
+.seg{position:relative;display:flex;padding:3px;border-radius:17px;background:#f3f2ef}
+.seg button{position:relative;z-index:1;height:28px;padding:0 10px;border-radius:14px;font-size:13px;font-weight:550;color:var(--ink-3);transition:color .25s ease}
+.seg button[aria-checked="true"]{color:var(--ink)}
+.seg .pill{position:absolute;top:3px;left:0;height:28px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(20,30,60,.12);transition:transform .4s cubic-bezier(.3,1.25,.5,1),width .4s cubic-bezier(.3,1.25,.5,1)}
+
+.cta{margin-top:14px}
+.btn .pv{font-variant-numeric:tabular-nums;opacity:.7;font-weight:500}
+
+.fade{transition:opacity .3s ease,filter .3s ease,transform .45s var(--ease-out)}
+.ordered .fade{opacity:0;filter:blur(6px);transform:translateY(16px);pointer-events:none}
+
+/* ticket */
+.tix{position:absolute;left:20px;right:20px;bottom:34px;padding:20px;border-radius:26px;background:#fff;box-shadow:0 1px 2px rgba(20,30,60,.06),0 14px 28px -16px rgba(20,30,60,.32);visibility:hidden}
+.tix.on{visibility:visible}
+.tix .r1{display:flex;justify-content:space-between;font:500 12px var(--mono);color:var(--ink-3)}
+.tix .r1 b{color:var(--ink);font-weight:500}
+.tix h3{margin:12px 0 2px;font-size:22px;font-weight:650;letter-spacing:-.03em}
+.tix .det{font-size:13.5px;color:var(--ink-2)}
+.segs{display:flex;gap:5px;margin:18px 0 10px}
+.segs span{flex:1;height:6px;border-radius:3px;background:#efede9;overflow:hidden;position:relative}
+.segs span i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);background:var(--ink);border-radius:3px}
+.segs.done span i{background:var(--green)}
+.now{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;letter-spacing:-.01em;transition:opacity .17s ease,filter .17s ease}
+.now small{font:500 12px var(--mono);color:var(--ink-3)}
+.tix .btn{width:100%;margin-top:18px;opacity:0;pointer-events:none;transition:opacity .4s ease,transform 160ms var(--ease-out)}
+.tix .btn.show{opacity:1;pointer-events:auto}
+
+.icechip{position:absolute;left:2px;top:4px;z-index:2;height:34px;padding:0 13px 0 9px;border-radius:17px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink-3);background:#fff;box-shadow:var(--sh-1);transition:color .25s ease,transform 140ms var(--ease-out),opacity .3s ease,filter .3s ease}
+.icechip i{font-size:16px;transition:color .25s ease,transform .5s cubic-bezier(.3,1.4,.5,1)}
+.icechip[aria-pressed="true"]{color:var(--ink)}
+.icechip[aria-pressed="true"] i{color:#3b8fd9;transform:rotate(60deg)}
+.icechip:active{transform:scale(.95)}
+.jug{transition:opacity .3s ease}
+.ordered .jug,.ordered .jtip{opacity:0;pointer-events:none}
+/* glass toast */
+.toast{position:absolute;left:50%;top:58px;z-index:50;height:40px;padding:0 14px 0 6px;border-radius:20px;display:flex;align-items:center;gap:9px;white-space:nowrap;
+  color:rgba(255,255,255,.88);background:linear-gradient(180deg,rgba(28,29,33,.82),rgba(8,8,10,.9));-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+  box-shadow:0 5px 11px rgba(0,0,0,.2),0 20px 20px -6px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.08);transform:translateX(-50%)}
+.toast[hidden]{display:none}
+.toast .ti{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:#fff;background:var(--tc,#586cef)}
+.toast .tt{font-size:13px;font-weight:500}
+
+@media (max-width:500px){
+  body{padding:0;gap:18px;justify-content:flex-start}
+  .stagewrap{width:100%;height:auto!important}
+  .device{width:100vw;height:844px;padding:0;border-radius:0;box-shadow:none;transform:none!important;background:none}
+  .device::before,.device::after{display:none}
+  .screen{width:100%;border-radius:0}
+  .status,.homebar{display:none}
+  .app{padding-top:14px}
+  .sound{position:static;background:rgba(20,24,40,.06);width:46px;height:46px}
+  .hint{padding:0 16px 28px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Turn sounds off"><i class="ph ph-speaker-high on"></i><i class="ph ph-speaker-slash off"></i></button>
+
+<div class="stagewrap" id="stagewrap">
+<div class="device" id="device">
+<div class="screen" id="screen">
+  <div class="status" aria-hidden="true"><span class="t" id="clock">07:40</span><span class="r"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-high"></i></span></div>
+  <div class="island" id="island" aria-hidden="true"></div>
+
+  <div class="app">
+    <div class="top"><button class="cb" id="back" type="button" aria-label="Close"><i class="ph ph-x"></i></button><div class="ttl"><b>Ìrọ̀lẹ́ Coffee, Lekki</b><small>Pickup in about 6 min</small></div></div>
+    <div class="stages">
+      <section class="stage" id="s0" aria-label="Build your coffee">
+        <div class="hd"><h2 class="h1" id="name">Iced oat latte</h2></div>
+        <p class="lead" id="sum">Medium · 2 shots · oat milk · ice</p>
+
+        <div class="cupw" id="cupw">
+          <button class="icechip fade" id="ice" type="button" aria-pressed="true"><i class="ph ph-snowflake"></i>Ice</button>
+          <svg id="art" viewBox="0 0 340 300" aria-hidden="true">
+            <defs>
+              <clipPath id="inner"><path d="M22 22 L178 22 L160.5 243 Q159 250 152 250 L48 250 Q41 250 39.5 243 Z"/></clipPath>
+              <linearGradient id="blend" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1e5d1" stop-opacity="0" id="b0"/><stop offset="1" stop-color="#3b2418" id="b1"/></linearGradient>
+              <linearGradient id="hl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+              <linearGradient id="glassF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset=".8" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient>
+              <radialGradient id="shad" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3a2a1c" stop-opacity=".22"/><stop offset="1" stop-color="#3a2a1c" stop-opacity="0"/></radialGradient>
+            </defs>
+            <g id="cup">
+              <ellipse cx="100" cy="262" rx="96" ry="12" fill="url(#shad)" id="shadow"/>
+              <ellipse cx="100" cy="20" rx="80" ry="6" fill="rgba(255,255,255,.4)" stroke="rgba(30,25,20,.08)"/>
+              <g clip-path="url(#inner)">
+                <rect x="0" y="0" width="200" height="260" fill="rgba(255,255,255,.35)"/>
+                <path id="milk" fill="#efe3cf"/>
+                <path id="esp" fill="#3b2418"/>
+                <rect id="blendR" x="0" width="200" fill="url(#blend)"/>
+                <path id="crema" fill="#a66a3e" opacity="0"/>
+                <ellipse id="surf" cx="100" rx="70" ry="5" fill="#fff" opacity=".35"/>
+                <rect id="straw" x="118" y="-120" width="11" height="330" rx="5.5" fill="#24201d" opacity=".9" transform="rotate(9 123 100)" visibility="hidden"/>
+                <g id="cubes"></g>
+                <rect x="40" y="246" width="120" height="8" fill="rgba(255,255,255,.55)"/>
+              </g>
+              <path d="M18 18 L182 18 L164 246 Q162 254 154 254 L46 254 Q38 254 36 246 Z" fill="url(#glassF)" stroke="rgba(30,25,20,.14)" stroke-width="1.5"/>
+              <path d="M32 30 L42 30 L54 232 L48 232 Z" fill="url(#hl)" opacity=".8"/>
+              <path d="M166 34 L170 34 L156 226 L154 226 Z" fill="#fff" opacity=".5"/>
+              <path d="M20 20 Q100 34 180 20" fill="none" stroke="rgba(30,25,20,.12)" stroke-width="1.5"/>
+              <g id="sticker" opacity="0">
+                <rect x="64" y="104" width="72" height="34" rx="6" fill="#fff" stroke="rgba(30,25,20,.08)"/>
+                <text x="100" y="119" text-anchor="middle" style="font:600 10px var(--sans);fill:#14161b">HAFSOH</text>
+                <text x="100" y="131" text-anchor="middle" style="font:500 8.5px var(--mono);fill:#979dab">#27 · OAT · ICE</text>
+              </g>
+              <g id="lid" opacity="0">
+                <path d="M12 18 Q100 30 188 18 L188 12 Q100 22 12 12 Z" fill="rgba(255,255,255,.75)" stroke="rgba(30,25,20,.16)" stroke-width="1.2"/>
+                <path d="M20 12 Q24 -38 100 -42 Q176 -38 180 12 Q100 22 20 12 Z" fill="rgba(255,255,255,.4)" stroke="rgba(30,25,20,.16)" stroke-width="1.2"/>
+                <path d="M44 0 Q52 -28 92 -34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+              </g>
+            </g>
+            <path id="stream" fill="none" stroke="#efe3cf" stroke-width="6" stroke-linecap="round" opacity="0"/>
+            <g id="drops"></g>
+            <g class="jug" id="jug" role="button" tabindex="0" aria-label="Milk jug. Hold to pour milk">
+              <rect x="-14" y="-10" width="90" height="104" fill="transparent"/>
+              <path d="M10 8 L1 1 L6 15" fill="#fff" stroke="rgba(30,25,20,.16)" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="M56 22 C74 22 74 54 57 58" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+              <path d="M56 22 C74 22 74 54 57 58" fill="none" stroke="rgba(30,25,20,.14)" stroke-width="1.2"/>
+              <path class="jbody" d="M8 8 L54 8 Q57 8 57 12 L59 70 Q59 78 51 78 L15 78 Q7 78 7 70 L8 12 Q8 8 8 8 Z" fill="#fff" stroke="rgba(30,25,20,.16)" stroke-width="1.4"/>
+              <path d="M8.6 34 L58 34 L59 70 Q59 78 51 78 L15 78 Q7 78 7 70 Z" fill="#efe3cf" id="jmilk" opacity=".85"/>
+              <path d="M14 14 L16 66" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+            </g>
+            <text class="jtip" id="jtip" x="292" y="292" text-anchor="middle">Hold to pour</text>
+          </svg>
+        </div>
+
+        <div class="dial fade" id="dial" aria-label="Cup size">
+          <svg viewBox="0 0 330 78" id="dialsvg" aria-hidden="true"></svg>
+          <div class="lb" id="lb0"><b>Small</b><small>240 ml</small></div>
+          <div class="lb" id="lb1"><b>Medium</b><small>350 ml</small></div>
+          <div class="lb" id="lb2"><b>Large</b><small>470 ml</small></div>
+          <div class="knob" id="knob" role="slider" tabindex="0" aria-label="Cup size" aria-valuemin="0" aria-valuemax="2" aria-valuenow="1" aria-valuetext="Medium"></div>
+        </div>
+
+        <div class="build fade">
+          <div class="brow"><b>Espresso<small id="shotT">Double shot</small></b>
+            <div class="step"><button class="rb" id="minus" type="button" aria-label="Remove a shot"><i class="ph ph-minus"></i></button><span class="beans" id="beans"><i class="bean"></i><i class="bean"></i><i class="bean"></i></span><button class="rb" id="plus" type="button" aria-label="Add a shot"><i class="ph ph-plus"></i></button></div></div>
+          <div class="brow"><b>Milk<small id="milkT">Hold the jug</small></b>
+            <div class="seg" id="milkSeg" role="radiogroup" aria-label="Milk"><span class="pill" id="pill"></span><button type="button" role="radio" aria-checked="false" data-m="none">None</button><button type="button" role="radio" aria-checked="false" data-m="whole">Whole</button><button type="button" role="radio" aria-checked="true" data-m="oat">Oat</button><button type="button" role="radio" aria-checked="false" data-m="almond">Almond</button></div></div>
+        </div>
+
+        <div class="cta fade"><button class="btn" id="order" type="button">Order <span class="pv" id="pv">· ₦3,200</span></button></div>
+
+        <div class="tix" id="tix" aria-live="polite">
+          <div class="r1"><span>Order <b>#27</b></span><span>Pickup · counter 2</span></div>
+          <h3 id="tName">Iced oat latte</h3>
+          <div class="det" id="tDet">Medium · 2 shots · oat milk · ice</div>
+          <div class="segs" id="segs"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
+          <div class="now" id="now">Order received <small id="eta">~4 min</small></div>
+          <button class="btn" id="again" type="button"><i class="ph ph-arrow-counter-clockwise"></i>Order another</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" hidden><span class="ti"><i class="ph ph-check"></i></span><span class="tt" id="toastT"></span></div>
+  <div class="homebar"></div>
+</div>
+</div>
+</div>
+
+<div class="controls"><button class="ghost" id="replay" type="button"><i class="ph ph-arrow-counter-clockwise"></i>Replay</button></div>
+<p class="hint"><b>Turn</b> the dial for size · <b>tap +</b> for shots · <b>hold</b> the jug to pour milk · <b>H</b> hides controls</p>
+<p class="sr" aria-live="polite" id="live"></p>
+
+<script>
+
+{
+const $ = s => document.querySelector(s);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const wait = ms => new Promise(r => setTimeout(r, REDUCED ? Math.min(ms, 60) : ms));
+const rubber = (o, dim = 200, c = .55) => (o * dim * c) / (dim + c * Math.abs(o));
+
+/* ---------- springs (damping ratio + response) ---------- */
+const TAU = Math.PI * 2;
+class Spring{
+  constructor(x, d = .8, r = .45){ this.x = x; this.v = 0; this.t = x; this.d = d; this.r = r; }
+  step(dt){
+    if (REDUCED){ this.x = this.t; this.v = 0; return true; }
+    const k = (TAU / this.r) ** 2, c = 4 * Math.PI * this.d / this.r, n = 4, h = dt / n;
+    for (let i = 0; i < n; i++){ this.v += (-k * (this.x - this.t) - c * this.v) * h; this.x += this.v * h; }
+    if (Math.abs(this.v) < .02 && Math.abs(this.x - this.t) < .02){ this.x = this.t; this.v = 0; return true; }
+    return false;
+  }
+}
+
+/* ---------- sound, Glass Slider style ---------- */
+const Sound = {
+  ctx:null, buf:null, out:null, on:(() => { try { return localStorage.getItem('gs-sound') !== 'off'; } catch (e) { return true; } })(),
+  ensure(){ try {
+    if (!this.ctx){ const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      this.ctx = new C(); const n = Math.floor(this.ctx.sampleRate * .03);
+      this.buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate); const d = this.buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6);
+      this.out = this.ctx.createDynamicsCompressor(); this.out.connect(this.ctx.destination); }
+    if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
+  ok(){ return this.on && this.ctx && this.ctx.state === 'running'; },
+  click(g = .12, f = 3000, at = 0){ if (!this.ok()) return; const c = this.ctx, t = c.currentTime + .002 + at;
+    const s = c.createBufferSource(), bp = c.createBiquadFilter(), gn = c.createGain(); s.buffer = this.buf; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 3;
+    gn.gain.setValueAtTime(g, t); gn.gain.exponentialRampToValueAtTime(.0001, t + .03); s.connect(bp).connect(gn).connect(this.out); s.start(t); s.stop(t + .035); },
+  tone(f, g = .045, dur = .36, at = 0){ if (!this.ok()) return; const c = this.ctx, t = c.currentTime + .002 + at;
+    [1, 2.01].forEach((m, i) => { const o = c.createOscillator(), gn = c.createGain(); o.frequency.value = f * m;
+      gn.gain.setValueAtTime(.0001, t); gn.gain.exponentialRampToValueAtTime(g / (i ? 4 : 1), t + .01); gn.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(gn).connect(this.out); o.start(t); o.stop(t + dur + .02); }); }
+};
+addEventListener('pointerdown', () => Sound.ensure(), {capture:true, passive:true});
+addEventListener('keydown', () => Sound.ensure(), true);
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+
+
+const live = $('#live');
+const two = n => String(n).padStart(2, '0');
+{ const d = new Date(); $('#clock').textContent = `${two(d.getHours())}:${two(d.getMinutes())}`; }
+const NS = 'http://www.w3.org/2000/svg';
+const ease = 'cubic-bezier(.23,1,.32,1)';
+
+function swap(el, html){ if (el.innerHTML === html) return; if (REDUCED){ el.innerHTML = html; return; } el.classList.add('swap'); setTimeout(() => { el.innerHTML = html; el.classList.remove('swap'); }, 170); }
+let toastT = 0;
+function toast(msg, icon = 'ph-check', color = '#0f9f5a'){
+  const t = $('#toast'); $('#toastT').textContent = msg; t.querySelector('.ti i').className = 'ph ' + icon; t.style.setProperty('--tc', color);
+  live.textContent = msg; clearTimeout(toastT);
+  if (t.hidden){ t.hidden = false; if (!REDUCED) t.animate([{transform:'translate(-50%,-30px) scale(.86)', opacity:0, filter:'blur(6px)'}, {transform:'translate(-50%,3px) scale(1.02)', opacity:1, filter:'none', offset:.65}, {transform:'translate(-50%,0) scale(1)', opacity:1}], {duration:520, easing:ease}); }
+  else if (!REDUCED) t.animate([{transform:'translateX(-50%) scale(1)'}, {transform:'translateX(-50%) scale(1.05)'}, {transform:'translateX(-50%) scale(1)'}], {duration:360, easing:'cubic-bezier(.3,1.5,.5,1)'});
+  toastT = setTimeout(() => { if (REDUCED){ t.hidden = true; return; } t.animate([{opacity:1}, {transform:'translate(-50%,-26px) scale(.92)', opacity:0, filter:'blur(4px)'}], {duration:240, easing:'cubic-bezier(.4,0,1,1)'}).finished.then(() => t.hidden = true); }, 2600);
+}
+
+/* ---------- the order ---------- */
+const SIZES = [{n:'Small', s:.84, p:2200}, {n:'Medium', s:.95, p:2700}, {n:'Large', s:1.06, p:3200}];
+const MILK = {none:{c:'#efe3cf', n:'no milk'}, whole:{c:'#f6f1e8', n:'whole milk'}, oat:{c:'#efe1c9', n:'oat milk'}, almond:{c:'#f2e6d6', n:'almond milk'}};
+const SHOT = 20, CAP = 196, ICE_UP = 14;
+let size = 1, shots = 2, ice = true, milk = 'oat', ordered = false;
+
+const SZ = new Spring(.95, .7, .5);            // cup scale
+const E = new Spring(0, .75, .6);              // espresso height (local px)
+const M = new Spring(0, .9, .7);               // milk height
+const W = new Spring(0, .18, .55);             // surface wobble amplitude
+const ICEK = new Spring(0, .9, .4);            // how much ice is in (raises the level)
+const P = new Spring(0, .78, .38);             // jug: 0 resting, 1 pouring
+const A = new Spring(0, .72, .38);             // dial angle
+const LID = new Spring(-170, .55, .42), STR = new Spring(-220, .8, .5);
+const cubes = [{x:52, r:-12, o:2}, {x:86, r:9, o:7}, {x:117, r:-5, o:3}].map(c => ({...c, Y:new Spring(-260, .55, .5), g:null, landed:false}));
+
+const name = () => {
+  const r = M.t / Math.max(1, E.t), hasMilk = milk !== 'none' && M.t > 2;
+  const mt = milk === 'oat' || milk === 'almond' ? milk + ' ' : '';
+  if (!hasMilk){ const b = ['Espresso', 'Doppio', 'Triple shot'][shots - 1]; return ice ? b + ' on ice' : b; }
+  const kind = r < .5 ? 'macchiato' : r < 1.4 ? 'cortado' : r < 2.4 ? 'flat white' : 'latte';
+  const s = (ice ? 'Iced ' : '') + mt + kind; return s[0].toUpperCase() + s.slice(1);
+};
+const summary = () => `${SIZES[size].n} · ${shots === 1 ? '1 shot' : shots + ' shots'} · ${milk === 'none' || M.t <= 2 ? 'no milk' : MILK[milk].n}${ice ? ' · ice' : ''}`;
+const price = () => SIZES[size].p + (shots - 1) * 500 + (milk === 'oat' || milk === 'almond' ? 300 : 0);
+let shownPrice = price();
+function refresh(){
+  swap($('#name'), name()); swap($('#sum'), summary());
+  $('#shotT').textContent = ['Single shot', 'Double shot', 'Triple shot'][shots - 1];
+  document.querySelectorAll('.bean').forEach((b, i) => b.classList.toggle('on', i < shots));
+  $('#minus').disabled = shots <= 1; $('#plus').disabled = shots >= 3;
+}
+const room = () => CAP - E.t - (ice ? ICE_UP : 0);
+
+/* ---------- cup geometry: local cup coords → svg coords ---------- */
+const cupG = $('#cup'), milkP = $('#milk'), espP = $('#esp'), blendR = $('#blendR'), crema = $('#crema'), surf = $('#surf');
+const hw = y => 78 - (y - 22) * (17.5 / 221);
+const gx = lx => 170 + (lx - 100) * SZ.x, gy = ly => 284 + (ly - 262) * SZ.x;
+let phase = 0;
+const wave = (y, amp, ph) => { let d = `M-10 ${y.toFixed(2)}`; for (let x = 0; x <= 210; x += 10) d += ` L${x} ${(y + Math.sin(x * .045 + ph) * amp).toFixed(2)}`; return d + ' L210 270 L-10 270 Z'; };
+
+// ice cubes
+cubes.forEach(c => {
+  const g = document.createElementNS(NS, 'g');
+  g.innerHTML = `<rect x="-15" y="-14" width="30" height="28" rx="7" fill="rgba(255,255,255,.42)" stroke="rgba(255,255,255,.95)" stroke-width="1.4"/><path d="M-9 -8 L2 -9" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/><rect x="-15" y="4" width="30" height="10" rx="5" fill="rgba(160,200,230,.18)"/>`;
+  $('#cubes').append(g); c.g = g;
+});
+function setIce(on, quiet){
+  ice = on; $('#ice').setAttribute('aria-pressed', String(on)); ICEK.t = on ? 1 : 0;
+  cubes.forEach((c, i) => {
+    if (on){ c.Y.x = -260 - i * 70; c.Y.v = 0; c.Y.t = 0; c.landed = false; }
+    else { c.Y.t = -280; }
+  });
+  if (on && M.t > room()) M.t = Math.max(0, room());
+  if (!quiet){ Sound.click(.1, on ? 2600 : 1800); buzz(4); refresh(); }
+}
+
+/* ---------- shots drop in ---------- */
+const drops = [];
+function addShot(){
+  if (ordered || shots >= 3) return;
+  shots++; refresh();
+  const c = document.createElementNS(NS, 'path'); c.setAttribute('d', 'M0 -9 C4 -3 6 0 6 3 A6 6 0 0 1 -6 3 C-6 0 -4 -3 0 -9 Z'); c.setAttribute('fill', '#3b2418');
+  $('#drops').append(c); drops.push({el:c, y:-20, v:0, x:170 + (Math.random() * 16 - 8)});
+  Sound.click(.07, 2400); buzz(3);
+}
+function removeShot(){
+  if (ordered || shots <= 1) return;
+  shots--; E.t = shots * SHOT; W.v -= 40; refresh(); Sound.click(.08, 1600); buzz(3);
+}
+$('#plus').addEventListener('click', addShot);
+$('#minus').addEventListener('click', removeShot);
+
+/* ---------- milk: hold the jug to pour ---------- */
+const jug = $('#jug'), stream = $('#stream');
+let pouring = false, fullWarned = false, pourTick = 0, pouredOnce = false;
+function startPour(e){
+  if (ordered) return; if (e) e.preventDefault();
+  if (milk === 'none') setMilk('oat', true);
+  pouring = true; P.t = 1; fullWarned = false; Sound.click(.08, 1400); buzz(4);
+  if (e && e.pointerId != null) jug.setPointerCapture(e.pointerId);
+}
+function stopPour(){ if (!pouring) return; pouring = false; P.t = 0; refresh(); }
+jug.addEventListener('pointerdown', startPour);
+jug.addEventListener('pointerup', stopPour); jug.addEventListener('pointercancel', stopPour); jug.addEventListener('lostpointercapture', stopPour);
+jug.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && !pouring) startPour(e); });
+jug.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') stopPour(); });
+
+function setMilk(m, quiet){
+  milk = m;
+  document.querySelectorAll('#milkSeg button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.m === m)));
+  movePill(!quiet);
+  const col = MILK[m].c; milkP.setAttribute('fill', col); $('#b0').setAttribute('stop-color', col); stream.setAttribute('stroke', col); $('#jmilk').setAttribute('fill', col);
+  if (m === 'none'){ M.t = 0; W.v += 30; swap($('#milkT'), 'Black'); }
+  else swap($('#milkT'), M.t > 2 ? 'Hold for more' : 'Hold the jug');
+  if (!quiet){ Sound.click(.09, 2200); buzz(3); refresh(); }
+}
+function movePill(anim){
+  const b = $(`#milkSeg button[data-m="${milk}"]`), pill = $('#pill');
+  if (!anim) pill.style.transition = 'none';
+  pill.style.width = b.offsetWidth + 'px'; pill.style.transform = `translateX(${b.offsetLeft}px)`;
+  if (!anim){ pill.offsetWidth; pill.style.transition = ''; }
+}
+document.querySelectorAll('#milkSeg button').forEach(b => b.addEventListener('click', () => { if (!ordered && b.dataset.m !== milk) setMilk(b.dataset.m); }));
+$('#ice').addEventListener('click', () => { if (!ordered) setIce(!ice); });
+
+/* ---------- the size dial ---------- */
+const R = 240, CX = 165, CY = 17 + R, DET = [-26, 0, 26];
+const arcPt = deg => { const t = deg * Math.PI / 180; return [CX + R * Math.sin(t), CY - R * Math.cos(t)]; };
+{ let h = '';
+  for (let d = -36; d <= 36; d += 3){ const big = DET.includes(d); const [x1, y1] = arcPt(d), t = d * Math.PI / 180, L = big ? 9 : 5;
+    h += `<line class="tk${big ? ' big' : ''}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(x1 + Math.sin(t) * L).toFixed(1)}" y2="${(y1 - Math.cos(t) * L).toFixed(1)}"/>`; }
+  $('#dialsvg').innerHTML = h;
+  DET.forEach((d, i) => { const [x, y] = arcPt(d); const lb = $('#lb' + i); lb.style.left = x + 'px'; lb.style.top = (y + 16) + 'px'; }); }
+const knob = $('#knob'), dial = $('#dial');
+function setSize(i, quiet){
+  if (i === size && quiet !== 'force') return; size = i;
+  SZ.t = SIZES[i].s; W.v += 26; refresh();
+  document.querySelectorAll('.dial .lb').forEach((l, k) => l.classList.toggle('on', k === i));
+  knob.setAttribute('aria-valuenow', String(i)); knob.setAttribute('aria-valuetext', SIZES[i].n);
+  if (quiet !== true){ Sound.click(.12, 2200 + i * 500); buzz(5); }
+}
+let dDrag = null;
+const devScale = () => innerWidth <= 500 ? 1 : ($('#device').getBoundingClientRect().height / 868 || 1);
+const angleAt = clientX => { const r = dial.getBoundingClientRect(); const x = (clientX - r.left) / devScale(); return Math.asin(clamp((x - CX) / R, -.99, .99)) * 180 / Math.PI; };
+dial.addEventListener('pointerdown', e => {
+  if (ordered) return; dial.setPointerCapture(e.pointerId);
+  dDrag = {off: angleAt(e.clientX) - A.x, hist:[]};
+  if (Math.abs(dDrag.off) > 12) dDrag.off = 0;      // tapped far away: jump the knob there
+  knob.animate([{scale:1}, {scale:1.12}], {duration:160, easing:'ease-out', fill:'forwards'});
+});
+dial.addEventListener('pointermove', e => {
+  if (!dDrag) return;
+  let a = angleAt(e.clientX) - dDrag.off;
+  if (a > 26) a = 26 + rubber(a - 26, 30); if (a < -26) a = -26 + rubber(a + 26, 30);
+  A.x = A.t = a; A.v = 0;
+  const now = performance.now(); dDrag.hist.push([now, a]); while (dDrag.hist.length > 2 && now - dDrag.hist[0][0] > 90) dDrag.hist.shift();
+  setSize(a < -13 ? 0 : a > 13 ? 2 : 1);
+});
+const dEnd = () => {
+  if (!dDrag) return; const h = dDrag.hist; dDrag = null;
+  knob.animate([{scale:1.12}, {scale:1}], {duration:300, easing:'cubic-bezier(.3,1.5,.5,1)', fill:'forwards'});
+  let v = 0; if (h.length > 1) v = (h[h.length - 1][1] - h[0][1]) / Math.max(16, h[h.length - 1][0] - h[0][0]) * 1000;
+  const proj = A.x + (v / 1000) * .99 / (1 - .99) * .4;
+  const i = proj < -13 ? 0 : proj > 13 ? 2 : 1; A.t = DET[i]; A.v = v * .3; setSize(i);
+};
+dial.addEventListener('pointerup', dEnd); dial.addEventListener('pointercancel', dEnd);
+knob.addEventListener('keydown', e => {
+  const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
+  if (!d || ordered) return; e.preventDefault(); const i = clamp(size + d, 0, 2); A.t = DET[i]; setSize(i);
+});
+
+/* ---------- order: the lid snaps on, off to the bar ---------- */
+let lidSnapped = false;
+$('#order').addEventListener('click', async () => {
+  if (ordered) return; ordered = true; stopPour();
+  $('#s0').classList.add('ordered'); Sound.click(.12, 1800); buzz(6);
+  $('#tName').textContent = name(); $('#tDet').textContent = summary();
+  const milkWord = milk === 'none' || M.t <= 2 ? 'NO MILK' : milk.toUpperCase();
+  $('#sticker').querySelectorAll('text')[1].textContent = `#27 · ${milkWord}${ice ? ' · ICE' : ''}`;
+  swap($('#sum'), 'Order #27 · sent to the bar');
+  await wait(260);
+  $('#lid').setAttribute('opacity', '1'); LID.t = 0;
+  await wait(420);
+  $('#straw').setAttribute('visibility', 'visible'); STR.t = 0; Sound.click(.06, 3200);
+  await wait(420);
+  const st = $('#sticker'); st.setAttribute('opacity', '1');
+  if (!REDUCED) st.animate([{transform:'scale(.6) rotate(-8deg)', opacity:0}, {transform:'scale(1.06) rotate(1deg)', opacity:1, offset:.7}, {transform:'scale(1) rotate(-1.5deg)', opacity:1}], {duration:460, easing:ease, fill:'forwards'});
+  else st.style.transform = 'rotate(-1.5deg)';
+  Sound.click(.08, 2800); buzz(4);
+  await wait(500);
+  const cw = $('#cupw'), tix = $('#tix');
+  if (!REDUCED) cw.animate([{transform:'none'}, {transform:'translateY(-14px) scale(.9)'}], {duration:620, easing:ease, fill:'forwards'});
+  tix.classList.add('on');
+  if (!REDUCED) tix.animate([{transform:'translateY(110%)', opacity:.4}, {transform:'translateY(-6px)', opacity:1, offset:.75}, {transform:'none', opacity:1}], {duration:700, easing:ease});
+  Sound.tone(660, .03, .3); live.textContent = `Ordered: ${name()}. Order 27.`;
+  await wait(500);
+  progress();
+});
+
+async function progress(){
+  const steps = [['Order received', '~4 min', 1500], ['Pulling your shots', '~3 min', 2400],
+                 [milk === 'none' || M.t <= 2 ? (ice ? 'Pouring over ice' : 'Finishing up') : `Pouring ${milk === 'whole' ? 'the' : milk} milk`, '~1 min', 2200], ['Ready at counter 2', 'now', 1200]];
+  const segs = [...document.querySelectorAll('#segs i')];
+  for (const [i, [label, eta, ms]] of steps.entries()){
+    swap($('#now'), `${label} <small id="eta">${eta}</small>`);
+    if (!REDUCED) await segs[i].animate([{transform:'scaleX(0)'}, {transform:'scaleX(1)'}], {duration:ms, easing:i === 3 ? ease : 'linear', fill:'forwards'}).finished;
+    else { segs[i].style.transform = 'scaleX(1)'; await wait(ms); }
+    if (i < 3){ Sound.click(.06, 2000 + i * 300); buzz(3); }
+  }
+  $('#segs').classList.add('done');
+  swap($('#now'), 'Ready at counter 2 <small style="color:var(--green-ink)">Pick it up</small>');
+  swap($('#sum'), 'Order #27 · ready at counter 2');
+  toast(`Your ${name().toLowerCase()} is ready · counter 2`, 'ph-coffee', '#0f9f5a');
+  Sound.tone(784, .04, .35); Sound.tone(1175, .03, .45, .12); buzz([8, 50, 8]);
+  $('#again').classList.add('show');
+}
+$('#again').addEventListener('click', () => { Sound.click(.12, 2600); setTimeout(() => location.reload(), 140); });
+
+/* ---------- every frame ---------- */
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now; phase += dt * 3.2;
+  [SZ, E, M, W, ICEK, P, A, LID, STR].forEach(s => s.step(dt)); cubes.forEach(c => c.Y.step(dt));
+
+  // pour
+  if (pouring && P.x > .82){
+    const max = Math.max(0, room());
+    if (M.t < max){ M.t = Math.min(max, M.t + 78 * dt); W.v += 60 * dt; if (!pouredOnce){ pouredOnce = true; $('#jtip').style.opacity = 0; } }
+    else if (!fullWarned){ fullWarned = true; W.v += 50; toast("That's a full cup", 'ph-drop', '#5a5f6c'); buzz([10, 40, 10]); }
+    pourTick += dt; if (pourTick > .1){ pourTick = 0; Sound.click(.025, 500 + Math.random() * 400); }
+    if (name() !== $('#name').dataset.n){ $('#name').dataset.n = name(); refresh(); }
+  }
+
+  // levels, local coords
+  const eh = Math.max(0, E.x), mh = Math.max(0, M.x), liq = eh + mh;
+  const k = liq > .5 ? (liq + ICE_UP * ICEK.x) / liq : 1;
+  const top = 250 - liq * k, espTop = 250 - eh * k, amp = W.x;
+  cupG.setAttribute('transform', `translate(170 284) scale(${SZ.x.toFixed(4)}) translate(-100 -262)`);
+  milkP.setAttribute('d', wave(top, amp, phase)); milkP.style.opacity = mh > .5 ? 1 : 0;
+  espP.setAttribute('d', wave(espTop, amp * (mh > 2 ? .35 : 1), phase + .8));
+  const showBlend = mh > 2;
+  blendR.setAttribute('y', (espTop - 26).toFixed(2)); blendR.setAttribute('height', 30); blendR.style.opacity = showBlend ? Math.min(1, mh / 30) : 0;
+  crema.setAttribute('d', wave(espTop, amp, phase + .8).replace(' L210 270 L-10 270 Z', ` L210 ${espTop + 5} L-10 ${espTop + 5} Z`)); crema.setAttribute('opacity', mh > 2 ? 0 : 1);
+  surf.setAttribute('cy', (top + Math.sin(100 * .045 + phase) * amp).toFixed(2)); surf.setAttribute('rx', hw(top).toFixed(2));
+  surf.setAttribute('opacity', liq > 3 ? (mh > 2 ? .4 : .18) : 0);
+
+  // ice floats at the surface
+  cubes.forEach((c, i) => {
+    const floatY = Math.min(222, top - 9 + c.o + Math.sin(phase * .55 + i * 1.7) * 1.6);
+    const y = floatY + c.Y.x;
+    if (!c.landed && ice && c.Y.x > -6){ c.landed = true; Sound.click(.07, 3400 - i * 300); W.v += 18; }
+    c.g.setAttribute('transform', `translate(${c.x + Math.sin(phase * .4 + i) * 1.5} ${y.toFixed(2)}) rotate(${c.r + Math.sin(phase * .5 + i) * 3})`);
+    c.g.style.opacity = c.Y.x < -200 ? 0 : 1;
+  });
+
+  // the lid and straw
+  if (ordered){
+    $('#lid').setAttribute('transform', `translate(0 ${LID.x.toFixed(2)})`);
+    if (!lidSnapped && LID.x > -3){ lidSnapped = true; Sound.click(.2, 1500); Sound.click(.12, 3200, .02); buzz(8); W.v += 30; }
+    $('#straw').setAttribute('transform', `translate(0 ${STR.x.toFixed(2)}) rotate(9 123 100)`);
+  }
+
+  // jug: resting on the right, tilts over the cup to pour
+  const p = P.x, jx = 274 + (214 - 274) * p, jy = 186 + (28 - 186) * p, ja = -50 * clamp(p, 0, 1.15);
+  jug.setAttribute('transform', `translate(${jx.toFixed(2)} ${jy.toFixed(2)}) rotate(${ja.toFixed(2)})`);
+  const t = ja * Math.PI / 180, sx = jx + (1 * Math.cos(t) - 1 * Math.sin(t)), sy = jy + (1 * Math.sin(t) + 1 * Math.cos(t));
+  const flowing = pouring && p > .82 && M.t <= room() + .5 && !fullWarned;
+  const endY = gy(top), wob = Math.sin(phase * 3) * 1.5;
+  stream.setAttribute('d', `M${sx.toFixed(1)} ${sy.toFixed(1)} Q${(sx - 6).toFixed(1)} ${(sy + 30).toFixed(1)} ${(sx - 8 + wob).toFixed(1)} ${endY.toFixed(1)}`);
+  stream.style.opacity = flowing ? .95 : 0; stream.setAttribute('stroke-width', flowing ? 5 + Math.sin(phase * 5) : 0);
+
+  // shots falling
+  for (let i = drops.length - 1; i >= 0; i--){
+    const d = drops[i]; d.v += 1900 * dt; d.y += d.v * dt;
+    const hitY = gy(top);
+    if (d.y >= hitY){ d.el.remove(); drops.splice(i, 1); E.t = shots * SHOT; if (M.t > room()) M.t = Math.max(0, room()); W.v += 45; Sound.tone(220, .03, .18); Sound.click(.08, 900); buzz(5); refresh(); continue; }
+    d.el.setAttribute('transform', `translate(${d.x.toFixed(1)} ${d.y.toFixed(1)}) scale(${1 + Math.min(.4, d.v / 3000)} ${1 + Math.min(.6, d.v / 2000)})`);
+  }
+
+  // dial knob + price
+  const [kx, ky] = arcPt(A.x); knob.style.transform = `translate(${kx.toFixed(2)}px,${ky.toFixed(2)}px)`;
+  const target = price(); shownPrice += (target - shownPrice) * Math.min(1, dt * 14); if (Math.abs(target - shownPrice) < 5) shownPrice = target;
+  $('#pv').textContent = '· ₦' + (Math.round(shownPrice / 10) * 10).toLocaleString('en-NG');
+  requestAnimationFrame(frame);
+}
+
+/* ---------- chrome ---------- */
+$('#back').addEventListener('click', () => toast(ordered ? 'Track it any time from Orders' : 'Saved as your usual', 'ph-info', '#5a5f6c'));
+$('#replay').addEventListener('click', () => { Sound.click(.12, 2600); setTimeout(() => location.reload(), 140); });
+addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key.toLowerCase() === 'h' && !/INPUT|TEXTAREA/.test(e.target.tagName)) document.body.classList.toggle('clean'); });
+(() => { const b = $('#sound'), paint = () => { b.setAttribute('aria-pressed', String(Sound.on)); b.setAttribute('aria-label', Sound.on ? 'Turn sounds off' : 'Turn sounds on'); };
+  paint(); b.addEventListener('click', () => { Sound.on = !Sound.on; try { localStorage.setItem('gs-sound', Sound.on ? 'on' : 'off'); } catch (e) {} paint(); if (Sound.on){ Sound.ensure(); setTimeout(() => Sound.click(.2, 3000), 40); } }); })();
+if (matchMedia('(max-width:500px)').matches) document.querySelector('.controls').append($('#sound'));
+function fit(){
+  const d = $('#device'), wrap = $('#stagewrap');
+  if (innerWidth <= 500){ wrap.style.height = ''; d.style.transform = ''; }
+  else { const s = Math.min(1, (innerHeight - 130) / 868); d.style.transform = s < 1 ? `scale(${s})` : ''; wrap.style.height = 868 * s + 'px'; }
+}
+addEventListener('resize', fit, {passive:true}); fit();
+[$('#screen'), document.querySelector('.app')].forEach(el => el.addEventListener('scroll', () => { el.scrollTop = 0; }));
+
+// start: the cup fills itself in
+setSize(1, true); setMilk('oat', true); refresh();
+document.fonts && document.fonts.ready.then(() => movePill(false)); movePill(false);
+setTimeout(() => { E.t = shots * SHOT; }, 250);
+setTimeout(() => { M.t = 118; W.v += 30; refresh(); }, 650);
+setTimeout(() => setIce(true, true), 1000);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
