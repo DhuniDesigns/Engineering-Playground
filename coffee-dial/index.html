@@ -172,6 +172,11 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 .icechip:active{transform:scale(.95)}
 .jug{transition:opacity .3s ease}
 .ordered .jug,.ordered .jtip{opacity:0;pointer-events:none}
+
+#word{position:absolute;left:50%;top:50%;width:350px;height:170px;margin:-85px 0 0 -175px;overflow:visible;opacity:0;pointer-events:none}
+.wl-glass{fill:rgba(255,255,255,.22);stroke:rgba(70,50,35,.3);stroke-width:1.3}
+.wl-hi{fill:none;stroke:#fff;stroke-width:1.6;opacity:.95}
+.wtext{font-family:var(--sans);font-weight:700;letter-spacing:.02em}
 /* glass toast */
 .toast{position:absolute;left:50%;top:58px;z-index:50;height:40px;padding:0 14px 0 6px;border-radius:20px;display:flex;align-items:center;gap:9px;white-space:nowrap;
   color:rgba(255,255,255,.88);background:linear-gradient(180deg,rgba(28,29,33,.82),rgba(8,8,10,.9));-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
@@ -218,6 +223,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
               <linearGradient id="blend" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1e5d1" stop-opacity="0" id="b0"/><stop offset="1" stop-color="#3b2418" id="b1"/></linearGradient>
               <linearGradient id="hl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
               <linearGradient id="glassF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset=".8" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient>
+              <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>
               <radialGradient id="shad" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3a2a1c" stop-opacity=".22"/><stop offset="1" stop-color="#3a2a1c" stop-opacity="0"/></radialGradient>
             </defs>
             <g id="cup">
@@ -228,6 +234,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
                 <path id="milk" fill="#efe3cf"/>
                 <path id="esp" fill="#3b2418"/>
                 <rect id="blendR" x="0" width="200" fill="url(#blend)"/>
+                <g id="swirl" filter="url(#soft)"></g>
                 <path id="crema" fill="#a66a3e" opacity="0"/>
                 <ellipse id="surf" cx="100" rx="70" ry="5" fill="#fff" opacity=".35"/>
                 <rect id="straw" x="118" y="-120" width="11" height="330" rx="5.5" fill="#24201d" opacity=".9" transform="rotate(9 123 100)" visibility="hidden"/>
@@ -250,6 +257,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
               </g>
             </g>
             <path id="stream" fill="none" stroke="#efe3cf" stroke-width="6" stroke-linecap="round" opacity="0"/>
+            <g id="splash"></g>
             <g id="drops"></g>
             <g class="jug" id="jug" role="button" tabindex="0" aria-label="Milk jug. Hold to pour milk">
               <rect x="-14" y="-10" width="90" height="104" fill="transparent"/>
@@ -261,6 +269,16 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
               <path d="M14 14 L16 66" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
             </g>
             <text class="jtip" id="jtip" x="292" y="292" text-anchor="middle">Hold to pour</text>
+          </svg>
+          <svg id="word" viewBox="0 0 350 170" aria-hidden="true">
+            <defs><linearGradient id="refl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f0eb" stop-opacity=".55"/><stop offset=".7" stop-color="#f3f0eb" stop-opacity="1"/></linearGradient>
+              <linearGradient id="liqG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9875c" id="lq0"/><stop offset="1" stop-color="#5a3622" id="lq1"/></linearGradient></defs>
+            <text id="wmeasure" x="0" y="0" opacity="0"></text>
+            <g id="wrefl" opacity=".14"></g>
+            <rect x="-20" y="118" width="390" height="70" fill="url(#refl)"/>
+            <path id="wstream" fill="none" stroke-linecap="round" opacity="0"/>
+            <g id="wletters"></g>
+            <g id="wspark"></g>
           </svg>
         </div>
 
@@ -422,6 +440,23 @@ function setIce(on, quiet){
   if (!quiet){ Sound.click(.1, on ? 2600 : 1800); buzz(4); refresh(); }
 }
 
+/* ---------- milk marbles into the espresso ---------- */
+let S = 0;                                       // swirl energy: rises while pouring, settles to a marble
+const ribbons = [...Array(7)].map((_, i) => {
+  const p = document.createElementNS(NS, 'path'); $('#swirl').append(p);
+  return {el:p, x:46 + i * 18 + (i % 2) * 6, down:i % 3 !== 1, w:8 + (i * 5) % 6, seed:i * 1.73};
+});
+function ribbonPath(r, a, b, ph){
+  const L = [], R = [], n = 18;
+  for (let k = 0; k <= n; k++){
+    const t = k / n, y = a + (b - a) * t;
+    const x = r.x + Math.sin(y * .045 + ph * .6 + r.seed) * (8 + 14 * t) + Math.sin(y * .09 - ph * .4 + r.seed * 2) * 6 * t;
+    const w = r.w * (1 - t * .55) * (1 + .4 * Math.sin(t * 6 + ph + r.seed));
+    L.push(`${(x - w).toFixed(1)} ${y.toFixed(1)}`); R.unshift(`${(x + w).toFixed(1)} ${y.toFixed(1)}`);
+  }
+  return 'M' + L.join(' L') + ' L' + R.join(' L') + ' Z';
+}
+
 /* ---------- shots drop in ---------- */
 const drops = [];
 function addShot(){
@@ -517,6 +552,48 @@ knob.addEventListener('keydown', e => {
   if (!d || ordered) return; e.preventDefault(); const i = clamp(size + d, 0, 2); A.t = DET[i]; setSize(i);
 });
 
+/* ---------- the splash: coffee, beans and ice burst out ---------- */
+const parts = [];
+function splash(){
+  const lx = gx(100), ly = gy(250 - (E.t + M.t) * 1.05), col = M.t > 2 ? '#c49668' : '#4a2c1c', cream = MILK[milk === 'none' ? 'oat' : milk].c;
+  const add = (html, o) => { const g = document.createElementNS(NS, 'g'); g.innerHTML = html; $('#splash').append(g); parts.push({el:g, ...o}); };
+  for (let i = 0; i < 26; i++){
+    const r = 2 + Math.random() * 4.5, a = -Math.PI / 2 + (Math.random() - .5) * 2.1, sp = 380 + Math.random() * 520;
+    add(`<circle r="${r.toFixed(1)}" fill="${i % 3 ? col : cream}"/>`, {x:lx + (Math.random() - .5) * 120 * SZ.x, y:ly, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp, rot:0, vr:0, life:0});
+  }
+  for (let i = 0; i < 5; i++){
+    const a = -Math.PI / 2 + (i - 2) * .38 + (Math.random() - .5) * .2, sp = 620 + Math.random() * 260;
+    add(`<ellipse rx="6" ry="8.5" fill="#5b3522"/><path d="M0 -6 Q-2.5 0 0 6" stroke="#2b170d" stroke-width="1.4" fill="none"/><ellipse cx="-2.2" cy="-3" rx="1.6" ry="2.4" fill="#fff" opacity=".25"/>`,
+      {x:lx + (i - 2) * 14, y:ly, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp, rot:Math.random() * 90, vr:(Math.random() - .5) * 700, life:0});
+  }
+  if (ice) for (let i = 0; i < 3; i++){
+    const a = -Math.PI / 2 + (i - 1) * .55, sp = 560 + Math.random() * 200;
+    add(`<rect x="-10" y="-9" width="20" height="18" rx="5" fill="rgba(255,255,255,.6)" stroke="#fff" stroke-width="1.3"/><path d="M-5 -4 L2 -5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
+      {x:lx + (i - 1) * 30, y:ly, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp, rot:0, vr:(Math.random() - .5) * 500, life:0});
+  }
+  // a crown of liquid tongues around the rim
+  for (let i = 0; i < 9; i++){
+    const ang = (i / 8 - .5) * 150;
+    add(`<path d="M-5 0 Q-6 -20 0 -34 Q6 -20 5 0 Z" fill="${i % 2 ? col : cream}"/><circle cy="-38" r="3.4" fill="${i % 2 ? col : cream}"/>`,
+      {x:lx + (i / 8 - .5) * 150 * SZ.x, y:ly + 4, vx:0, vy:0, rot:ang * .55, vr:0, life:0, crown:true, k:.8 + Math.random() * .6});
+  }
+  W.v += 90; Sound.click(.18, 700); Sound.click(.12, 500, .03); Sound.click(.08, 1200, .07); buzz([12, 30, 8]);
+}
+function stepParts(dt){
+  for (let i = parts.length - 1; i >= 0; i--){
+    const p = parts[i]; p.life += dt;
+    if (p.crown){
+      const t = p.life / .55, sc = t < .4 ? t / .4 : Math.max(0, 1 - (t - .4) / .6);
+      p.el.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.rot.toFixed(1)}) scale(${(.6 + sc * .4).toFixed(3)} ${(sc * p.k).toFixed(3)})`);
+      if (t >= 1){ p.el.remove(); parts.splice(i, 1); } continue;
+    }
+    p.vy += 1900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+    const fade = p.life > .7 ? Math.max(0, 1 - (p.life - .7) / .3) : 1;
+    p.el.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.rot.toFixed(1)})`); p.el.style.opacity = fade;
+    if (p.life > 1.05 || p.y > 420){ p.el.remove(); parts.splice(i, 1); }
+  }
+}
+
 /* ---------- order: the lid snaps on, off to the bar ---------- */
 let lidSnapped = false;
 $('#order').addEventListener('click', async () => {
@@ -526,7 +603,8 @@ $('#order').addEventListener('click', async () => {
   const milkWord = milk === 'none' || M.t <= 2 ? 'NO MILK' : milk.toUpperCase();
   $('#sticker').querySelectorAll('text')[1].textContent = `#27 · ${milkWord}${ice ? ' · ICE' : ''}`;
   swap($('#sum'), 'Order #27 · sent to the bar');
-  await wait(260);
+  splash();
+  await wait(760);
   $('#lid').setAttribute('opacity', '1'); LID.t = 0;
   await wait(420);
   $('#straw').setAttribute('visibility', 'visible'); STR.t = 0; Sound.click(.06, 3200);
@@ -537,7 +615,12 @@ $('#order').addEventListener('click', async () => {
   Sound.click(.08, 2800); buzz(4);
   await wait(500);
   const cw = $('#cupw'), tix = $('#tix');
-  if (!REDUCED) cw.animate([{transform:'none'}, {transform:'translateY(-14px) scale(.9)'}], {duration:620, easing:ease, fill:'forwards'});
+  buildWord();
+  const art = $('#art'), word = $('#word');
+  if (!REDUCED){
+    art.animate([{opacity:1, transform:'none', filter:'blur(0)'}, {opacity:0, transform:'translateY(-30px) scale(.85)', filter:'blur(8px)'}], {duration:520, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards'});
+    word.animate([{opacity:0, transform:'translateY(24px) scale(.94)', filter:'blur(8px)'}, {opacity:1, transform:'none', filter:'blur(0)'}], {duration:620, delay:260, easing:ease, fill:'forwards'});
+  } else { art.style.opacity = 0; word.style.opacity = 1; }
   tix.classList.add('on');
   if (!REDUCED) tix.animate([{transform:'translateY(110%)', opacity:.4}, {transform:'translateY(-6px)', opacity:1, offset:.75}, {transform:'none', opacity:1}], {duration:700, easing:ease});
   Sound.tone(660, .03, .3); live.textContent = `Ordered: ${name()}. Order 27.`;
@@ -550,11 +633,13 @@ async function progress(){
                  [milk === 'none' || M.t <= 2 ? (ice ? 'Pouring over ice' : 'Finishing up') : `Pouring ${milk === 'whole' ? 'the' : milk} milk`, '~1 min', 2200], ['Ready at counter 2', 'now', 1200]];
   const segs = [...document.querySelectorAll('#segs i')];
   for (const [i, [label, eta, ms]] of steps.entries()){
+    prog.i = i; prog.t0 = performance.now(); prog.ms = ms;
     swap($('#now'), `${label} <small id="eta">${eta}</small>`);
     if (!REDUCED) await segs[i].animate([{transform:'scaleX(0)'}, {transform:'scaleX(1)'}], {duration:ms, easing:i === 3 ? ease : 'linear', fill:'forwards'}).finished;
     else { segs[i].style.transform = 'scaleX(1)'; await wait(ms); }
     if (i < 3){ Sound.click(.06, 2000 + i * 300); buzz(3); }
   }
+  prog.i = 4; prog.done = true; sparkle();
   $('#segs').classList.add('done');
   swap($('#now'), 'Ready at counter 2 <small style="color:var(--green-ink)">Pick it up</small>');
   swap($('#sum'), 'Order #27 · ready at counter 2');
@@ -562,17 +647,90 @@ async function progress(){
   Sound.tone(784, .04, .35); Sound.tone(1175, .03, .45, .12); buzz([8, 50, 8]);
   $('#again').classList.add('show');
 }
+/* ---------- the drink's name in glass letters, filling up as it's made ---------- */
+const prog = {i:-1, t0:0, ms:1, done:false};
+let letters = [], wordOn = false;
+function drinkWord(){
+  const r = M.t / Math.max(1, E.t), hasMilk = milk !== 'none' && M.t > 2;
+  if (!hasMilk) return ['ESPRESSO', 'DOPPIO', 'TRIPLE'][shots - 1];
+  return r < .5 ? 'MACCHIATO' : r < 1.4 ? 'CORTADO' : r < 2.4 ? 'FLAT WHITE' : 'LATTE';
+}
+function buildWord(){
+  const w = drinkWord(), fs = Math.min(80, Math.round(420 / Math.max(5, w.length))), base = 112;
+  const meas = $('#wmeasure'); meas.setAttribute('class', 'wtext'); meas.setAttribute('font-size', fs); meas.textContent = w;
+  const total = meas.getComputedTextLength(), x0 = 175 - total / 2;
+  const r = M.t / Math.max(1, E.t + M.t);
+  const mix = (a, b, t) => '#' + [0, 2, 4].map(k => Math.round(parseInt(a.substr(k + 1, 2), 16) * (1 - t) + parseInt(b.substr(k + 1, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+  const top = mix('#4a2c1c', '#d8b48c', Math.min(1, r * 1.05)), bot = mix('#2e1a10', '#8a5a3a', Math.min(1, r * .9));
+  $('#lq0').setAttribute('stop-color', top); $('#lq1').setAttribute('stop-color', bot); $('#wstream').setAttribute('stroke', top);
+  let defs = '', html = '', refl = '';
+  letters = [];
+  [...w].forEach((ch, i) => {
+    if (ch === ' ') return;
+    const x = x0 + meas.getStartPositionOfChar(i).x, cw = meas.getExtentOfChar(i).width;
+    const t = `<text class="wtext" x="${x.toFixed(1)}" y="${base}" font-size="${fs}">${ch}</text>`;
+    defs += `<clipPath id="lc${i}">${t}</clipPath>`;
+    html += `<g><g clip-path="url(#lc${i})"><path class="lq" fill="url(#liqG)"/><path class="cr" fill="${mix(top, '#f3e2c8', .55)}"/><g class="bb">${[0, 1, 2].map(k => `<circle r="${1.4 + k * .5}" fill="#fff" opacity=".5"/>`).join('')}</g></g>${t.replace('class="wtext"', 'class="wtext wl-glass"')}${t.replace('class="wtext"', 'class="wtext wl-hi"').replace(`x="${x.toFixed(1)}" y="${base}"`, `x="${(x - 1).toFixed(1)}" y="${base - 1.2}"`)}</g>`;
+    refl += `<text class="wtext" x="${x.toFixed(1)}" y="${base}" font-size="${fs}" fill="${bot}" transform="translate(0 ${2 * base + 6}) scale(1 -1)">${ch}</text>`;
+    letters.push({x, cw, fill:0, landed:false, el:null});
+  });
+  const svg = $('#word'); svg.querySelector('defs').insertAdjacentHTML('beforeend', defs);
+  $('#wletters').innerHTML = html; $('#wrefl').innerHTML = refl;
+  [...$('#wletters').children].forEach((g, k) => letters[k].el = g);
+  letters.top = base - fs * .74; letters.base = base; wordOn = true;
+}
+function sparkle(){
+  letters.forEach((l, i) => setTimeout(() => {
+    const g = document.createElementNS(NS, 'g');
+    g.innerHTML = '<path d="M0 -7 L1.6 -1.6 L7 0 L1.6 1.6 L0 7 L-1.6 1.6 L-7 0 L-1.6 -1.6 Z" fill="#fff"/>';
+    g.setAttribute('transform', `translate(${(l.x + l.cw * .8).toFixed(1)} ${(letters.top + 4).toFixed(1)})`);
+    $('#wspark').append(g);
+    if (!REDUCED) g.animate([{opacity:0}, {opacity:1, offset:.3}, {opacity:0}], {duration:900, fill:'forwards'});
+    setTimeout(() => g.remove(), 900);
+    Sound.tone(1200 + i * 120, .018, .2);
+  }, i * 70));
+}
+function stepWord(dt){
+  if (!wordOn || !letters.length) return;
+  const n = letters.length;
+  let p = prog.i < 0 ? 0 : prog.done ? 1 : (prog.i + Math.min(1, (performance.now() - prog.t0) / prog.ms)) / 4;
+  const H = letters.base - letters.top + 6;
+  let cur = -1;
+  letters.forEach((l, i) => {
+    const target = clamp(p * n - i, 0, 1);
+    l.fill += (target - l.fill) * Math.min(1, dt * 6);
+    if (target > 0 && target < 1 && cur < 0) cur = i;
+    const y = letters.base + 4 - H * (l.fill * .9), amp = 1.4 + (target > 0 && target < 1 ? 1.6 : 0);
+    let d = `M${l.x - 4} ${y}`; for (let x = l.x - 4; x <= l.x + l.cw + 4; x += 4) d += ` L${x.toFixed(1)} ${(y + Math.sin(x * .2 + phase * 2 + i) * amp).toFixed(2)}`;
+    l.el.querySelector('.lq').setAttribute('d', d + ` L${l.x + l.cw + 4} ${letters.base + 10} L${l.x - 4} ${letters.base + 10} Z`);
+    l.el.querySelector('.cr').setAttribute('d', d + ` L${l.x + l.cw + 4} ${y + 4} L${l.x - 4} ${y + 4} Z`);
+    l.el.querySelector('.cr').style.opacity = l.fill > .05 ? 1 : 0;
+    [...l.el.querySelectorAll('.bb circle')].forEach((c, k) => {
+      const ph = (phase * .25 + k * .33 + i * .17) % 1, by = letters.base - ph * (letters.base - y);
+      c.setAttribute('cx', (l.x + l.cw * (.25 + k * .25)).toFixed(1)); c.setAttribute('cy', by.toFixed(1)); c.style.opacity = l.fill > .1 ? .5 * (1 - ph) : 0;
+    });
+    if (!l.landed && l.fill > .9){ l.landed = true; Sound.click(.06, 2600 + i * 180); buzz(3); }
+  });
+  const st = $('#wstream');
+  if (cur >= 0 && !prog.done){
+    const l = letters[cur], sx = l.x + l.cw * .5, wob = Math.sin(phase * 4) * 1.5, ey = letters.base + 4 - H * l.fill * .9;
+    st.setAttribute('d', `M${(sx + 10).toFixed(1)} -34 Q${sx.toFixed(1)} -20 ${(sx + wob).toFixed(1)} ${ey.toFixed(1)}`);
+    st.setAttribute('stroke-width', 5 + Math.sin(phase * 5) * .8); st.style.opacity = .95;
+  } else st.style.opacity = 0;
+}
+
 $('#again').addEventListener('click', () => { Sound.click(.12, 2600); setTimeout(() => location.reload(), 140); });
 
 /* ---------- every frame ---------- */
 let last = performance.now();
 function frame(now){
   const dt = Math.min(.05, (now - last) / 1000); last = now; phase += dt * 3.2;
-  [SZ, E, M, W, ICEK, P, A, LID, STR].forEach(s => s.step(dt)); cubes.forEach(c => c.Y.step(dt));
+  [SZ, E, M, W, ICEK, P, A, LID, STR].forEach(s => s.step(dt)); stepParts(dt); stepWord(dt); cubes.forEach(c => c.Y.step(dt));
 
   // pour
   if (pouring && P.x > .82){
     const max = Math.max(0, room());
+    S = Math.min(1, S + dt * 1.6);
     if (M.t < max){ M.t = Math.min(max, M.t + 78 * dt); W.v += 60 * dt; if (!pouredOnce){ pouredOnce = true; $('#jtip').style.opacity = 0; } }
     else if (!fullWarned){ fullWarned = true; W.v += 50; toast("That's a full cup", 'ph-drop', '#5a5f6c'); buzz([10, 40, 10]); }
     pourTick += dt; if (pourTick > .1){ pourTick = 0; Sound.click(.025, 500 + Math.random() * 400); }
@@ -591,6 +749,16 @@ function frame(now){
   crema.setAttribute('d', wave(espTop, amp, phase + .8).replace(' L210 270 L-10 270 Z', ` L210 ${espTop + 5} L-10 ${espTop + 5} Z`)); crema.setAttribute('opacity', mh > 2 ? 0 : 1);
   surf.setAttribute('cy', (top + Math.sin(100 * .045 + phase) * amp).toFixed(2)); surf.setAttribute('rx', hw(top).toFixed(2));
   surf.setAttribute('opacity', liq > 3 ? (mh > 2 ? .4 : .18) : 0);
+  if (!pouring) S += ((mh > 2 ? .32 : 0) - S) * Math.min(1, dt * .45);
+  const marb = mh > 2 && eh > 4 ? Math.min(1, mh / 25) : 0, milkCol = MILK[milk === 'none' ? 'oat' : milk].c;
+  ribbons.forEach((r, i) => {
+    if (!marb){ r.el.style.opacity = 0; return; }
+    const depth = 14 + 46 * S + (i % 3) * 6, up = 10 + 30 * S;
+    const a = r.down ? espTop - 8 : espTop + 6, b = r.down ? Math.min(249, espTop + depth) : Math.max(top + 4, espTop - up);
+    r.el.setAttribute('d', ribbonPath(r, a, b, phase * (.35 + S * .5)));
+    r.el.setAttribute('fill', r.down ? milkCol : '#b98a62');
+    r.el.style.opacity = (r.down ? (.22 + .45 * S) : (.15 + .3 * S)) * marb;
+  });
 
   // ice floats at the surface
   cubes.forEach((c, i) => {
@@ -651,7 +819,7 @@ addEventListener('resize', fit, {passive:true}); fit();
 setSize(1, true); setMilk('oat', true); refresh();
 document.fonts && document.fonts.ready.then(() => movePill(false)); movePill(false);
 setTimeout(() => { E.t = shots * SHOT; }, 250);
-setTimeout(() => { M.t = 118; W.v += 30; refresh(); }, 650);
+setTimeout(() => { M.t = 118; W.v += 30; S = .9; refresh(); }, 650);
 setTimeout(() => setIce(true, true), 1000);
 requestAnimationFrame(frame);
 }
