@@ -54,18 +54,23 @@ h1,h2,p{margin:0}
 
 .stagewrap{display:flex;justify-content:center}
 .device{position:relative;flex:none;width:414px;height:868px;border-radius:66px;padding:12px;background:#0d0d0f;transform-origin:top center;box-shadow:0 0 0 1.5px #34353b,inset 0 0 0 1.5px #3a3a40,0 50px 90px -40px rgba(20,25,45,.45)}
-.screen{position:relative;width:390px;height:844px;border-radius:54px;overflow:hidden;isolation:isolate;background:radial-gradient(120% 60% at 50% 22%,#17181d,#0c0d10 62%)}
+.screen{position:relative;width:390px;height:844px;border-radius:54px;overflow:hidden;overflow:clip;isolation:isolate;background:radial-gradient(120% 60% at 50% 22%,#17181d,#0c0d10 62%)}
 .day{position:absolute;inset:0;z-index:0;visibility:hidden;background:radial-gradient(circle 420px at 50% 210px,#ffe9b8 0,#fdf3dc 34%,#f6f5f4 72%,#f3f3f5)}
 .lit .day{visibility:visible}
 .status{position:absolute;inset:0 0 auto;height:54px;z-index:30;pointer-events:none}
 .status .t{position:absolute;left:40px;top:17px;width:62px;text-align:center;font:600 16px/20px var(--sans);font-variant-numeric:tabular-nums;transition:opacity .2s}
 .status .r{position:absolute;right:30px;top:19px;display:flex;gap:6px;font-size:17px}
 .homebar{position:absolute;left:50%;bottom:8px;width:136px;height:5px;margin-left:-68px;border-radius:3px;background:var(--ink);z-index:40;pointer-events:none}
-.island{position:absolute;left:50%;top:11px;z-index:41;height:36px;width:124px;border-radius:18px;background:#000;color:#fff;transform:translateX(-50%);overflow:hidden;transition:width .5s var(--drawer)}
+.island{position:absolute;left:50%;top:11px;z-index:41;height:36px;width:124px;border-radius:18px;background:#000;color:#fff;transform:translateX(-50%);overflow:hidden;transition:width .5s var(--drawer),height .5s var(--drawer),border-radius .5s var(--drawer)}
 .island span{display:flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 16px;white-space:nowrap;font-size:14px;font-weight:550;opacity:0;transition:opacity .2s}
 .island.say span{opacity:1;transition-delay:.18s}.island i{font-size:17px;color:#ffc45c}
 .status .r{transition:opacity .2s}.screen:has(.island.alert) .status span{opacity:0}
 
+.island.tall{height:62px;border-radius:31px}.island.tall span{height:62px;padding:0 22px 0 11px;gap:12px;justify-content:flex-start;text-align:left}
+.island.tall i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:#3a2100;background:linear-gradient(180deg,#ffd27a,#f8a52b)}
+.island.tall b{display:block;font-size:15px;line-height:19px;font-weight:600;letter-spacing:-.012em}.island.tall small{display:block;font-size:13px;line-height:17px;font-weight:450;color:#a9acb6;font-variant-numeric:tabular-nums}
+/* digits on their way into the copy button */
+.suck{position:absolute;inset:0;z-index:35;pointer-events:none;overflow:hidden}.suck b{position:absolute;left:0;top:0;line-height:1;white-space:pre;will-change:transform;font-variant-numeric:tabular-nums}
 /* the lamp. JS drives the transforms: rotate around the ceiling, then down the cord */
 .lamp,.cord{position:absolute;left:50%;top:0;width:0;height:0;z-index:2;transform-origin:0 0}
 .lamp .wire{position:absolute;left:-1.7px;width:3.4px;height:420px;bottom:-6px;background:linear-gradient(90deg,#08080a,#2b2c31 45%,#0b0b0d)}
@@ -263,6 +268,7 @@ h1,h2,p{margin:0}
 
   <div class="shade" id="shade"></div>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" inert><div class="gr"></div><div id="shB"></div></div>
+  <div class="suck" id="suck" aria-hidden="true"></div>
   <div class="homebar"></div>
 </div></div></div>
 
@@ -330,7 +336,9 @@ const groups = () => ((S.order || S.last || {}).tk || TOKENS[0]).split(' ');
 /* ---------- toast, island, sheet ---------- */
 let isT = 0;
 function toast(msg, icon = 'ph-check'){ alertIsland(`<i class="ph-bold ${icon}"></i>${msg}`); $('#live').textContent = msg; }
-function alertIsland(html){ const i = $('#island'), s = i.firstElementChild; s.innerHTML = html; s.style.width = 'max-content'; const w = Math.max(124, s.offsetWidth); s.style.width = ''; i.classList.add('alert', 'say'); i.style.width = w + 'px'; clearTimeout(isT); isT = setTimeout(() => { i.classList.remove('alert', 'say'); i.style.width = ''; }, 2800); }
+function alertIsland(html, tall){ const i = $('#island'), s = i.firstElementChild; i.classList.toggle('tall', !!tall); s.innerHTML = html; s.style.width = 'max-content'; const w = Math.max(124, s.offsetWidth); s.style.width = ''; i.classList.add('alert', 'say'); i.style.width = w + 'px';
+  if (tall && !REDUCED) s.firstElementChild.animate([{transform:'scale(.5)', opacity:0}, {transform:'scale(1.12)', opacity:1, offset:.6}, {transform:'none'}], {duration:420, delay:140, easing:OUT, fill:'backwards'});
+  clearTimeout(isT); isT = setTimeout(() => { i.classList.remove('alert', 'say', 'tall'); i.style.width = ''; }, tall ? 3200 : 2800); }
 let sheetOn = false, shA = null, shFocus = null;
 const sheet = $('#sheet'), shade = $('#shade'), el = id => $('#' + id), top_ = () => view;
 function openSheet(html, bind){ shFocus = document.activeElement; $('#shB').innerHTML = html; sheetOn = true; sheet.inert = false; el(top_()).inert = true; sheet.style.visibility = 'visible'; shade.style.pointerEvents = 'auto'; moveSheet(0, sheet.offsetHeight + 20); bind && bind(); const f = $('#shB button'); f && f.focus({preventScroll:true}); Sound.click(.08, 2000); }
@@ -385,7 +393,7 @@ function lightOn(){ if (firing || S.lit) return; firing = true;
 function accept(){ const o = S.order; if (!o) return; S.left += o.u; S.base = S.day; S.last = o; o.st = 'on'; S.order = null; $('#live').textContent = `Your light is on. It should last about ${dword(lastsFor(S.left))}.`; }
 
 /* ---------- moving between views ---------- */
-function go(id, back){ const a = el(view), b = el(id); if (a === b){ render(); return; } view = id; if (id !== 'token') hush(); render(); pose(); ember();
+function go(id, back){ const a = el(view), b = el(id); if (a === b){ render(); return; } view = id; $('#suck').replaceChildren(); if (id !== 'token') hush(); render(); pose(); ember();
   $$('.view').forEach(v => { v.inert = v !== b; if (v !== a && v !== b) v.classList.remove('on'); }); b.classList.add('on'); a.style.zIndex = 2; b.style.zIndex = 3; town1.kick(); town2.kick(); $('#knob').tabIndex = id === 'pull' && !S.lit ? 0 : -1;
   [a, b].forEach(v => v.getAnimations({subtree:false}).forEach(n => n.cancel()));
   if (REDUCED) a.classList.remove('on'); else { a.animate([{opacity:1}, {opacity:0, transform:`translateY(${back ? 10 : -10}px)`}], {duration:170, easing:'ease-out'}).finished.then(() => a !== el(view) && a.classList.remove('on'), () => {});
@@ -500,8 +508,24 @@ const voice = window.speechSynthesis;
 function hush(){ reading = false; $('#read').setAttribute('aria-pressed', 'false'); try { voice && voice.cancel(); } catch (e) {} }
 function say(){ if (!reading || !voice) return; try { voice.cancel(); const u = new SpeechSynthesisUtterance(groups()[S.g].split('').join(', ')); u.rate = .75; voice.speak(u); } catch (e) {} }
 $('#read').addEventListener('click', () => { if (!voice){ toast("Can't read aloud on this browser", 'ph-warning'); return; } if (reading){ hush(); return; } reading = true; $('#read').setAttribute('aria-pressed', 'true'); say(); });
-async function copyTok(tk){ let ok = true; const t = typeof tk === 'string' ? tk : groups().join(' '); try { await navigator.clipboard.writeText(t); } catch (e) { ok = false; } toast(ok ? 'Token copied' : 'Copying is blocked here', ok ? 'ph-check' : 'ph-warning'); buzz(6); if (ok) Sound.tone(880, .03, .25); return ok; }
-$('#copy').addEventListener('click', copyTok);
+/* copy: the digits are vacuumed into the button, nearest first, then the island says what was taken */
+async function put(t){ try { await navigator.clipboard.writeText(t); return true; } catch (e) {} const a = document.createElement('textarea'), f = document.activeElement; a.value = t; a.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); f && f.focus({preventScroll:true}); return ok; }
+let sucking = false;
+async function copyTok(btn, tk, src, back){ if (sucking) return; sucking = true; const ok = await put(tk), ic = btn.firstElementChild;
+  if (!ok){ sucking = false; toast('Copying is blocked here', 'ph-warning'); buzz([6, 40, 6]); return; }
+  if (!REDUCED) await vacuum(src, btn, back); ic.className = 'ph-bold ph-check'; if (!REDUCED){ ic.animate([{transform:'scale(.3) rotate(-25deg)', opacity:0}, {transform:'none', opacity:1}], {duration:260, easing:OUT}); btn.animate([{transform:'scale(1.16)'}, {transform:'scale(.96)', offset:.5}, {transform:'none'}], {duration:360, easing:'ease-out'}); }
+  alertIsland(`<i class="ph-bold ph-check"></i><div><b>Token copied</b><small>${tk}</small></div>`, true); Sound.tone(880, .035, .3); Sound.tone(1320, .025, .4, .07); buzz(12); $('#live').textContent = 'Token copied.'; sucking = false;
+  setTimeout(() => { if (!sucking) ic.className = 'ph ph-copy'; }, 1800); }
+function vacuum(src, btn, back){ const box = $('#suck'), S0 = $('#screen').getBoundingClientRect(), k = unscale(), at0 = q => [(q.left + q.width / 2 - S0.left) / k, (q.top + q.height / 2 - S0.top) / k], [tx, ty] = at0(btn.getBoundingClientRect()), D = [];
+  src.forEach(el => { const n = el.firstChild, cs = getComputedStyle(el), o = +cs.opacity, z = cs.transform === 'none' ? 1 : new DOMMatrix(cs.transform).a; if (o < .05) return; [...n.data].forEach((c, i) => { if (c === ' ') return; const g = document.createRange(); g.setStart(n, i); g.setEnd(n, i + 1); const [x, y] = at0(g.getBoundingClientRect()), b = document.createElement('b'), fs = parseFloat(cs.fontSize) * z; b.textContent = c; b.style.cssText = `font-size:${fs}px;font-weight:${cs.fontWeight};color:${cs.color}`; D.push({b, x, y, o, fs, d:Math.hypot(tx - x, ty - y)}); }); });
+  if (!D.length) return Promise.resolve(); D.sort((p, q) => p.d - q.d); box.replaceChildren(...D.map(q => q.b)); back.forEach(e => e.style.opacity = 0); const gap = Math.min(32, 460 / D.length), DUR = 480, all = gap * (D.length - 1) + DUR;
+  const A = D.map((q, i) => { const w = q.b.offsetWidth, h = q.b.offsetHeight, ang = Math.atan2(ty - q.y, tx - q.x), bow = -q.d * (.13 + .03 * Math.sin(i * 1.7)), mx = (q.x + tx) / 2 - Math.sin(ang) * bow, my = (q.y + ty) / 2 + Math.cos(ang) * bow, end = 9 / q.fs, F = [];
+    for (let j = 0; j <= 14; j++){ const p = j / 14, u = p * p * (.35 + .65 * p), v = 1 - u, x = v * v * q.x + 2 * v * u * mx + u * u * tx, y = v * v * q.y + 2 * v * u * my + u * u * ty, a = Math.atan2(v * (my - q.y) + u * (ty - my), v * (mx - q.x) + u * (tx - mx)), s = 1 + (end - 1) * Math.pow(u, .8), st = .95 * Math.sin(Math.PI * Math.min(1, u * 1.02)) * (1 - u * .3);      // it speeds up, narrows and stretches along the pull
+      F.push({transform:`translate(${x - w / 2}px,${y - h / 2}px) rotate(${a}rad) scale(${s * (1 + st)},${s * (1 - st * .42)}) rotate(${-a}rad)`, opacity:p > .93 ? 0 : q.o + (1 - q.o) * Math.min(1, u * 2)}); }
+    Sound.click(.045, 1300 + i * 95, (gap * i + DUR * .92) / 1000); return q.b.animate(F, {duration:DUR, delay:gap * i, fill:'both'}); });
+  btn.animate([{transform:'none', easing:'ease-out'}, {transform:'scale(.92)', offset:.18, easing:'ease-in-out'}, {transform:'scale(1.16)'}], {duration:all}); if (navigator.vibrate) buzz(Array.from({length:Math.min(9, D.length)}, () => [3, 40]).flat());
+  return Promise.all(A.map(a => a.finished)).catch(() => {}).then(() => { box.replaceChildren(); back.forEach((e, i) => { e.style.opacity = ''; e.animate([{opacity:0, transform:'translateY(8px)'}, {opacity:1, transform:'none'}], {duration:360, delay:140 + i * 40, easing:OUT, fill:'backwards'}); }); }); }
+$('#copy').addEventListener('click', () => copyTok($('#copy'), groups().join(' '), $$('.g'), [wheel]));
 
 $$('[data-later]').forEach(b => b.addEventListener('click', () => { if (S.g > 4) S.g = 0; go('home', true); toast('Token saved', 'ph-check'); }));
 
@@ -533,7 +557,7 @@ $('#hL').addEventListener('click', e => { const b = e.target.closest('[data-e]')
 $('#saved').addEventListener('click', () => S.last && receipt(S.last));
 function receipt(e){ const [t, hot] = state(e), gone = e.st === 'back', due = e.st === 'here', f = (k, v) => `<div class="fact">${k}<b>${v}</b></div>`;
   openSheet(`${head(money(e.a) + (gone ? ' returned' : ' of light'))}${gone ? `<p class="note">No token came, so your money went back to ${PAYER}.</p>` : ''}<div class="facts card">${gone ? '' : f('Units', (e.a / UNIT).toFixed(1))}${f('Meter', `${METERS[e.m].n}, ${METERS[e.m].no}`)}${f('Bought', `${dt(e.d)}, ${at(e.t)}`)}${gone ? '' : `<div class="fact">Status<em class="${hot ? 'hot' : ''}">${t}</em></div><div class="fact"><b>${e.tk}</b><button class="x press" type="button" id="cT" aria-label="Copy the token"><i class="ph ph-copy"></i></button></div>`}</div><div class="acts"><button class="pill press" type="button" id="rB">${due ? 'Type it in' : gone ? 'Try again' : 'Buy this again'}</button></div>`, () => {
-    const c = $('#cT'); c && c.addEventListener('click', async () => { if (await copyTok(e.tk)){ c.innerHTML = '<i class="ph ph-check"></i>'; setTimeout(() => c.innerHTML = '<i class="ph ph-copy"></i>', 1500); } });
+    const c = $('#cT'); c && c.addEventListener('click', () => { const n = c.previousElementSibling; copyTok(c, e.tk, [n], [n]); });
     $('#rB').addEventListener('click', () => { closeSheet(); if (due){ typeIn(); return; } if (S.order && S.order.st === 'here'){ toast('Type in your new token first', 'ph-warning'); return; } if (!S.left) S.m = e.m; S.a = Math.min(e.a, maxA()); go('buy'); }); }); }
 
 { const g = $('#t1'), tip = g.querySelector('.tip'); let h = 0; g.addEventListener('click', e => { if (e.target.closest('.tv')) return; const i = town1.hit(e); if (i < 0){ tip.classList.remove('on'); return; } const d = S.base + i, [x, y] = town1.top(i), W = g.clientWidth;      // tap a building to see that day
