@@ -76,12 +76,12 @@ A working redesign of buying prepaid electricity in Nigeria, set at the worst mo
 
 ![Buying light, redesigned](media/buy-light.png)
 
-- **Buy days, not units:** drag across 30 little windows to choose how long you want light for, and the amount follows. Quick amounts and a keypad work too.
+- **A 3D town of days:** every building is one day, and it is taller on days you use more light, like Christmas. Drag along the street to choose how long your light should last, and the amount follows. Switch between 3D and a flat grid, like GitHub's contribution chart.
 - **Three plain steps while you wait:** you paid, getting your token, type it in. If it is slow, it says so, tells you not to pay again, and offers your money back.
 - **Four digits at a time:** the 20-digit token reads like lyrics, one big group with a tick on the ones you've typed. It can also read them out loud while your hands are on the meter.
 - **Pull the cord:** the room stays dark until the token works. Pull the cord and the whole page lights up. If the meter says no, there is a clear next step.
-- **Days left, one window at a time:** a window goes out each day, with a reminder two days before it finishes.
-- The bulb is modelled and rendered in Blender. It swings, warms up as you go, and works with reduced motion and the keyboard.
+- **Days left at a glance:** a building goes dark each day, with a reminder two days before your light finishes. Tap a building to see that day.
+- The bulb and buildings are modelled and rendered in Blender. It swings, warms up as you go, and works with reduced motion and the keyboard.
 
 [Live demo](https://dhunidesigns.github.io/Engineering-Playground/buy-light/) · [Source](buy-light/index.html)
 
