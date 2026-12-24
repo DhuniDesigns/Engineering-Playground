@@ -39,7 +39,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .app{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3svh,30px);padding:calc(62px + env(safe-area-inset-top,0px)) 12px calc(18px + env(safe-area-inset-bottom,0px))}
 
 /* ---------- the turntable ---------- */
-.deck{position:relative;width:min(94vw,560px,calc((100svh - 270px) * 1010 / 1177));aspect-ratio:1010/1177;container-type:inline-size;touch-action:none;perspective:1400px}
+.deck{position:relative;width:min(94vw,560px,calc((100svh - 330px) * 1010 / 1177));aspect-ratio:1010/1177;container-type:inline-size;touch-action:none;perspective:1400px}
 .deck::before{content:"";position:absolute;inset:.4% .4% .2%;border-radius:1%;box-shadow:0 2.5cqw 5cqw -1cqw rgba(22,28,26,.38),0 10cqw 14cqw -6cqw rgba(22,28,26,.4);pointer-events:none}
 .deck canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .deck.grab{cursor:grabbing}
@@ -81,18 +81,34 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .fshadow{position:absolute;left:0;top:0;border-radius:50%;background:rgba(10,14,12,.55);filter:blur(14px);pointer-events:none;will-change:transform,opacity}
 .fly{position:fixed;z-index:20;left:0;top:0;pointer-events:none;border-radius:50%;will-change:transform;filter:drop-shadow(0 18px 22px rgba(10,12,20,.32))}
 
-/* ---------- the crate: records stand in a row, flip through and pick one ---------- */
-.crate{position:relative;width:min(94vw,620px);height:clamp(118px,19svh,168px);perspective:900px;touch-action:pan-y;user-select:none}
-.sleeve{--sw:min(clamp(84px,14svh,124px),26vw);position:absolute;left:50%;bottom:8px;width:var(--sw);aspect-ratio:1;margin-left:calc(var(--sw) / -2);border-radius:3px;background:#ccc center/cover;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 14px 22px -12px rgba(10,12,20,.5),0 0 0 1px rgba(10,12,20,.08);
-  transform-origin:50% 100%;transition:transform .5s var(--sheet),opacity .3s,filter .3s;will-change:transform}
-.sleeve::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(0,0,0,.25),transparent 12%,transparent 88%,rgba(255,255,255,.12));pointer-events:none}
-.sleeve.out{filter:saturate(.35) brightness(.96)}
-.sleeve .rim{pointer-events:none;position:absolute;top:6%;right:-14%;width:88%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#2b2b2e 0 12%,#141416 13% 100%);z-index:-1;transition:transform .45s var(--sheet)}
-.sleeve .rim{opacity:0}
-.sleeve.focus .rim{transform:translateX(14%);opacity:1}
+/* ---------- the shelf: covers stand on a curve, spin it and pick one ---------- */
+.shelf{display:grid;justify-items:center;gap:10px}
+.crate{position:relative;width:min(100vw,720px);height:clamp(120px,19svh,170px);perspective:1100px;perspective-origin:50% 30%;touch-action:pan-y;user-select:none;overflow:visible}
+.sleeve{--sw:min(clamp(92px,15svh,134px),28vw);position:absolute;left:50%;bottom:6px;width:var(--sw);aspect-ratio:1;margin-left:calc(var(--sw) / -2);border-radius:2px;background:#ccc center/cover;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 16px 26px -14px rgba(10,12,20,.55);transform-origin:50% 100%;will-change:transform;
+  -webkit-box-reflect:below 3px linear-gradient(transparent 62%,rgba(255,255,255,.22))}
+.sleeve::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,rgba(255,255,255,.16),transparent 30%,transparent 70%,rgba(0,0,0,.12)),linear-gradient(90deg,rgba(0,0,0,.28),transparent 6%);pointer-events:none}
+.sleeve.out{filter:saturate(.3) brightness(.95)}
+.sleeve .rim{pointer-events:none;position:absolute;top:5%;right:0;width:90%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#2b2b2e 0 13%,#121214 14% 100%);z-index:-1;transform:translateX(calc(var(--near,0) * 28%));opacity:var(--near,0)}
 .sleeve.out .rim{display:none}
-
+.cap{display:grid;justify-items:center;gap:1px;text-align:center;min-height:52px}
+.cap b{font-weight:600;font-size:15px;letter-spacing:-.01em}
+.cap span{font-size:13px;color:var(--ink-2)}
+.cap .m{font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-top:3px}
+.cap .big{display:none}
+/* wide screens: the turntable on the left, the shelf and its caption on the right */
+@media (min-width:1040px) and (min-aspect-ratio:5/4){
+  .app{display:grid;grid-template-columns:auto minmax(400px,540px);grid-template-rows:1fr auto;column-gap:clamp(40px,6vw,96px);align-items:center;justify-content:center;padding-top:calc(56px + env(safe-area-inset-top,0px))}
+  .deck{width:calc((100svh - 140px) * 1010 / 1177);max-width:600px}
+  .shelf{gap:26px;justify-items:start}
+  .crate{width:100%;height:190px;perspective-origin:50% 20%}
+  .sleeve{--sw:150px}
+  .cap{justify-items:start;text-align:left;gap:4px;order:-1}
+  .cap b{font-size:clamp(30px,3vw,42px);line-height:1.05;letter-spacing:-.035em;font-weight:600}
+  .cap span{font-size:16px}
+  .cap .m{font-size:11px;margin-top:8px}
+  .hint{grid-column:1 / -1}
+}
 @media (prefers-reduced-motion:reduce){.sleeve,.cue .knob,.sleeve .rim{transition:none}}
 </style>
 </head>
@@ -114,7 +130,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
     <button class="rb" id="b45" type="button" aria-pressed="false" aria-label="Start at 45 RPM"></button>
     <span class="rb-l" id="l33">33</span><span class="rb-l" id="l45">45</span>
   </div>
-  <div class="crate" id="crate" role="listbox" aria-label="Records"></div>
+  <div class="shelf"><div class="crate" id="crate" role="listbox" aria-label="Records"></div><div class="cap" aria-live="polite"><b id="capT"></b><span id="capA"></span><span class="m" id="capM"></span></div></div>
   <p class="hint"><b>Pick a record</b> · <b>swing the arm</b> on · <b>scratch</b> or <b>flip</b> it</p>
 </main>
 
@@ -126,13 +142,31 @@ const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const W33 = 33.333 / 60 * TAU;
 
 /* ---------- six records. Names, artists, covers and music are all made up here ---------- */
+// carols old enough to be free for anyone to play; each side has its own arrangement
+const TUNES = {
+  jingle: { meter: 4, bpm: 118, chords: 'C C C C F C G G C C C C F C G C'.split(' '), bars: [
+    '64:1 64:1 64:2', '64:1 64:1 64:2', '64:1 67:1 60:1.5 62:.5', '64:4', '65:1 65:1 65:1.5 65:.5', '65:1 64:1 64:1 64:.5 64:.5', '64:1 62:1 62:1 64:1', '62:2 67:2',
+    '64:1 64:1 64:2', '64:1 64:1 64:2', '64:1 67:1 60:1.5 62:.5', '64:4', '65:1 65:1 65:1 65:1', '65:1 64:1 64:1 64:.5 64:.5', '67:1 67:1 65:1 62:1', '60:4'] },
+  silent: { meter: 3, bpm: 84, chords: 'C C C C G G C C F F C C F F C C G G C C C G C C'.split(' '), bars: [
+    '67:1.5 69:.5 67:1', '64:3', '67:1.5 69:.5 67:1', '64:3', '74:2 74:1', '71:3', '72:2 72:1', '67:3', '69:2 69:1', '72:1.5 71:.5 69:1', '67:1.5 69:.5 67:1', '64:3',
+    '69:2 69:1', '72:1.5 71:.5 69:1', '67:1.5 69:.5 67:1', '64:3', '74:2 74:1', '77:1.5 74:.5 71:1', '72:3', '76:3', '72:1 67:1 64:1', '67:1.5 65:.5 62:1', '60:3', '0:3'] },
+  wish: { meter: 3, bpm: 132, chords: 'C F D7 G E7 Am F C'.split(' '), bars: [
+    '72:1 72:.5 74:.5 72:.5 71:.5', '69:1 69:1 69:1', '74:1 74:.5 76:.5 74:.5 72:.5', '71:1 67:1 67:1', '76:1 76:.5 77:.5 76:.5 74:.5', '72:1 69:1 67:.5 67:.5', '69:1 74:1 71:1', '72:2 67:1'] },
+  joy: { meter: 4, bpm: 104, chords: 'C G C G F G C C G C G C G C F C G C'.split(' '), bars: [
+    '72:2 71:1.5 69:.5', '67:3 65:1', '64:2 62:2', '60:3 67:1', '69:3 69:1', '71:3 71:1', '72:3 72:1', '72:1 71:1 69:1 67:1', '67:1.5 65:.5 64:1 72:1',
+    '72:1 71:1 69:1 67:1', '67:1.5 65:.5 64:1 64:1', '64:1 64:1 64:1 64:.5 65:.5', '67:3 65:.5 64:.5', '62:1 62:1 62:1 62:.5 64:.5', '65:3 64:.5 62:.5', '60:1 72:2 69:1', '67:1.5 65:.5 64:1 65:1', '64:2 62:2'] },
+  deck: { meter: 4, bpm: 112, chords: 'C C G C C C G C G C D G C C F C'.split(' '), bars: [
+    '67:1.5 65:.5 64:1 62:1', '60:1 62:1 64:1 60:1', '62:.5 64:.5 65:.5 62:.5 64:1.5 62:.5', '60:1 59:1 60:2',
+    '67:1.5 65:.5 64:1 62:1', '60:1 62:1 64:1 60:1', '62:.5 64:.5 65:.5 62:.5 64:1.5 62:.5', '60:1 59:1 60:2',
+    '62:1.5 64:.5 65:1 62:1', '64:1.5 65:.5 67:1 62:1', '64:.5 66:.5 67:1 69:.5 71:.5 72:1', '71:1 69:1 67:2',
+    '67:1.5 65:.5 64:1 62:1', '60:1 62:1 64:1 60:1', '69:.5 69:.5 69:.5 69:.5 67:1.5 65:.5', '64:1 62:1 60:2'] }
+};
 const RECORDS = [
-  { id: 'harmattan', title: 'Harmattan', artist: 'Olu Moon', style: 'lofi', vinyl: '#0d0d0f', label: '#ff6a2b', ink: '#2a1208', cover: 'sun' },
-  { id: 'danfo', title: 'Danfo at Dusk', artist: 'The Agege Band', style: 'afro', vinyl: '#0d0d0f', label: '#f5c518', ink: '#1d1a08', cover: 'bus' },
-  { id: 'mainland', title: 'Third Mainland', artist: 'Lekki Tape Club', style: 'house', vinyl: '#1a2a6e', label: '#e8ecff', ink: '#1a2a6e', cover: 'bridge' },
-  { id: 'rain', title: 'Rainy Season', artist: 'Ifeoma Kai', style: 'ambient', vinyl: '#2b2f33', label: '#f3bccb', ink: '#3b1a24', cover: 'rain', smoke: true },
-  { id: 'palm', title: 'Palm Wine Sunday', artist: 'Bisi & the Owls', style: 'afro', tr: -2, vinyl: '#0d0d0f', label: '#2f8f5b', ink: '#f4fff8', cover: 'palm' },
-  { id: 'night', title: 'Night Bus Home', artist: 'Kemi Static', style: 'lofi', tr: 5, vinyl: '#d9d6cf', label: '#16171a', ink: '#e9e6df', cover: 'night' }
+  { id: 'jingle', tune: 'jingle', title: 'Jingle Bells', artist: 'The Agege Band', styles: { A: 'afro', B: 'box' }, vinyl: '#0d0d0f', label: '#d9312b', ink: '#fff4ec', cover: 'sleigh' },
+  { id: 'silent', tune: 'silent', title: 'Silent Night', artist: 'Ifeoma Kai', styles: { A: 'ambient', B: 'box' }, vinyl: '#1a2a6e', label: '#e8ecff', ink: '#16205a', cover: 'star', picture: true },
+  { id: 'wish', tune: 'wish', title: 'We Wish You a Merry Christmas', artist: 'Olu Moon', styles: { A: 'lofi', B: 'afro' }, vinyl: '#0d0d0f', label: '#1f6b47', ink: '#f2fff7', cover: 'baubles' },
+  { id: 'joy', tune: 'joy', title: 'Joy to the World', artist: 'Lekki Tape Club', styles: { A: 'house', B: 'box' }, vinyl: '#d9d6cf', label: '#16171a', ink: '#f4e3b0', cover: 'burst' },
+  { id: 'deck', tune: 'deck', title: 'Deck the Halls', artist: 'Bisi & the Owls', styles: { A: 'lofi', B: 'house' }, vinyl: '#0d0d0f', label: '#f4efe4', ink: '#9d1f24', cover: 'holly', picture: true }
 ];
 const LEAD = 1.8;
 RECORDS.forEach(r => r.side = 'A');
@@ -143,24 +177,24 @@ const mf = m => 440 * Math.pow(2, (m - 69) / 12);
 const cache = {};
 function render(rec, side = rec.side || 'A'){
   const key = rec.id + side; if (cache[key]) return cache[key];
-  const TR = side === 'B' ? (rec.trB ?? 3) : 0, BK = side === 'B' ? .94 : 1, mfT = m => mf(m + TR + (rec.tr || 0));
+  const ST = rec.styles[side], TU = TUNES[rec.tune], mfT = m => mf(m + (TU.key || 0));
   // only one seamless loop is rendered; it is tiled out to a full side afterwards
   const SR = 24000, LEN = 46, TAIL = 1.4;
-  const bpm = { lofi: 82, afro: 108, house: 120, ambient: 72 }[rec.style] * BK, bars = rec.style === 'ambient' ? 4 : 8, perBar = rec.style === 'ambient' ? 8 : 4;
-  const LOOP = bars * perBar * 60 / bpm;
+  const bpm = TU.bpm * { lofi: .85, afro: 1.12, house: 1.2, ambient: .78, box: .9 }[ST], meter = TU.meter;
+  const LOOP = TU.bars.length * meter * 60 / bpm;
   const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   const oc = new OC(2, Math.ceil(SR * (LOOP + TAIL)), SR);
   const rnd = mulberry(rec.id.length * 977 + rec.title.charCodeAt(0) + (side === 'B' ? 4049 : 0));
   const out = oc.createGain(); out.gain.value = 1;
   const tone = oc.createBiquadFilter(); tone.type = 'lowpass';
-  tone.frequency.value = { lofi: 3600, afro: 7500, house: 9000, ambient: 4800 }[rec.style];
+  tone.frequency.value = { lofi: 3800, afro: 7500, house: 9000, ambient: 5200, box: 7000 }[ST];
   const comp = oc.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3.5; comp.attack.value = .01; comp.release.value = .2;
-  const mix = oc.createGain(); mix.gain.value = rec.style === 'ambient' ? 1 : .55;
+  const mix = oc.createGain(); mix.gain.value = ST === 'box' ? 1.5 : ST === 'ambient' ? 1.2 : .55;
   out.connect(tone).connect(comp).connect(mix).connect(oc.destination);
   // a short room
   const rv = oc.createConvolver(), ir = oc.createBuffer(2, SR * 1.2, SR);
   for (let c = 0; c < 2; c++){ const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3.2); }
-  rv.buffer = ir; const send = oc.createGain(); send.gain.value = rec.style === 'ambient' ? .5 : .16; send.connect(rv).connect(out);
+  rv.buffer = ir; const send = oc.createGain(); send.gain.value = ST === 'ambient' || ST === 'box' ? .45 : .16; send.connect(rv).connect(out);
   const bus = oc.createGain(); bus.connect(out); bus.connect(send);
   const noise = oc.createBuffer(1, SR, SR), nd = noise.getChannelData(0); for (let i = 0; i < SR; i++) nd[i] = Math.random() * 2 - 1;
   const pans = {}; const pan = p => { p = Math.round(p * 10) / 10; if (pans[p]) return pans[p]; const s = oc.createStereoPanner ? oc.createStereoPanner() : oc.createGain(); if (s.pan) s.pan.value = p; s.connect(bus); return pans[p] = s; };
@@ -190,54 +224,37 @@ function render(rec, side = rec.side || 'A'){
   const stab = (t, ms, v = 1) => ms.forEach(m => { const o = oc.createOscillator(), lp = oc.createBiquadFilter(), g = oc.createGain(); o.type = 'square'; o.frequency.value = mfT(m);
     lp.type = 'lowpass'; lp.frequency.setValueAtTime(2600, t); lp.frequency.exponentialRampToValueAtTime(700, t + .2); env(g, t, .004, .035 * v, .22); o.connect(lp).connect(g).connect(pan(-.15)); o.start(t); o.stop(t + .3); });
 
-  const S = rec.style, LEADr = 0, end = LOOP - .001;
-  if (S === 'lofi'){
-    const bpm = 82 * BK, b = 60 / bpm, sw = b * .58;
-    const prog = [[38, [53, 57, 60, 64]], [43, [53, 57, 59, 64]], [36, [52, 55, 59, 62]], [45, [52, 55, 60, 64]]], scale = [62, 65, 67, 69, 72, 74, 77];
-    for (let bar = 0, t = LEADr; t < end; bar++, t += 4 * b){
-      const [root, ch] = prog[bar % 4];
-      ch.forEach((m, k) => ep(t + k * .012, m, 2.6, .9, (k - 1.5) * .15)); if (rnd() < .6) ch.forEach(m => ep(t + 2.5 * b, m + 0, 1.2, .55));
-      bass(t, root, b * 1.6); bass(t + 2.5 * b, root + 7, b * 1.2, .8);
-      { kick(t); kick(t + 2.5 * b, .8); if (rnd() < .4) kick(t + 1.75 * b, .5); snare(t + b, .7); snare(t + 3 * b, .7); }
-      for (let i = 0; i < 4; i++){ hat(t + i * b, .7 + rnd() * .3); hat(t + i * b + sw, .35 + rnd() * .2); }
-      for (let n = 0; n < 3; n++) if (rnd() < .7) ep(t + (rnd() * 3.5 | 0) * b + (rnd() < .5 ? sw : 0), scale[rnd() * scale.length | 0] + 12, .5, .5, .35);
-    }
-  } else if (S === 'afro'){
-    const bpm = 108 * BK, b = 60 / bpm, s = b / 4;
-    const prog = [[43, [55, 59, 62]], [48, [55, 60, 64]], [50, [57, 62, 66]], [48, [55, 60, 64]]];
-    const riff = [0, 2, 1, 2, 0, 2, 1, 2, 0, 2, 1, 2, 2, 1, 0, 1], bline = [[0, 0, 1.5], [1.5, 7, .5], [2, 12, .5], [2.5, 7, .5], [3, 0, .5], [3.5, 10, .5]];
-    for (let bar = 0, t = LEADr; t < end; bar++, t += 4 * b){
-      const [root, ch] = prog[bar % 4];
-      for (let i = 0; i < 16; i++){ shaker(t + i * s + (i % 2 ? s * .12 : 0), i % 4 === 0 ? 1 : .55); pluck(t + i * s, ch[riff[i]] + 12, i % 4 === 0 ? 1 : .7); }
-      { kick(t); kick(t + 1.5 * b, .7); kick(t + 2.5 * b, .8); snare(t + b, .45); snare(t + 3 * b, .45); }
-      [.75, 1.25, 2.75, 3.25, 3.5].forEach((x, k) => conga(t + x * b, k % 2 ? 196 : 262, .8));
-      bline.forEach(([x, iv, d]) => bass(t + x * b, root - 12 + iv, d * b * .9));
-      if (bar % 2 === 1) stab(t + 3.5 * b, ch.map(m => m + 12), 1.2);
-      if (bar % 4 === 2) [0, .5, 1, 1.5].forEach((x, k) => ep(t + x * b, [74, 76, 79, 76][k], .35, .7, -.3));
-    }
-  } else if (S === 'house'){
-    const bpm = 120 * BK, b = 60 / bpm, s = b / 4;
-    const prog = [[45, [57, 60, 64, 67, 71]], [41, [57, 60, 64, 65, 69]], [43, [55, 59, 62, 64, 67]], [40, [55, 59, 62, 64, 67]]];
-    for (let bar = 0, t = LEADr; t < end; bar++, t += 4 * b){
-      const [root, ch] = prog[bar % 4];
-      for (let i = 0; i < 4; i++){ kick(t + i * b); hat(t + i * b + b / 2, .9, true, .15); bass(t + i * b + b / 2, root - 12 + (i === 3 ? 12 : 0), b * .4); }
-      { snare(t + b, .55); snare(t + 3 * b, .55); for (let i = 0; i < 16; i++) if (i % 2) hat(t + i * s, .3 + rnd() * .15, false, -.25); }
-      [.75, 2.25, 3.5].forEach(x => stab(t + x * b, ch.slice(0, 4), .9));
-      if (bar % 4 === 0) pad(t, ch.slice(1), 16 * b, .8);
-    }
-  } else {
-    const bpm = 72 * BK, b = 60 / bpm;
-    const prog = [[41, [53, 57, 60, 64]], [40, [52, 55, 59, 62]], [38, [50, 53, 57, 60]], [36, [48, 52, 55, 59]]], scale = [65, 67, 69, 72, 74, 76, 79];
-    // rain under everything
-    const rs = oc.createBufferSource(), rl = oc.createBiquadFilter(), rg = oc.createGain(); rs.buffer = noise; rs.loop = true; rl.type = 'lowpass'; rl.frequency.value = 1400; rg.gain.value = .045;
-    rs.connect(rl).connect(rg).connect(out); rs.start(0); rs.stop(LOOP + TAIL);
-    for (let bar = 0, t = LEADr; t < end; bar++, t += 8 * b){
-      const [root, ch] = prog[bar % 4];
-      pad(t, ch, 8 * b, 1.1); bass(t, root - 12, 7.5 * b, .5);
-      for (let n = 0; n < 6; n++) if (rnd() < .75) ep(t + (rnd() * 16 | 0) * b / 2, scale[rnd() * scale.length | 0] + (rnd() < .3 ? 12 : 0), 1.4, .6, (rnd() - .5) * .8);
-      for (let n = 0; n < 10; n++) hiss(t + rnd() * 8 * b, 2400 + rnd() * 3000, 'bandpass', 8, .04, .05, (rnd() - .5) * 1.4);
-    }
-  }
+  // the carol: melody on top, its chords underneath, and a groove for the side's style
+  const b = 60 / bpm, bar = meter * b;
+  const bell = (t, m, v = 1, p = 0) => { const f = mfT(m), c = oc.createOscillator(), mo = oc.createOscillator(), mg = oc.createGain(), g = oc.createGain();
+    mo.frequency.value = f * 3.5; mg.gain.setValueAtTime(f * 1.6, t); mg.gain.exponentialRampToValueAtTime(f * .05, t + 1.2); c.frequency.value = f; mo.connect(mg).connect(c.frequency);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.11 * v, t + .003); g.gain.exponentialRampToValueAtTime(.0005, t + 2.2); c.connect(g).connect(pan(p)); c.start(t); mo.start(t); c.stop(t + 2.3); mo.stop(t + 2.3); };
+  const lead = (t, m, d, v) => {
+    if (ST === 'box') bell(t, m + 12, v, .1);
+    else if (ST === 'afro'){ pluck(t, m, 1.1 * v, .2); ep(t, m + 12, d * .9, .45 * v, -.2); }
+    else if (ST === 'house'){ stab(t, [m + 12], 1.6 * v); ep(t, m, d * .8, .6 * v); }
+    else if (ST === 'ambient') ep(t, m + 12, d * 1.4, .75 * v, (rnd() - .5) * .4);
+    else ep(t, m + 12, d * .95, .9 * v, .15);
+  };
+  const CH = { C: [0, 4, 7], F: [5, 9, 12], G: [7, 11, 14], G7: [7, 11, 17], D7: [2, 6, 12], D: [2, 6, 9], Dm: [2, 5, 9], Am: [9, 12, 16], E7: [4, 8, 14], Em: [4, 7, 11] };
+  TU.bars.forEach((notes, i) => {
+    const t0 = i * bar, ch = CH[TU.chords[i]] || CH.C, root = 48 + ch[0], tri = ch.map(x => 60 + x - (x > 9 ? 12 : 0));
+    // melody
+    let x = 0; notes.split(' ').forEach(n => { const [m, d] = n.split(':').map(Number); if (m > 0) lead(t0 + x * b, m, d * b, x === 0 ? 1 : .85); x += d; });
+    // chords and bass
+    if (ST === 'ambient'){ pad(t0, tri, bar, 1); bass(t0, root - 12, bar * .95, .45); }
+    else if (ST === 'box'){ pad(t0, tri, bar, .55); tri.forEach((m, k) => bell(t0 + k * b * .5, m - 12, .35, (k - 1) * .4)); bass(t0, root - 12, bar * .9, .35); }
+    else if (ST === 'house'){ [.75, 2.25, 3.5].filter(y => y < meter).forEach(y => stab(t0 + y * b, tri, .8)); for (let k = 0; k < meter; k++){ kick(t0 + k * b); hat(t0 + k * b + b / 2, .9, true, .15); bass(t0 + k * b + b / 2, root - 12, b * .4); } snare(t0 + b, .5); if (meter > 3) snare(t0 + 3 * b, .5); for (let k = 0; k < meter * 4; k++) if (k % 2) hat(t0 + k * b / 4, .28, false, -.25); }
+    else if (ST === 'afro'){ for (let k = 0; k < meter * 4; k++) shaker(t0 + k * b / 4 + (k % 2 ? b * .03 : 0), k % 4 === 0 ? 1 : .55);
+      kick(t0); kick(t0 + 1.5 * b, .7); if (meter > 3) kick(t0 + 2.5 * b, .8); snare(t0 + b, .4); if (meter > 3) snare(t0 + 3 * b, .4);
+      [.75, 1.25, 2.75].filter(y => y < meter).forEach((y, k) => conga(t0 + y * b, k % 2 ? 196 : 262, .7));
+      [[0, 0, 1.4], [1.5, 7, .5], [2, 12, .5], [2.5, 7, .4]].filter(([y]) => y < meter).forEach(([y, iv, d]) => bass(t0 + y * b, root - 12 + iv, d * b));
+      tri.forEach((m, k) => ep(t0 + b * .5 + k * .01, m, b * .6, .35, -.3)); }
+    else { tri.forEach((m, k) => ep(t0 + k * .012, m, bar * .7, .55, (k - 1) * .2)); bass(t0, root - 12, b * 1.6); if (meter > 3) bass(t0 + 2.5 * b, root - 5, b * 1.2, .7);
+      kick(t0); if (meter > 3){ kick(t0 + 2.5 * b, .8); snare(t0 + b, .6); snare(t0 + 3 * b, .6); } else snare(t0 + 2 * b, .5);
+      for (let k = 0; k < meter; k++){ hat(t0 + k * b, .6 + rnd() * .3); hat(t0 + k * b + b * .58, .3 + rnd() * .2); } }
+    if (ST === 'box' || ST === 'ambient') for (let n = 0; n < 2; n++) if (rnd() < .5) hiss(t0 + rnd() * bar, 6000 + rnd() * 3000, 'bandpass', 12, .05, .03, (rnd() - .5) * 1.4);   // sleigh-bell glints
+  });
   cache[key] = oc.startRendering().then(buf => {
     const ls = buf.getChannelData(0), rs = buf.getChannelData(1), n = Math.round(LOOP * SR), total = Math.ceil(SR * (LEAD + LEN + .5));
     const L = new Float32Array(total), R = new Float32Array(total), a = Math.round(LEAD * SR), stop = a + Math.round(LEN * SR);
@@ -348,17 +365,29 @@ function recordImage(rec, side = rec.side){
   }
   g.strokeStyle = `rgba(${line},.08)`; g.lineWidth = R * .014; g.beginPath(); g.arc(0, 0, R * .993, 0, TAU); g.stroke();
   g.fillStyle = shade(rec.vinyl, light ? .97 : 1.25); g.beginPath(); g.arc(0, 0, R * .42, 0, TAU); g.fill();
-  // the label: side B wears the colours the other way round
-  const LR = R * .33, bg = side === 'A' ? rec.label : rec.ink, fg = side === 'A' ? rec.ink : rec.label;
-  g.fillStyle = bg; g.beginPath(); g.arc(0, 0, LR, 0, TAU); g.fill();
-  const lt = g.createLinearGradient(-LR, -LR, LR, LR); lt.addColorStop(0, 'rgba(255,255,255,.08)'); lt.addColorStop(1, 'rgba(0,0,0,.08)'); g.fillStyle = lt; g.beginPath(); g.arc(0, 0, LR, 0, TAU); g.fill();
-  g.strokeStyle = fg; g.globalAlpha = .25; g.lineWidth = Math.max(1, R * .003); g.beginPath(); g.arc(0, 0, LR * .9, 0, TAU); g.stroke(); g.globalAlpha = 1;
-  g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = `600 ${Math.round(LR * .16)}px Geist, system-ui, sans-serif`; g.fillText(rec.title, 0, -LR * .44);
-  g.font = `400 ${Math.round(LR * .105)}px Geist, system-ui, sans-serif`; g.globalAlpha = .78; g.fillText(rec.artist, 0, -LR * .25);
-  g.font = `600 ${Math.round(LR * .3)}px Geist, system-ui, sans-serif`; g.globalAlpha = .9; g.fillText(side, -LR * .55, LR * .2);
-  g.font = `500 ${Math.round(LR * .08)}px "Geist Mono", monospace`; g.globalAlpha = .6; g.fillText('33⅓ RPM', LR * .52, LR * .2); g.fillText(`${rec.id.slice(0, 3).toUpperCase()}-00${side === 'A' ? 1 : 2}`, 0, LR * .62);
-  g.globalAlpha = 1; g.fillStyle = '#c9ccc9'; g.beginPath(); g.arc(0, 0, R * .022, 0, TAU); g.fill();
+  if (rec.picture){
+    // the artwork runs across the whole disc under clear vinyl
+    g.save(); g.beginPath(); g.arc(0, 0, R * .965, 0, TAU); g.clip(); if (side === 'B') g.scale(-1, 1); g.drawImage(art(rec), -R, -R, R * 2, R * 2);
+    if (side === 'B'){ g.fillStyle = 'rgba(10,12,30,.35)'; g.fillRect(-R, -R, R * 2, R * 2); } g.restore();
+    for (let r = R * .36; r < R * .96; r += Math.max(.9, K * 1.2)){ g.strokeStyle = `rgba(255,255,255,${(.015 + rnd() * .03).toFixed(3)})`; g.lineWidth = .6; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); }
+    g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = R * .03; g.beginPath(); g.arc(0, 0, R * .985, 0, TAU); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.2)'; g.beginPath(); g.arc(0, 0, R * .2, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(20,20,24,.85)'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${Math.round(R * .05)}px Geist, system-ui, sans-serif`;
+    g.save(); g.fillStyle = '#ffffff'; g.font = `500 ${Math.round(R * .03)}px "Geist Mono", monospace`; g.fillText(`SIDE ${side} · 33⅓`, 0, R * .13); g.restore();
+  } else {
+    // the label carries a crop of the sleeve art, with the print on a band
+    const LR = R * .33; g.save(); g.beginPath(); g.arc(0, 0, LR, 0, TAU); g.clip();
+    const a = art(rec); if (side === 'B') g.scale(-1, 1); g.drawImage(a, 90, 90, 420, 420, -LR, -LR, LR * 2, LR * 2);
+    if (side === 'B'){ g.fillStyle = rec.ink; g.globalAlpha = .55; g.fillRect(-LR, -LR, LR * 2, LR * 2); g.globalAlpha = 1; }
+    g.setTransform(1, 0, 0, 1, R, R);
+    g.fillStyle = 'rgba(250,250,247,.92)'; g.fillRect(-LR, LR * .18, LR * 2, LR * .42);
+    g.fillStyle = '#141416'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `600 ${Math.round(LR * (rec.title.length > 20 ? .085 : .13))}px Geist, system-ui, sans-serif`; g.fillText(rec.title, 0, LR * .31);
+    g.font = `500 ${Math.round(LR * .075)}px "Geist Mono", monospace`; g.globalAlpha = .7; g.fillText(`${rec.artist.toUpperCase()} · SIDE ${side}`, 0, LR * .47); g.globalAlpha = 1;
+    g.restore();
+    g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = Math.max(1, R * .004); g.beginPath(); g.arc(0, 0, LR, 0, TAU); g.stroke();
+  }
+  g.fillStyle = '#c9ccc9'; g.beginPath(); g.arc(0, 0, R * .022, 0, TAU); g.fill();
   rec[key] = c; return c;
 }
 
@@ -522,32 +551,85 @@ function syncFlip(){ const f = $('#flip'); f.disabled = !S.rec; f.lastChild.text
 $('#flip').addEventListener('click', flip);
 
 /* ---------- covers ---------- */
+function grain(g, W, amt){ const id = g.getImageData(0, 0, W, W), d = id.data; for (let i = 0; i < d.length; i += 4){ const n = (Math.random() - .5) * amt; d[i] += n; d[i + 1] += n; d[i + 2] += n; } g.putImageData(id, 0, 0); }
+function blob(g, x, y, r, col){ const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+// the artwork itself, no lettering: used for sleeves, labels and picture discs
+function art(rec){
+  if (rec.art) return rec.art;
+  const W = 600, c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'), r = mulberry(rec.id.length * 131 + 9), k = rec.cover;
+  if (k === 'sleigh'){
+    // red sleeve, snow, a string of brass sleigh bells
+    const bg = g.createLinearGradient(0, 0, 0, W); bg.addColorStop(0, '#e0402f'); bg.addColorStop(1, '#a3171a'); g.fillStyle = bg; g.fillRect(0, 0, W, W);
+    for (let i = 0; i < 140; i++){ const x = r() * W, y = r() * W, s = .8 + r() * 3.2; g.fillStyle = `rgba(255,255,255,${.35 + r() * .6})`; g.beginPath(); g.arc(x, y, s, 0, TAU); g.fill(); }
+    g.strokeStyle = '#5b0f10'; g.lineWidth = 10; g.beginPath(); g.moveTo(-10, 170); g.bezierCurveTo(180, 300, 420, 300, 610, 170); g.stroke();
+    for (let i = 0; i < 7; i++){ const t = (i + .5) / 7, x = t * W, y = 170 + Math.sin(t * Math.PI) * 98, R = 34;
+      const gr = g.createRadialGradient(x - R * .35, y - R * .4, R * .1, x, y, R); gr.addColorStop(0, '#fff3c0'); gr.addColorStop(.45, '#e3b347'); gr.addColorStop(1, '#7a5413');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y + R * .7, R, 0, TAU); g.fill(); g.fillStyle = '#3a2506'; g.beginPath(); g.ellipse(x, y + R * 1.05, R * .5, R * .12, 0, 0, TAU); g.fill(); }
+    g.fillStyle = '#f6f1ea'; g.beginPath(); g.moveTo(0, 470); for (let x = 0; x <= W; x += 20) g.lineTo(x, 462 + Math.sin(x * .015) * 16); g.lineTo(W, W); g.lineTo(0, W); g.fill();
+  } else if (k === 'star'){
+    // deep blue night, one bright star over snowy hills
+    const sky = g.createLinearGradient(0, 0, 0, W); sky.addColorStop(0, '#050a2a'); sky.addColorStop(.7, '#1c2f8a'); sky.addColorStop(1, '#4a66d6'); g.fillStyle = sky; g.fillRect(0, 0, W, W);
+    for (let i = 0; i < 120; i++) blob(g, r() * W, r() * 380, .6 + r() * 1.8, 'rgba(255,255,255,.9)');
+    blob(g, 380, 150, 170, 'rgba(255,240,200,.35)'); g.fillStyle = '#fffbe8'; g.save(); g.translate(380, 150);
+    g.beginPath(); for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4, R = i % 2 ? 9 : (i % 4 ? 40 : 70); g.lineTo(Math.cos(a - Math.PI / 2) * R, Math.sin(a - Math.PI / 2) * R); const a2 = a + Math.PI / 8; g.lineTo(Math.cos(a2 - Math.PI / 2) * 7, Math.sin(a2 - Math.PI / 2) * 7); } g.fill(); g.restore();
+    [['#cfd9f5', 430, .8], ['#e9eefc', 480, 1]].forEach(([c, y, f]) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, W); g.lineTo(0, y); for (let x = 0; x <= W; x += 15) g.lineTo(x, y - Math.sin(x * .008 * f + f) * 40); g.lineTo(W, W); g.fill(); });
+    g.fillStyle = 'rgba(255,214,120,.9)'; [[120, 505], [140, 505], [470, 530]].forEach(([x, y]) => g.fillRect(x, y, 9, 11));
+  } else if (k === 'baubles'){
+    // forest green, glass baubles hanging at different heights
+    g.fillStyle = '#17583a'; g.fillRect(0, 0, W, W); grain(g, W, 10);
+    [[110, 220, 62, '#d9312b'], [250, 320, 78, '#f2c84b'], [410, 180, 56, '#e8ecf2'], [520, 360, 66, '#d9312b'], [330, 470, 50, '#e8ecf2']].forEach(([x, y, R, c]) => {
+      g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, y - R); g.stroke();
+      g.fillStyle = '#c9a54a'; g.fillRect(x - R * .18, y - R - 10, R * .36, 14);
+      const gr = g.createRadialGradient(x - R * .4, y - R * .45, R * .05, x, y, R); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.18, c); gr.addColorStop(1, shade(c, .45));
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); });
+  } else if (k === 'burst'){
+    // cream and gold, a sunburst for "Joy"
+    g.fillStyle = '#f4e3b0'; g.fillRect(0, 0, W, W); g.save(); g.translate(300, 300);
+    for (let i = 0; i < 36; i++){ g.rotate(TAU / 36); g.fillStyle = i % 2 ? '#e6b93e' : '#f0cd6a'; g.beginPath(); g.moveTo(0, 0); g.lineTo(460, -38); g.lineTo(460, 38); g.fill(); }
+    g.restore(); g.fillStyle = '#16171a'; g.beginPath(); g.arc(300, 300, 120, 0, TAU); g.fill(); g.fillStyle = '#f4e3b0'; g.beginPath(); g.arc(300, 300, 9, 0, TAU); g.fill();
+  } else {
+    // holly on cream: leaves, berries, a little out of register like a two-colour print
+    g.fillStyle = '#f4efe4'; g.fillRect(0, 0, W, W);
+    const leaf = (x, y, a, col) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(0, 0);
+      for (let i = 0; i <= 6; i++){ const t = i / 6; g.lineTo(t * 170, -Math.sin(t * Math.PI) * 52 + (i % 2 ? 14 : 0)); } for (let i = 6; i >= 0; i--){ const t = i / 6; g.lineTo(t * 170, Math.sin(t * Math.PI) * 52 - (i % 2 ? 14 : 0)); } g.fill(); g.restore(); };
+    [['rgba(26,94,58,.95)', 0, 0], ['rgba(157,31,36,.25)', 6, -4]].forEach(([c, ox, oy]) => { leaf(300 + ox, 300 + oy, -2.5, c); leaf(300 + ox, 300 + oy, -.5, c); leaf(300 + ox, 300 + oy, 1.2, c); leaf(300 + ox, 300 + oy, 2.6, c); });
+    [[290, 280], [325, 300], [300, 322]].forEach(([x, y]) => { const gr = g.createRadialGradient(x - 8, y - 8, 2, x, y, 26); gr.addColorStop(0, '#ff7a6a'); gr.addColorStop(1, '#8e1218'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 26, 0, TAU); g.fill(); });
+  }
+  // vignette and grain, the way a printed sleeve looks
+  const v = g.createRadialGradient(W / 2, W / 2, W * .3, W / 2, W / 2, W * .78); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.28)'); g.fillStyle = v; g.fillRect(0, 0, W, W);
+  grain(g, W, 22);
+  rec.art = c; return c;
+}
 function cover(rec){
-  const c = document.createElement('canvas'); c.width = c.height = 300; const g = c.getContext('2d'), k = rec.cover, W = 300;
-  if (k === 'sun'){ g.fillStyle = '#e9a36a'; g.fillRect(0, 0, W, W); g.fillStyle = '#f7d9b8'; g.beginPath(); g.arc(188, 120, 64, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,240,225,.35)'; for (let i = 0; i < 7; i++) g.fillRect(0, 150 + i * 15, W, 5 + i * .8); g.fillStyle = '#8a3f1d'; g.fillRect(0, 246, W, 54); }
-  else if (k === 'bus'){ g.fillStyle = '#f5c518'; g.fillRect(0, 0, W, W); g.fillStyle = '#16171a'; g.fillRect(0, 88, W, 28); g.fillRect(0, 135, W, 12); [88, 220].forEach(x => { g.fillStyle = '#16171a'; g.beginPath(); g.arc(x, 220, 30, 0, TAU); g.fill(); g.fillStyle = '#f5c518'; g.beginPath(); g.arc(x, 220, 11, 0, TAU); g.fill(); }); }
-  else if (k === 'bridge'){ g.fillStyle = '#1b2a8f'; g.fillRect(0, 0, W, W); g.strokeStyle = '#fff'; g.lineWidth = 3.5; for (let i = 0; i < 4; i++){ g.beginPath(); g.ellipse(150, 225, 200 - i * 32, 88 - i * 12, 0, Math.PI, TAU); g.stroke(); } g.fillStyle = '#5f7bff'; g.fillRect(0, 225, W, 75); g.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 14; i++) g.fillRect(i * 22 + 4, 220, 3, 16); }
-  else if (k === 'rain'){ g.fillStyle = '#cfd8e3'; g.fillRect(0, 0, W, W); g.fillStyle = '#f3a9bd'; g.beginPath(); g.arc(150, 140, 72, 0, TAU); g.fill(); g.strokeStyle = 'rgba(40,60,90,.45)'; g.lineWidth = 2.4; const r = mulberry(7); for (let i = 0; i < 70; i++){ const x = r() * W, y = r() * W; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 5, y + 20); g.stroke(); } }
-  else if (k === 'palm'){ g.fillStyle = '#e8efe4'; g.fillRect(0, 0, W, W); g.fillStyle = '#2f8f5b'; for (let i = 0; i < 7; i++){ g.save(); g.translate(150, 150); g.rotate(-1.2 + i * .4); g.beginPath(); g.ellipse(70, 0, 72, 14, 0, 0, TAU); g.fill(); g.restore(); } g.fillStyle = '#6b4a2b'; g.fillRect(144, 150, 12, 150); }
-  else { g.fillStyle = '#121418'; g.fillRect(0, 0, W, W); const r = mulberry(3); for (let i = 0; i < 40; i++){ g.fillStyle = `rgba(255,${200 + r() * 55 | 0},${120 + r() * 80 | 0},${.5 + r() * .5})`; g.fillRect(r() * W, 120 + r() * 120, 3 + r() * 10, 3); } g.fillStyle = '#e9e6df'; g.fillRect(40, 190, 220, 46); g.fillStyle = '#121418'; for (let i = 0; i < 6; i++) g.fillRect(52 + i * 34, 198, 24, 18); }
-  const dark = ['bridge', 'night'].includes(k); g.fillStyle = dark ? '#ffffff' : 'rgba(20,20,24,.92)';
-  g.font = '600 21px Geist, system-ui, sans-serif'; g.fillText(rec.title, 18, 34); g.font = '400 14px Geist, system-ui, sans-serif'; g.globalAlpha = .75; g.fillText(rec.artist, 18, 56); g.globalAlpha = 1;
+  const W = 600, c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'); g.drawImage(art(rec), 0, 0);
+  const dark = ['sleigh', 'star', 'baubles'].includes(rec.cover), fg = dark ? '#ffffff' : '#141416';
+  g.fillStyle = fg; g.font = `700 ${rec.title.length > 20 ? 44 : 54}px Geist, system-ui, sans-serif`; g.textBaseline = 'alphabetic';
+  const words = rec.title.split(' '); let y = W - 40 - (words.length > 2 ? 54 : 0);
+  if (words.length > 2){ g.fillText(words.slice(0, 2).join(' '), 34, y); g.fillText(words.slice(2).join(' '), 34, y + 54); } else g.fillText(rec.title, 34, y + (words.length > 2 ? 0 : 0));
+  g.font = '500 20px "Geist Mono", monospace'; g.globalAlpha = .8; g.fillText(rec.artist.toUpperCase(), 36, 52); g.textAlign = 'right'; g.fillText(`${rec.id.slice(0, 3).toUpperCase()}-001`, W - 36, 52); g.globalAlpha = 1;
   return c.toDataURL('image/jpeg', .9);
 }
-
 /* ---------- the crate ---------- */
 const crate = $('#crate'); let focus = 0;
 RECORDS.forEach((rec, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sleeve'; b.setAttribute('role', 'option'); b.setAttribute('aria-label', `${rec.title} by ${rec.artist}`); b.innerHTML = '<i class="rim"></i>'; b.dataset.i = i; crate.appendChild(b); rec.sleeve = b; });
-function paintCovers(){ RECORDS.forEach(rec => { rec.coverUrl = cover(rec); rec.sleeve.style.backgroundImage = `url(${rec.coverUrl})`; }); if (S.rec) $('#thumb').style.backgroundImage = `url(${S.rec.coverUrl})`; }
+function paintCovers(){ RECORDS.forEach(rec => { rec.coverUrl = cover(rec); rec.sleeve.style.backgroundImage = `url(${rec.coverUrl})`; }); if (S.rec) $('#thumb').style.backgroundImage = `url(${S.rec.coverUrl})`; caption(); }
+// the covers stand on a curved shelf; the one facing you is the one you can play
+let focusF = 0, focusV = 0, dragging = false;
 function layoutCrate(){
-  const w = crate.clientWidth, sw = RECORDS[0].sleeve.offsetWidth, step = clamp((w / 2 - sw * 1.12) / (RECORDS.length - 2), 8, sw * .42);
-  RECORDS.forEach((rec, i) => { const d = i - focus, s = Math.sign(d), a = Math.abs(d);
-    const x = d === 0 ? 0 : s * (sw * .62 + (a - 1) * step), z = d === 0 ? 30 : -a * 22, ry = d === 0 ? 0 : -s * 48, ty = d === 0 ? -10 : 0;
-    rec.sleeve.style.transform = `translateX(${x}px) translateY(${ty}px) translateZ(${z}px) rotateY(${ry}deg)`; rec.sleeve.style.zIndex = String(100 - a);
-    rec.sleeve.classList.toggle('focus', d === 0); rec.sleeve.setAttribute('aria-selected', String(d === 0)); });
+  const sw = RECORDS[0].sleeve.offsetWidth, R = sw * 2.1, STEP = 26;
+  RECORDS.forEach((rec, i) => { const d = i - focusF, a = Math.abs(d), th = d * STEP, near = clamp(1 - a, 0, 1);
+    rec.sleeve.style.transform = `translateZ(${-R}px) rotateY(${th}deg) translateZ(${R}px) translateY(${-14 * near}px)`;
+    rec.sleeve.style.opacity = String(clamp(1.35 - a * .22, 0, 1)); rec.sleeve.style.zIndex = String(100 - Math.round(a * 10));
+    rec.sleeve.style.setProperty('--near', near.toFixed(3));
+    rec.sleeve.classList.toggle('focus', i === focus); rec.sleeve.setAttribute('aria-selected', String(i === focus)); });
 }
-function setFocus(i, sound = true){ i = clamp(i, 0, RECORDS.length - 1); if (i === focus) return; focus = i; layoutCrate(); if (sound) blip(1600 + i * 60, .025, .02); }
-
+function caption(){ const rec = RECORDS[focus], on = S.rec === rec; $('#capT').textContent = rec.title; $('#capA').textContent = rec.artist;
+  $('#capM').textContent = `${rec.picture ? 'Picture disc' : '12" LP'} · ${on ? 'On the platter' : 'Two sides'}`; }
+function setFocus(i, sound = true){ i = clamp(i, 0, RECORDS.length - 1); if (i === focus) return; focus = i; caption(); if (sound){ blip(1500 + i * 70, .025, .02); buzz(3); } }
+function crateLoop(){
+  if (!dragging){ focusV += (focus - focusF) * .18; focusV *= .62; focusF += focusV; if (Math.abs(focus - focusF) < .001 && Math.abs(focusV) < .001){ focusF = focus; focusV = 0; } }
+  layoutCrate(); requestAnimationFrame(crateLoop);
+}
 const recordFly = (rec, side) => { const img = recordImage(rec, side), c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0); c.className = 'fly'; const D = U * 2 / IW * deck.clientWidth; c.style.width = c.style.height = D + 'px'; document.body.appendChild(c); return { c, D }; };
 function flyDisc(rec, from, to, dur){
   const { c, D } = recordFly(rec); const tf = p => `translate(${p.x - D / 2}px,${p.y - D / 2}px) scale(${p.s}) rotate(${p.r || 0}deg)`;
@@ -568,33 +650,35 @@ async function putOn(rec, fromPt){
   render(rec, 'A').then(b => { if (S.rec === rec && rec.side === 'A') A.buf = b; });
   blip(85, .35, .2); buzz(16);
   $('#title').textContent = rec.title; $('#artist').textContent = rec.artist; $('#thumb').style.backgroundImage = `url(${rec.coverUrl})`;
-  syncFlip(); busy = false;
+  syncFlip(); caption(); busy = false;
 }
 async function takeOff(){
   if (busy || !S.rec || S.flipping) return; busy = true; const old = S.rec; if (A.down || !S.armHome){ liftArm(true); await wait(REDUCED ? 0 : 300); } S.rec = null; A.buf = null;
   await flyDisc(old, { ...platterPoint(), r: S.recAngle * 180 / Math.PI }, { ...sleevePoint(old), r: 0 }, 460); old.sleeve.classList.remove('out'); old.side = 'A';
-  $('#title').textContent = 'No record on'; $('#artist').textContent = 'Pick one from the crate below'; $('#thumb').style.backgroundImage = ''; syncFlip(); busy = false;
+  $('#title').textContent = 'No record on'; $('#artist').textContent = 'Pick one from the crate below'; $('#thumb').style.backgroundImage = ''; syncFlip(); caption(); busy = false;
 }
-// flip through: drag sideways or scroll; tap a side record to bring it forward; tap the front one (or drag it up) to play it
-{ let x0 = null, y0 = 0, f0 = 0, moved = false, pull = null, target = null;
-  crate.addEventListener('pointerdown', e => { audioInit(); x0 = e.clientX; y0 = e.clientY; f0 = focus; moved = false; pull = null; target = e.target.closest('.sleeve'); crate.setPointerCapture(e.pointerId); });
+// spin the shelf: drag sideways or scroll; tap a cover to bring it round; tap the front one (or drag its record up) to play it
+{ let x0 = null, y0 = 0, f0 = 0, moved = false, pull = null, target = null, lastX = 0, lastT = 0, vel = 0;
+  crate.addEventListener('pointerdown', e => { audioInit(); x0 = lastX = e.clientX; y0 = e.clientY; lastT = performance.now(); vel = 0; f0 = focusF; moved = false; pull = null; target = e.target.closest('.sleeve'); crate.setPointerCapture(e.pointerId); });
   crate.addEventListener('pointermove', e => {
-    if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0;
-    if (!moved && Math.hypot(dx, dy) > 8){ moved = true;
-      const rec = RECORDS[focus];
-      if (dy < -10 && Math.abs(dy) > Math.abs(dx) && target && +target.dataset.i === focus && S.rec !== rec){ pull = recordFly(rec, 'A'); pull.rec = rec; pull.s = sleevePoint(rec).s; render(rec, 'A'); } }
+    if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0, sw = RECORDS[0].sleeve.offsetWidth;
+    if (!moved && Math.hypot(dx, dy) > 8){ moved = true; const rec = RECORDS[focus];
+      if (dy < -10 && Math.abs(dy) > Math.abs(dx) && target && +target.dataset.i === focus && S.rec !== rec){ pull = recordFly(rec, 'A'); pull.rec = rec; pull.s = sleevePoint(rec).s; render(rec, 'A'); }
+      else dragging = true; }
     if (pull){ const pp = platterPoint(), near = clamp(1 - Math.hypot(e.clientX - pp.x, e.clientY - pp.y) / (pull.D * 1.3), 0, 1), s = pull.s + (1.04 - pull.s) * Math.max(near, clamp(-dy / 260, 0, 1) * .5);
       pull.c.style.transform = `translate(${e.clientX - pull.D / 2}px,${e.clientY - pull.D / 2}px) scale(${s})`; pull.x = e.clientX; pull.y = e.clientY; pull.sc = s; return; }
-    if (moved) setFocus(Math.round(f0 - dx / 46));
+    if (dragging){ const now = performance.now(); vel = (e.clientX - lastX) / Math.max(8, now - lastT) * .5 + vel * .5; lastX = e.clientX; lastT = now;
+      focusF = clamp(f0 - dx / (sw * .9), -.4, RECORDS.length - .6); setFocus(Math.round(clamp(focusF, 0, RECORDS.length - 1))); }
   });
   const up = e => {
     if (x0 == null) return; x0 = null;
     if (pull){ const from = { x: pull.x, y: pull.y, s: pull.sc }, rec = pull.rec; pull.c.remove(); const pp = platterPoint();
       if (Math.hypot(pull.x - pp.x, pull.y - pp.y) < pull.D * .8) putOn(rec, from); else flyDisc(rec, from, sleevePoint(rec), 320); pull = null; return; }
-    if (moved || !target) return; const i = +target.dataset.i;
+    if (dragging){ dragging = false; const sw = RECORDS[0].sleeve.offsetWidth; setFocus(Math.round(clamp(focusF - vel * 180 / (sw * .9), 0, RECORDS.length - 1))); focusV = -vel * 8 / (sw * .9); return; }
+    if (!target) return; const i = +target.dataset.i;
     if (i !== focus) setFocus(i); else if (S.rec === RECORDS[i]) takeOff(); else putOn(RECORDS[i]);
   };
-  crate.addEventListener('pointerup', up); crate.addEventListener('pointercancel', () => { x0 = null; if (pull){ pull.c.remove(); pull = null; } });
+  crate.addEventListener('pointerup', up); crate.addEventListener('pointercancel', () => { x0 = null; dragging = false; if (pull){ pull.c.remove(); pull = null; } });
   let wheelAcc = 0; crate.addEventListener('wheel', e => { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; wheelAcc += d; if (Math.abs(wheelAcc) > 40){ setFocus(focus + Math.sign(wheelAcc)); wheelAcc = 0; } e.preventDefault(); }, { passive: false });
 }
 
@@ -610,10 +694,10 @@ addEventListener('keydown', e => {
   else if (k === 'l'){ audioInit(); if (A.down) liftArm(true); else if (S.rec){ S.phi = phiFor(R_OUT - .005); S.armHome = false; S.cue = 0; setCue(0, true); lowerArm(); } }
 });
 
-addEventListener('resize', () => { size(); layoutCrate(); });
-size(); paintCovers(); layoutCrate();
+addEventListener('resize', () => { size(); });
+size(); paintCovers(); requestAnimationFrame(crateLoop);
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { RECORDS.forEach(r => { r.imgA = r.imgB = null; }); paintCovers(); });
-setTimeout(() => RECORDS.reduce((p, r) => p.then(() => render(r, 'A')), Promise.resolve()), 700);
+setTimeout(() => [...RECORDS.map(r => [r, 'A']), ...RECORDS.map(r => [r, 'B'])].reduce((p, [r, sd]) => p.then(() => render(r, sd)), Promise.resolve()), 700);
 requestAnimationFrame(frame);
 }
 </script>
