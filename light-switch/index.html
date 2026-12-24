@@ -53,8 +53,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opa
 body.lit::before{opacity:1}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.0;transition:opacity .9s ease;background:rgba(20,22,30,.035)}
 body:not(.lit)::after{opacity:1}
-.wrap{position:relative;z-index:2;width:100%;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto auto auto;justify-items:center;padding:max(28px,env(safe-area-inset-top)) 18px 26px}
-.head{text-align:center;padding-top:8px}
+.wrap{position:relative;z-index:2;width:100%;min-height:100svh;display:grid;grid-template-rows:1fr auto auto auto;justify-items:center;padding:max(28px,env(safe-area-inset-top)) 18px 26px}
+.head{position:fixed;top:22px;left:28px;text-align:left}
 .head b{display:block;font:500 11.5px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--ink)}
 .head span{display:block;margin-top:6px;font-size:12.5px;color:var(--ink-3)}
 .lamp{display:inline-flex;align-items:center;gap:6px;margin-top:14px;height:26px;padding:0 10px 0 8px;border-radius:13px;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);background:rgba(20,22,30,.04);transition:color .5s ease,background-color .5s ease}
@@ -116,6 +116,7 @@ body:not(.lit)::after{opacity:1}
 
 <div id="gl" aria-hidden="true"></div>
 <div class="ld" id="ld">Loading</div>
+<div id="labs"></div>
 <main class="wrap">
   <header class="head">
     <b>The light switch</b>
@@ -136,6 +137,7 @@ body:not(.lit)::after{opacity:1}
 
   <div class="nav">
     <button class="nb" id="prev" type="button" aria-label="Earlier"><i class="ph ph-arrow-left"></i></button>
+    <button class="pill" id="anat" type="button" aria-pressed="false"><i class="ph ph-cube-transparent"></i>Anatomy</button>
     <button class="pill" id="play" type="button" aria-pressed="false"><i class="ph ph-play"></i>Play</button>
     <button class="nb" id="next" type="button" aria-label="Later"><i class="ph ph-arrow-right"></i></button>
   </div>
@@ -192,7 +194,6 @@ addEventListener('keydown', () => Sound.ensure(), true);
 const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 
 
-
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
@@ -215,14 +216,14 @@ const ERAS = [
    labs:[['Chrome bat handle', 'chrome__t_shaft'], ['Escutcheon', 'chrome__t_esc'], ['Ivory plate', 'ivory__t_plate']]},
   {y:1977, n:'Rocker switch', p:'Moulded plastic', t:'Flat, quiet and easy to hit in the dark. Press the top.', grip:'rk_paddle',
    labs:[['Rocker paddle', 'plastic__rk_pad'], ['Pivot well', 'plasticdark__rk_well'], ['Wall plate', 'plastic__rk_plate']]},
-  {y:1984, n:'Checkbox', p:'1-bit screen', t:'The switch moves onto a screen. One click, one pixel X.', grip:'m_screen',
-   labs:[['1-bit window', 'screen'], ['Floppy slot', 'dark__m_slot'], ['Case', 'beige__m_body']]},
-  {y:2007, n:'Slide to switch', p:'Glossy, labelled', t:'Made for a fingertip: glossy, with ON and OFF written right on it.', grip:'g_knob',
-   labs:[['Glossy knob', 'glossy__g_kn'], ['ON / OFF labels', 'strip'], ['Chrome bezel', 'chrome__g_bezel']]},
-  {y:2013, n:'Flat toggle', p:'No texture at all', t:'Everything stripped away: a circle in a green pill.', grip:'f_knob',
-   labs:[['Knob', 'white__f_kn'], ['Track', 'track__f_track']]},
-  {y:2025, n:'Liquid glass', p:'Translucent', t:'A drop of glass you push across. It stretches as it moves.', grip:'l_knob',
-   labs:[['Glass knob', 'glass__l_kn'], ['Tinted track', 'gtrack__l_track']]},
+  {y:1986, n:'Clap switch', p:'Beige plastic, a microphone', t:'Plug the lamp in, clap twice. Tap it to clap.', grip:'c_tap',
+   labs:[['Microphone grille', 'dark__c_g0'], ['Status light', 'red__c_led'], ['Outlets', 'beigedark__c_out-018'], ['Case', 'beige__c_body']]},
+  {y:2007, n:'Dimmer', p:'Paddle and slide', t:'Tap the paddle for on and off, slide to set how bright.', grip:'d_paddle',
+   labs:[['Paddle', 'plastic__d_pad'], ['Dimmer slide', 'plastic__d_knob'], ['Slide track', 'plasticdark__d_track'], ['Wall plate', 'plastic__d_plate']]},
+  {y:2013, n:'Touch panel', p:'Black glass', t:'No moving parts. Touch the ring and it lights up.', grip:'tp_touch',
+   labs:[['Touch ring', 'ring__tp_ring'], ['Glass plate', 'blackglass__tp_plate']]},
+  {y:2025, n:'Smart button', p:'Aluminium and frosted glass', t:'Tap it to switch, turn it to dim.', grip:'sb_puck',
+   labs:[['Frosted top', 'frost__sb_top'], ['Light ring', 'ring2__sb_ring'], ['Aluminium body', 'alu__sb_body'], ['Wall plate', 'anod__sb_plate']]},
 ];
 let cur = 0, lit = false, anat = false;
 
@@ -284,49 +285,23 @@ const MATS = {
   glossy:P({color:0xfbfbfc, roughness:.12, clearcoat:1, clearcoatRoughness:.05}),
   track:S({color:0xe8e8ea, roughness:.5}), white:P({color:0xffffff, roughness:.35, clearcoat:.3}),
   gtrack:P({color:0xc9cbd0, roughness:.18, clearcoat:1, transparent:true, opacity:.85}),
+  blackglass:P({color:0x0b0c0e, roughness:.08, clearcoat:1, clearcoatRoughness:.04, envMapIntensity:1.3}),
+  ring:S({color:0x2a2c30, roughness:.4, emissive:0xfff3e0, emissiveIntensity:0}),
+  anod:S({color:0xd9dade, metalness:.6, roughness:.38}), alu:S({color:0xcfd2d6, metalness:1, roughness:.3}),
+  ring2:S({color:0x30343a, roughness:.4, emissive:0xffc27a, emissiveIntensity:0}),
+  frost:P({color:0xf4f6f8, roughness:.55, transmission:.6, thickness:.2, clearcoat:.4}),
+  bulbglass:P({color:0xffffff, roughness:.03, transmission:1, thickness:.05, ior:1.5, clearcoat:1, side:THREE.DoubleSide, transparent:true, emissive:0xffb15c, emissiveIntensity:0}),
+  bulbglass2:P({color:0xffffff, roughness:.05, transmission:1, thickness:.05, ior:1.5}),
+  insul:P({color:0x111111, roughness:.2, clearcoat:1}), wire:S({color:0x8d8f94, metalness:1, roughness:.35}),
+  filament:S({color:0x3a2a20, roughness:.6, emissive:0xffa040, emissiveIntensity:0}),
+  cord:S({color:0x2a2622, roughness:.85, bumpMap:noise, bumpScale:.4}),
   glass:P({color:0xffffff, roughness:.04, transmission:1, thickness:.6, ior:1.45, clearcoat:1, attenuationColor:new THREE.Color(0xeef6ff), attenuationDistance:4}),
 };
 const ON_GREEN = new THREE.Color(0x4cd964), OFF_GREY = new THREE.Color(0xe8e8ea), G_ON = new THREE.Color(0x34c76a), G_OFF = new THREE.Color(0xc9cbd0);
 
-/* ---------- screens painted on canvases: the 1-bit checkbox, the glossy ON/OFF strip ---------- */
-const macC = document.createElement('canvas'); macC.width = 110; macC.height = 78; const mg = macC.getContext('2d');
-const macTex = new THREE.CanvasTexture(macC); macTex.magFilter = THREE.NearestFilter; macTex.minFilter = THREE.NearestFilter; macTex.colorSpace = THREE.SRGBColorSpace;
-const FONT = {L:['10000','10000','10000','10000','11111'], I:['111','010','010','010','111'], G:['01110','10000','10111','10001','01110'], H:['10001','10001','11111','10001','10001'], T:['11111','00100','00100','00100','00100'],
-  C:['01111','10000','10000','10000','01111'], O:['01110','10001','10001','10001','01110'], N:['10001','11001','10101','10011','10001'], R:['11110','10001','11110','10010','10001'], P:['11110','10001','11110','10000','10000'],
-  A:['01110','10001','11111','10001','10001'], M:['10001','11011','10101','10001','10001'], E:['11111','10000','11110','10000','11111'], ' ':['000','000','000','000','000']};
-function txt(s, x, y){ for (const ch of s){ const g = FONT[ch] || FONT[' ']; g.forEach((row, r) => [...row].forEach((b, c) => { if (b === '1') mg.fillRect(x + c, y + r, 1, 1); })); x += g[0].length + 1; } }
-function drawMac(){
-  mg.fillStyle = '#dfe5dc'; mg.fillRect(0, 0, 110, 78); mg.fillStyle = '#151615';
-  for (let y = 0; y < 78; y += 2) for (let x = (y / 2) % 2; x < 110; x += 2) mg.fillRect(x, y, 1, 1);
-  mg.fillStyle = '#eef2ea'; mg.fillRect(12, 12, 86, 54); mg.fillStyle = '#151615';
-  mg.fillRect(12, 12, 86, 1); mg.fillRect(12, 65, 86, 1); mg.fillRect(12, 12, 1, 54); mg.fillRect(97, 12, 1, 54); mg.fillRect(13, 66, 86, 1); mg.fillRect(98, 13, 1, 54);
-  for (let y = 14; y < 22; y += 2) mg.fillRect(14, y, 82, 1);
-  mg.fillStyle = '#eef2ea'; mg.fillRect(33, 13, 46, 9); mg.fillStyle = '#151615'; txt('CONTROL', 36, 15);
-  mg.fillRect(12, 22, 86, 1);
-  const bx = 26, by = 36; mg.fillRect(bx, by, 11, 1); mg.fillRect(bx, by + 10, 11, 1); mg.fillRect(bx, by, 1, 11); mg.fillRect(bx + 10, by, 1, 11);
-  if (lit) for (let k = 2; k < 9; k++){ mg.fillRect(bx + k, by + k, 1, 1); mg.fillRect(bx + 10 - k, by + k, 1, 1); }
-  txt('LIGHT', 43, 39); if (lit) txt('ON', 74, 39); txt('ROOM LAMP', 26, 54);
-  macTex.needsUpdate = true;
-}
-const stripC = document.createElement('canvas'); stripC.width = 512; stripC.height = 180; const sg2 = stripC.getContext('2d');
-const stripTex = new THREE.CanvasTexture(stripC); stripTex.colorSpace = THREE.SRGBColorSpace; stripTex.anisotropy = 4;
-function drawStrip(p){
-  const g = sg2, W = 512, H = 180, r = H / 2; g.clearRect(0, 0, W, H); g.save();
-  g.beginPath(); g.moveTo(r, 0); g.lineTo(W - r, 0); g.arc(W - r, r, r, -Math.PI / 2, Math.PI / 2); g.lineTo(r, H); g.arc(r, r, r, Math.PI / 2, Math.PI * 1.5); g.closePath(); g.clip();
-  const off = (p - 1) * (W - H);                                     // the ON|OFF strip slides with the knob
-  const on = g.createLinearGradient(0, 0, 0, H); on.addColorStop(0, '#2f6fd6'); on.addColorStop(.5, '#5b9cf2'); on.addColorStop(.51, '#2a66cf'); on.addColorStop(1, '#5f9ff2');
-  g.fillStyle = on; g.fillRect(off, 0, W - H / 2, H);
-  const of = g.createLinearGradient(0, 0, 0, H); of.addColorStop(0, '#dcdee2'); of.addColorStop(.5, '#f4f5f7'); of.addColorStop(.51, '#e2e4e8'); of.addColorStop(1, '#f9fafb');
-  g.fillStyle = of; g.fillRect(off + W - H / 2, 0, W, H);
-  g.font = '700 70px "Helvetica Neue",Helvetica,Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = '#fff'; g.fillText('ON', off + (W - H) / 2, H / 2 + 3);
-  g.fillStyle = '#7d828b'; g.fillText('OFF', off + W - H / 2 + (W - H) / 2 + H / 2, H / 2 + 3);
-  const sh = g.createLinearGradient(0, 0, 0, H); sh.addColorStop(0, 'rgba(0,0,0,.35)'); sh.addColorStop(.18, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.fillRect(0, 0, W, H);
-  g.restore(); stripTex.needsUpdate = true;
-}
-
 /* ---------- load the Blender models ---------- */
 const eraG = [], grips = {}, base = {}, explode = [], pivots = [], floorY = [], sizes = [];
+const tmpV = new THREE.Vector3(), SC = .74;
 let ready = false;
 new GLTFLoader().load('assets/switches.glb', gltf => {
   const root = gltf.scene; scene.add(root);
@@ -338,7 +313,7 @@ new GLTFLoader().load('assets/switches.glb', gltf => {
   for (let i = 0; i < ERAS.length; i++){
     const g = root.getObjectByName('era' + i); eraG[i] = g;
     const bb = new THREE.Box3().setFromObject(g), c = new THREE.Vector3(); bb.getCenter(c);
-    const pv = new THREE.Group(); scene.add(pv); pivots[i] = pv; pv.add(g);
+    const pv = new THREE.Group(); pv.scale.setScalar(SC); scene.add(pv); pivots[i] = pv; pv.add(g);
     g.position.x -= c.x; g.position.z -= c.z * .5; g.position.y -= c.y;
     floorY[i] = bb.min.y - c.y; sizes[i] = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y);
     pv.visible = i === cur;
@@ -347,19 +322,14 @@ new GLTFLoader().load('assets/switches.glb', gltf => {
     const ranks = [...new Set(kids.map(k => k.z.toFixed(2)))];
     explode[i] = kids.map(k => ({o:k.c, base:k.c.position.clone(), dz:ranks.indexOf(k.z.toFixed(2)) * .7}));
   }
-  ['k_lever', 'p_btnOn', 'p_btnOff', 'r_knob', 't_bat', 'rk_paddle', 'm_screen', 'g_knob', 'f_knob', 'l_knob', 'g_track'].forEach(n => { const o = scene.getObjectByName(n); grips[n] = o; base[n] = o.position.clone(); });
-  // the 1984 screen and the 2007 strip are canvases on planes
-  const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.78, 1.27), new THREE.MeshBasicMaterial({map:macTex, toneMapped:false}));
-  scr.name = 'screen'; grips.m_screen.add(scr); scr.position.z = .001;
-  const strip = new THREE.Mesh(new THREE.PlaneGeometry(2.22, .78), new THREE.MeshPhysicalMaterial({map:stripTex, transparent:true, roughness:.25, clearcoat:1}));
-  strip.name = 'strip'; grips.g_track.add(strip); strip.position.z = .002;
-  drawMac(); drawStrip(0); sync(); ready = true; $('#ld').style.opacity = 0;
-  pose(true);
+  ['k_lever', 'p_btnOn', 'p_btnOff', 'r_knob', 't_bat', 'rk_paddle', 'c_tap', 'd_paddle', 'd_slide', 'tp_touch', 'sb_puck'].forEach(n => { const o = scene.getObjectByName(n); grips[n] = o; base[n] = o.position.clone(); });
+  sync(); ready = true; $('#ld').style.opacity = 0;
 }, undefined, err => { console.error('glb', err && (err.stack || err.message || err)); $('#ld').textContent = 'The 3D models could not load here'; });
 
 /* ---------- switch state, springs per part ---------- */
 const KN = new Spring(1.15, .7, .32), RO = new Spring(0, .75, .3), TG = new Spring(2.64, .62, .24), RK = new Spring(.12, .8, .18);
-const PB = new Spring(0, .8, .14), GLp = new Spring(0, .9, .26), FLp = new Spring(0, 1, .24), LGp = new Spring(0, .78, .3), LGs = new Spring(0, .7, .2), FLs = new Spring(0, .9, .2);
+const PB = new Spring(0, .8, .14), DP = new Spring(.12, .8, .18), DS = new Spring(1, 1, .2), SB = new Spring(0, .8, .25), TPp = new Spring(1, .7, .12), CL = new Spring(1, .6, .14);
+let bright = 1;   // the dimmer and the smart button set this
 const HALO = new Spring(0, 1, .6), EXP = new Spring(0, .85, .5);
 let knSnapped = true, sparks = [];
 function setLit(on, by){
@@ -370,8 +340,8 @@ function setLit(on, by){
 function flip(){ setLit(!lit, cur); }
 function sync(by){
   KN.t = lit ? 0 : 1.15; RO.t = lit ? -Math.PI / 2 : 0; TG.t = lit ? .5 : 2.64; RK.t = lit ? -.12 : .12; PB.t = lit ? 1 : 0;
-  GLp.t = FLp.t = LGp.t = lit ? 1 : 0; HALO.t = lit ? 1 : 0; if (lit) knSnapped = false;
-  if (ready) drawMac();
+  DP.t = lit ? -.12 : .12; HALO.t = lit ? bright : 0; if (lit) knSnapped = false;
+  MATS.ring.emissiveIntensity = lit ? 2.4 : 0; MATS.ring2.emissiveIntensity = lit ? 2.6 * bright : 0;
   MATS.red.emissiveIntensity = lit ? 2.2 : 0;
   if (by == null) return;
   const snd = [() => {}, () => { Sound.click(.16, 900); Sound.click(.08, 2600, .02); }, () => { Sound.click(.24, 420); Sound.click(.1, 1400, .025); },
@@ -393,8 +363,9 @@ function pick(e){
 }
 host.addEventListener('pointerdown', e => {
   stopPlay(); const h = pick(e); host.setPointerCapture(e.pointerId); if (h && h.name) holdUntil = performance.now() + 2200;
-  drag = {x:e.clientX, y:e.clientY, moved:false, name:h && h.name, point:h && h.point, start:{KN:KN.x, RO:RO.x, TG:TG.x, GL:GLp.x, FL:FLp.x, LG:LGp.x}, ox:ORB.x.t, oy:ORB.y.t};
-  if (drag.name === 'l_knob') LGs.t = 1; if (drag.name === 'f_knob') FLs.t = 1;
+  drag = {x:e.clientX, y:e.clientY, moved:false, name:h && h.name, point:h && h.point, start:{KN:KN.x, RO:RO.x, TG:TG.x}, ox:ORB.x.t, oy:ORB.y.t};
+  if (drag.name === 'tp_touch') TPp.t = .97; if (drag.name === 'c_tap') CL.t = .97;
+  drag.start.DS = DS.x; drag.start.SB = SB.x;
   if (!drag.name) host.classList.add('grab');
 });
 host.addEventListener('pointermove', e => {
@@ -409,15 +380,19 @@ host.addEventListener('pointermove', e => {
       let da = Math.atan2(e.clientY - cy, e.clientX - cx) - drag.a0; if (da > Math.PI) da -= Math.PI * 2; if (da < -Math.PI) da += Math.PI * 2;
       RO.x = RO.t = clamp(drag.start.RO - da, -Math.PI / 2 - .15, .15); RO.v = 0; break; }
     case 't_bat': TG.x = TG.t = clamp(drag.start.TG + dy * .012 * k, .4, 2.75); TG.v = 0; break;
-    case 'g_knob': GLp.x = GLp.t = clamp(drag.start.GL + dx * .0042 * k, -.06, 1.06); GLp.v = 0; break;
-    case 'f_knob': FLp.x = FLp.t = clamp(drag.start.FL + dx * .0062 * k, -.06, 1.06); FLp.v = 0; break;
-    case 'l_knob': LGp.x = LGp.t = clamp(drag.start.LG + dx * .006 * k, -.06, 1.06); LGp.v = 0; break;
+    case 'd_slide': { DS.x = DS.t = clamp(drag.start.DS - dy * .0045 * k, 0, 1); DS.v = 0; bright = .12 + .88 * DS.x; if (lit) HALO.t = bright; break; }
+    case 'sb_puck': { const c = new THREE.Vector3().setFromMatrixPosition(grips.sb_puck.matrixWorld).project(cam), r = renderer.domElement.getBoundingClientRect();
+      const cx = (c.x + 1) / 2 * r.width + r.left, cy = (1 - c.y) / 2 * r.height + r.top;
+      if (drag.a0 == null) drag.a0 = Math.atan2(drag.y - cy, drag.x - cx);
+      let da = Math.atan2(e.clientY - cy, e.clientX - cx) - drag.a0; if (da > Math.PI) da -= Math.PI * 2; if (da < -Math.PI) da += Math.PI * 2;
+      SB.x = SB.t = clamp(drag.start.SB - da, -2.4, 0); SB.v = 0; bright = .12 + .88 * (1 + SB.x / 2.4); if (lit){ HALO.t = bright; MATS.ring2.emissiveIntensity = 2.6 * bright; }
+      if (Math.abs(da) > .05 && Math.floor(SB.x * 8) !== drag.tick){ drag.tick = Math.floor(SB.x * 8); Sound.click(.04, 2600); } break; }
     case null: case undefined: { spinDrag = true; const n = performance.now(); YAW.x = YAW.t = (drag.y0 ?? (drag.y0 = YAW.x)) + dx * .009; yaw = YAW.x;
       drag.h = drag.h || []; drag.h.push([n, YAW.x]); while (drag.h.length > 2 && n - drag.h[0][0] > 90) drag.h.shift(); ORB.y.t = clamp(drag.oy + dy * .0012, -.12, .2); break; }
   }
 });
 const endDrag = () => {
-  if (!drag) return; const d = drag; drag = null; host.classList.remove('grab'); LGs.t = 0; FLs.t = 0;
+  if (!drag) return; const d = drag; drag = null; host.classList.remove('grab'); TPp.t = 1; CL.t = 1;
   const tap = !d.moved;
   if (spinDrag){ spinDrag = false; let v = 0; const h = d.h || []; if (h.length > 1) v = (h[h.length - 1][1] - h[0][1]) / Math.max(16, h[h.length - 1][0] - h[0][0]) * 1000; yawV = clamp(v, -14, 14); holdUntil = 0; YAW.t = YAW.x; if (Math.abs(v) > .4){ yaw = YAW.x; wasAttending = false; hovering = false; } }
   switch (d.name){
@@ -427,10 +402,11 @@ const endDrag = () => {
     case 'r_knob': setLit(tap ? !lit : RO.x < -Math.PI / 4, 2); RO.t = lit ? -Math.PI / 2 : 0; break;
     case 't_bat': setLit(tap ? !lit : TG.x < 1.57, 3); TG.t = lit ? .5 : 2.64; break;
     case 'rk_paddle': { const local = grips.rk_paddle.worldToLocal(d.point.clone()); setLit(local.y > 0, 4); break; }
-    case 'm_screen': flip(); break;
-    case 'g_knob': setLit(tap ? !lit : GLp.x > .5, 6); GLp.t = lit ? 1 : 0; break;
-    case 'f_knob': setLit(tap ? !lit : FLp.x > .5, 7); FLp.t = lit ? 1 : 0; break;
-    case 'l_knob': setLit(tap ? !lit : LGp.x > .5, 8); LGp.t = lit ? 1 : 0; break;
+    case 'c_tap': Sound.click(.25, 900); setTimeout(() => Sound.click(.25, 950), 160); setTimeout(() => setLit(!lit, 5), 320); break;
+    case 'd_paddle': { const local = grips.d_paddle.worldToLocal(d.point.clone()); setLit(local.y > 0, 6); break; }
+    case 'd_slide': if (tap) flip(); else Sound.click(.05, 1800); break;
+    case 'tp_touch': setLit(!lit, 7); break;
+    case 'sb_puck': if (tap) setLit(!lit, 8); else if (!lit) setLit(true, 8); break;
     default: if (tap && d.point && ERAS[cur]){ flip(); holdUntil = performance.now() + 1600; }
   }
   ORB.y.t = 0;
@@ -455,7 +431,7 @@ function go(i, opts = {}){
   if (!scrubbing) countYear(E.y);
   
   $('#prev').disabled = i === 0; $('#next').disabled = i === ERAS.length - 1; $('#tl').setAttribute('aria-valuenow', E.y);
-  Sound.click(.05, 2400 + i * 120);
+  buildLabels(); Sound.click(.05, 2400 + i * 120);
   live.textContent = `${E.y}, ${E.n}. ${lit ? 'Light on' : 'Light off'}.`;
 }
 $('#prev').addEventListener('click', () => { stopPlay(); go(cur - 1); });
@@ -486,6 +462,12 @@ function buildTicks(){
   tl.addEventListener('keydown', e => { if (e.key === 'ArrowRight'){ e.preventDefault(); go(cur + 1); } if (e.key === 'ArrowLeft'){ e.preventDefault(); go(cur - 1); } }); }
 
 /* ---------- anatomy: the parts come apart toward you, labelled ---------- */
+/* ---------- anatomy: the parts come apart toward you, labelled ---------- */
+let labEls = [];
+function buildLabels(){ $('#labs').innerHTML = ERAS[cur].labs.map(([t], k) => `<span class="lab" style="--i:${k}"><i></i>${t}</span>`).join(''); labEls = [...$('#labs').children]; }
+function setAnat(on){ anat = on; document.body.classList.toggle('anat', on); $('#anat').setAttribute('aria-pressed', String(on)); EXP.t = on ? 1 : 0; ORB.y.t = on ? .1 : 0; holdUntil = on ? Infinity : performance.now() + 600; Sound.click(.08, on ? 1800 : 1400); buzz(4); }
+$('#anat').addEventListener('click', () => setAnat(!anat));
+
 /* ---------- play ---------- */
 let playT = 0;
 function stopPlay(){ if (!playT) return; clearInterval(playT); playT = 0; $('#play').setAttribute('aria-pressed', 'false'); $('#play').innerHTML = '<i class="ph ph-play"></i>Play'; }
@@ -510,25 +492,6 @@ function burst(){
   flash.intensity = 6; Sound.click(.22, 4800); Sound.click(.12, 6200, .015); Sound.click(.1, 3600, .04); Sound.click(.18, 380, .01); buzz([6, 20, 10]);
 }
 
-/* ---------- pose every part from its spring ---------- */
-const tmpV = new THREE.Vector3();
-function pose(){
-  if (!ready) return;
-  grips.k_lever.rotation.x = KN.x;
-  grips.p_btnOn.position.z = base.p_btnOn.z - .07 * PB.x; grips.p_btnOff.position.z = base.p_btnOff.z - .07 * (1 - PB.x);
-  grips.r_knob.rotation.z = RO.x;
-  grips.t_bat.rotation.x = TG.x;
-  grips.rk_paddle.rotation.x = RK.x;
-  grips.g_knob.position.x = base.g_knob.x + GLp.x * 1.48; drawStrip(GLp.x);
-  grips.f_knob.position.x = base.f_knob.x + FLp.x * .88; grips.f_knob.scale.set(1 + .14 * FLs.x, 1, 1);
-  MATS.track.color.copy(OFF_GREY).lerp(ON_GREEN, clamp(FLp.x, 0, 1));
-  const st = LGs.x + Math.min(.4, Math.abs(LGp.v) * .2);
-  grips.l_knob.position.x = base.l_knob.x + LGp.x * 1.0; grips.l_knob.scale.set(1 + .16 * st, 1 + .1 * LGs.x, 1 + .1 * LGs.x);
-  MATS.gtrack.color.copy(G_OFF).lerp(G_ON, clamp(LGp.x, 0, 1));
-  // anatomy: explode toward the viewer
-  const e = EXP.x; explode.forEach((list, i) => list.forEach(k => { k.o.position.z = k.base.z + (i === cur ? k.dz * e : 0) + (grips[k.o.name] ? (k.o.position.z - k.base.z - (i === cur ? k.dz * e : 0)) * 0 : 0); }));
-}
-
 /* ---------- every frame ---------- */
 let last = performance.now();
 const SPIN = .75, YAW = new Spring(0, 1, .55); let yaw = 0, yawV = 0, wasAttending = false, hovering = false, holdUntil = 0, spinDrag = false;
@@ -537,26 +500,22 @@ function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h)
 addEventListener('resize', resize); resize();
 function frame(now){
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  [KN, RO, TG, RK, PB, GLp, FLp, LGp, LGs, FLs, HALO, EXP, POS, ORB.x, ORB.y].forEach(s => s.step(dt));
+  [KN, RO, TG, RK, PB, DP, DS, SB, TPp, CL, HALO, EXP, POS, ORB.x, ORB.y].forEach(s => s.step(dt));
   if (ready){
     // keep button presses after the explode positions are set
     explode.forEach((list, i) => list.forEach(k => { if (!grips[k.o.name]) k.o.position.z = k.base.z + (i === cur ? k.dz * EXP.x : 0); }));
     grips.k_lever.rotation.x = KN.x;
     grips.p_btnOn.position.z = base.p_btnOn.z - .07 * PB.x + (cur === 1 ? dzOf('p_btnOn') * EXP.x : 0);
     grips.p_btnOff.position.z = base.p_btnOff.z - .07 * (1 - PB.x) + (cur === 1 ? dzOf('p_btnOff') * EXP.x : 0);
-    ['k_lever', 'r_knob', 't_bat', 'rk_paddle', 'g_knob', 'f_knob', 'l_knob', 'm_screen', 'g_track'].forEach(n => { grips[n].position.z = base[n].z + (eraOf(n) === cur ? dzOf(n) * EXP.x : 0); });
+    ['k_lever', 'r_knob', 't_bat', 'rk_paddle', 'c_tap', 'd_paddle', 'd_slide', 'tp_touch', 'sb_puck'].forEach(n => { grips[n].position.z = base[n].z + (eraOf(n) === cur ? dzOf(n) * EXP.x : 0); });
     grips.r_knob.rotation.z = RO.x; grips.t_bat.rotation.x = TG.x; grips.rk_paddle.rotation.x = RK.x;
-    grips.g_knob.position.x = base.g_knob.x + GLp.x * 1.48; if (Math.abs(GLp.v) > .001 || drag) drawStrip(GLp.x);
-    grips.f_knob.position.x = base.f_knob.x + FLp.x * .88; grips.f_knob.scale.set(1 + .14 * FLs.x, 1, 1);
-    MATS.track.color.copy(OFF_GREY).lerp(ON_GREEN, clamp(FLp.x, 0, 1));
-    const st = LGs.x + Math.min(.4, Math.abs(LGp.v) * .2);
-    grips.l_knob.position.x = base.l_knob.x + LGp.x * 1.0; grips.l_knob.scale.set(1 + .16 * st, 1 + .1 * LGs.x, 1 + .1 * LGs.x);
-    MATS.gtrack.color.copy(G_OFF).lerp(G_ON, clamp(LGp.x, 0, 1));
+    grips.d_paddle.rotation.x = DP.x; grips.d_slide.position.z = base.d_slide.z; grips.d_slide.position.y = base.d_slide.y + (DS.x - .5) * 1.1;
+    grips.sb_puck.rotation.z = SB.x; grips.tp_touch.scale.setScalar(TPp.x); grips.c_tap.scale.set(1, 1, CL.x);
     if (!knSnapped && lit && KN.x < .03){ knSnapped = true; if (cur === 0) burst(); }
   }
   // the switch turns in place like a turntable; it faces you while you handle it
-  const narrow = cam.aspect < .8, dist = narrow ? 10.2 / Math.max(.42, cam.aspect) : 14.5;
-  cam.position.set(0, .9 + ORB.y.x * 6, dist); cam.lookAt(0, narrow ? .25 : .05, 0);
+  const narrow = cam.aspect < .8, dist = narrow ? 11.8 / Math.max(.42, cam.aspect) : 18.5;
+  cam.position.set(0, 1.6 + ORB.y.x * 6, dist); cam.lookAt(0, narrow ? .3 : .12, 0);
   const attend = (drag && drag.name) || now < holdUntil;
   if (attend){ if (!wasAttending){ YAW.x = yaw; YAW.v = yawV; YAW.t = Math.round((yaw - (anat ? .62 : 0)) / (Math.PI * 2)) * Math.PI * 2 + (anat ? .62 : 0); } if (!spinDrag){ YAW.t = Math.round((YAW.t - (anat ? .62 : 0)) / (Math.PI * 2)) * Math.PI * 2 + (anat ? .62 : 0); YAW.step(dt); yaw = YAW.x; yawV = 0; } }
   else { if (wasAttending) yawV = 0; yawV += (SPIN - yawV) * Math.min(1, dt * 1.4); yaw += yawV * dt; }
@@ -565,7 +524,7 @@ function frame(now){
   pivots.forEach((pv, i) => {
     const t = trans[i]; if (!t) return;
     t.k = Math.min(1, t.k + dt / t.dur); const e = t.out ? t.k * t.k : 1 - Math.pow(1 - t.k, 3), o = t.out ? e : 1 - e;
-    pv.visible = !(t.out && t.k >= 1); pv.scale.setScalar(t.out ? 1 - .35 * e : .65 + .35 * (1 - o) + Math.sin(t.k * Math.PI) * .03);
+    pv.visible = !(t.out && t.k >= 1); pv.scale.setScalar(SC * (t.out ? 1 - .35 * e : .65 + .35 * (1 - o) + Math.sin(t.k * Math.PI) * .03));
     pv.userData.spin = (t.out ? 1 : -1) * 1.6 * (t.out ? e : o);
     if (t.k >= 1) trans[i] = null;
   });
@@ -573,14 +532,27 @@ function frame(now){
   if (pivots[cur]){ const fy = floorY[cur] * pivots[cur].scale.y - .05; ground.position.y = fy; blob.position.y = fy + .002; const sz = (sizes[cur] || 2.5) * 1.15 * pivots[cur].scale.x; blob.scale.set(sz, sz * .55, 1); }
   key.target.position.set(0, 0, 0); key.target.updateMatrixWorld();
   warm.position.set(.6, 1.6, 3.2); warm.intensity = HALO.x * 3.5;
-  { const sz = (sizes[cur] || 2.6) * (2.6 + .12 * Math.sin(now / 900)) * (pivots[cur] ? pivots[cur].scale.x : 1); glow.scale.set(sz, sz, 1); glow.material.opacity = HALO.x * .32; rimL.intensity = HALO.x * 5; }
+  { const sz = (sizes[cur] || 2.6) * (2.6 + .12 * Math.sin(now / 900)) * (pivots[cur] ? pivots[cur].scale.x : 1); glow.scale.set(sz, sz, 1); glow.material.opacity = HALO.x * .3; rimL.intensity = HALO.x * 5; }
   renderer.toneMappingExposure = 1 + .02 * HALO.x;
+
   // sparks
   if (sparks.length){
     for (let i = 0; i < SPN; i++){ const s = sparks[i]; if (!s) { sparkPos[i * 3 + 1] = -99; continue; } s.life += dt; s.v.y -= 9 * dt; s.p.addScaledVector(s.v, dt);
       const alive = s.life < s.max; sparkPos[i * 3] = s.p.x; sparkPos[i * 3 + 1] = alive ? s.p.y : -99; sparkPos[i * 3 + 2] = s.p.z; }
     sparkGeo.attributes.position.needsUpdate = true; if (sparks.every(s => s.life >= s.max)) sparks = []; }
   if (eraG[0]) flash.position.copy(eraG[0].localToWorld(new THREE.Vector3(0, 1, 1))); flash.intensity *= Math.pow(.02, dt);
+  if (ready && labEls.length){
+    const r = renderer.domElement.getBoundingClientRect();
+    ERAS[cur].labs.forEach(([, name], k) => { const o = scene.getObjectByName(name), el = labEls[k]; if (!o || !el) return;
+      const b = new THREE.Box3().setFromObject(o); b.getCenter(tmpV); const right = k % 2 === 0;
+      tmpV.x = right ? b.max.x : b.min.x; tmpV.project(cam);
+      const sx = (tmpV.x + 1) / 2 * r.width, sy = (1 - tmpV.y) / 2 * r.height;
+      el.classList.toggle('l', !right); el._x = right ? sx + 6 : sx - el.offsetWidth - 6; el._y = sy - 7; el._r = right; });
+    // keep labels on the same side at least 20px apart
+    [true, false].forEach(side => { const L = labEls.filter(e => e._r === side && e._y != null).sort((p, q) => p._y - q._y);
+      for (let k = 1; k < L.length; k++) if (L[k]._y - L[k - 1]._y < 20) L[k]._y = L[k - 1]._y + 20; });
+    labEls.forEach(el => { if (el._y != null) el.style.transform = `translate(${el._x}px,${el._y}px)`; });
+  }
   // the ruler follows the camera
   const yr = posToYear(POS.x);
   FX.t = tlHover != null && !playT ? clamp(tlHover, 0, tl.clientWidth) : yx(yr); FX.step(dt);
@@ -594,7 +566,7 @@ function frame(now){
   renderer.render(scene, cam);
   requestAnimationFrame(frame);
 }
-const ERA_OF = {k_lever:0, p_btnOn:1, p_btnOff:1, r_knob:2, t_bat:3, rk_paddle:4, m_screen:5, g_knob:6, g_track:6, f_knob:7, l_knob:8};
+const ERA_OF = {k_lever:0, p_btnOn:1, p_btnOff:1, r_knob:2, t_bat:3, rk_paddle:4, c_tap:5, d_paddle:6, d_slide:6, tp_touch:7, sb_puck:8};
 const eraOf = n => ERA_OF[n];
 const dzOf = n => { const L = explode[ERA_OF[n]]; const k = L && L.find(k => k.o.name === n); return k ? k.dz : 0; };
 
@@ -603,6 +575,7 @@ addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   const k = e.key.toLowerCase();
   if (k === 'h') document.body.classList.toggle('clean');
+  if (k === 'a') setAnat(!anat);
   if (e.target === tl) return;
   if (e.key === 'ArrowRight'){ stopPlay(); go(cur + 1); }
   if (e.key === 'ArrowLeft'){ stopPlay(); go(cur - 1); }

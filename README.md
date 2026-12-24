@@ -15,7 +15,7 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 
 ![The Light Switch](media/light-switch.png)
 
-141 years of the light switch, modelled in Blender and each one turning in place on a turntable in a real-time Three.js scene lit by a studio HDRI. Scrub the ruler (its ticks rise in a wave around your finger, with a year pill on top) and the old switch spins away as the next spins up: a slate knife switch that sparks as its copper blades seat, mother-of-pearl push buttons with an iridescent sheen, a Bakelite rotary, a chrome bat-handle toggle, a rocker, a 1-bit checkbox on a beige compact, a glossy ON/OFF slide, a flat toggle and a real glass toggle. Drag each moving part to flip it; they all drive one warm light that glows on the wall. Anatomy turns the camera to three-quarters and pulls the switch apart into labelled layers.
+141 years of the light switch, nine real wall switches modelled in Blender, each turning in place on a turntable in a real-time Three.js scene lit by a studio HDRI. Scrub the ruler (its ticks rise in a wave around your finger, with a year pill on top) and the old switch spins away as the next spins up: a slate knife switch that sparks as its copper blades seat, mother-of-pearl push buttons, a Bakelite rotary, a chrome bat-handle toggle, a rocker, a beige clap switch you tap to clap, a paddle dimmer with a slide, a black glass touch panel whose ring lights up, and an aluminium smart button you turn to dim. Anatomy turns the switch to three-quarters, pulls it apart and labels each part.
 
 ## Coffee Order Dial
 
