@@ -70,6 +70,23 @@ Springs for the box, squash and lid · canvas confetti and spinning coins · ton
 
 ---
 
+## Buying Light, Redesigned
+
+A working redesign of buying prepaid electricity in Nigeria, set at the worst moment: you've paid, the token hasn't come, and you're in the dark. Third in the "Nigerian flows, redesigned" series. All data and prices are mock. Stills are in `media/buy-light-1…5.png`.
+
+![Buying light, redesigned](media/buy-light.png)
+
+- **Buy days, not units:** drag across 30 little windows to choose how long you want light for, and the amount follows. Quick amounts and a keypad work too.
+- **Three plain steps while you wait:** you paid, getting your token, type it in. If it is slow, it says so, tells you not to pay again, and offers your money back.
+- **Four digits at a time:** the 20-digit token reads like lyrics, one big group with a tick on the ones you've typed. It can also read them out loud while your hands are on the meter.
+- **Pull the cord:** the room stays dark until the token works. Pull the cord and the whole page lights up. If the meter says no, there is a clear next step.
+- **Days left, one window at a time:** a window goes out each day, with a reminder two days before it finishes.
+- The bulb is modelled and rendered in Blender. It swings, warms up as you go, and works with reduced motion and the keyboard.
+
+[Live demo](https://dhunidesigns.github.io/Engineering-Playground/buy-light/) · [Source](buy-light/index.html)
+
+---
+
 ## Transfer Pending, Redesigned
 
 A working money transfer flow built around the most awkward minutes at a Nigerian counter: you've been debited, but the seller hasn't been credited. Second in the "Nigerian flows, redesigned" series. All data is mock. Stills are in `media/transfer-pending-1…5.png`.
