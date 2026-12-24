@@ -9,6 +9,14 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
+## Record player
+
+[Live](https://dhunidesigns.github.io/Engineering-Playground/record-player/) · `record-player/index.html`
+
+![Record player](media/record-player.png)
+
+A turntable you can play. Drag a record out of the crate onto the platter, press Start, then swing the tonearm across: the stylus drops with a thump, the lead-in groove crackles, and the music comes in. The arm follows the groove inward as the track plays, and drops wherever you put it. The platter spins up and coasts down with real momentum, and the pitch bends with it. Grab the record and scratch it: the track scrubs forwards and backwards at the speed of your hand. Switch to 45 and everything plays faster and higher. At the end the runout groove clicks a few times before the arm lifts and goes home. The four records, their covers and their music are all made in the page: each track is synthesised once, then read at whatever speed the record turns.
+
 ## The Light Switch, 1884–2025
 
 [Live](https://dhunidesigns.github.io/Engineering-Playground/light-switch/) · `light-switch/index.html`
