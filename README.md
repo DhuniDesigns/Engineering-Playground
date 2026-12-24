@@ -9,6 +9,14 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
+## Typed
+
+[Live](https://dhunidesigns.github.io/Engineering-Playground/typed/) · `typed/index.html`
+
+![Typed](media/typed.png)
+
+A typewriter that makes real notes. Type on round chrome-ringed keys (or your own keyboard) and the carriage slides under a fixed strike point, a typebar flicks up for every letter, the bell rings six characters from the margin, and a return lever on the platen starts the next line. Every letter lands slightly off, the same way each time. Switch the ribbon to red for a word or two. Pull the sheet out to save it as an image, copy the text, or send a link: whoever opens it watches your note type itself out again, then can type one back. Drafts stay in the browser; nothing is sent to a server, the note lives in the link itself.
+
 ## The Light Switch, 1884–2025
 
 [Live](https://dhunidesigns.github.io/Engineering-Playground/light-switch/) · `light-switch/index.html`
