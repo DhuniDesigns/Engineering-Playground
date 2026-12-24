@@ -163,6 +163,8 @@ h1,h2,p{margin:0}
 [aria-checked=true] .tog{background:#f8a52b}[aria-checked=true] .tog::after{transform:translateX(20px)}
 .row em{height:34px;padding:0 14px;border-radius:17px;display:grid;place-items:center;font-style:normal;font-weight:550;font-size:14px;background:var(--ghost)}
 
+.corner.skip{width:auto;padding:0 18px;border-radius:22px;font-size:16px;font-weight:550;letter-spacing:-.012em}
+.cpy{align-self:center;flex:none;min-width:148px;height:46px;padding:0 20px 0 16px;border-radius:23px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:16px;font-weight:550;letter-spacing:-.012em}.cpy i{font-size:20px}.cpy.did{color:var(--gold)}
 /* purchases */
 .corner{position:absolute;right:20px;top:62px;width:44px;height:44px;font-size:20px}
 #hist{justify-content:flex-start;padding-top:62px;padding-bottom:0}
@@ -203,7 +205,7 @@ h1,h2,p{margin:0}
 }
 @media (max-width:500px) and (max-height:779px){
   .view{padding-bottom:16px}.big{font-size:48px;margin-top:12px}.lasts{margin:6px 0 4px}.quick{margin:14px 0 12px}.pill,.cb{height:54px}.cb{width:54px}.quick button{height:42px}.g{font-size:88px}.wcard{margin-top:16px}.steps{padding:16px 18px}.sp+.sp{margin-top:12px}.sp:not(:last-child)::before{bottom:-8px}.sp.now b{font-size:19px}.sp p{font-size:15px;line-height:21px;margin-top:3px}.stub{margin:0 18px;padding:12px 0 13px}.key{margin-bottom:18px}.keys{height:220px}.rows{margin:12px 0}.row{min-height:54px}.stat h1{font-size:36px}.empty{margin-bottom:14px}
-  #token{padding-top:116px}.cb.back,.cb.corner,.bar .cb{width:44px;height:44px}.spent{padding-top:16px}
+  #token{padding-top:116px}.cb.back,.cb.corner:not(.skip),.bar .cb{width:44px;height:44px}.cb.skip{height:44px}.spent{padding-top:16px}
 }
 @media (max-width:380px){.rows{padding:2px 16px}.row{column-gap:10px}.row em{padding:0 12px}.row small{letter-spacing:-.015em}}
 @media (prefers-reduced-motion:reduce){.sp.now b em{-webkit-text-fill-color:currentColor;background:none}*,*::before,*::after{animation:none!important;transition-duration:0s!important}}
@@ -239,6 +241,7 @@ h1,h2,p{margin:0}
   </section>
 
   <section class="view" id="wait" aria-label="Getting your token">
+    <button class="cb corner skip press" id="wSkip" type="button">Skip</button>
     <h1 class="title" id="wT" aria-live="polite"></h1><p class="prog" id="wP"></p>
     <div class="wcard card"><ol class="steps" id="steps"></ol>
     <div class="stub"><i class="ph ph-shield-check" id="stubI"></i><span id="stub"></span></div></div>
@@ -247,13 +250,15 @@ h1,h2,p{margin:0}
 
   <section class="view" id="token" aria-label="Your token">
     <button class="cb back press" data-later type="button" aria-label="Do this later"><i class="ph ph-x"></i></button>
+    <button class="cb corner skip press" id="tSkip" type="button">Skip</button>
     <div><h1 class="title">Type this on your meter</h1><div class="bars" id="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
     <div class="wheel" id="wheel"></div>
-    <div class="foot"><button class="cb press" id="read" type="button" aria-pressed="false" aria-label="Read the numbers out loud"><i class="ph ph-speaker-high"></i></button><button class="pill press" id="next" type="button"></button><button class="cb press" id="copy" type="button" aria-label="Copy the whole token"><i class="ph ph-copy"></i></button></div>
+    <button class="cpy chipb press" id="copy" type="button"><i class="ph ph-copy"></i><span>Copy token</span></button>
+    <div class="foot"><button class="cb press" id="read" type="button" aria-pressed="false" aria-label="Read the numbers out loud"><i class="ph ph-speaker-high"></i></button><button class="pill press" id="next" type="button"></button></div>
   </section>
 
   <section class="view" id="pull" aria-label="Turn it on">
-    <button class="cb back press" data-later type="button" aria-label="Do this later"><i class="ph ph-x"></i></button>
+    <button class="cb back press" id="pBack" type="button" aria-label="Back to the numbers"><i class="ph ph-caret-left"></i></button>
     <div class="key" aria-hidden="true"><i class="ph-bold ph-arrow-elbow-down-left"></i></div>
     <h1 class="title">Press Enter on your meter</h1>
     <p class="sub" id="pS"></p>
@@ -278,7 +283,7 @@ h1,h2,p{margin:0}
   <button class="ghost press" id="reset" type="button"><i class="ph ph-arrow-counter-clockwise"></i>Start over</button>
   <button class="sound press" id="sound" type="button" aria-pressed="true" aria-label="Turn sounds off"><i class="ph ph-speaker-high on"></i><i class="ph ph-speaker-slash off"></i></button>
 </div>
-<p class="hint">Sample data and prices. While you wait for the token, a minute takes 6 seconds. Press H to hide these controls.</p>
+<p class="hint">Sample data and prices. Time is sped up while you wait. Press H to hide these controls.</p>
 <p class="sr" aria-live="assertive" id="live"></p>
 
 <script>
@@ -474,12 +479,12 @@ function follow(R, L, e, fin, tweak = () => ({})){ let nx = false; R.total = R.l
   return R; }
 function renderWait(){ const o = S.order; if (!o) return; const z = o.r0 || o.t0; const rows = plan(o), live = rows.find(q => q.s === 'now'), key = o.st + rows.map(q => q.id + q.s).join();
   if (live){ const t = $('.sp.now time'); if (t && key === stepKey) t.textContent = ms(T - z - live.a); }
-  if (key === stepKey) return; const first = !stepKey, y0 = $('#wT').offsetTop; stepKey = key; const slow = !!live && live.id === 'retry', done = rows.filter(q => q.s !== 'now' && q.s !== 'next').length;
+  if (key === stepKey) return; const first = !stepKey, y0 = $('#wT').offsetTop; stepKey = key; const slow = o.land > 1 && o.st === 'waiting', done = rows.filter(q => q.s !== 'now' && q.s !== 'next').length;
   const back = o.st === 'back';
   $('#wT').textContent = back ? 'Your money is back' : o.r0 ? 'Getting your money back' : o.st === 'here' ? 'Your token is here' : 'Getting your token';
   $('#wP').textContent = back ? `Refunded in ${ms(RT)}` : o.st === 'here' ? `${rows.length} steps in ${ms(o.t1 - o.t0)}` : `Step ${done + 1} of ${rows.total}`;
-  $('#stubI').className = 'ph ' + (o.r0 ? 'ph-bank' : 'ph-shield-check'); $('#stub').textContent = back ? `It's in your ${PAYER} account` : o.r0 ? `Going to your ${PAYER} account` : o.st === 'here' ? `${o.u.toFixed(1)} units for ${METERS[S.m].n}` : `Refunded if not here by ${at(o.t0 + REFUND)}`;
-  $('#wFoot').innerHTML = back ? '<button class="pill lt press" type="button" data-w="done">Not now</button><button class="pill press" type="button" data-w="again">Try again</button>' : slow ? '<button class="pill lt press" type="button" data-w="ask">Get my money back</button>' : '';
+  $('#wSkip').hidden = !/waiting|refunding/.test(o.st); $('#stubI').className = 'ph ' + (o.r0 ? 'ph-bank' : 'ph-shield-check'); $('#stub').textContent = back ? `It's in your ${PAYER} account` : o.r0 ? `Going to your ${PAYER} account` : o.st === 'here' ? `${o.u.toFixed(1)} units for ${METERS[S.m].n}` : `Refunded if not here by ${at(o.t0 + REFUND)}`;
+  $('#wFoot').innerHTML = back ? '<button class="pill lt press" type="button" data-w="done">Not now</button><button class="pill press" type="button" data-w="again">Try again</button>' : slow ? '<button class="pill lt press" type="button" data-w="ask">Get my money back</button>' : o.st === 'here' && o.land > 1 ? '<button class="pill press" type="button" data-w="see">See your token</button>' : '';
   const ol = $('#steps'), old = {}, was = {}; [...ol.children].forEach(li => { old[li.dataset.id] = li; was[li.dataset.id] = li.offsetTop; }); const h0 = ol.offsetHeight;
   const els = rows.map(q => { let li = old[q.id]; const fresh = !li || li.dataset.s !== q.s + q.t; if (!li){ li = document.createElement('li'); li.dataset.id = q.id; } if (fresh){ li.dataset.s = q.s + q.t; li.className = 'sp ' + q.s; const ic = {ok:'ph-check', bad:'ph-x', slow:'ph-dots-three'}[q.s.split(' ')[0]];
       li.innerHTML = `<span class="n">${ic ? `<i class="ph-bold ${ic}"></i>` : ''}</span><b>${q.s === 'now' ? `<em>${q.t}</em>` : q.t}</b><time>${q.s === 'now' ? ms(T - z - q.a) : q.w}</time>${q.p ? `<p>${words(q.p)}</p>` : ''}`; q.s === 'now' ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'); } li.fresh = fresh; return li; });
@@ -488,22 +493,28 @@ function renderWait(){ const o = S.order; if (!o) return; const z = o.r0 || o.t0
   els.forEach(li => { const id = li.dataset.id, dy = id in was ? was[id] - li.offsetTop : 14; if (dy) li.animate([{transform:`translateY(${dy}px)`}, {transform:'none'}], {duration:420, easing:E});
     if (li.fresh){ const ic = li.querySelector('.n i'); ic && ic.animate([{transform:'scale(.4)', opacity:0}, {transform:'scale(1.18)', opacity:1, offset:.6}, {transform:'none'}], {duration:340, easing:OUT}); li.querySelector('b').animate([{opacity:0, transform:'translateY(4px)'}, {opacity:1, transform:'none'}], {duration:280, easing:OUT});
       li.querySelectorAll('p span').forEach((w, i) => w.animate([{opacity:0, transform:'translateY(5px)', filter:'blur(3px)'}, {opacity:1, transform:'none', filter:'none'}], {duration:300, delay:160 + i * 42, easing:OUT, fill:'backwards'})); } });
-  requestAnimationFrame(() => { pose(); const dy = y0 - $('#wT').offsetTop; if (dy) [...$('#wait').children].forEach(c => c.animate([{transform:`translateY(${dy}px)`}, {transform:'none'}], {duration:420, easing:E})); });
+  requestAnimationFrame(() => { pose(); const dy = y0 - $('#wT').offsetTop; if (dy) [...$('#wait').children].forEach(c => !c.matches('.corner') && c.animate([{transform:`translateY(${dy}px)`}, {transform:'none'}], {duration:420, easing:E})); });
 }
+$('#wSkip').addEventListener('click', () => { const o = S.order; if (o.r0) T = o.r0 + RT; else T = o.t0 + o.land; Sound.click(.1, 2600); o.r0 ? refunded() : land(); });
 const late_ = v => { S.late = v; $$('[data-out]').forEach(q => q.setAttribute('aria-pressed', (q.dataset.out === 'late') === v)); };
 $('#wFoot').addEventListener('click', e => { const b = e.target.closest('[data-w]'), o = S.order; if (!b) return; const w = b.dataset.w;
-  if (w === 'ask') openSheet(`${head('Get your money back?')}<p class="note">We'll stop this order first, so you won't be charged if the token comes late.</p><div class="facts card"><div class="fact">You get back<b>${money(o.a)}</b></div><div class="fact">Goes to<b>${PAYER}</b></div><div class="fact">Takes<b>About a minute</b></div></div><div class="acts"><button class="pill lt press" type="button" data-x>Keep waiting</button><button class="pill press" type="button" id="rf">Refund me</button></div>`, () => $('#rf').addEventListener('click', () => { closeSheet(); if (o.st !== 'waiting') return; o.st = 'refunding'; o.r0 = T; Sound.tone(440, .03, .4); buzz(8); renderWait(); render(); }));
+  if (w === 'see') go('token'); else if (w === 'ask') openSheet(`${head('Get your money back?')}<p class="note">We'll stop this order first, so you won't be charged if the token comes late.</p><div class="facts card"><div class="fact">You get back<b>${money(o.a)}</b></div><div class="fact">Goes to<b>${PAYER}</b></div><div class="fact">Takes<b>About a minute</b></div></div><div class="acts"><button class="pill lt press" type="button" data-x>Keep waiting</button><button class="pill press" type="button" id="rf">Refund me</button></div>`, () => $('#rf').addEventListener('click', () => { closeSheet(); if (o.st !== 'waiting') return; o.st = 'refunding'; o.r0 = T; Sound.tone(440, .03, .4); buzz(8); renderWait(); render(); }));
   else { S.a = o.a; S.order = null; if (w === 'again'){ late_(false); go('buy', true); } else go('home', true); } });      // the second try goes straight through
 function refunded(){ const o = S.order; o.st = 'back'; o.t1 = T; Sound.tone(523, .035, .4); Sound.tone(784, .03, .5, .1); buzz([6, 40, 10]); $('#live').textContent = `${money(o.a)} is back in your account.`; renderWait(); }
-function land(){ const o = S.order; if (sheetOn){ closeSheet(); toast('Your token just came'); } o.st = 'here'; o.t1 = T; S.g = 0; renderWait(); drawWheel(); Sound.tone(660, .035, .4); Sound.tone(990, .03, .5, .1); buzz([6, 40, 10]); $('#live').textContent = 'Your token is here.'; setTimeout(() => { if (S.order === o && view === 'wait') go('token'); }, 1700); }
+function land(){ const o = S.order;  o.st = 'here'; o.t1 = T; S.g = 0; renderWait(); drawWheel(); Sound.tone(660, .035, .4); Sound.tone(990, .03, .5, .1); buzz([6, 40, 10]); $('#live').textContent = 'Your token is here.'; setTimeout(() => { if (S.order === o && view === 'wait') go('token'); }, 700); }
 
 /* ---------- token: four digits at a time ---------- */
 const wheel = $('#wheel'); let reading = false;
 function drawWheel(){ wheel.innerHTML = groups().map(g => `<div class="g">${g}<i class="ph-bold ph-check"></i></div>`).join(''); spin(); }
 function spin(){ const h = wheel.clientHeight || 330; $$('.g').forEach((g, i) => { const k = i - S.g, a = Math.abs(k), gap = Math.min(88, h * .25), y = k ? Math.sign(k) * (gap + (a - 1) * Math.min(50, h * .14)) : 0, lift = (clamp(S.g, 0, 4) - 2) * Math.min(22, h * .06); g.style.transform = `translateY(${y + lift}px) scale(${k ? (a > 1 ? .3 : .4) : 1})`; g.style.opacity = k ? (a > 2 ? 0 : a > 1 ? .38 : .72) : 1; g.classList.toggle('done', k < 0); g.setAttribute('aria-hidden', k !== 0); });
-  $('#next').textContent = S.g < 4 ? 'Next 4 numbers' : "I've typed it all"; $$('#bars i').forEach((b, i) => b.classList.toggle('on', i <= S.g)); wheel.setAttribute('aria-label', `Part ${S.g + 1} of 5`); }
+  nextUp(); $$('#bars i').forEach((b, i) => b.classList.toggle('on', i <= S.g)); wheel.setAttribute('aria-label', `Part ${S.g + 1} of 5`); }
+const has = () => !!(S.order && S.order.copied);
+function nextUp(){ const b = $('#next'), t = has() ? 'Continue' : S.g < 4 ? 'Next 4 numbers' : "I've typed it all"; $('#tSkip').hidden = has() || S.g > 3; const c = $('#copy'); c.classList.toggle('did', has()); c.lastElementChild.textContent = has() ? 'Copied' : 'Copy token'; c.firstElementChild.className = has() ? 'ph-bold ph-check' : 'ph ph-copy';
+  if (b.textContent === t) return; const was = b.textContent; b.innerHTML = `<span>${t}</span>`; if (was && !REDUCED) b.firstElementChild.animate([{opacity:0, transform:'translateY(8px)', filter:'blur(3px)'}, {opacity:1, transform:'none', filter:'none'}], {duration:260, easing:OUT}); }
+const typed = () => turn(5);
+$('#tSkip').addEventListener('click', typed); $('#pBack').addEventListener('click', () => { S.g = Math.min(S.g, 4); drawWheel(); go('token', true); });
 function turn(n){ if (n < 0){ return; } if (n > 4){ S.g = 5; Sound.tone(784, .03, .4); go('pull'); return; } const f = n > S.g; S.g = n; spin(); ember(); Sound.click(.14, f ? 1700 + n * 150 : 1400); buzz(6); $('#live').textContent = groups()[n].split('').join(' '); say(); }
-$('#next').addEventListener('click', () => turn(S.g + 1));
+$('#next').addEventListener('click', () => has() ? typed() : turn(S.g + 1));
 { let d = null; wheel.addEventListener('pointerdown', e => { d = e.clientY; }); addEventListener('pointerup', e => { if (d == null || view !== 'token') { d = null; return; } const dy = (e.clientY - d) / unscale(); d = null; if (dy < -24) turn(Math.min(4, S.g + 1)); else if (dy > 24) turn(S.g - 1); else { const r = wheel.getBoundingClientRect(), p = (e.clientY - r.top) / r.height; if (p < .36) turn(S.g - 1); else if (p > .64) turn(Math.min(4, S.g + 1)); } }); }
 const voice = window.speechSynthesis;
 function hush(){ reading = false; $('#read').setAttribute('aria-pressed', 'false'); try { voice && voice.cancel(); } catch (e) {} }
@@ -516,8 +527,8 @@ async function copyTok(btn, tk, src, back){ if (sucking) return; sucking = true;
   if (!ok){ sucking = false; toast('Copying is blocked here', 'ph-warning'); buzz([6, 40, 6]); return; }
   if (!REDUCED) await vacuum(src, btn, back); ic.className = 'ph-bold ph-check'; if (!REDUCED){ ic.animate([{transform:'scale(.3) rotate(-25deg)', opacity:0}, {transform:'none', opacity:1}], {duration:260, easing:OUT}); btn.animate([{transform:'scale(1.16)'}, {transform:'scale(.96)', offset:.5}, {transform:'none'}], {duration:360, easing:'ease-out'}); }
   alertIsland(`<i class="ph-bold ph-check"></i><div><b>Token copied</b><small>${tk}</small></div>`, true); Sound.tone(880, .035, .3); Sound.tone(1320, .025, .4, .07); buzz(12); $('#live').textContent = 'Token copied.'; sucking = false;
-  setTimeout(() => { if (!sucking) ic.className = 'ph ph-copy'; }, 1800); }
-function vacuum(src, btn, back){ const box = $('#suck'), S0 = $('#screen').getBoundingClientRect(), k = unscale(), at0 = q => [(q.left + q.width / 2 - S0.left) / k, (q.top + q.height / 2 - S0.top) / k], [tx, ty] = at0(btn.getBoundingClientRect()), D = [];
+  if (btn.id === 'copy'){ if (S.order) S.order.copied = true; nextUp(); return; } setTimeout(() => { if (!sucking) ic.className = 'ph ph-copy'; }, 1800); }
+function vacuum(src, btn, back){ const box = $('#suck'), S0 = $('#screen').getBoundingClientRect(), k = unscale(), at0 = q => [(q.left + q.width / 2 - S0.left) / k, (q.top + q.height / 2 - S0.top) / k], [tx, ty] = at0(btn.firstElementChild.getBoundingClientRect()), D = [];
   src.forEach(el => { const n = el.firstChild, cs = getComputedStyle(el), o = +cs.opacity, z = cs.transform === 'none' ? 1 : new DOMMatrix(cs.transform).a; if (o < .05) return; [...n.data].forEach((c, i) => { if (c === ' ') return; const g = document.createRange(); g.setStart(n, i); g.setEnd(n, i + 1); const [x, y] = at0(g.getBoundingClientRect()), b = document.createElement('b'), fs = parseFloat(cs.fontSize) * z; b.textContent = c; b.style.cssText = `font-size:${fs}px;font-weight:${cs.fontWeight};color:${cs.color}`; D.push({b, x, y, o, fs, d:Math.hypot(tx - x, ty - y)}); }); });
   if (!D.length) return Promise.resolve(); D.sort((p, q) => p.d - q.d); box.replaceChildren(...D.map(q => q.b)); back.forEach(e => e.style.opacity = 0); const gap = Math.min(32, 460 / D.length), DUR = 480, all = gap * (D.length - 1) + DUR;
   const A = D.map((q, i) => { const w = q.b.offsetWidth, h = q.b.offsetHeight, ang = Math.atan2(ty - q.y, tx - q.x), bow = -q.d * (.13 + .03 * Math.sin(i * 1.7)), mx = (q.x + tx) / 2 - Math.sin(ang) * bow, my = (q.y + ty) / 2 + Math.cos(ang) * bow, end = 9 / q.fs, F = [];
@@ -569,7 +580,7 @@ $('#rem').addEventListener('click', () => { S.rem = !S.rem; Sound.click(.12, S.r
 /* ---------- time and page controls ---------- */
 function render(){ $('#clock').textContent = at(T).replace(/ .*/, ''); ({hist:renderHist, home:renderHome, buy:renderBuy, wait:renderWait, token:() => {}, pull:renderPull})[view](); $('#skip span').textContent = view === 'home' ? 'Next day' : 'Skip ahead'; $('#skip').disabled = !((view === 'home' && S.left > 0) || (view === 'wait' && S.order && /waiting|refunding/.test(S.order.st))); }
 let last = performance.now();
-setInterval(() => { const t = performance.now(), dt = Math.min(1, (t - last) / 1000); last = t; const o = S.order, w = view === 'wait' && o && o.st === 'waiting', b = view === 'wait' && o && o.st === 'refunding'; T += dt / (w || b ? 6 : 60); if (w && T - o.t0 >= o.land) land(); else if (b && T - o.r0 >= RT) refunded(); if (view === 'wait'){ renderWait(); $('#skip').disabled = !(o && (o.st === 'waiting' || o.st === 'refunding')); } $('#clock').textContent = at(T).replace(/ .*/, ''); }, 200);
+setInterval(() => { const t = performance.now(), dt = Math.min(1, (t - last) / 1000); last = t; const o = S.order, w = view === 'wait' && o && o.st === 'waiting', b = view === 'wait' && o && o.st === 'refunding'; T += sheetOn && (w || b) ? 0 : dt * (w ? o.land / (o.land > 1 ? 4.2 : 2.1) : b ? RT / 3.2 : 1 / 60); if (w && T - o.t0 >= o.land) land(); else if (b && T - o.r0 >= RT) refunded(); if (view === 'wait'){ renderWait(); $('#skip').disabled = !(o && (o.st === 'waiting' || o.st === 'refunding')); } $('#clock').textContent = at(T).replace(/ .*/, ''); }, 200);
 $('#skip').addEventListener('click', () => { if (view === 'home'){ nextDay(); render(); return; } const o = S.order; if (o.r0) T = o.r0 + ([.45, .9, RT].find(q => q > T - o.r0 + .001) || RT) + .001; else { const e = T - o.t0, stops = o.land > 1 ? [2, o.land - .7, o.land] : [o.land * .65, o.land]; T = o.t0 + (stops.find(q => q > e + .001) || o.land) + .001; } Sound.click(.1, 2600); });
 $$('[data-out]').forEach(b => b.addEventListener('click', () => { late_(b.dataset.out === 'late'); const o = S.order; if (o && o.st === 'waiting') { const e = T - o.t0; o.land = S.late ? Math.max(4.2, e + 1) : e < .5 ? .8 : Math.max(1.4, e + .75); } Sound.click(.1, 2600); }));
 $('#reset').addEventListener('click', () => location.reload());
