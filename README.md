@@ -9,6 +9,14 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
+## The Light Switch, 1884–2025
+
+[Live](https://dhunidesigns.github.io/Engineering-Playground/light-switch/) · `light-switch/index.html`
+
+![The Light Switch](media/light-switch.png)
+
+141 years of the light switch on one scrubbable ruler: a knife switch on slate that sparks as the blades seat, mother-of-pearl push buttons, a Bakelite rotary, a chrome bat-handle toggle, a rocker, a 1-bit checkbox, a glossy slide toggle, a flat toggle and a liquid glass toggle. Each one is built in CSS and flips with its own gesture and sound, and they all drive the same warm light, which stays on as you travel through time. Anatomy explodes the current switch into labelled parts; Play walks the years and flips each one.
+
 ## Coffee Order Dial
 
 [Live](https://dhunidesigns.github.io/Engineering-Playground/coffee-dial/) · `coffee-dial/index.html`
