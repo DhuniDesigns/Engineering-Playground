@@ -568,5 +568,6 @@ function stickerLoop(dt){for(const s of stickers){
 $('#reset').onclick=()=>{stickers.forEach(s=>{const o=START.find(q=>q.id===s.d.id);s.d.r=o.r;
   place(s,o.face||null,o.x,o.y);s.rot.target=o.r;s.sc.x=.9;s.sc.target=1});try{localStorage.removeItem(SKEY)}catch(e){}};
 </script>
+<script src="../embed.js"></script>
 </body>
 </html>

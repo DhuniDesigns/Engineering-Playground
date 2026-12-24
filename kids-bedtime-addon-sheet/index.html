@@ -203,5 +203,6 @@ $('reset').addEventListener('click',()=>{stop();Object.assign(S,{plan:'annual',a
 function fit(){const ph=$('phone');if(matchMedia('(max-width:500px) and (pointer:coarse)').matches){ph.style.transform='';ph.style.margin='';return;}const s=Math.min(1,(innerHeight-40)/864,(innerWidth-32)/410);ph.style.transform=`scale(${s})`;ph.style.margin=`${-(864*(1-s))/2}px ${-(410*(1-s))/2}px`;}
 addEventListener('resize',fit);fit();render();
 </script>
+<script src="../embed.js"></script>
 </body>
 </html>

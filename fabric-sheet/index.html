@@ -587,5 +587,6 @@ window.__fs = {get mode(){ return sim.mode; },
   adv(sec){ const n = Math.round(sec / STEP); for (let i = 0; i < n; i++){ sim.t += STEP; tune(); integrate(); } draw(); const [e, d] = energy(); return [sim.t.toFixed(2), e.toFixed(3), d.toFixed(2)]; }};
 })();
 </script>
+<script src="../embed.js"></script>
 </body>
 </html>

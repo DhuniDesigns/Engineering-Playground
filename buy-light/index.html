@@ -602,5 +602,6 @@ addEventListener('resize', () => { pose(); for (const k of ['y', 's', 'cy']) L[k
 $$('.view').forEach(v => v.inert = v.id !== 'home'); drawWheel(); theme(); render(); pose(); document.fonts && document.fonts.ready.then(() => { pose(); }); for (const k in L) L[k].x = L[k].to; if (!REDUCED){ L.y.x -= 60; L.th.x = 5; } ember(); render(); wake();
 }
 </script>
+<script src="../embed.js"></script>
 </body>
 </html>
