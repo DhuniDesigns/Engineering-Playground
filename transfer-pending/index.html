@@ -561,6 +561,15 @@ $('#reset').addEventListener('click', () => location.reload());
 addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'Escape'){ sheetOn ? closeSheet() : pop(); return; }
   if (top_() === 'send' && !sheetOn){ if (/^\d$/.test(e.key)) key(e.key); if (e.key === 'Backspace') key('<'); }
   if (e.key.toLowerCase() === 'h') document.body.classList.toggle('clean'); });
+(() => { const b = $('#sound'), paint = () => { b.setAttribute('aria-pressed', String(Sound.on)); b.setAttribute('aria-label', Sound.on ? 'Turn sounds off' : 'Turn sounds on'); };
+  paint(); b.addEventListener('click', () => { Sound.on = !Sound.on; try { localStorage.setItem('gs-sound', Sound.on ? 'on' : 'off'); } catch (e) {} paint(); if (Sound.on){ Sound.ensure(); setTimeout(() => Sound.click(.2, 3000), 40); } }); })();
+
+function fit(){
+  const d = $('#device'), wrap = $('#stagewrap');
+  if (innerWidth <= 500){ wrap.style.height = ''; d.style.transform = ''; }
+  else { const s = Math.min(1, (innerHeight - 130) / 868); d.style.transform = s < 1 ? `scale(${s})` : ''; wrap.style.height = 868 * s + 'px'; }
+}
+addEventListener('resize', fit, {passive:true}); fit();
 
 settle(); render();
 }
