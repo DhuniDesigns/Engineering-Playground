@@ -143,7 +143,7 @@ body:not(.lit)::after{opacity:1}
   </div>
 
   <div class="foot">
-    <p class="hint"><b>Tap</b> the switch · <b>drag</b> to spin · <b>← →</b> years</p>
+    <p class="hint"><b>Tap</b> to switch and stop · <b>drag</b> to spin · <b>← →</b> years</p>
   </div>
 </main>
 <p class="sr" aria-live="polite" id="live"></p>
@@ -362,7 +362,7 @@ function pick(e){
   return o ? {name:o.name, point:hit.point} : {name:null, point:hit.point};
 }
 host.addEventListener('pointerdown', e => {
-  stopPlay(); const h = pick(e); host.setPointerCapture(e.pointerId); if (h && h.name) holdUntil = performance.now() + 2200;
+  stopPlay(); const h = pick(e); host.setPointerCapture(e.pointerId); if (h && h.name) holdUntil = Infinity;
   drag = {x:e.clientX, y:e.clientY, moved:false, name:h && h.name, point:h && h.point, start:{KN:KN.x, RO:RO.x, TG:TG.x}, ox:ORB.x.t, oy:ORB.y.t};
   if (drag.name === 'tp_touch') TPp.t = .97; if (drag.name === 'c_tap') CL.t = .97;
   drag.start.DS = DS.x; drag.start.SB = SB.x;
@@ -394,7 +394,7 @@ host.addEventListener('pointermove', e => {
 const endDrag = () => {
   if (!drag) return; const d = drag; drag = null; host.classList.remove('grab'); TPp.t = 1; CL.t = 1;
   const tap = !d.moved;
-  if (spinDrag){ spinDrag = false; let v = 0; const h = d.h || []; if (h.length > 1) v = (h[h.length - 1][1] - h[0][1]) / Math.max(16, h[h.length - 1][0] - h[0][0]) * 1000; yawV = clamp(v, -14, 14); holdUntil = 0; YAW.t = YAW.x; if (Math.abs(v) > .4){ yaw = YAW.x; wasAttending = false; hovering = false; } }
+  if (spinDrag){ spinDrag = false; holdUntil = anat ? Infinity : 0; let v = 0; const h = d.h || []; if (h.length > 1) v = (h[h.length - 1][1] - h[0][1]) / Math.max(16, h[h.length - 1][0] - h[0][0]) * 1000; yawV = clamp(v, -14, 14); holdUntil = 0; YAW.t = YAW.x; if (Math.abs(v) > .4){ yaw = YAW.x; wasAttending = false; hovering = false; } }
   switch (d.name){
     case 'k_lever': setLit(tap ? !lit : KN.x < .55, 0); KN.t = lit ? 0 : 1.15; break;
     case 'p_btnOn': if (!lit) setLit(true, 1); else Sound.click(.05, 1200); break;
@@ -407,7 +407,7 @@ const endDrag = () => {
     case 'd_slide': if (tap) flip(); else Sound.click(.05, 1800); break;
     case 'tp_touch': setLit(!lit, 7); break;
     case 'sb_puck': if (tap) setLit(!lit, 8); else if (!lit) setLit(true, 8); break;
-    default: if (tap && d.point && ERAS[cur]){ flip(); holdUntil = performance.now() + 1600; }
+    default: if (tap && d.point && ERAS[cur]){ flip(); holdUntil = Infinity; } else if (tap && !d.point && !anat) holdUntil = 0;
   }
   ORB.y.t = 0;
 };
@@ -426,6 +426,7 @@ function go(i, opts = {}){
   const prev = cur; cur = i; if (!opts.keep) POS.t = i;
   if (pivots[prev] && prev !== i){ pivots[prev].userData.base = pivots[prev].rotation.y; trans[prev] = {k:0, dur:.32, out:true}; }
   if (pivots[i]){ pivots[i].visible = true; trans[i] = {k:0, dur:.62, out:false}; }
+  if (prev !== i){ yaw = 0; yawV = 0; YAW.x = YAW.t = 0; YAW.v = 0; holdUntil = anat ? Infinity : performance.now() + 700; wasAttending = anat; }
   const E = ERAS[i];
   swap($('#nm'), `${E.n} <em>· ${E.p}</em>`);
   if (!scrubbing) countYear(E.y);
@@ -494,7 +495,7 @@ function burst(){
 
 /* ---------- every frame ---------- */
 let last = performance.now();
-const SPIN = .75, YAW = new Spring(0, 1, .55); let yaw = 0, yawV = 0, wasAttending = false, hovering = false, holdUntil = 0, spinDrag = false;
+const SPIN = 1.6, YAW = new Spring(0, 1, .55); let yaw = 0, yawV = 0, wasAttending = false, hovering = false, holdUntil = 0, spinDrag = false;
 const trans = [];
 function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h); cam.aspect = w / h; cam.setViewOffset(w, h, 0, h * .13, w, h); cam.updateProjectionMatrix(); buildTicks(); }
 addEventListener('resize', resize); resize();
