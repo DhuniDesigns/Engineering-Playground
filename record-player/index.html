@@ -89,6 +89,12 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
   -webkit-box-reflect:below 3px linear-gradient(transparent 62%,rgba(255,255,255,.22))}
 .sleeve::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.22),transparent 28%,transparent 72%,rgba(0,0,0,.1)),linear-gradient(90deg,rgba(0,0,0,.22),transparent 4%,transparent 97%,rgba(255,255,255,.18));pointer-events:none}
 .sleeve.out{filter:saturate(.35) brightness(.96)}
+.sleeve.add{display:grid;place-items:center;align-content:center;gap:8px;background:rgba(20,24,40,.04);box-shadow:inset 0 0 0 1.5px rgba(20,24,40,.18);color:var(--ink-2);font:500 12px var(--sans);-webkit-box-reflect:unset}
+.sleeve.add::after{display:none}
+.sleeve.add i{font-size:26px}
+.sleeve.loading{animation:breathe 1.2s ease-in-out infinite}
+@keyframes breathe{50%{filter:brightness(.8) saturate(.6)}}
+body.dropping .deck{outline:2px dashed rgba(20,24,40,.35);outline-offset:10px;border-radius:2%}
 .sleeve .wear{pointer-events:none;position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,transparent 66%,rgba(255,255,255,.13) 68.5%,transparent 71%,transparent 96%,rgba(255,255,255,.1) 98%,transparent 100%);mix-blend-mode:screen}
 .sleeve.out .wear{opacity:.4}
 .cap{display:grid;justify-items:center;gap:1px;text-align:center;min-height:52px}
@@ -117,8 +123,9 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
     <button class="rb" id="b45" type="button" aria-pressed="false" aria-label="Start at 45 RPM"></button>
     <span class="rb-l" id="l33">33</span><span class="rb-l" id="l45">45</span>
   </div>
+  <input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" multiple hidden>
   <div class="shelf"><div class="crate" id="crate" role="listbox" aria-label="Records"></div><div class="cap" aria-live="polite"><b id="capT"></b><span id="capA"></span><span class="m" id="capM"></span></div></div>
-  <p class="hint"><b>Pick a record</b> · <b>swing the arm</b> on · <b>scratch</b> or <b>flip</b> it</p>
+  <p class="hint"><b>Pick a record</b> · <b>swing the arm</b> on · <b>scratch</b> it · <b>add</b> your own</p>
 </main>
 
 <script>
@@ -163,6 +170,7 @@ const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(
 const mf = m => 440 * Math.pow(2, (m - 69) / 12);
 const cache = {};
 function render(rec, side = rec.side || 'A'){
+  if (rec.user) return rec.ready;
   const key = rec.id + side; if (cache[key]) return cache[key];
   const ST = rec.styles[side], TU = TUNES[rec.tune], mfT = m => mf(m + (TU.key || 0));
   // only one seamless loop is rendered; it is tiled out to a full side afterwards
@@ -511,7 +519,7 @@ async function flip(){
   if (!S.rec || S.flipping) return; audioInit();
   const rec = S.rec, from = rec.side, to = from === 'A' ? 'B' : 'A';
   if (A.down || !S.armHome){ liftArm(true); await wait(REDUCED ? 0 : 380); }
-  S.flipping = true; A.buf = null;
+  S.flipping = true; if (!rec.user) A.buf = null;
   const R = U / IW * 100, el = document.createElement('div'); el.className = 'flipper';
   const sh = document.createElement('div'); sh.className = 'fshadow';
   [['a', from], ['b', to]].forEach(([cls, side]) => { const c = document.createElement('canvas'), src = recordImage(rec, side); c.width = src.width; c.height = src.height; c.className = cls; c.getContext('2d').drawImage(src, 0, 0); el.appendChild(c); });
@@ -543,6 +551,12 @@ function blob(g, x, y, r, col){ const gr = g.createRadialGradient(x, y, 0, x, y,
 // the artwork itself, no lettering: used for sleeves, labels and picture discs
 function art(rec){
   if (rec.art) return rec.art;
+  if (rec.user){ const W = 600, c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d');
+    if (rec.img){ const iw = rec.img.naturalWidth, ih = rec.img.naturalHeight, s = Math.max(W / iw, W / ih); g.drawImage(rec.img, (W - iw * s) / 2, (W - ih * s) / 2, iw * s, ih * s); }
+    else { const h = [...rec.title].reduce((a, ch) => a * 31 + ch.charCodeAt(0) >>> 0, 7), hue = h % 360;
+      const bg = g.createLinearGradient(0, 0, W, W); bg.addColorStop(0, `hsl(${hue} 70% 58%)`); bg.addColorStop(1, `hsl(${(hue + 50) % 360} 60% 30%)`); g.fillStyle = bg; g.fillRect(0, 0, W, W);
+      blob(g, 420, 200, 260, `hsla(${(hue + 180) % 360},80%,70%,.5)`); grain(g, W, 18); }
+    return rec.art = c; }
   const W = 600, c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'), r = mulberry(rec.id.length * 131 + 9), k = rec.cover;
   if (k === 'sleigh'){
     // red sleeve, snow, a string of brass sleigh bells
@@ -588,6 +602,7 @@ function art(rec){
   rec.art = c; return c;
 }
 function cover(rec){
+  if (rec.user && rec.img) return art(rec).toDataURL('image/jpeg', .9);
   const W = 600, c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'); g.drawImage(art(rec), 0, 0);
   const dark = ['sleigh', 'star', 'baubles'].includes(rec.cover), fg = dark ? '#ffffff' : '#141416';
   g.fillStyle = fg; g.font = `700 ${rec.title.length > 20 ? 44 : 54}px Geist, system-ui, sans-serif`; g.textBaseline = 'alphabetic';
@@ -598,21 +613,26 @@ function cover(rec){
 }
 /* ---------- the crate ---------- */
 const crate = $('#crate'); let focus = 0;
-RECORDS.forEach((rec, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sleeve'; b.setAttribute('role', 'option'); b.setAttribute('aria-label', `${rec.title} by ${rec.artist}`); b.innerHTML = '<i class="wear"></i>'; b.dataset.i = i; crate.appendChild(b); rec.sleeve = b; });
-function paintCovers(){ RECORDS.forEach(rec => { rec.coverUrl = cover(rec); rec.sleeve.style.backgroundImage = `url(${rec.coverUrl})`; }); if (S.rec) $('#thumb').style.backgroundImage = `url(${S.rec.coverUrl})`; caption(); }
+function addSleeve(rec){ const b = document.createElement('button'); b.type = 'button'; b.className = 'sleeve'; b.setAttribute('role', 'option'); b.setAttribute('aria-label', `${rec.title} by ${rec.artist}`); b.innerHTML = '<i class="wear"></i>'; b.dataset.i = RECORDS.indexOf(rec); crate.insertBefore(b, addCard); rec.sleeve = b; return b; }
+const addCard = document.createElement('button'); addCard.type = 'button'; addCard.className = 'sleeve add'; addCard.dataset.add = '1'; addCard.setAttribute('role', 'option'); addCard.setAttribute('aria-label', 'Add your own music');
+addCard.innerHTML = '<i class="ph ph-plus"></i><span>Add your music</span>'; crate.appendChild(addCard);
+RECORDS.forEach(addSleeve);
+const items = () => RECORDS.map(r => r.sleeve).concat(addCard), LAST = () => RECORDS.length;
+function paintCovers(){ RECORDS.forEach(rec => { if (rec.user && rec.coverUrl) return; rec.coverUrl = cover(rec); rec.sleeve.style.backgroundImage = `url(${rec.coverUrl})`; }); if (S.rec) $('#thumb').style.backgroundImage = `url(${S.rec.coverUrl})`; caption(); }
 // the covers stand on a curved shelf; the one facing you is the one you can play
 let focusF = 0, focusV = 0, dragging = false;
 function layoutCrate(){
-  const sw = RECORDS[0].sleeve.offsetWidth, R = sw * 2.1, STEP = 26;
-  RECORDS.forEach((rec, i) => { const d = i - focusF, a = Math.abs(d), th = d * STEP, near = clamp(1 - a, 0, 1);
-    rec.sleeve.style.transform = `translateZ(${-R}px) rotateY(${th}deg) translateZ(${R}px) translateY(${-14 * near}px)`;
-    rec.sleeve.style.opacity = String(clamp(1.35 - a * .22, 0, 1)); rec.sleeve.style.zIndex = String(100 - Math.round(a * 10));
-    rec.sleeve.style.setProperty('--near', near.toFixed(3));
-    rec.sleeve.classList.toggle('focus', i === focus); rec.sleeve.setAttribute('aria-selected', String(i === focus)); });
+  const sw = addCard.offsetWidth, R = sw * 2.1, STEP = 26;
+  items().forEach((el, i) => { const d = i - focusF, a = Math.abs(d), th = d * STEP, near = clamp(1 - a, 0, 1);
+    el.style.transform = `translateZ(${-R}px) rotateY(${th}deg) translateZ(${R}px) translateY(${-14 * near}px)`;
+    el.style.opacity = String(clamp(1.35 - a * .22, 0, 1)); el.style.zIndex = String(100 - Math.round(a * 10));
+    el.classList.toggle('focus', i === focus); el.setAttribute('aria-selected', String(i === focus)); });
 }
-function caption(){ const rec = RECORDS[focus], on = S.rec === rec; $('#capT').textContent = rec.title; $('#capA').textContent = rec.artist;
-  $('#capM').textContent = `${rec.picture ? 'Picture disc' : '12" LP'} · ${on ? 'On the platter' : 'Two sides'}`; }
-function setFocus(i, sound = true){ i = clamp(i, 0, RECORDS.length - 1); if (i === focus) return; focus = i; caption(); if (sound){ blip(1500 + i * 70, .025, .02); buzz(3); } }
+function caption(){
+  if (focus === LAST()){ $('#capT').textContent = 'Add your music'; $('#capA').textContent = 'Pick songs from your device, or drop them here'; $('#capM').textContent = 'Plays here · never uploaded'; return; }
+  const rec = RECORDS[focus], on = S.rec === rec; $('#capT').textContent = rec.title; $('#capA').textContent = rec.artist;
+  $('#capM').textContent = `${rec.user ? 'Your music' : rec.picture ? 'Picture disc' : '12" LP'} · ${on ? 'On the platter' : rec.user ? (rec.hasCover ? 'Picture disc' : 'One side') : 'Two sides'}`; }
+function setFocus(i, sound = true){ i = clamp(i, 0, LAST()); if (i === focus) return; focus = i; caption(); if (sound){ blip(1500 + i * 70, .025, .02); buzz(3); } }
 function crateLoop(){
   if (!dragging){ focusV += (focus - focusF) * .18; focusV *= .62; focusF += focusV; if (Math.abs(focus - focusF) < .001 && Math.abs(focusV) < .001){ focusF = focus; focusV = 0; } }
   layoutCrate(); requestAnimationFrame(crateLoop);
@@ -648,26 +668,81 @@ async function takeOff(){
 { let x0 = null, y0 = 0, f0 = 0, moved = false, pull = null, target = null, lastX = 0, lastT = 0, vel = 0;
   crate.addEventListener('pointerdown', e => { audioInit(); x0 = lastX = e.clientX; y0 = e.clientY; lastT = performance.now(); vel = 0; f0 = focusF; moved = false; pull = null; target = e.target.closest('.sleeve'); crate.setPointerCapture(e.pointerId); });
   crate.addEventListener('pointermove', e => {
-    if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0, sw = RECORDS[0].sleeve.offsetWidth;
-    if (!moved && Math.hypot(dx, dy) > 8){ moved = true; const rec = RECORDS[focus];
-      if (dy < -10 && Math.abs(dy) > Math.abs(dx) && target && +target.dataset.i === focus && S.rec !== rec){ pull = recordFly(rec, 'A'); pull.rec = rec; pull.s = sleevePoint(rec).s; render(rec, 'A'); }
+    if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0, sw = addCard.offsetWidth;
+    if (!moved && Math.hypot(dx, dy) > 8){ moved = true; const rec = RECORDS[focus] || {};
+      if (dy < -10 && Math.abs(dy) > Math.abs(dx) && target && !target.dataset.add && +target.dataset.i === focus && S.rec !== rec){ pull = recordFly(rec, 'A'); pull.rec = rec; pull.s = sleevePoint(rec).s; render(rec, 'A'); }
       else dragging = true; }
     if (pull){ const pp = platterPoint(), near = clamp(1 - Math.hypot(e.clientX - pp.x, e.clientY - pp.y) / (pull.D * 1.3), 0, 1), s = pull.s + (1.04 - pull.s) * Math.max(near, clamp(-dy / 260, 0, 1) * .5);
       pull.c.style.transform = `translate(${e.clientX - pull.D / 2}px,${e.clientY - pull.D / 2}px) scale(${s})`; pull.x = e.clientX; pull.y = e.clientY; pull.sc = s; return; }
     if (dragging){ const now = performance.now(); vel = (e.clientX - lastX) / Math.max(8, now - lastT) * .5 + vel * .5; lastX = e.clientX; lastT = now;
-      focusF = clamp(f0 - dx / (sw * .9), -.4, RECORDS.length - .6); setFocus(Math.round(clamp(focusF, 0, RECORDS.length - 1))); }
+      focusF = clamp(f0 - dx / (sw * .9), -.4, LAST() + .4); setFocus(Math.round(clamp(focusF, 0, LAST()))); }
   });
   const up = e => {
     if (x0 == null) return; x0 = null;
     if (pull){ const from = { x: pull.x, y: pull.y, s: pull.sc }, rec = pull.rec; pull.c.remove(); const pp = platterPoint();
       if (Math.hypot(pull.x - pp.x, pull.y - pp.y) < pull.D * .8) putOn(rec, from); else flyDisc(rec, from, sleevePoint(rec), 320); pull = null; return; }
-    if (dragging){ dragging = false; const sw = RECORDS[0].sleeve.offsetWidth; setFocus(Math.round(clamp(focusF - vel * 180 / (sw * .9), 0, RECORDS.length - 1))); focusV = -vel * 8 / (sw * .9); return; }
-    if (!target) return; const i = +target.dataset.i;
-    if (i !== focus) setFocus(i); else if (S.rec === RECORDS[i]) takeOff(); else putOn(RECORDS[i]);
+    if (dragging){ dragging = false; const sw = addCard.offsetWidth; setFocus(Math.round(clamp(focusF - vel * 180 / (sw * .9), 0, LAST()))); focusV = -vel * 8 / (sw * .9); return; }
+    if (!target) return; const i = target.dataset.add ? LAST() : +target.dataset.i;
+    if (i !== focus) setFocus(i); else if (i === LAST()) $('#file').click(); else if (S.rec === RECORDS[i]) takeOff(); else putOn(RECORDS[i]);
   };
   crate.addEventListener('pointerup', up); crate.addEventListener('pointercancel', () => { x0 = null; dragging = false; if (pull){ pull.c.remove(); pull = null; } });
   let wheelAcc = 0; crate.addEventListener('wheel', e => { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; wheelAcc += d; if (Math.abs(wheelAcc) > 40){ setFocus(focus + Math.sign(wheelAcc)); wheelAcc = 0; } e.preventDefault(); }, { passive: false });
 }
+
+/* ---------- your own music: decoded here, never uploaded ---------- */
+const txt = (u8, enc) => { try { if (enc === 0) return new TextDecoder('latin1').decode(u8); if (enc === 1) return new TextDecoder('utf-16').decode(u8); if (enc === 2) return new TextDecoder('utf-16be').decode(u8); return new TextDecoder('utf-8').decode(u8); } catch (e) { return ''; } };
+function id3(ab){
+  const b = new Uint8Array(ab), out = {}; if (b[0] !== 73 || b[1] !== 68 || b[2] !== 51) return out;
+  const ver = b[3], ss = i => (b[i] << 21) | (b[i + 1] << 14) | (b[i + 2] << 7) | b[i + 3], end = 10 + ss(6); let p = 10;
+  if (b[5] & 0x40) p += ver === 4 ? ss(10) : ((b[10] << 24) | (b[11] << 16) | (b[12] << 8) | b[13]) + 4;
+  const nul = (q, enc) => { if (enc === 1 || enc === 2){ while (q + 1 < end && (b[q] || b[q + 1])) q += 2; return q; } while (q < end && b[q]) q++; return q; };
+  while (p + (ver === 2 ? 6 : 10) < end){
+    let id, size, h;
+    if (ver === 2){ id = String.fromCharCode(b[p], b[p + 1], b[p + 2]); size = (b[p + 3] << 16) | (b[p + 4] << 8) | b[p + 5]; h = 6; }
+    else { id = String.fromCharCode(b[p], b[p + 1], b[p + 2], b[p + 3]); size = ver === 4 ? ss(p + 4) : ((b[p + 4] << 24) | (b[p + 5] << 16) | (b[p + 6] << 8) | b[p + 7]); h = 10; }
+    if (!size || !/^[A-Z0-9]+$/.test(id)) break;
+    const d = p + h, enc = b[d], body = b.subarray(d + 1, d + size);
+    if (id === 'TIT2' || id === 'TT2') out.title = txt(body, enc).replace(/\0/g, '').trim();
+    if (id === 'TPE1' || id === 'TP1') out.artist = txt(body, enc).replace(/\0/g, '').trim();
+    if ((id === 'APIC' || id === 'PIC') && !out.pic){
+      let q = d + 1, mime;
+      if (id === 'PIC'){ mime = 'image/' + String.fromCharCode(b[q], b[q + 1], b[q + 2]).toLowerCase().replace('jpg', 'jpeg'); q += 3; }
+      else { const z = nul(q, 0); mime = txt(b.subarray(q, z), 0) || 'image/jpeg'; q = z + 1; if (!mime.includes('/')) mime = 'image/' + mime.toLowerCase(); }
+      q += 1; q = nul(q, enc) + (enc === 1 || enc === 2 ? 2 : 1);
+      out.pic = new Blob([b.slice(q, d + size)], { type: mime });
+    }
+    p = d + size;
+  }
+  return out;
+}
+const toast = msg => { const t = $('#capM'); t.textContent = msg; };
+async function addFiles(files){
+  audioInit(); if (!A.ctx) return;
+  for (const f of files){
+    if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|aac|wav|ogg|flac|opus)$/i.test(f.name)) continue;
+    const name = f.name.replace(/\.[^.]+$/, ''), guess = name.split(' - ');
+    const rec = { id: 'u' + Math.random().toString(36).slice(2, 7), user: true, title: guess[1] || name, artist: guess[1] ? guess[0] : 'Your music', vinyl: '#0d0d0f', label: '#e8e6df', ink: '#141416', side: 'A' };
+    let resolve, reject; rec.ready = new Promise((a, b) => { resolve = a; reject = b; }); rec.ready.catch(() => {});
+    RECORDS.push(rec); addSleeve(rec); rec.coverUrl = cover(rec); rec.sleeve.style.backgroundImage = `url(${rec.coverUrl})`; rec.sleeve.classList.add('loading');
+    setFocus(RECORDS.length - 1); caption();
+    try {
+      const ab = await f.arrayBuffer(), tags = id3(ab);
+      if (tags.title) rec.title = tags.title; if (tags.artist) rec.artist = tags.artist;
+      if (tags.pic){ const img = new Image(); img.src = URL.createObjectURL(tags.pic); await img.decode().then(() => { rec.img = img; rec.hasCover = true; rec.picture = true; }).catch(() => {}); }
+      rec.art = null; rec.imgA = rec.imgB = null; rec.coverUrl = cover(rec); rec.sleeve.style.backgroundImage = `url(${rec.coverUrl})`; rec.sleeve.setAttribute('aria-label', `${rec.title} by ${rec.artist}`);
+      const buf = await A.ctx.decodeAudioData(ab.slice(0)), sr = buf.sampleRate, lead = Math.round(LEAD * sr), len = lead + buf.length + Math.round(.5 * sr);
+      const L = new Float32Array(len), R = new Float32Array(len); L.set(buf.getChannelData(0), lead); R.set(buf.getChannelData(buf.numberOfChannels > 1 ? 1 : 0), lead);
+      resolve({ L, R, sr, len, music: buf.duration });
+      rec.sleeve.classList.remove('loading'); caption();
+    } catch (e){
+      RECORDS.splice(RECORDS.indexOf(rec), 1); rec.sleeve.remove(); RECORDS.forEach((r, i) => r.sleeve.dataset.i = i); setFocus(LAST()); toast(`Couldn't play ${f.name}`); reject(e);
+    }
+  }
+}
+$('#file').addEventListener('change', e => { addFiles([...e.target.files]); e.target.value = ''; });
+addEventListener('dragover', e => { if ([...e.dataTransfer.items].some(i => i.kind === 'file')){ e.preventDefault(); document.body.classList.add('dropping'); } });
+addEventListener('dragleave', e => { if (e.relatedTarget == null) document.body.classList.remove('dropping'); });
+addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('dropping'); addFiles([...e.dataTransfer.files]); });
 
 /* ---------- keys ---------- */
 addEventListener('keydown', e => {
@@ -675,7 +750,7 @@ addEventListener('keydown', e => {
   if (k === 'h') document.body.classList.toggle('clean');
   else if (k === 'arrowleft' && onBody) setFocus(focus - 1);
   else if (k === 'arrowright' && onBody) setFocus(focus + 1);
-  else if (k === 'enter' && onBody){ const r = RECORDS[focus]; S.rec === r ? takeOff() : putOn(r); }
+  else if (k === 'enter' && onBody){ if (focus === LAST()){ $('#file').click(); return; } const r = RECORDS[focus]; S.rec === r ? takeOff() : putOn(r); }
   else if (k === ' ' && onBody){ e.preventDefault(); audioInit(); setMotor(!S.motor, S.rpm); }
   else if (k === 'f') flip();
   else if (k === 'l'){ audioInit(); if (A.down) liftArm(true); else if (S.rec){ S.phi = phiFor(R_OUT - .005); S.armHome = false; S.cue = 0; setCue(0, true); lowerArm(); } }
