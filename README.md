@@ -202,21 +202,6 @@ Spring-sized card that grows and shrinks with its content · word-by-word agent 
 
 ---
 
-## Kids Bedtime Add-on · Sheet
-
-The next version of the kids paywall: instead of a full page, the add-on slides up as an iOS-style sheet over the parent’s existing plan screen, and everything fits on one screen with no scroll. A short night-sky band with the mascot breaking out of the sheet, three benefit rows with glossy 3D icon tiles, two plans side by side and one button.
-
-- **Stays in context:** the plan screen shrinks back behind the sheet, and after Add the sheet closes, the row turns to Added and the Today total updates.
-- **Try before you buy, in one tap:** a small “Hear a 20-second sample” button with a progress bar.
-- **Feels native:** drag the sheet down from the night band (1:1 tracking, a quick flick also closes it, rubber-band upward), tap outside or press Esc, Apple’s drawer curve, focus returns to the button that opened it.
-- **Small things:** billed price first with the weekly price under it, radio semantics with arrow keys, 44 pt close target, reduced-motion fallback, full screen on phones.
-
-Made for TinyPal’s UI/UX design task, with TinyPal’s own brand assets (Tinu, Jiyu, experts).
-
-[Live demo](https://dhunidesigns.github.io/Engineering-Playground/kids-bedtime-addon-sheet/) · [Source](kids-bedtime-addon-sheet/index.html)
-
----
-
 ## Glass Order Tracking
 
 A reimagined delivery tracker in the Glass Slider style, living in the Dynamic Island. Instead of a vertical list of steps, the island shows a compact live tracker (an icon on one side, the stage or minutes left on the other) and springs open into a modal. Inside: a tilted 3D map of Lagos in an Apple Maps style, with natural coastlines, a street grid, parks with trees, buildings that cast soft shadows and the Link Bridge's tall pylon. The courier rides from Ikoyi over the bridge to Lekki while the camera eases into a navigation view, with the direction of travel pointing up. Under the map, a full-width status frame (squared off like the buttons) changes its label, height and glossy 3D icon at every stage, and the two buttons change with it: call the kitchen, message or call Tunde, "I'm coming". When the food lands, the modal turns into a delivered screen: a 3D check with confetti, the receipt in naira, a five-star rating for Tunde and a tip picker that updates the total.
