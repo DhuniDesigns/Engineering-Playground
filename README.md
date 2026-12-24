@@ -89,7 +89,7 @@ A working redesign of buying prepaid electricity in Nigeria, set at the worst mo
 - **Getting your money back:** ask for a refund and it stops the order, checks your meter and sends the money back, step by step. Then try again with the same amount and go straight on to typing the token.
 - **Your purchases:** every top-up with what it cost, how long it lasted, its token and what was refunded. Bought light while you're out? The token waits until you're home.
 - **Four digits at a time:** the 20-digit token reads like lyrics, one big group with a tick on the ones you've typed. It can also read them out loud while your hands are on the meter.
-- **Copy you can see:** the digits get vacuumed into the copy button, nearest first, and the Dynamic Island opens to show the token it copied. Once it's copied, Continue skips the rest of the numbers.
+- **Copy you can see:** the digits get vacuumed into the copy button, nearest first, and the Dynamic Island opens to show the token it copied. Then it moves on to the next page by itself.
 - **Pull the cord:** the room stays dark until the token works. Pull the cord and the whole page lights up. If the meter says no, there is a clear next step.
 - **Days left at a glance:** a building goes dark each day, with a reminder two days before your light finishes. Tap a building to see that day.
 - The bulb and buildings are modelled and rendered in Blender. It swings, warms up as you go, and works with reduced motion and the keyboard.
