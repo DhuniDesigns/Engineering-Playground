@@ -49,7 +49,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 /* ---------- page ---------- */
 body{background:#fafaf8;justify-content:flex-start;gap:0;padding:0;min-height:100svh;overflow:hidden}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .9s ease;
-  background:radial-gradient(60% 46% at 50% 44%,rgba(255,206,130,.34),rgba(255,214,150,.12) 45%,rgba(255,220,160,0) 75%)}
+  background:radial-gradient(50% 40% at 50% 40%,rgba(255,206,130,.13),rgba(255,214,150,.04) 50%,rgba(255,220,160,0) 75%)}
 body.lit::before{opacity:1}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.0;transition:opacity .9s ease;background:rgba(20,22,30,.035)}
 body:not(.lit)::after{opacity:1}
@@ -115,13 +115,10 @@ body:not(.lit)::after{opacity:1}
 <button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Turn sounds off"><i class="ph ph-speaker-high on"></i><i class="ph ph-speaker-slash off"></i></button>
 
 <div id="gl" aria-hidden="true"></div>
-<div class="ld" id="ld">Wiring the wall…</div>
-<div id="labs"></div>
+<div class="ld" id="ld">Loading</div>
 <main class="wrap">
   <header class="head">
     <b>The light switch</b>
-    <span>141 years of turning the lights on</span>
-    <div class="lamp" id="lamp" aria-live="polite"><i></i><span id="lampT">Lights off</span></div>
   </header>
 
   <section class="stage" id="stage" aria-label="The switch, in 3D. Drag its moving part to flip it; drag the wall to look around."></section>
@@ -129,7 +126,6 @@ body:not(.lit)::after{opacity:1}
   <div class="cap" aria-live="polite">
     <div class="yr" id="yr">1884</div>
     <div class="nm" id="nm">Knife switch <em>· Slate and brass</em></div>
-    <p class="nt" id="nt"></p>
   </div>
 
   <div class="tl" id="tl" role="slider" tabindex="0" aria-label="Year" aria-valuemin="1884" aria-valuemax="2025" aria-valuenow="1884">
@@ -140,13 +136,12 @@ body:not(.lit)::after{opacity:1}
 
   <div class="nav">
     <button class="nb" id="prev" type="button" aria-label="Earlier"><i class="ph ph-arrow-left"></i></button>
-    <button class="pill" id="anat" type="button" aria-pressed="false"><i class="ph ph-cube-transparent"></i>Anatomy</button>
     <button class="pill" id="play" type="button" aria-pressed="false"><i class="ph ph-play"></i>Play</button>
     <button class="nb" id="next" type="button" aria-label="Later"><i class="ph ph-arrow-right"></i></button>
   </div>
 
   <div class="foot">
-    <p class="hint"><b>Drag</b> the lever, knob or slider · <b>drag</b> the wall to look around · <b>← →</b> years · <b>space</b> flips · <b>A</b> anatomy · <b>H</b> hides</p>
+    <p class="hint"><b>Tap</b> the switch · <b>drag</b> to spin · <b>← →</b> years</p>
   </div>
 </main>
 <p class="sr" aria-live="polite" id="live"></p>
@@ -256,6 +251,12 @@ const warm = new THREE.PointLight(0xffb462, 0, 14, 1.6); scene.add(warm);
 const noise = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), d = g.createImageData(256, 256);
   for (let i = 0; i < d.data.length; i += 4){ const n = 120 + Math.random() * 30; d.data[i] = d.data[i + 1] = d.data[i + 2] = n; d.data[i + 3] = 255; }
   g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); return t; })();
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(256, 256, 0, 256, 256, 256); gr.addColorStop(0, 'rgba(255,214,140,1)'); gr.addColorStop(.18, 'rgba(255,196,110,.75)'); gr.addColorStop(.45, 'rgba(255,180,90,.28)'); gr.addColorStop(1, 'rgba(255,170,80,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 512); return new THREE.CanvasTexture(c); })();
+const glow = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false}));
+glow.position.set(0, .1, -1.6); glow.renderOrder = -1; scene.add(glow);
+const rimL = new THREE.PointLight(0xffb05a, 0, 9, 1.4); rimL.position.set(0, .4, -1.4); scene.add(rimL);
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({opacity:.16})); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 const blobTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
   const gr = g.createRadialGradient(128, 128, 4, 128, 128, 128); gr.addColorStop(0, 'rgba(40,30,20,.34)'); gr.addColorStop(.5, 'rgba(40,30,20,.12)'); gr.addColorStop(1, 'rgba(40,30,20,0)');
@@ -328,9 +329,10 @@ function drawStrip(p){
 const eraG = [], grips = {}, base = {}, explode = [], pivots = [], floorY = [], sizes = [];
 let ready = false;
 new GLTFLoader().load('assets/switches.glb', gltf => {
-  const root = gltf.scene; scene.add(root); root.updateMatrixWorld(true);
+  const root = gltf.scene; scene.add(root);
+  const slots = []; root.traverse(o => { if (o.isMesh && /^dark__.*_sc.*s$/.test(o.name)) slots.push(o); }); slots.forEach(o => o.removeFromParent());
+  root.updateMatrixWorld(true);
   root.traverse(o => {
-    if (o.isMesh && /^dark__.*_sc.*s$/.test(o.name)) o.visible = false;
     if (o.isMesh){ const m = o.name.split('__')[0]; o.material = MATS[m] || MATS.dark; o.castShadow = true; o.receiveShadow = true; }
   });
   for (let i = 0; i < ERAS.length; i++){
@@ -362,7 +364,7 @@ const HALO = new Spring(0, 1, .6), EXP = new Spring(0, .85, .5);
 let knSnapped = true, sparks = [];
 function setLit(on, by){
   if (on === lit) return; lit = on;
-  document.body.classList.toggle('lit', on); $('#lampT').textContent = on ? 'Lights on' : 'Lights off';
+  document.body.classList.toggle('lit', on);
   sync(by); live.textContent = (on ? 'Light on' : 'Light off') + ', ' + ERAS[cur].n + ', ' + ERAS[cur].y;
 }
 function flip(){ setLit(!lit, cur); }
@@ -390,13 +392,13 @@ function pick(e){
   return o ? {name:o.name, point:hit.point} : {name:null, point:hit.point};
 }
 host.addEventListener('pointerdown', e => {
-  stopPlay(); const h = pick(e); host.setPointerCapture(e.pointerId); if (h && h.name) holdUntil = performance.now() + 3000;
+  stopPlay(); const h = pick(e); host.setPointerCapture(e.pointerId); if (h && h.name) holdUntil = performance.now() + 2200;
   drag = {x:e.clientX, y:e.clientY, moved:false, name:h && h.name, point:h && h.point, start:{KN:KN.x, RO:RO.x, TG:TG.x, GL:GLp.x, FL:FLp.x, LG:LGp.x}, ox:ORB.x.t, oy:ORB.y.t};
   if (drag.name === 'l_knob') LGs.t = 1; if (drag.name === 'f_knob') FLs.t = 1;
   if (!drag.name) host.classList.add('grab');
 });
 host.addEventListener('pointermove', e => {
-  if (!drag){ const h = ready && pick(e); host.classList.toggle('hand', !!(h && h.name)); hovering = !!(h && e.pointerType === 'mouse'); return; }
+  if (!drag){ const h = ready && pick(e); host.classList.toggle('hand', !!(h && h.name)); return; }
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 5) drag.moved = true;
   const k = 1 / (innerHeight / 900);
   switch (drag.name){
@@ -429,7 +431,7 @@ const endDrag = () => {
     case 'g_knob': setLit(tap ? !lit : GLp.x > .5, 6); GLp.t = lit ? 1 : 0; break;
     case 'f_knob': setLit(tap ? !lit : FLp.x > .5, 7); FLp.t = lit ? 1 : 0; break;
     case 'l_knob': setLit(tap ? !lit : LGp.x > .5, 8); LGp.t = lit ? 1 : 0; break;
-    default: if (tap && d.point && ERAS[cur]){ flip(); holdUntil = performance.now() + 2500; }
+    default: if (tap && d.point && ERAS[cur]){ flip(); holdUntil = performance.now() + 1600; }
   }
   ORB.y.t = 0;
 };
@@ -440,17 +442,20 @@ const POS = new Spring(0, 1, .7);
 let scrubbing = false;
 const yearToPos = y => { if (y <= ERAS[0].y) return 0; for (let i = 0; i < ERAS.length - 1; i++){ const a = ERAS[i].y, b = ERAS[i + 1].y; if (y <= b) return i + (y - a) / (b - a); } return ERAS.length - 1; };
 const posToYear = p => { const i = clamp(Math.floor(p), 0, ERAS.length - 2), f = clamp(p - i, 0, 1); return ERAS[i].y + (ERAS[i + 1].y - ERAS[i].y) * f; };
+let yrShown = ERAS[0].y, yrRaf = 0;
+function countYear(to){ const from = yrShown, t0 = performance.now(), d = REDUCED ? 1 : 520; cancelAnimationFrame(yrRaf);
+  const tick = n => { const k = Math.min(1, (n - t0) / d), e = 1 - Math.pow(1 - k, 3); yrShown = Math.round(from + (to - from) * e); $('#yr').textContent = yrShown; if (k < 1) yrRaf = requestAnimationFrame(tick); }; yrRaf = requestAnimationFrame(tick); }
 function go(i, opts = {}){
   i = clamp(i, 0, ERAS.length - 1); if (i === cur && !opts.force) return;
   const prev = cur; cur = i; if (!opts.keep) POS.t = i;
   if (pivots[prev] && prev !== i){ pivots[prev].userData.base = pivots[prev].rotation.y; trans[prev] = {k:0, dur:.32, out:true}; }
-  if (pivots[i]){ pivots[i].visible = true; trans[i] = {k:0, dur:.62, out:false}; holdUntil = performance.now() + 900; }
+  if (pivots[i]){ pivots[i].visible = true; trans[i] = {k:0, dur:.62, out:false}; }
   const E = ERAS[i];
-  swap($('#nm'), `${E.n} <em>· ${E.p}</em>`); swap($('#nt'), E.t);
-  if (!scrubbing) $('#yr').textContent = E.y;
+  swap($('#nm'), `${E.n} <em>· ${E.p}</em>`);
+  if (!scrubbing) countYear(E.y);
   
   $('#prev').disabled = i === 0; $('#next').disabled = i === ERAS.length - 1; $('#tl').setAttribute('aria-valuenow', E.y);
-  buildLabels(); Sound.click(.05, 2400 + i * 120);
+  Sound.click(.05, 2400 + i * 120);
   live.textContent = `${E.y}, ${E.n}. ${lit ? 'Light on' : 'Light off'}.`;
 }
 $('#prev').addEventListener('click', () => { stopPlay(); go(cur - 1); });
@@ -481,14 +486,6 @@ function buildTicks(){
   tl.addEventListener('keydown', e => { if (e.key === 'ArrowRight'){ e.preventDefault(); go(cur + 1); } if (e.key === 'ArrowLeft'){ e.preventDefault(); go(cur - 1); } }); }
 
 /* ---------- anatomy: the parts come apart toward you, labelled ---------- */
-let labEls = [];
-function buildLabels(){
-  $('#labs').innerHTML = ERAS[cur].labs.map(([t], k) => `<span class="lab" style="--i:${k}"><i></i>${t}</span>`).join('');
-  labEls = [...$('#labs').children];
-}
-function setAnat(on){ anat = on; document.body.classList.toggle('anat', on); $('#anat').setAttribute('aria-pressed', String(on)); EXP.t = on ? 1 : 0; ORB.y.t = on ? .12 : 0; Sound.click(.08, on ? 1800 : 1400); buzz(4); }
-$('#anat').addEventListener('click', () => setAnat(!anat));
-
 /* ---------- play ---------- */
 let playT = 0;
 function stopPlay(){ if (!playT) return; clearInterval(playT); playT = 0; $('#play').setAttribute('aria-pressed', 'false'); $('#play').innerHTML = '<i class="ph ph-play"></i>Play'; }
@@ -534,7 +531,7 @@ function pose(){
 
 /* ---------- every frame ---------- */
 let last = performance.now();
-const SPIN = .5, YAW = new Spring(0, 1, .55); let yaw = 0, yawV = 0, wasAttending = false, hovering = false, holdUntil = 0, spinDrag = false;
+const SPIN = .75, YAW = new Spring(0, 1, .55); let yaw = 0, yawV = 0, wasAttending = false, hovering = false, holdUntil = 0, spinDrag = false;
 const trans = [];
 function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h); cam.aspect = w / h; cam.setViewOffset(w, h, 0, h * .13, w, h); cam.updateProjectionMatrix(); buildTicks(); }
 addEventListener('resize', resize); resize();
@@ -560,9 +557,9 @@ function frame(now){
   // the switch turns in place like a turntable; it faces you while you handle it
   const narrow = cam.aspect < .8, dist = narrow ? 10.2 / Math.max(.42, cam.aspect) : 14.5;
   cam.position.set(0, .9 + ORB.y.x * 6, dist); cam.lookAt(0, narrow ? .25 : .05, 0);
-  const attend = anat || drag || hovering || now < holdUntil;
+  const attend = (drag && drag.name) || now < holdUntil;
   if (attend){ if (!wasAttending){ YAW.x = yaw; YAW.v = yawV; YAW.t = Math.round((yaw - (anat ? .62 : 0)) / (Math.PI * 2)) * Math.PI * 2 + (anat ? .62 : 0); } if (!spinDrag){ YAW.t = Math.round((YAW.t - (anat ? .62 : 0)) / (Math.PI * 2)) * Math.PI * 2 + (anat ? .62 : 0); YAW.step(dt); yaw = YAW.x; yawV = 0; } }
-  else { yawV += (SPIN - yawV) * Math.min(1, dt * 1.2); yaw += yawV * dt; }
+  else { if (wasAttending) yawV = 0; yawV += (SPIN - yawV) * Math.min(1, dt * 1.4); yaw += yawV * dt; }
   wasAttending = attend;
   // era change: the old switch spins away small, the new one spins up into place
   pivots.forEach((pv, i) => {
@@ -575,23 +572,15 @@ function frame(now){
   pivots.forEach((pv, i) => { pv.rotation.y = (i === cur ? yaw : pv.rotation.y) + 0 * dt; if (pv.userData.spin != null) pv.rotation.y = (i === cur ? yaw : pv.userData.base || 0) + pv.userData.spin; });
   if (pivots[cur]){ const fy = floorY[cur] * pivots[cur].scale.y - .05; ground.position.y = fy; blob.position.y = fy + .002; const sz = (sizes[cur] || 2.5) * 1.15 * pivots[cur].scale.x; blob.scale.set(sz, sz * .55, 1); }
   key.target.position.set(0, 0, 0); key.target.updateMatrixWorld();
-  warm.position.set(.6, 1.6, 3.2); warm.intensity = HALO.x * 10;
-  renderer.toneMappingExposure = 1 + .06 * HALO.x;
+  warm.position.set(.6, 1.6, 3.2); warm.intensity = HALO.x * 3.5;
+  { const sz = (sizes[cur] || 2.6) * (2.6 + .12 * Math.sin(now / 900)) * (pivots[cur] ? pivots[cur].scale.x : 1); glow.scale.set(sz, sz, 1); glow.material.opacity = HALO.x * .32; rimL.intensity = HALO.x * 5; }
+  renderer.toneMappingExposure = 1 + .02 * HALO.x;
   // sparks
   if (sparks.length){
     for (let i = 0; i < SPN; i++){ const s = sparks[i]; if (!s) { sparkPos[i * 3 + 1] = -99; continue; } s.life += dt; s.v.y -= 9 * dt; s.p.addScaledVector(s.v, dt);
       const alive = s.life < s.max; sparkPos[i * 3] = s.p.x; sparkPos[i * 3 + 1] = alive ? s.p.y : -99; sparkPos[i * 3 + 2] = s.p.z; }
     sparkGeo.attributes.position.needsUpdate = true; if (sparks.every(s => s.life >= s.max)) sparks = []; }
   if (eraG[0]) flash.position.copy(eraG[0].localToWorld(new THREE.Vector3(0, 1, 1))); flash.intensity *= Math.pow(.02, dt);
-  // labels follow their parts
-  if (ready && labEls.length){
-    const r = renderer.domElement.getBoundingClientRect();
-    ERAS[cur].labs.forEach(([, name], k) => { const o = scene.getObjectByName(name), el = labEls[k]; if (!o || !el) return;
-      const b = new THREE.Box3().setFromObject(o); b.getCenter(tmpV); const right = tmpV.x >= -.05;
-      tmpV.x = right ? b.max.x : b.min.x; tmpV.project(cam);
-      const sx = (tmpV.x + 1) / 2 * r.width, sy = (1 - tmpV.y) / 2 * r.height;
-      el.classList.toggle('l', !right); el.style.transform = `translate(${right ? sx + 6 : sx - el.offsetWidth - 6}px,${sy - 7}px)`; });
-  }
   // the ruler follows the camera
   const yr = posToYear(POS.x);
   FX.t = tlHover != null && !playT ? clamp(tlHover, 0, tl.clientWidth) : yx(yr); FX.step(dt);
@@ -601,7 +590,7 @@ function frame(now){
   const vy = tlHover != null && !scrubbing ? Y0 + clamp(tlHover / tl.clientWidth, 0, 1) * (Y1 - Y0) : yr;
   VPS.t = 1; VPS.step(dt); $('#vp').textContent = Math.round(vy) >= 2025 && tlHover == null ? '2025' : Math.round(vy);
   $('#vp').style.transform = `translateX(calc(${fx.toFixed(1)}px - 50%))`;
-  if (scrubbing) $('#yr').textContent = Math.round(yr);
+  if (scrubbing){ yrShown = Math.round(yr); $('#yr').textContent = yrShown; }
   renderer.render(scene, cam);
   requestAnimationFrame(frame);
 }
@@ -614,7 +603,6 @@ addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   const k = e.key.toLowerCase();
   if (k === 'h') document.body.classList.toggle('clean');
-  if (k === 'a') setAnat(!anat);
   if (e.target === tl) return;
   if (e.key === 'ArrowRight'){ stopPlay(); go(cur + 1); }
   if (e.key === 'ArrowLeft'){ stopPlay(); go(cur - 1); }
