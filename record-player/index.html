@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ececee">
+<meta name="theme-color" content="#e8e9e7">
 <title>Record player</title>
-<meta name="description" content="A record player you can play: drop a record on the platter, drag the tonearm across, and scratch it.">
-<meta name="claude:search" content="Interactive vinyl record player. Drag a record from the crate onto the platter, swing the tonearm onto the groove, music starts with a crackle, the platter spins with momentum and scratching the record scrubs the track backwards and forwards.">
+<meta name="description" content="A record player you can play: flip through the crate, drop a record on the platter, swing the tonearm across, scratch it, and turn it over to side B.">
+<meta name="claude:search" content="Realistic slate turntable rendered in Blender. Flip through a crate of six records, drop one on the platter, swing the tonearm onto the groove, music starts with a crackle, the platter spins with momentum, scratch the record to scrub, and flip it over to hear side B.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
-<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<link rel="preload" as="image" href="assets/deck.webp">
 <style>
-/* Glass Slider family. Record player: drop a record, swing the arm on, scratch it. All four tracks are synthesised in the page. */
+/* Glass Slider family. Record player: a slate turntable rendered in Blender, with the record, the arm and the controls live on top. All the music is synthesised in the page. */
 :root{
   color-scheme:light;
-  --ink:#14161b; --ink-2:#5a5f6c; --ink-3:#979dab; --ground:#ececee;
-  --accent:#ff5a1f;
+  --ink:#14161b; --ink-2:#5a5f6c; --ink-3:#979dab; --ground:#e8e9e7;
+  --red:#ff3b30;
   --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --ease-out:cubic-bezier(.23,1,.32,1); --sheet:cubic-bezier(.32,.72,0,1);
@@ -27,7 +27,6 @@ html,body{margin:0}
 body{min-height:100svh;background:var(--ground);color:var(--ink);font:15px/1.4 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .sound{position:fixed;z-index:30;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);font-size:22px;transition:transform 160ms var(--ease-out),color .2s}
 .sound:active{transform:scale(.94)}
 .sound .off{display:none}.sound[aria-pressed="false"] .on{display:none}.sound[aria-pressed="false"] .off{display:block}
@@ -35,43 +34,66 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .hint{margin:0;font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);text-align:center}
 .hint b{font-weight:500;color:var(--ink-2)}
 @media (hover:hover) and (pointer:fine){.sound:hover{color:var(--ink)}}
-.clean .hint,.clean .sound,.clean .brand,.clean .bar{visibility:hidden}
+.clean .hint,.clean .sound,.clean .brand,.clean .crate{visibility:hidden}
 
-.app{width:min(100%,760px);margin:0 auto;min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:calc(70px + env(safe-area-inset-top,0px)) 14px calc(22px + env(safe-area-inset-bottom,0px))}
-.deck{position:relative;width:100%;aspect-ratio:5/4;touch-action:none}
+.app{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3svh,30px);padding:calc(62px + env(safe-area-inset-top,0px)) 12px calc(18px + env(safe-area-inset-bottom,0px))}
+
+/* ---------- the turntable ---------- */
+.deck{position:relative;width:min(94vw,560px,calc((100svh - 270px) * 1010 / 1177));aspect-ratio:1010/1177;container-type:inline-size;touch-action:none;perspective:1400px}
+.deck::before{content:"";position:absolute;inset:.4% .4% .2%;border-radius:1%;box-shadow:0 2.5cqw 5cqw -1cqw rgba(22,28,26,.38),0 10cqw 14cqw -6cqw rgba(22,28,26,.4);pointer-events:none}
 .deck canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .deck.grab{cursor:grabbing}
+/* printed parts of the panel */
+.print{position:absolute;font:500 1.15cqw/1.5 var(--mono);color:rgba(220,226,222,.62);letter-spacing:.04em;text-transform:uppercase;pointer-events:none;white-space:nowrap}
+.print b{font-weight:500;color:rgba(236,240,237,.9)}
+.tag{position:absolute;display:flex;border:1px solid rgba(220,226,222,.4);font:500 1cqw/1 var(--mono);color:rgba(220,226,222,.7);letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
+.tag span{padding:.45cqw .9cqw}.tag span+span{border-left:1px solid rgba(220,226,222,.4)}
+.np{position:absolute;display:grid;gap:.5cqw;pointer-events:none}
+.np .t{font:600 2.5cqw/1.15 var(--sans);color:#eef2ef;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46cqw}
+.np .a{font:400 1.7cqw/1.2 var(--sans);color:rgba(226,232,228,.62)}
+.np .s{font:500 1.25cqw/1.2 var(--mono);color:rgba(226,232,228,.55);letter-spacing:.06em;text-transform:uppercase;margin-top:.6cqw}
+.thumb{position:absolute;width:3.9cqw;aspect-ratio:1;border-radius:.3cqw;background:#2a2e2d center/cover;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.flip{position:absolute;display:inline-flex;align-items:center;gap:.8cqw;height:4.6cqw;padding:0 1.8cqw 0 1.4cqw;border-radius:99px;font:500 1.55cqw var(--sans);color:#e9eeeb;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);transition:transform 160ms var(--ease-out),background .2s,opacity .2s}
+.flip i{font-size:2cqw}
+.flip:active{transform:scale(.95)}
+.flip:disabled{opacity:.35;cursor:default}
+@media (hover:hover) and (pointer:fine){.flip:not(:disabled):hover{background:rgba(255,255,255,.12)}}
+.lcd{position:absolute;display:grid;place-items:center;font:500 1.35cqw/1 var(--mono);color:#ff6a4d;letter-spacing:.12em;text-shadow:0 0 1.2cqw rgba(255,80,50,.55);pointer-events:none;font-variant-numeric:tabular-nums}
+/* the cue lever slides in its slot */
+.cue{position:absolute;width:6cqw;touch-action:none;cursor:grab}
+.cue .knob{position:absolute;left:50%;width:4.2cqw;height:1.7cqw;margin-left:-2.1cqw;border-radius:.4cqw;background:linear-gradient(#f4f5f3,#b8bcb8);box-shadow:inset 0 1px 0 #fff,0 .5cqw .8cqw rgba(0,0,0,.45);transition:top .32s var(--sheet)}
+.cue .knob::after{content:"";position:absolute;left:18%;right:18%;top:45%;height:1px;background:rgba(0,0,0,.25)}
+.cue.drag .knob{transition:none}
+.cue-l{position:absolute;font:500 .95cqw var(--mono);color:rgba(220,226,222,.55);letter-spacing:.06em;pointer-events:none}
+/* the two red start buttons */
+.rb{position:absolute;width:4.4cqw;aspect-ratio:1;margin:-2.2cqw 0 0 -2.2cqw;border-radius:50%;
+  background:radial-gradient(circle at 42% 35%,#ff6a5f 0%,#f2372b 45%,#c8221a 100%);
+  box-shadow:inset 0 .25cqw .2cqw rgba(255,255,255,.35),inset 0 -.3cqw .4cqw rgba(90,0,0,.35),0 .45cqw .6cqw rgba(0,0,0,.5),0 0 0 .35cqw #1c2020;
+  transition:transform 90ms var(--ease-out),box-shadow 90ms var(--ease-out),filter .2s}
+.rb:active,.rb.press{transform:translateY(.25cqw) scale(.97);box-shadow:inset 0 .2cqw .2cqw rgba(255,255,255,.25),inset 0 -.2cqw .3cqw rgba(90,0,0,.35),0 .15cqw .25cqw rgba(0,0,0,.5),0 0 0 .35cqw #1c2020}
+.rb[aria-pressed="true"]{filter:brightness(1.12);box-shadow:inset 0 .25cqw .2cqw rgba(255,255,255,.35),inset 0 -.3cqw .4cqw rgba(90,0,0,.35),0 .45cqw .6cqw rgba(0,0,0,.5),0 0 0 .35cqw #1c2020,0 0 2.2cqw rgba(255,70,50,.55)}
+.rb-l{position:absolute;transform:translateX(-50%);font:500 1.05cqw var(--mono);color:rgba(220,226,222,.6);letter-spacing:.08em;pointer-events:none}
 
-/* now playing and the two machine controls */
-.bar{display:flex;align-items:center;gap:14px;padding:0 6px}
-.np{flex:1;display:grid;gap:2px}
-.np b{font-weight:600;font-size:16px;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.np span{font-size:13px;color:var(--ink-2)}
-.np time{font:500 12px var(--mono);color:var(--ink-3);font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.power{height:46px;padding:0 18px 0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:#f6f6f7;background:var(--ink);white-space:nowrap;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 16px -8px rgba(10,12,20,.5);transition:transform 160ms var(--ease-out)}
-.power:active{transform:scale(.96)}
-.power i{font-size:17px}
-.power .lamp{width:7px;height:7px;border-radius:50%;background:#4a4d55;transition:background .2s,box-shadow .2s}
-.power[aria-pressed="true"] .lamp{background:var(--accent);box-shadow:0 0 8px var(--accent)}
-.speed{display:flex;height:46px;padding:4px;border-radius:999px;background:rgba(20,24,40,.06);box-shadow:inset 0 1.5px 2.5px rgba(10,15,30,.06),inset 0 -1px 0 rgba(255,255,255,.75);position:relative}
-.speed button{position:relative;z-index:1;width:48px;border-radius:999px;font:500 13px var(--mono);color:var(--ink-2);transition:color .2s}
-.speed button[aria-pressed="true"]{color:var(--ink)}
-.speed .knob{position:absolute;top:4px;left:4px;width:48px;height:38px;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(10,12,20,.12),0 4px 10px -4px rgba(10,12,20,.2);transition:transform .35s var(--sheet)}
-.speed[data-v="45"] .knob{transform:translateX(48px)}
-
-/* the crate */
-.crate{display:flex;gap:14px;justify-content:center;padding:6px 4px 20px}
-.sleeve{position:relative;width:clamp(64px,19vw,96px);aspect-ratio:1;border-radius:6px;background-size:cover;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 18px -10px rgba(10,12,20,.45),0 0 0 1px rgba(10,12,20,.06);
-  transition:transform .25s var(--ease-out),opacity .25s,filter .25s;touch-action:none}
-.sleeve:active{transform:scale(.97)}
-@media (hover:hover) and (pointer:fine){.sleeve:hover{transform:translateY(-4px)}}
-.sleeve.out{opacity:.45;filter:saturate(.4)}
-.sleeve.out::after{content:"On the platter";position:absolute;left:0;right:0;bottom:-20px;font:500 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap}
+/* the disc that lifts off the platter and turns over */
+.flipper{position:absolute;left:0;top:0;transform-style:preserve-3d;pointer-events:none;will-change:transform}
+.flipper canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flipper canvas.b{transform:rotateX(180deg)}
+.fshadow{position:absolute;left:0;top:0;border-radius:50%;background:rgba(10,14,12,.55);filter:blur(14px);pointer-events:none;will-change:transform,opacity}
 .fly{position:fixed;z-index:20;left:0;top:0;pointer-events:none;border-radius:50%;will-change:transform;filter:drop-shadow(0 18px 22px rgba(10,12,20,.32))}
 
-@media (max-width:560px){.app{gap:14px}.bar{flex-wrap:wrap}.np{flex-basis:100%}}
-@media (prefers-reduced-motion:reduce){.speed .knob,.sleeve{transition:none}}
+/* ---------- the crate: records stand in a row, flip through and pick one ---------- */
+.crate{position:relative;width:min(94vw,620px);height:clamp(118px,19svh,168px);perspective:900px;touch-action:pan-y;user-select:none}
+.sleeve{--sw:min(clamp(84px,14svh,124px),26vw);position:absolute;left:50%;bottom:8px;width:var(--sw);aspect-ratio:1;margin-left:calc(var(--sw) / -2);border-radius:3px;background:#ccc center/cover;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 14px 22px -12px rgba(10,12,20,.5),0 0 0 1px rgba(10,12,20,.08);
+  transform-origin:50% 100%;transition:transform .5s var(--sheet),opacity .3s,filter .3s;will-change:transform}
+.sleeve::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(0,0,0,.25),transparent 12%,transparent 88%,rgba(255,255,255,.12));pointer-events:none}
+.sleeve.out{filter:saturate(.35) brightness(.96)}
+.sleeve .rim{pointer-events:none;position:absolute;top:6%;right:-14%;width:88%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#2b2b2e 0 12%,#141416 13% 100%);z-index:-1;transition:transform .45s var(--sheet)}
+.sleeve .rim{opacity:0}
+.sleeve.focus .rim{transform:translateX(14%);opacity:1}
+.sleeve.out .rim{display:none}
+
+@media (prefers-reduced-motion:reduce){.sleeve,.cue .knob,.sleeve .rim{transition:none}}
 </style>
 </head>
 <body>
@@ -79,14 +101,21 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 <button class="sound" id="snd" type="button" aria-pressed="true" aria-label="Sound"><i class="ph ph-speaker-high on"></i><i class="ph ph-speaker-slash off"></i></button>
 
 <main class="app">
-  <div class="deck" id="deck"><canvas id="cv" aria-label="Turntable. Drag the tonearm onto the record, drag the record to scratch it." role="img"></canvas></div>
-  <div class="bar">
-    <div class="np" aria-live="polite"><b id="title">No record on</b><span id="artist">Pick one from the crate</span><time id="time">0:00</time></div>
-    <div class="speed" id="speed" data-v="33"><i class="knob"></i><button type="button" aria-pressed="true" data-v="33">33</button><button type="button" aria-pressed="false" data-v="45">45</button></div>
-    <button class="power" id="power" type="button" aria-pressed="false"><i class="lamp"></i>Start</button>
+  <div class="deck" id="deck">
+    <canvas id="cv" role="img" aria-label="Turntable. Drag the tonearm onto the record, drag the record to scratch it."></canvas>
+    <div class="tag" id="tag"><span>Slate TT-1</span><span>Belt drive</span></div>
+    <div class="np" id="np" aria-live="polite"><span class="t" id="title">No record on</span><span class="a" id="artist">Pick one from the crate below</span><span class="s" id="side">Side A · 0:00</span></div>
+    <div class="thumb" id="thumb"></div>
+    <button class="flip" id="flip" type="button" disabled><i class="ph ph-arrows-counter-clockwise"></i>Flip to side B</button>
+    <div class="lcd" id="lcd">--:--</div>
+    <div class="cue" id="cue" role="slider" aria-label="Cue lever" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-valuetext="Down" tabindex="0"><span class="knob" id="knob"></span></div>
+    <span class="cue-l" id="cueU">UP</span><span class="cue-l" id="cueD">DOWN</span>
+    <button class="rb" id="b33" type="button" aria-pressed="false" aria-label="Start at 33 RPM"></button>
+    <button class="rb" id="b45" type="button" aria-pressed="false" aria-label="Start at 45 RPM"></button>
+    <span class="rb-l" id="l33">33</span><span class="rb-l" id="l45">45</span>
   </div>
-  <div class="crate" id="crate" role="group" aria-label="Records"></div>
-  <p class="hint"><b>Drag a record</b> on · <b>swing the arm</b> across · <b>scratch</b> it</p>
+  <div class="crate" id="crate" role="listbox" aria-label="Records"></div>
+  <p class="hint"><b>Pick a record</b> · <b>swing the arm</b> on · <b>scratch</b> or <b>flip</b> it</p>
 </main>
 
 <script>
@@ -94,31 +123,34 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 const $ = s => document.querySelector(s);
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const W33 = 33.333 / 60 * TAU;   // rad/s at 33⅓
-const ACCENT = '#ff5a1f';
+const W33 = 33.333 / 60 * TAU;
 
-/* ---------- the four records. Names, artists and music are all made up here ---------- */
+/* ---------- six records. Names, artists, covers and music are all made up here ---------- */
 const RECORDS = [
-  { id: 'harmattan', title: 'Harmattan', artist: 'Olu Moon', label: '#ff6a2b', ink: '#2a1208', style: 'lofi' },
-  { id: 'danfo', title: 'Danfo at Dusk', artist: 'The Agege Band', label: '#f5c518', ink: '#1d1a08', style: 'afro' },
-  { id: 'mainland', title: 'Third Mainland', artist: 'Lekki Tape Club', label: '#2a4bff', ink: '#ffffff', style: 'house' },
-  { id: 'rain', title: 'Rainy Season', artist: 'Ifeoma Kai', label: '#f3bccb', ink: '#3b1a24', style: 'ambient' }
+  { id: 'harmattan', title: 'Harmattan', artist: 'Olu Moon', style: 'lofi', vinyl: '#0d0d0f', label: '#ff6a2b', ink: '#2a1208', cover: 'sun' },
+  { id: 'danfo', title: 'Danfo at Dusk', artist: 'The Agege Band', style: 'afro', vinyl: '#0d0d0f', label: '#f5c518', ink: '#1d1a08', cover: 'bus' },
+  { id: 'mainland', title: 'Third Mainland', artist: 'Lekki Tape Club', style: 'house', vinyl: '#1a2a6e', label: '#e8ecff', ink: '#1a2a6e', cover: 'bridge' },
+  { id: 'rain', title: 'Rainy Season', artist: 'Ifeoma Kai', style: 'ambient', vinyl: '#2b2f33', label: '#f3bccb', ink: '#3b1a24', cover: 'rain', smoke: true },
+  { id: 'palm', title: 'Palm Wine Sunday', artist: 'Bisi & the Owls', style: 'afro', tr: -2, vinyl: '#0d0d0f', label: '#2f8f5b', ink: '#f4fff8', cover: 'palm' },
+  { id: 'night', title: 'Night Bus Home', artist: 'Kemi Static', style: 'lofi', tr: 5, vinyl: '#d9d6cf', label: '#16171a', ink: '#e9e6df', cover: 'night' }
 ];
-const LEAD = 1.8;   // seconds of lead-in groove: crackle before the music
+const LEAD = 1.8;
+RECORDS.forEach(r => r.side = 'A');
 
 /* ---------- synthesis: each track is rendered once, offline, then played at any speed ---------- */
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const mf = m => 440 * Math.pow(2, (m - 69) / 12);
 const cache = {};
-function render(rec){
-  if (cache[rec.id]) return cache[rec.id];
+function render(rec, side = rec.side || 'A'){
+  const key = rec.id + side; if (cache[key]) return cache[key];
+  const TR = side === 'B' ? (rec.trB ?? 3) : 0, BK = side === 'B' ? .94 : 1, mfT = m => mf(m + TR + (rec.tr || 0));
   // only one seamless loop is rendered; it is tiled out to a full side afterwards
   const SR = 24000, LEN = 46, TAIL = 1.4;
-  const bpm = { lofi: 82, afro: 108, house: 120, ambient: 72 }[rec.style], bars = rec.style === 'ambient' ? 4 : 8, perBar = rec.style === 'ambient' ? 8 : 4;
+  const bpm = { lofi: 82, afro: 108, house: 120, ambient: 72 }[rec.style] * BK, bars = rec.style === 'ambient' ? 4 : 8, perBar = rec.style === 'ambient' ? 8 : 4;
   const LOOP = bars * perBar * 60 / bpm;
   const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   const oc = new OC(2, Math.ceil(SR * (LOOP + TAIL)), SR);
-  const rnd = mulberry(rec.id.length * 977 + rec.title.charCodeAt(0));
+  const rnd = mulberry(rec.id.length * 977 + rec.title.charCodeAt(0) + (side === 'B' ? 4049 : 0));
   const out = oc.createGain(); out.gain.value = 1;
   const tone = oc.createBiquadFilter(); tone.type = 'lowpass';
   tone.frequency.value = { lofi: 3600, afro: 7500, house: 9000, ambient: 4800 }[rec.style];
@@ -141,26 +173,26 @@ function render(rec){
   const shaker = (t, v = 1) => hiss(t, 5600, 'bandpass', 1.6, .055, .2 * v, -.25);
   const conga = (t, f, v = 1) => { const o = oc.createOscillator(), g = oc.createGain(); o.frequency.setValueAtTime(f * 1.3, t); o.frequency.exponentialRampToValueAtTime(f, t + .04); env(g, t, .002, .35 * v, .28); o.connect(g).connect(pan(.3)); o.start(t); o.stop(t + .35); };
   const ep = (t, m, dur, v = 1, p = 0) => { // a little FM electric piano
-    const f = mf(m), c = oc.createOscillator(), mo = oc.createOscillator(), mg = oc.createGain(), g = oc.createGain();
+    const f = mfT(m), c = oc.createOscillator(), mo = oc.createOscillator(), mg = oc.createGain(), g = oc.createGain();
     mo.frequency.value = f; mg.gain.setValueAtTime(f * 2.4, t); mg.gain.exponentialRampToValueAtTime(f * .15, t + .7);
     c.frequency.value = f; c.detune.value = (rnd() - .5) * 8; mo.connect(mg).connect(c.frequency);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12 * v, t + .006); g.gain.exponentialRampToValueAtTime(.04 * v, t + .5); g.gain.exponentialRampToValueAtTime(.0005, t + dur + .4);
     c.connect(g).connect(pan(p)); c.start(t); mo.start(t); c.stop(t + dur + .5); mo.stop(t + dur + .5); };
   const bass = (t, m, dur, v = 1) => { const o = oc.createOscillator(), o2 = oc.createOscillator(), lp = oc.createBiquadFilter(), g = oc.createGain();
-    o.type = 'triangle'; o.frequency.value = mf(m); o2.frequency.value = mf(m); lp.type = 'lowpass'; lp.frequency.value = 520;
+    o.type = 'triangle'; o.frequency.value = mfT(m); o2.frequency.value = mfT(m); lp.type = 'lowpass'; lp.frequency.value = 520;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.34 * v, t + .012); g.gain.setValueAtTime(.3 * v, t + dur * .8); g.gain.linearRampToValueAtTime(0, t + dur);
     o.connect(lp); o2.connect(lp); lp.connect(g).connect(bus); o.start(t); o2.start(t); o.stop(t + dur + .05); o2.stop(t + dur + .05); };
-  const pluck = (t, m, v = 1, p = .35) => { const o = oc.createOscillator(), lp = oc.createBiquadFilter(), g = oc.createGain(); o.type = 'sawtooth'; o.frequency.value = mf(m);
+  const pluck = (t, m, v = 1, p = .35) => { const o = oc.createOscillator(), lp = oc.createBiquadFilter(), g = oc.createGain(); o.type = 'sawtooth'; o.frequency.value = mfT(m);
     lp.type = 'lowpass'; lp.Q.value = 3; lp.frequency.setValueAtTime(3200, t); lp.frequency.exponentialRampToValueAtTime(500, t + .22); env(g, t, .003, .09 * v, .3); o.connect(lp).connect(g).connect(pan(p)); o.start(t); o.stop(t + .4); };
-  const pad = (t, ms, dur, v = 1) => ms.forEach((m, k) => [-7, 7].forEach(dt => { const o = oc.createOscillator(), lp = oc.createBiquadFilter(), g = oc.createGain(); o.type = 'sawtooth'; o.frequency.value = mf(m); o.detune.value = dt;
+  const pad = (t, ms, dur, v = 1) => ms.forEach((m, k) => [-7, 7].forEach(dt => { const o = oc.createOscillator(), lp = oc.createBiquadFilter(), g = oc.createGain(); o.type = 'sawtooth'; o.frequency.value = mfT(m); o.detune.value = dt;
     lp.type = 'lowpass'; lp.frequency.value = 900; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.022 * v, t + 1.2); g.gain.setValueAtTime(.022 * v, t + dur - .2); g.gain.linearRampToValueAtTime(0, t + dur + 1.4);
     o.connect(lp).connect(g).connect(pan((k % 2 ? .3 : -.3))); o.start(t); o.stop(t + dur + 1.5); }));
-  const stab = (t, ms, v = 1) => ms.forEach(m => { const o = oc.createOscillator(), lp = oc.createBiquadFilter(), g = oc.createGain(); o.type = 'square'; o.frequency.value = mf(m);
+  const stab = (t, ms, v = 1) => ms.forEach(m => { const o = oc.createOscillator(), lp = oc.createBiquadFilter(), g = oc.createGain(); o.type = 'square'; o.frequency.value = mfT(m);
     lp.type = 'lowpass'; lp.frequency.setValueAtTime(2600, t); lp.frequency.exponentialRampToValueAtTime(700, t + .2); env(g, t, .004, .035 * v, .22); o.connect(lp).connect(g).connect(pan(-.15)); o.start(t); o.stop(t + .3); });
 
   const S = rec.style, LEADr = 0, end = LOOP - .001;
   if (S === 'lofi'){
-    const bpm = 82, b = 60 / bpm, sw = b * .58;
+    const bpm = 82 * BK, b = 60 / bpm, sw = b * .58;
     const prog = [[38, [53, 57, 60, 64]], [43, [53, 57, 59, 64]], [36, [52, 55, 59, 62]], [45, [52, 55, 60, 64]]], scale = [62, 65, 67, 69, 72, 74, 77];
     for (let bar = 0, t = LEADr; t < end; bar++, t += 4 * b){
       const [root, ch] = prog[bar % 4];
@@ -171,7 +203,7 @@ function render(rec){
       for (let n = 0; n < 3; n++) if (rnd() < .7) ep(t + (rnd() * 3.5 | 0) * b + (rnd() < .5 ? sw : 0), scale[rnd() * scale.length | 0] + 12, .5, .5, .35);
     }
   } else if (S === 'afro'){
-    const bpm = 108, b = 60 / bpm, s = b / 4;
+    const bpm = 108 * BK, b = 60 / bpm, s = b / 4;
     const prog = [[43, [55, 59, 62]], [48, [55, 60, 64]], [50, [57, 62, 66]], [48, [55, 60, 64]]];
     const riff = [0, 2, 1, 2, 0, 2, 1, 2, 0, 2, 1, 2, 2, 1, 0, 1], bline = [[0, 0, 1.5], [1.5, 7, .5], [2, 12, .5], [2.5, 7, .5], [3, 0, .5], [3.5, 10, .5]];
     for (let bar = 0, t = LEADr; t < end; bar++, t += 4 * b){
@@ -184,7 +216,7 @@ function render(rec){
       if (bar % 4 === 2) [0, .5, 1, 1.5].forEach((x, k) => ep(t + x * b, [74, 76, 79, 76][k], .35, .7, -.3));
     }
   } else if (S === 'house'){
-    const bpm = 120, b = 60 / bpm, s = b / 4;
+    const bpm = 120 * BK, b = 60 / bpm, s = b / 4;
     const prog = [[45, [57, 60, 64, 67, 71]], [41, [57, 60, 64, 65, 69]], [43, [55, 59, 62, 64, 67]], [40, [55, 59, 62, 64, 67]]];
     for (let bar = 0, t = LEADr; t < end; bar++, t += 4 * b){
       const [root, ch] = prog[bar % 4];
@@ -194,7 +226,7 @@ function render(rec){
       if (bar % 4 === 0) pad(t, ch.slice(1), 16 * b, .8);
     }
   } else {
-    const bpm = 72, b = 60 / bpm;
+    const bpm = 72 * BK, b = 60 / bpm;
     const prog = [[41, [53, 57, 60, 64]], [40, [52, 55, 59, 62]], [38, [50, 53, 57, 60]], [36, [48, 52, 55, 59]]], scale = [65, 67, 69, 72, 74, 76, 79];
     // rain under everything
     const rs = oc.createBufferSource(), rl = oc.createBiquadFilter(), rg = oc.createGain(); rs.buffer = noise; rs.loop = true; rl.type = 'lowpass'; rl.frequency.value = 1400; rg.gain.value = .045;
@@ -206,7 +238,7 @@ function render(rec){
       for (let n = 0; n < 10; n++) hiss(t + rnd() * 8 * b, 2400 + rnd() * 3000, 'bandpass', 8, .04, .05, (rnd() - .5) * 1.4);
     }
   }
-  cache[rec.id] = oc.startRendering().then(buf => {
+  cache[key] = oc.startRendering().then(buf => {
     const ls = buf.getChannelData(0), rs = buf.getChannelData(1), n = Math.round(LOOP * SR), total = Math.ceil(SR * (LEAD + LEN + .5));
     const L = new Float32Array(total), R = new Float32Array(total), a = Math.round(LEAD * SR), stop = a + Math.round(LEN * SR);
     for (let o = a; o < stop; o += n) for (let i = 0; i < ls.length && o + i < stop; i++){ L[o + i] += ls[i]; R[o + i] += rs[i]; }   // the tail overlaps the next tile
@@ -216,7 +248,7 @@ function render(rec){
     for (let i = stop; i < total; i++){ L[i] = 0; R[i] = 0; }
     return { L, R, sr: SR, len: total, music: LEN };
   });
-  return cache[rec.id];
+  return cache[key];
 }
 
 /* ---------- the audio engine: the stylus reads the groove at whatever speed the record turns ---------- */
@@ -261,325 +293,327 @@ function blip(freq, v = .12, d = .06){ if (!A.ctx || !A.on) return; const o = A.
 $('#snd').setAttribute('aria-pressed', String(A.on));
 $('#snd').addEventListener('click', () => { A.on = !A.on; localStorage.setItem('gs-sound', A.on ? 'on' : 'off'); $('#snd').setAttribute('aria-pressed', String(A.on)); audioInit(); if (A.master) A.master.gain.setTargetAtTime(A.on ? .9 : 0, A.ctx.currentTime, .03); });
 
-/* ---------- geometry: units are record radii, the spindle is the origin ---------- */
-const deck = $('#deck'), cv = $('#cv'), cx = cv.getContext('2d');
-let Wc = 0, Hc = 0, dpr = 1, U = 1, OX = 0, OY = 0;
-const P = { x: 1.3, y: -.86 }, ARM = 1.47;            // tonearm pivot and effective length
+
+
+/* ---------- geometry, in pixels of the Blender render (1010 × 1177) ---------- */
+const IW = 1010, IH = 1177;
+const C = { x: 402.6, y: 400.6 }, U = 339;                 // spindle and record radius
+const PIV = { x: 865.8, y: 174.0 }, ARMPX = 516, ARM_IMG = { x: 129, y: 190 };
+const P = { x: (PIV.x - C.x) / U, y: (PIV.y - C.y) / U }, ARM = ARMPX / U;
 const R_OUT = .985, R_MUS = .955, R_IN = .43, R_RUN = .40;
 const needleAt = phi => ({ x: P.x + ARM * Math.cos(phi), y: P.y + ARM * Math.sin(phi) });
-const PHI_REST = Math.PI / 2 + .04;
-function phiFor(r){   // where the arm points when the stylus sits at radius r
+const PHI_REST = Math.PI / 2;
+function phiFor(r){
   const d = Math.hypot(P.x, P.y), a = (r * r - ARM * ARM + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r * r - a * a));
   const ux = P.x / d, uy = P.y / d, bx = a * ux, by = a * uy;
   const c1 = { x: bx - h * uy, y: by + h * ux }, c2 = { x: bx + h * uy, y: by - h * ux };
   const f = c => Math.atan2(c.y - P.y, c.x - P.x), p1 = f(c1), p2 = f(c2);
   return Math.abs(p1 - PHI_REST) < Math.abs(p2 - PHI_REST) ? p1 : p2;
 }
-const PHI_OUT = phiFor(1.04), PHI_MAX = phiFor(.36);
+const PHI_MAX = phiFor(.36);
+// reference pixels of the original design → render pixels
+const ref = (px, py) => ({ x: 525 + ((px - 119) / 503 * 10 - 5) * 100 - 20, y: 612.5 - (5.835 - (py - 183) / 503 * 10) * 100 - 24 });
+
+const deck = $('#deck'), cv = $('#cv'), cx = cv.getContext('2d');
+let K = 1, dpr = 1, Wc = 0;
+const imgDeck = new Image(), imgArm = new Image(); imgDeck.src = 'assets/deck.webp'; imgArm.src = 'assets/arm.webp';
+function place(el, px, py, anchor = ''){ const p = ref(px, py); el.style.left = (p.x / IW * 100) + '%'; el.style.top = (p.y / IH * 100) + '%'; if (anchor) el.style.transform = anchor; }
+place($('#tag'), 143, 553); place($('#np'), 143, 612); place($('#thumb'), 142, 727); place($('#flip'), 210, 726);
+place($('#lcd'), 551, 612); { const a = ref(551, 612), b = ref(601, 622); $('#lcd').style.width = ((b.x - a.x) / IW * 100) + '%'; $('#lcd').style.height = ((b.y - a.y) / IH * 100) + '%'; }
+place($('#b33'), 563, 737); place($('#b45'), 590, 737); place($('#l33'), 563, 752); place($('#l45'), 590, 752);
+{ const a = ref(575.5, 628), b = ref(575.5, 692); const cue = $('#cue'); cue.style.left = `calc(${a.x / IW * 100}% - 3cqw)`; cue.style.top = (a.y / IH * 100) + '%'; cue.style.height = ((b.y - a.y) / IH * 100) + '%'; }
+place($('#cueU'), 591, 629); place($('#cueD'), 591, 686);
 
 function size(){
-  const r = deck.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
-  Wc = r.width; Hc = r.height; cv.width = Math.round(Wc * dpr); cv.height = Math.round(Hc * dpr);
-  U = Hc * .395; OX = Hc * .5; OY = Hc * .52;
-  for (const rec of RECORDS) rec.img = null;
-  plinthImg = null;
+  const r = deck.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); Wc = r.width;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); K = cv.width / IW;
+  RECORDS.forEach(rec => { rec.imgA = rec.imgB = null; });
+  setCue(S.cue, true);
 }
 
-/* ---------- drawing the record once per record, so turning it is a single image draw ---------- */
-function recordImage(rec){
-  if (rec.img) return rec.img;
-  const R = Math.round(U * dpr), c = document.createElement('canvas'); c.width = c.height = R * 2; const g = c.getContext('2d');
+/* ---------- a record, drawn once per side at the current size ---------- */
+function shade(hex, f){ const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255; r = clamp(Math.round(r * f), 0, 255); g = clamp(Math.round(g * f), 0, 255); b = clamp(Math.round(b * f), 0, 255); return `rgb(${r},${g},${b})`; }
+function recordImage(rec, side = rec.side){
+  const key = side === 'A' ? 'imgA' : 'imgB'; if (rec[key]) return rec[key];
+  const R = Math.round(U * K), c = document.createElement('canvas'); c.width = c.height = R * 2; const g = c.getContext('2d');
   g.translate(R, R);
-  g.fillStyle = '#0c0c0e'; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
-  const rnd = mulberry(rec.title.length * 31);
-  // fine grooves, with a couple of quieter bands where the cut is wider
-  for (let r = R * .42; r < R * .985; r += Math.max(.75, dpr * .6)){
-    const t = r / R, band = Math.abs(t - .62) < .012 || Math.abs(t - .8) < .01;
-    g.strokeStyle = `rgba(255,255,255,${band ? .05 : (.012 + rnd() * .03).toFixed(3)})`; g.lineWidth = .6; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke();
+  const light = parseInt(rec.vinyl.slice(1, 3), 16) > 120;
+  g.fillStyle = rec.vinyl; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
+  if (rec.smoke){ const sg = g.createRadialGradient(0, 0, R * .3, 0, 0, R); sg.addColorStop(0, 'rgba(255,255,255,.04)'); sg.addColorStop(1, 'rgba(0,0,0,.25)'); g.fillStyle = sg; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill(); }
+  const rnd = mulberry(rec.title.length * 31 + (side === 'B' ? 7 : 0));
+  const line = light ? '0,0,0' : '255,255,255';
+  for (let r = R * .42; r < R * .985; r += Math.max(.7, K * .9)){
+    const t = r / R, gap = Math.abs(t - (side === 'A' ? .63 : .58)) < .01 || Math.abs(t - (side === 'A' ? .8 : .76)) < .008;
+    g.strokeStyle = `rgba(${line},${gap ? (light ? .12 : .06) : (.01 + rnd() * (light ? .05 : .03)).toFixed(3)})`; g.lineWidth = .6; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke();
   }
-  // glossy runout and lead-in edge
-  g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = R * .015; g.beginPath(); g.arc(0, 0, R * .993, 0, TAU); g.stroke();
-  const ro = g.createRadialGradient(0, 0, R * .33, 0, 0, R * .42); ro.addColorStop(0, '#16161a'); ro.addColorStop(1, '#0e0e10');
-  g.fillStyle = ro; g.beginPath(); g.arc(0, 0, R * .42, 0, TAU); g.fill();
-  // the label
-  const LR = R * .33; g.fillStyle = rec.label; g.beginPath(); g.arc(0, 0, LR, 0, TAU); g.fill();
-  g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = R * .006; g.beginPath(); g.arc(0, 0, LR * .93, 0, TAU); g.stroke();
-  g.fillStyle = rec.ink; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = `600 ${Math.round(LR * .17)}px Geist, system-ui, sans-serif`; g.fillText(rec.title, 0, -LR * .42);
-  g.font = `400 ${Math.round(LR * .11)}px Geist, system-ui, sans-serif`; g.globalAlpha = .8; g.fillText(rec.artist, 0, -LR * .22);
-  g.font = `500 ${Math.round(LR * .085)}px "Geist Mono", monospace`; g.globalAlpha = .65; g.fillText('SIDE A', -LR * .5, LR * .4); g.fillText('33⅓', LR * .5, LR * .4);
-  g.globalAlpha = .5; g.fillText(rec.id.toUpperCase().slice(0, 4) + '-001', 0, LR * .62); g.globalAlpha = 1;
-  g.fillStyle = '#d9dbe0'; g.beginPath(); g.arc(0, 0, R * .022, 0, TAU); g.fill();
-  rec.img = c; return c;
-}
-
-let plinthImg = null;
-function plinthImage(){
-  if (plinthImg) return plinthImg;
-  const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'); g.scale(dpr, dpr);
-  const m = Math.max(8, Hc * .03), w = Wc - m * 2, h = Hc - m * 2, rr = Math.min(28, Hc * .06);
-  g.save(); g.shadowColor = 'rgba(20,24,40,.2)'; g.shadowBlur = m * 1.6; g.shadowOffsetY = m * .6;
-  g.fillStyle = '#f8f8f9'; g.beginPath(); g.roundRect(m, m, w, h, rr); g.fill(); g.restore();
-  const gr = g.createLinearGradient(0, m, 0, m + h); gr.addColorStop(0, '#fdfdfd'); gr.addColorStop(1, '#efeff1'); g.fillStyle = gr; g.beginPath(); g.roundRect(m, m, w, h, rr); g.fill();
-  g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(m + 1, m + 1, w - 2, h - 2, rr - 1); g.stroke();
-  // platter well and the aluminium platter edge
-  const pr = U * 1.075;
-  g.save(); g.shadowColor = 'rgba(20,24,40,.28)'; g.shadowBlur = 18; g.shadowOffsetY = 6; g.fillStyle = '#c9ccd2'; g.beginPath(); g.arc(OX, OY, pr, 0, TAU); g.fill(); g.restore();
-  for (let a = 0; a < 360; a += 2){ const t = a / 360 * TAU, l = 196 + Math.round(40 * Math.abs(Math.cos(t * 2 + .6))); g.strokeStyle = `rgb(${l},${l + 2},${l + 6})`; g.lineWidth = U * .05; g.beginPath(); g.arc(OX, OY, pr - U * .025, t, t + TAU / 180 + .01); g.stroke(); }
-  // strobe dots on the rim
-  g.fillStyle = 'rgba(40,44,52,.35)'; for (let k = 0; k < 120; k++){ const t = k / 120 * TAU; g.beginPath(); g.arc(OX + Math.cos(t) * (pr - U * .012), OY + Math.sin(t) * (pr - U * .012), U * .005, 0, TAU); g.fill(); }
-  // felt mat
-  g.fillStyle = '#1b1c20'; g.beginPath(); g.arc(OX, OY, U * 1.03, 0, TAU); g.fill();
-  // arm rest post and the pivot plate
-  const rest = needleAt(PHI_REST), dhr = { x: Math.cos(PHI_REST + .42), y: Math.sin(PHI_REST + .42) }, Br = { x: rest.x - .25 * dhr.x, y: rest.y - .25 * dhr.y }, rp = { x: P.x + (Br.x - P.x) * .8, y: P.y + (Br.y - P.y) * .8 };
-  g.fillStyle = '#e3e4e8'; g.beginPath(); g.arc(OX + rp.x * U, OY + rp.y * U, U * .045, 0, TAU); g.fill();
-  g.fillStyle = '#b9bcc4'; g.beginPath(); g.arc(OX + rp.x * U, OY + rp.y * U, U * .022, 0, TAU); g.fill();
-  const pg = g.createRadialGradient(OX + P.x * U - U * .05, OY + P.y * U - U * .05, 0, OX + P.x * U, OY + P.y * U, U * .24);
-  pg.addColorStop(0, '#ffffff'); pg.addColorStop(1, '#dcdee3'); g.fillStyle = pg;
-  g.save(); g.shadowColor = 'rgba(20,24,40,.25)'; g.shadowBlur = 10; g.shadowOffsetY = 3; g.beginPath(); g.arc(OX + P.x * U, OY + P.y * U, U * .22, 0, TAU); g.fill(); g.restore();
-  // little speed lamp and name plate
-  g.font = `500 ${Math.round(Hc * .022)}px "Geist Mono", monospace`; g.fillStyle = '#a4a8b2'; g.textAlign = 'left'; g.fillText('33 · 45', m + w - Hc * .2, m + h - Hc * .05);
-  plinthImg = c; return c;
+  g.strokeStyle = `rgba(${line},.08)`; g.lineWidth = R * .014; g.beginPath(); g.arc(0, 0, R * .993, 0, TAU); g.stroke();
+  g.fillStyle = shade(rec.vinyl, light ? .97 : 1.25); g.beginPath(); g.arc(0, 0, R * .42, 0, TAU); g.fill();
+  // the label: side B wears the colours the other way round
+  const LR = R * .33, bg = side === 'A' ? rec.label : rec.ink, fg = side === 'A' ? rec.ink : rec.label;
+  g.fillStyle = bg; g.beginPath(); g.arc(0, 0, LR, 0, TAU); g.fill();
+  const lt = g.createLinearGradient(-LR, -LR, LR, LR); lt.addColorStop(0, 'rgba(255,255,255,.08)'); lt.addColorStop(1, 'rgba(0,0,0,.08)'); g.fillStyle = lt; g.beginPath(); g.arc(0, 0, LR, 0, TAU); g.fill();
+  g.strokeStyle = fg; g.globalAlpha = .25; g.lineWidth = Math.max(1, R * .003); g.beginPath(); g.arc(0, 0, LR * .9, 0, TAU); g.stroke(); g.globalAlpha = 1;
+  g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `600 ${Math.round(LR * .16)}px Geist, system-ui, sans-serif`; g.fillText(rec.title, 0, -LR * .44);
+  g.font = `400 ${Math.round(LR * .105)}px Geist, system-ui, sans-serif`; g.globalAlpha = .78; g.fillText(rec.artist, 0, -LR * .25);
+  g.font = `600 ${Math.round(LR * .3)}px Geist, system-ui, sans-serif`; g.globalAlpha = .9; g.fillText(side, -LR * .55, LR * .2);
+  g.font = `500 ${Math.round(LR * .08)}px "Geist Mono", monospace`; g.globalAlpha = .6; g.fillText('33⅓ RPM', LR * .52, LR * .2); g.fillText(`${rec.id.slice(0, 3).toUpperCase()}-00${side === 'A' ? 1 : 2}`, 0, LR * .62);
+  g.globalAlpha = 1; g.fillStyle = '#c9ccc9'; g.beginPath(); g.arc(0, 0, R * .022, 0, TAU); g.fill();
+  rec[key] = c; return c;
 }
 
 /* ---------- state ---------- */
-const S = {
-  rec: null, recAngle: 0, recW: 0, platW: 0, motor: false, rpm: 33.333,
-  phi: PHI_REST, phiV: 0, lift: 1, liftT: 1, armHeld: false, armHome: true,
-  grab: null, dropT: 1, runoutT: 0
-};
+const S = { rec: null, recAngle: 0, recW: 0, platW: 0, motor: false, rpm: 33.333, phi: PHI_REST, phiV: 0, lift: 1, liftT: 1, armHeld: false, armHome: true, grab: null, dropT: 1, runoutT: 0, cue: 0, flipping: false };
 
 /* ---------- draw a frame ---------- */
 function draw(){
-  const g = cx; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, Wc, Hc);
-  g.drawImage(plinthImage(), 0, 0, Wc, Hc);
-  const ox = OX, oy = OY;
-  // the spindle shows when no record is on
-  if (S.rec){
-    const img = recordImage(S.rec), dz = 1 + (1 - S.dropT) * .08;
-    g.save(); g.translate(ox, oy); g.scale(dz, dz);
-    g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 10 + (1 - S.dropT) * 30; g.shadowOffsetY = 2 + (1 - S.dropT) * 18;
+  const g = cx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+  if (imgDeck.complete) g.drawImage(imgDeck, 0, 0, cv.width, cv.height);
+  g.setTransform(K, 0, 0, K, 0, 0);
+  if (S.rec && !S.flipping){
+    const img = recordImage(S.rec), dz = 1 + (1 - S.dropT) * .06;
+    g.save(); g.translate(C.x, C.y); g.scale(dz, dz);
+    g.shadowColor = 'rgba(8,12,10,.5)'; g.shadowBlur = (8 + (1 - S.dropT) * 30) * K; g.shadowOffsetX = (2 + (1 - S.dropT) * 10) * K; g.shadowOffsetY = (4 + (1 - S.dropT) * 18) * K;
     g.rotate(S.recAngle); g.drawImage(img, -U, -U, U * 2, U * 2); g.restore();
-    // light catching the grooves stays still while the record turns
-    if (g.createConicGradient){
-      g.save(); g.beginPath(); g.arc(ox, oy, U * .985, 0, TAU); g.arc(ox, oy, U * .34, 0, TAU, true); g.clip();
-      const cg = g.createConicGradient(-.6, ox, oy);
-      [[0, 0], [.06, .2], [.12, 0], [.5, 0], [.56, .14], [.62, 0], [1, 0]].forEach(([s, a]) => cg.addColorStop(s, `rgba(255,255,255,${a})`));
-      g.fillStyle = cg; g.fillRect(ox - U, oy - U, U * 2, U * 2); g.restore();
+    if (g.createConicGradient){   // the light on the grooves stays put while the record turns
+      g.save(); g.beginPath(); g.arc(C.x, C.y, U * .985, 0, TAU); g.arc(C.x, C.y, U * .34, 0, TAU, true); g.clip();
+      const cg = g.createConicGradient(-.75, C.x, C.y);
+      [[0, 0], [.07, .16], [.13, 0], [.5, 0], [.57, .1], [.63, 0], [1, 0]].forEach(([s, a]) => cg.addColorStop(s, `rgba(255,255,255,${a})`));
+      g.fillStyle = cg; g.fillRect(C.x - U, C.y - U, U * 2, U * 2); g.restore();
     }
+    g.fillStyle = '#d7dad7'; g.beginPath(); g.arc(C.x, C.y, 7.5, 0, TAU); g.fill();
   }
-  const sp = g.createRadialGradient(ox - U * .01, oy - U * .01, 0, ox, oy, U * .03); sp.addColorStop(0, '#ffffff'); sp.addColorStop(1, '#9ea2ab');
-  g.fillStyle = sp; g.beginPath(); g.arc(ox, oy, U * .028, 0, TAU); g.fill();
-
-  drawArm(g);
-}
-function drawArm(g){
-  const phi = S.phi, d = { x: Math.cos(phi), y: Math.sin(phi) }, N = needleAt(phi);
-  const off = .42, dh = { x: Math.cos(phi + off), y: Math.sin(phi + off) };
-  const B = { x: N.x - .25 * dh.x, y: N.y - .25 * dh.y }, C = { x: P.x - .3 * d.x, y: P.y - .3 * d.y };
-  const X = p => OX + p.x * U, Y = p => OY + p.y * U, lift = S.lift;
-  const sh = (fn) => { g.save(); g.shadowColor = `rgba(10,12,20,${.32 - lift * .08})`; g.shadowBlur = 4 + lift * 14; g.shadowOffsetX = 2 + lift * 7; g.shadowOffsetY = 3 + lift * 10; fn(); g.restore(); };
-  const sc = 1 + lift * .012;
-  g.save(); g.translate(X(P), Y(P)); g.scale(sc, sc); g.translate(-X(P), -Y(P));
-  // counterweight
-  sh(() => { g.lineCap = 'round'; g.strokeStyle = '#2a2c31'; g.lineWidth = U * .15; g.beginPath(); g.moveTo(X({ x: P.x - .16 * d.x, y: P.y - .16 * d.y }), Y({ x: P.x - .16 * d.x, y: P.y - .16 * d.y })); g.lineTo(X(C), Y(C)); g.stroke(); });
-  g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = U * .02; g.beginPath(); g.moveTo(X({ x: P.x - .17 * d.x, y: P.y - .17 * d.y }), Y({ x: P.x - .17 * d.x, y: P.y - .17 * d.y })); g.lineTo(X(C), Y(C)); g.stroke();
-  // the tube
-  sh(() => { g.lineCap = 'round'; g.strokeStyle = '#c4c7ce'; g.lineWidth = U * .05; g.beginPath(); g.moveTo(X(P), Y(P)); g.lineTo(X(B), Y(B)); g.stroke(); });
-  g.lineCap = 'round'; g.strokeStyle = '#eef0f3'; g.lineWidth = U * .02; g.beginPath(); g.moveTo(X(P), Y(P)); g.lineTo(X(B), Y(B)); g.stroke();
-  // headshell with its finger lift, and the cartridge
-  const nx = -dh.y, ny = dh.x, hw = .055;
-  const corner = (a, s) => ({ x: a.x + nx * hw * s, y: a.y + ny * hw * s });
-  const E = { x: N.x + .05 * dh.x, y: N.y + .05 * dh.y };
-  sh(() => { g.fillStyle = '#1e1f23'; g.beginPath(); [corner(B, 1), corner(E, 1), corner(E, -1), corner(B, -1)].forEach((p, i) => i ? g.lineTo(X(p), Y(p)) : g.moveTo(X(p), Y(p))); g.closePath(); g.fill();
-    g.strokeStyle = '#1e1f23'; g.lineWidth = U * .022; const F0 = corner({ x: B.x + .07 * dh.x, y: B.y + .07 * dh.y }, 1), F1 = { x: F0.x + nx * .1, y: F0.y + ny * .1 }; g.beginPath(); g.moveTo(X(F0), Y(F0)); g.lineTo(X(F1), Y(F1)); g.stroke(); });
-  g.fillStyle = ACCENT;
-  const c0 = { x: N.x - .1 * dh.x, y: N.y - .1 * dh.y };
-  g.beginPath(); [corner(c0, .62), corner({ x: N.x + .01 * dh.x, y: N.y + .01 * dh.y }, .62), corner({ x: N.x + .01 * dh.x, y: N.y + .01 * dh.y }, -.62), corner(c0, -.62)].forEach((p, i) => i ? g.lineTo(X(p), Y(p)) : g.moveTo(X(p), Y(p))); g.closePath(); g.fill();
-  g.restore();
-  // pivot cap
-  const pc = g.createRadialGradient(X(P) - U * .03, Y(P) - U * .03, 0, X(P), Y(P), U * .11); pc.addColorStop(0, '#ffffff'); pc.addColorStop(1, '#9fa3ac');
-  g.fillStyle = pc; g.beginPath(); g.arc(X(P), Y(P), U * .09, 0, TAU); g.fill();
-  g.strokeStyle = 'rgba(20,24,40,.15)'; g.lineWidth = 1; g.beginPath(); g.arc(X(P), Y(P), U * .14, 0, TAU); g.stroke();
+  // the arm: its own render, turned about the bearing, with a shadow that grows as it lifts
+  if (imgArm.complete){
+    const l = S.lift;
+    g.save(); g.translate(PIV.x, PIV.y); g.rotate(S.phi - Math.PI / 2); g.scale(1 + l * .012, 1 + l * .012);
+    g.shadowColor = `rgba(6,10,8,${.5 - l * .12})`; g.shadowBlur = (3 + l * 14) * K; g.shadowOffsetX = (3 + l * 12) * K; g.shadowOffsetY = (4 + l * 16) * K;
+    g.drawImage(imgArm, -ARM_IMG.x, -ARM_IMG.y); g.restore();
+  }
 }
 
-/* ---------- radius ↔ groove position ---------- */
+/* ---------- groove position ↔ radius ---------- */
 function posFromR(r){ const b = A.buf; if (!b) return 0; if (r >= R_MUS) return (R_OUT - r) / (R_OUT - R_MUS) * LEAD * b.sr; return (LEAD + clamp((R_MUS - r) / (R_MUS - R_IN), 0, 1) * b.music) * b.sr; }
 function rFromPos(){ const b = A.buf; if (!b) return R_OUT; const t = A.pos / b.sr; if (A.runout) return R_RUN; if (t < LEAD) return R_OUT - t / LEAD * (R_OUT - R_MUS); return R_MUS - clamp((t - LEAD) / b.music, 0, 1) * (R_MUS - R_IN); }
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-/* ---------- the loop ---------- */
-let last = performance.now();
+/* ---------- loop ---------- */
+let last = performance.now(), lastText = '';
 function frame(now){
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   const target = S.motor ? S.rpm / 60 * TAU : 0;
-  S.platW += (target - S.platW) * (1 - Math.exp(-dt / (S.motor ? .45 : 1.6)));
+  S.platW += (target - S.platW) * (1 - Math.exp(-dt / (S.motor ? .5 : 1.8)));
   if (!S.motor && Math.abs(S.platW) < .02) S.platW = 0;
   if (S.grab){ S.recW += (S.grab.w - S.recW) * (1 - Math.exp(-dt / .03)); S.recAngle = S.grab.angle; }
   else { S.recW += (S.platW - S.recW) * (1 - Math.exp(-dt / .09)); S.recAngle += S.recW * dt; }
-  if (S.rec && S.dropT < 1) S.dropT = Math.min(1, S.dropT + dt / .28);
-
-  // the arm: held by you, following the groove, or swinging home
-  S.lift += (S.liftT - S.lift) * (1 - Math.exp(-dt / .09));
+  if (S.rec && S.dropT < 1) S.dropT = Math.min(1, S.dropT + dt / .3);
+  S.lift += (S.liftT - S.lift) * (1 - Math.exp(-dt / (S.liftT ? .08 : .22)));   // lowering is slow, like a damped cue
   if (A.down && !S.armHeld){ S.phi = phiFor(rFromPos()); }
-  else if (!S.armHeld && S.armHome){ S.phiV += (PHI_REST - S.phi) * 90 * dt; S.phiV *= Math.exp(-dt * 14); S.phi += S.phiV * dt; }
-
-  // lift the arm and send it home a few turns into the runout
+  else if (!S.armHeld && S.armHome){ S.phiV += (PHI_REST - S.phi) * 70 * dt; S.phiV *= Math.exp(-dt * 12); S.phi += S.phiV * dt; }
   if (A.down && A.runout){ S.runoutT += dt * Math.abs(S.recW) / TAU; if (S.runoutT > 3) liftArm(true); }
-
-  A.target = (A.down && S.rec) ? S.recW / W33 : 0;
+  A.target = (A.down && S.rec && !S.flipping) ? S.recW / W33 : 0;
   draw();
-  if (A.buf && A.down){ $('#time').textContent = `${fmt(Math.max(0, A.pos / A.buf.sr - LEAD))} / ${fmt(A.buf.music)}`; }
+  const t = A.buf && A.down ? A.pos / A.buf.sr - LEAD : null;
+  const text = S.rec ? `Side ${S.rec.side} · ${t == null ? 'Ready' : fmt(Math.max(0, t)) + ' / ' + fmt(A.buf.music)}` : 'Side A · 0:00';
+  if (text !== lastText){ $('#side').textContent = text; lastText = text; }
+  const lcd = S.motor ? (t == null ? (S.rpm > 40 ? '45 RPM' : '33 RPM') : fmt(Math.max(0, t)).padStart(5, '0')) : (S.rec ? 'READY' : '--:--');
+  if ($('#lcd').textContent !== lcd) $('#lcd').textContent = lcd;
   requestAnimationFrame(frame);
 }
 
 /* ---------- arm ---------- */
 function lowerArm(){
   const N = needleAt(S.phi), r = Math.hypot(N.x, N.y);
-  if (!S.rec || r > 1.0 || r < R_RUN){ S.armHome = true; S.liftT = 1; return false; }
+  if (!S.rec || r > 1.0 || r < R_RUN || S.flipping){ S.armHome = true; S.liftT = 1; return false; }
+  if (S.cue){ S.armHome = false; S.liftT = 1; return true; }       // cue is up: the arm hovers until you lower it
   S.armHome = false; S.liftT = 0; A.runout = false; S.runoutT = 0; A.rev = 0;
-  A.pos = posFromR(Math.min(r, R_OUT)); A.down = true; A.thump = .5; A.pop = .4; buzz(12);
+  setTimeout(() => { if (S.liftT === 0 && !S.armHeld){ A.pos = posFromR(Math.min(r, R_OUT)); A.down = true; A.thump = .5; A.pop = .4; buzz(12); } }, REDUCED ? 0 : 180);
   return true;
 }
-function liftArm(home){ A.down = false; S.liftT = 1; if (home){ S.armHome = true; } A.runout = false; }
+function liftArm(home){ A.down = false; S.liftT = 1; if (home) S.armHome = true; A.runout = false; }
 
-/* ---------- pointer on the deck: the arm, or the record itself ---------- */
-function local(e){ const r = deck.getBoundingClientRect(); return { x: (e.clientX - r.left - OX) / U, y: (e.clientY - r.top - OY) / U }; }
+/* ---------- pointer on the deck ---------- */
+function local(e){ const r = deck.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width * IW, y = (e.clientY - r.top) / r.height * IH; return { x: (x - C.x) / U, y: (y - C.y) / U }; }
 function nearArm(p){
-  const N = needleAt(S.phi), ax = N.x - P.x, ay = N.y - P.y, t = clamp(((p.x - P.x) * ax + (p.y - P.y) * ay) / (ax * ax + ay * ay), 0, 1.05);
-  return Math.hypot(p.x - (P.x + ax * t), p.y - (P.y + ay * t)) < .13 && t > .12;
+  const N = needleAt(S.phi), ax = N.x - P.x, ay = N.y - P.y, t = clamp(((p.x - P.x) * ax + (p.y - P.y) * ay) / (ax * ax + ay * ay), 0, 1.06);
+  return Math.hypot(p.x - (P.x + ax * t), p.y - (P.y + ay * t)) < .12 && t > .1;
 }
-let lastMove = null;
 deck.addEventListener('pointerdown', e => {
-  audioInit(); const p = local(e);
-  if (nearArm(p)){
+  if (e.target !== cv) return; audioInit(); const p = local(e);
+  if (nearArm(p) && !S.flipping){
     S.armHeld = { off: S.phi - Math.atan2(p.y - P.y, p.x - P.x) }; S.armHome = false;
-    if (A.down) liftArm(false); S.liftT = 1; deck.setPointerCapture(e.pointerId); deck.classList.add('grab'); blip(700, .05, .03); return;
+    if (A.down) liftArm(false); S.liftT = 1; cv.setPointerCapture(e.pointerId); deck.classList.add('grab'); blip(700, .04, .03); return;
   }
   const r = Math.hypot(p.x, p.y);
-  if (S.rec && r < 1 && r > .1){
-    const a = Math.atan2(p.y, p.x); S.grab = { a0: a, base: S.recAngle, angle: S.recAngle, w: 0, last: a, t: performance.now() };
-    deck.setPointerCapture(e.pointerId); deck.classList.add('grab');
+  if (S.rec && r < 1 && r > .08 && !S.flipping){
+    const a = Math.atan2(p.y, p.x); S.grab = { angle: S.recAngle, w: 0, last: a, t: performance.now() };
+    cv.setPointerCapture(e.pointerId); deck.classList.add('grab');
   }
 });
-deck.addEventListener('pointermove', e => {
+cv.addEventListener('pointermove', e => {
   const p = local(e);
-  if (S.armHeld){ S.phi = clamp(Math.atan2(p.y - P.y, p.x - P.x) + S.armHeld.off, PHI_REST - .03, PHI_MAX); S.phiV = 0; return; }
+  if (S.armHeld){ S.phi = clamp(Math.atan2(p.y - P.y, p.x - P.x) + S.armHeld.off, PHI_REST - .02, PHI_MAX); S.phiV = 0; return; }
   if (S.grab){
     const a = Math.atan2(p.y, p.x), now = performance.now(); let da = a - S.grab.last; if (da > Math.PI) da -= TAU; if (da < -Math.PI) da += TAU;
-    S.grab.angle += da; const dtm = Math.max(4, now - S.grab.t) / 1000; S.grab.w = S.grab.w * .4 + (da / dtm) * .6; S.grab.last = a; S.grab.t = now;
-    return;
+    S.grab.angle += da; const dtm = Math.max(4, now - S.grab.t) / 1000; S.grab.w = S.grab.w * .4 + (da / dtm) * .6; S.grab.last = a; S.grab.t = now; return;
   }
-  deck.style.cursor = nearArm(p) ? 'grab' : (S.rec && Math.hypot(p.x, p.y) < 1 ? 'grab' : 'default');
+  cv.style.cursor = nearArm(p) || (S.rec && Math.hypot(p.x, p.y) < 1) ? 'grab' : 'default';
 });
 const release = () => {
   deck.classList.remove('grab');
-  if (S.armHeld){ S.armHeld = false; if (!lowerArm()) { S.armHome = true; } return; }
+  if (S.armHeld){ S.armHeld = false; if (!lowerArm()) S.armHome = true; return; }
   if (S.grab){ if (performance.now() - S.grab.t > 60) S.grab.w = 0; S.recW = S.grab.w; if (!S.motor) S.platW = S.grab.w; S.grab = null; }
 };
-deck.addEventListener('pointerup', release); deck.addEventListener('pointercancel', release);
+cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release);
+cv.addEventListener('dblclick', e => { const p = local(e); if (S.rec && Math.hypot(p.x, p.y) < 1 && !nearArm(p)) flip(); });
 
-/* ---------- motor and speed ---------- */
-function setMotor(on){ S.motor = on; $('#power').setAttribute('aria-pressed', String(on)); $('#power').lastChild.textContent = on ? 'Stop' : 'Start'; blip(on ? 900 : 600, .06, .04); buzz(8); }
-$('#power').addEventListener('click', () => { audioInit(); setMotor(!S.motor); });
-$('#speed').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.rpm = b.dataset.v === '45' ? 45 : 33.333; $('#speed').dataset.v = b.dataset.v;
-  $('#speed').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); blip(1100, .04, .03); });
+/* ---------- the two red buttons start the platter at 33 or 45; the lit one stops it ---------- */
+function setMotor(on, rpm){ if (rpm) S.rpm = rpm; S.motor = on;
+  $('#b33').setAttribute('aria-pressed', String(on && S.rpm < 40)); $('#b45').setAttribute('aria-pressed', String(on && S.rpm > 40)); blip(on ? 900 : 600, .05, .04); buzz(8); }
+[['#b33', 33.333], ['#b45', 45]].forEach(([id, rpm]) => $(id).addEventListener('click', () => { audioInit(); if (S.motor && Math.abs(S.rpm - rpm) < 1) setMotor(false); else setMotor(true, rpm); }));
 
-/* ---------- the crate: tap a sleeve or drag the record out onto the platter ---------- */
-const crate = $('#crate');
+/* ---------- the cue lever ---------- */
+function setCue(v, quiet){
+  S.cue = v; const cue = $('#cue'), k = $('#knob'); k.style.top = v ? '0%' : `calc(100% - 1.7cqw)`;
+  cue.setAttribute('aria-valuenow', String(v)); cue.setAttribute('aria-valuetext', v ? 'Up' : 'Down');
+  if (quiet) return; blip(v ? 500 : 380, .04, .05);
+  if (v && A.down){ liftArm(false); }
+  else if (!v && !A.down && !S.armHome && !S.armHeld) lowerArm();
+}
+{ const cue = $('#cue'); let y0 = null, moved = false;
+  cue.addEventListener('pointerdown', e => { audioInit(); y0 = e.clientY; moved = false; cue.setPointerCapture(e.pointerId); cue.classList.add('drag'); });
+  cue.addEventListener('pointermove', e => { if (y0 == null) return; const r = cue.getBoundingClientRect(), t = clamp((e.clientY - r.top) / r.height, 0, 1); if (Math.abs(e.clientY - y0) > 4) moved = true;
+    $('#knob').style.top = `calc(${t * 100}% - ${t * 1.7}cqw)`; });
+  const up = e => { if (y0 == null) return; cue.classList.remove('drag'); const r = cue.getBoundingClientRect(), t = (e.clientY - r.top) / r.height; y0 = null;
+    setCue(moved ? (t < .5 ? 1 : 0) : (S.cue ? 0 : 1)); };
+  cue.addEventListener('pointerup', up); cue.addEventListener('pointercancel', up);
+  cue.addEventListener('keydown', e => { if (['ArrowUp', 'ArrowDown', 'Enter', ' '].includes(e.key)){ e.preventDefault(); setCue(e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? 0 : (S.cue ? 0 : 1)); } });
+}
+
+/* ---------- flip the record over ---------- */
+async function flip(){
+  if (!S.rec || S.flipping) return; audioInit();
+  const rec = S.rec, from = rec.side, to = from === 'A' ? 'B' : 'A';
+  if (A.down || !S.armHome){ liftArm(true); await wait(REDUCED ? 0 : 380); }
+  S.flipping = true; A.buf = null;
+  const R = U / IW * 100, el = document.createElement('div'); el.className = 'flipper';
+  const sh = document.createElement('div'); sh.className = 'fshadow';
+  [['a', from], ['b', to]].forEach(([cls, side]) => { const c = document.createElement('canvas'), src = recordImage(rec, side); c.width = src.width; c.height = src.height; c.className = cls; c.getContext('2d').drawImage(src, 0, 0); el.appendChild(c); });
+  const D = U * 2 / IW * deck.clientWidth, x = C.x / IW * deck.clientWidth - D / 2, y = C.y / IH * deck.clientHeight - D / 2;
+  [el, sh].forEach(n => { n.style.width = n.style.height = D + 'px'; });
+  deck.insertBefore(sh, $('#tag')); deck.insertBefore(el, $('#tag'));
+  const rot = S.recAngle * 180 / Math.PI;
+  el.querySelectorAll('canvas').forEach(c => c.style.transform = (c.classList.contains('b') ? 'rotateX(180deg) ' : '') + `rotate(${c.classList.contains('b') ? -rot : rot}deg)`);
+  blip(220, .06, .08);
+  const T = REDUCED ? 1 : 1050, ease = 'cubic-bezier(.45,0,.2,1)';
+  sh.animate([{ transform: `translate(${x}px,${y}px) scale(1)`, opacity: .55 }, { transform: `translate(${x + D * .08}px,${y + D * .12}px) scale(.92)`, opacity: .25, offset: .5 }, { transform: `translate(${x}px,${y}px) scale(1)`, opacity: .55 }], { duration: T, easing: ease });
+  await el.animate([
+    { transform: `translate3d(${x}px,${y}px,0) rotateX(0deg)` },
+    { transform: `translate3d(${x}px,${y - D * .06}px,${D * .28}px) rotateX(90deg)`, offset: .5 },
+    { transform: `translate3d(${x}px,${y}px,0) rotateX(180deg)` }
+  ], { duration: T, easing: ease, fill: 'forwards' }).finished;
+  rec.side = to; S.recAngle = -S.recAngle; S.dropT = .7; S.flipping = false; el.remove(); sh.remove();
+  blip(90, .3, .16); buzz(14);
+  render(rec, to).then(b => { if (S.rec === rec && rec.side === to) A.buf = b; });
+  syncFlip();
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function syncFlip(){ const f = $('#flip'); f.disabled = !S.rec; f.lastChild.textContent = S.rec ? `Flip to side ${S.rec.side === 'A' ? 'B' : 'A'}` : 'Flip to side B'; }
+$('#flip').addEventListener('click', flip);
+
+/* ---------- covers ---------- */
 function cover(rec){
-  const c = document.createElement('canvas'); c.width = c.height = 240; const g = c.getContext('2d');
-  const k = rec.id;
-  if (k === 'harmattan'){ g.fillStyle = '#e9a36a'; g.fillRect(0, 0, 240, 240); g.fillStyle = '#f7d9b8'; g.beginPath(); g.arc(150, 96, 52, 0, TAU); g.fill();
-    g.fillStyle = 'rgba(255,240,225,.35)'; for (let i = 0; i < 7; i++) g.fillRect(0, 120 + i * 12, 240, 4 + i * .6); g.fillStyle = '#8a3f1d'; g.fillRect(0, 196, 240, 44); }
-  else if (k === 'danfo'){ g.fillStyle = '#f5c518'; g.fillRect(0, 0, 240, 240); g.fillStyle = '#16171a'; g.fillRect(0, 70, 240, 22); g.fillRect(0, 108, 240, 10);
-    g.fillStyle = '#16171a'; g.beginPath(); g.arc(70, 176, 24, 0, TAU); g.arc(176, 176, 24, 0, TAU); g.fill(); g.fillStyle = '#f5c518'; g.beginPath(); g.arc(70, 176, 9, 0, TAU); g.arc(176, 176, 9, 0, TAU); g.fill(); }
-  else if (k === 'mainland'){ g.fillStyle = '#1b2a8f'; g.fillRect(0, 0, 240, 240); g.strokeStyle = '#ffffff'; g.lineWidth = 3;
-    for (let i = 0; i < 4; i++){ g.beginPath(); g.ellipse(120, 180, 160 - i * 26, 70 - i * 10, 0, Math.PI, TAU); g.stroke(); } g.fillStyle = '#5f7bff'; g.fillRect(0, 180, 240, 60); g.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 12; i++) g.fillRect(i * 22 + 4, 176, 3, 14); }
-  else { g.fillStyle = '#cfd8e3'; g.fillRect(0, 0, 240, 240); g.fillStyle = '#f3a9bd'; g.beginPath(); g.arc(120, 112, 58, 0, TAU); g.fill();
-    g.strokeStyle = 'rgba(40,60,90,.45)'; g.lineWidth = 2; const r = mulberry(7); for (let i = 0; i < 60; i++){ const x = r() * 240, y = r() * 240; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 4, y + 16); g.stroke(); } }
-  g.fillStyle = k === 'mainland' ? '#ffffff' : 'rgba(20,20,24,.9)'; g.font = '600 17px Geist, system-ui, sans-serif'; g.fillText(rec.title, 14, 26);
-  g.font = '400 12px Geist, system-ui, sans-serif'; g.globalAlpha = .75; g.fillText(rec.artist, 14, 44); g.globalAlpha = 1;
-  return c.toDataURL();
+  const c = document.createElement('canvas'); c.width = c.height = 300; const g = c.getContext('2d'), k = rec.cover, W = 300;
+  if (k === 'sun'){ g.fillStyle = '#e9a36a'; g.fillRect(0, 0, W, W); g.fillStyle = '#f7d9b8'; g.beginPath(); g.arc(188, 120, 64, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,240,225,.35)'; for (let i = 0; i < 7; i++) g.fillRect(0, 150 + i * 15, W, 5 + i * .8); g.fillStyle = '#8a3f1d'; g.fillRect(0, 246, W, 54); }
+  else if (k === 'bus'){ g.fillStyle = '#f5c518'; g.fillRect(0, 0, W, W); g.fillStyle = '#16171a'; g.fillRect(0, 88, W, 28); g.fillRect(0, 135, W, 12); [88, 220].forEach(x => { g.fillStyle = '#16171a'; g.beginPath(); g.arc(x, 220, 30, 0, TAU); g.fill(); g.fillStyle = '#f5c518'; g.beginPath(); g.arc(x, 220, 11, 0, TAU); g.fill(); }); }
+  else if (k === 'bridge'){ g.fillStyle = '#1b2a8f'; g.fillRect(0, 0, W, W); g.strokeStyle = '#fff'; g.lineWidth = 3.5; for (let i = 0; i < 4; i++){ g.beginPath(); g.ellipse(150, 225, 200 - i * 32, 88 - i * 12, 0, Math.PI, TAU); g.stroke(); } g.fillStyle = '#5f7bff'; g.fillRect(0, 225, W, 75); g.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 14; i++) g.fillRect(i * 22 + 4, 220, 3, 16); }
+  else if (k === 'rain'){ g.fillStyle = '#cfd8e3'; g.fillRect(0, 0, W, W); g.fillStyle = '#f3a9bd'; g.beginPath(); g.arc(150, 140, 72, 0, TAU); g.fill(); g.strokeStyle = 'rgba(40,60,90,.45)'; g.lineWidth = 2.4; const r = mulberry(7); for (let i = 0; i < 70; i++){ const x = r() * W, y = r() * W; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 5, y + 20); g.stroke(); } }
+  else if (k === 'palm'){ g.fillStyle = '#e8efe4'; g.fillRect(0, 0, W, W); g.fillStyle = '#2f8f5b'; for (let i = 0; i < 7; i++){ g.save(); g.translate(150, 150); g.rotate(-1.2 + i * .4); g.beginPath(); g.ellipse(70, 0, 72, 14, 0, 0, TAU); g.fill(); g.restore(); } g.fillStyle = '#6b4a2b'; g.fillRect(144, 150, 12, 150); }
+  else { g.fillStyle = '#121418'; g.fillRect(0, 0, W, W); const r = mulberry(3); for (let i = 0; i < 40; i++){ g.fillStyle = `rgba(255,${200 + r() * 55 | 0},${120 + r() * 80 | 0},${.5 + r() * .5})`; g.fillRect(r() * W, 120 + r() * 120, 3 + r() * 10, 3); } g.fillStyle = '#e9e6df'; g.fillRect(40, 190, 220, 46); g.fillStyle = '#121418'; for (let i = 0; i < 6; i++) g.fillRect(52 + i * 34, 198, 24, 18); }
+  const dark = ['bridge', 'night'].includes(k); g.fillStyle = dark ? '#ffffff' : 'rgba(20,20,24,.92)';
+  g.font = '600 21px Geist, system-ui, sans-serif'; g.fillText(rec.title, 18, 34); g.font = '400 14px Geist, system-ui, sans-serif'; g.globalAlpha = .75; g.fillText(rec.artist, 18, 56); g.globalAlpha = 1;
+  return c.toDataURL('image/jpeg', .9);
 }
-RECORDS.forEach((rec, i) => {
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'sleeve'; b.dataset.i = i; b.setAttribute('aria-label', `${rec.title} by ${rec.artist}`);
-  crate.appendChild(b); rec.sleeve = b;
-});
-function paintCovers(){ RECORDS.forEach(rec => rec.sleeve.style.backgroundImage = `url(${cover(rec)})`); }
 
-// a record disc that leaves its sleeve and flies to the platter (or back)
-function flyDisc(rec, from, to, dur){
-  const img = recordImage(rec), c = document.createElement('canvas'), D = U * 2; c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
-  c.className = 'fly'; c.style.width = c.style.height = D + 'px'; document.body.appendChild(c);
-  const tf = p => `translate(${p.x - D / 2}px,${p.y - D / 2}px) scale(${p.s}) rotate(${p.r || 0}deg)`;
-  const a = c.animate([{ transform: tf(from) }, { transform: tf(to) }], { duration: REDUCED ? 1 : dur, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' });
-  return { el: c, done: a.finished.then(() => c.remove()), tf, D };
+/* ---------- the crate ---------- */
+const crate = $('#crate'); let focus = 0;
+RECORDS.forEach((rec, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sleeve'; b.setAttribute('role', 'option'); b.setAttribute('aria-label', `${rec.title} by ${rec.artist}`); b.innerHTML = '<i class="rim"></i>'; b.dataset.i = i; crate.appendChild(b); rec.sleeve = b; });
+function paintCovers(){ RECORDS.forEach(rec => { rec.coverUrl = cover(rec); rec.sleeve.style.backgroundImage = `url(${rec.coverUrl})`; }); if (S.rec) $('#thumb').style.backgroundImage = `url(${S.rec.coverUrl})`; }
+function layoutCrate(){
+  const w = crate.clientWidth, sw = RECORDS[0].sleeve.offsetWidth, step = clamp((w / 2 - sw * 1.12) / (RECORDS.length - 2), 8, sw * .42);
+  RECORDS.forEach((rec, i) => { const d = i - focus, s = Math.sign(d), a = Math.abs(d);
+    const x = d === 0 ? 0 : s * (sw * .62 + (a - 1) * step), z = d === 0 ? 30 : -a * 22, ry = d === 0 ? 0 : -s * 48, ty = d === 0 ? -10 : 0;
+    rec.sleeve.style.transform = `translateX(${x}px) translateY(${ty}px) translateZ(${z}px) rotateY(${ry}deg)`; rec.sleeve.style.zIndex = String(100 - a);
+    rec.sleeve.classList.toggle('focus', d === 0); rec.sleeve.setAttribute('aria-selected', String(d === 0)); });
 }
-function platterPoint(){ const r = deck.getBoundingClientRect(); return { x: r.left + OX, y: r.top + OY, s: 1 }; }
-function sleevePoint(rec){ const r = rec.sleeve.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, s: r.width / (U * 2) * .92 }; }
+function setFocus(i, sound = true){ i = clamp(i, 0, RECORDS.length - 1); if (i === focus) return; focus = i; layoutCrate(); if (sound) blip(1600 + i * 60, .025, .02); }
+
+const recordFly = (rec, side) => { const img = recordImage(rec, side), c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0); c.className = 'fly'; const D = U * 2 / IW * deck.clientWidth; c.style.width = c.style.height = D + 'px'; document.body.appendChild(c); return { c, D }; };
+function flyDisc(rec, from, to, dur){
+  const { c, D } = recordFly(rec); const tf = p => `translate(${p.x - D / 2}px,${p.y - D / 2}px) scale(${p.s}) rotate(${p.r || 0}deg)`;
+  return c.animate([{ transform: tf(from) }, { transform: tf(to) }], { duration: REDUCED ? 1 : dur, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }).finished.then(() => c.remove());
+}
+function platterPoint(){ const r = deck.getBoundingClientRect(); return { x: r.left + C.x / IW * r.width, y: r.top + C.y / IH * r.height, s: 1 }; }
+function sleevePoint(rec){ const r = rec.sleeve.getBoundingClientRect(), D = U * 2 / IW * deck.clientWidth; return { x: r.left + r.width * .62, y: r.top + r.height * .5, s: r.width / D * .86 }; }
 
 let busy = false;
 async function putOn(rec, fromPt){
-  if (busy || S.rec === rec) return; busy = true; audioInit();
-  render(rec).then(b => { if (S.rec === rec) A.buf = b; });
-  if (S.rec){ const old = S.rec; if (A.down) liftArm(true); S.rec = null; A.buf = null;
-    const f = flyDisc(old, { ...platterPoint(), r: S.recAngle * 180 / Math.PI }, { ...sleevePoint(old), r: 0 }, 420); old.sleeve.classList.remove('out'); f.done; await new Promise(r => setTimeout(r, REDUCED ? 0 : 160)); }
+  if (busy || S.rec === rec || S.flipping) return; busy = true; audioInit();
+  rec.side = 'A'; render(rec, 'A');
+  if (S.rec){ const old = S.rec; if (A.down || !S.armHome){ liftArm(true); await wait(REDUCED ? 0 : 300); } S.rec = null; A.buf = null;
+    flyDisc(old, { ...platterPoint(), r: S.recAngle * 180 / Math.PI }, { ...sleevePoint(old), r: 0 }, 460).then(() => old.sleeve.classList.remove('out')); await wait(REDUCED ? 0 : 140); }
   rec.sleeve.classList.add('out');
-  const f = flyDisc(rec, fromPt || sleevePoint(rec), { ...platterPoint(), s: 1.06 }, 520);
-  await f.done;
+  await flyDisc(rec, fromPt || sleevePoint(rec), { ...platterPoint(), s: 1.05 }, 560);
   S.rec = rec; S.dropT = 0; S.recAngle = 0; S.recW = S.platW; A.buf = null; A.runout = false; A.down = false;
-  render(rec).then(b => { if (S.rec === rec) A.buf = b; });
-  blip(90, .35, .18); buzz(16);
-  $('#title').textContent = rec.title; $('#artist').textContent = rec.artist; $('#time').textContent = 'Swing the arm onto the record';
-  busy = false;
+  render(rec, 'A').then(b => { if (S.rec === rec && rec.side === 'A') A.buf = b; });
+  blip(85, .35, .2); buzz(16);
+  $('#title').textContent = rec.title; $('#artist').textContent = rec.artist; $('#thumb').style.backgroundImage = `url(${rec.coverUrl})`;
+  syncFlip(); busy = false;
 }
 async function takeOff(){
-  if (busy || !S.rec) return; busy = true; const old = S.rec; if (A.down) liftArm(true); S.rec = null; A.buf = null;
-  const f = flyDisc(old, { ...platterPoint(), r: S.recAngle * 180 / Math.PI }, { ...sleevePoint(old), r: 0 }, 420); await f.done; old.sleeve.classList.remove('out');
-  $('#title').textContent = 'No record on'; $('#artist').textContent = 'Pick one from the crate'; $('#time').textContent = '0:00'; busy = false;
+  if (busy || !S.rec || S.flipping) return; busy = true; const old = S.rec; if (A.down || !S.armHome){ liftArm(true); await wait(REDUCED ? 0 : 300); } S.rec = null; A.buf = null;
+  await flyDisc(old, { ...platterPoint(), r: S.recAngle * 180 / Math.PI }, { ...sleevePoint(old), r: 0 }, 460); old.sleeve.classList.remove('out'); old.side = 'A';
+  $('#title').textContent = 'No record on'; $('#artist').textContent = 'Pick one from the crate below'; $('#thumb').style.backgroundImage = ''; syncFlip(); busy = false;
 }
-// drag a record out of its sleeve; a tap puts it on
-crate.addEventListener('pointerdown', e => {
-  const b = e.target.closest('.sleeve'); if (!b || busy) return; const rec = RECORDS[+b.dataset.i]; audioInit();
-  if (S.rec === rec){ takeOff(); return; }
-  const x0 = e.clientX, y0 = e.clientY; let drag = null;
-  b.setPointerCapture(e.pointerId);
-  const move = ev => {
-    const dx = ev.clientX - x0, dy = ev.clientY - y0;
-    if (!drag && Math.hypot(dx, dy) > 8){
-      const img = recordImage(rec), c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
-      c.className = 'fly'; const D = U * 2; c.style.width = c.style.height = D + 'px'; document.body.appendChild(c); drag = { c, D, s: sleevePoint(rec).s }; render(rec);
-    }
-    if (drag){ const pp = platterPoint(), dist = Math.hypot(ev.clientX - pp.x, ev.clientY - pp.y), near = clamp(1 - dist / (U * 2.4), 0, 1);
-      const s = drag.s + (1.05 - drag.s) * Math.max(near, clamp(-dy / 220, 0, 1) * .6);
-      drag.c.style.transform = `translate(${ev.clientX - drag.D / 2}px,${ev.clientY - drag.D / 2}px) scale(${s})`; drag.x = ev.clientX; drag.y = ev.clientY; drag.sc = s; }
+// flip through: drag sideways or scroll; tap a side record to bring it forward; tap the front one (or drag it up) to play it
+{ let x0 = null, y0 = 0, f0 = 0, moved = false, pull = null, target = null;
+  crate.addEventListener('pointerdown', e => { audioInit(); x0 = e.clientX; y0 = e.clientY; f0 = focus; moved = false; pull = null; target = e.target.closest('.sleeve'); crate.setPointerCapture(e.pointerId); });
+  crate.addEventListener('pointermove', e => {
+    if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0;
+    if (!moved && Math.hypot(dx, dy) > 8){ moved = true;
+      const rec = RECORDS[focus];
+      if (dy < -10 && Math.abs(dy) > Math.abs(dx) && target && +target.dataset.i === focus && S.rec !== rec){ pull = recordFly(rec, 'A'); pull.rec = rec; pull.s = sleevePoint(rec).s; render(rec, 'A'); } }
+    if (pull){ const pp = platterPoint(), near = clamp(1 - Math.hypot(e.clientX - pp.x, e.clientY - pp.y) / (pull.D * 1.3), 0, 1), s = pull.s + (1.04 - pull.s) * Math.max(near, clamp(-dy / 260, 0, 1) * .5);
+      pull.c.style.transform = `translate(${e.clientX - pull.D / 2}px,${e.clientY - pull.D / 2}px) scale(${s})`; pull.x = e.clientX; pull.y = e.clientY; pull.sc = s; return; }
+    if (moved) setFocus(Math.round(f0 - dx / 46));
+  });
+  const up = e => {
+    if (x0 == null) return; x0 = null;
+    if (pull){ const from = { x: pull.x, y: pull.y, s: pull.sc }, rec = pull.rec; pull.c.remove(); const pp = platterPoint();
+      if (Math.hypot(pull.x - pp.x, pull.y - pp.y) < pull.D * .8) putOn(rec, from); else flyDisc(rec, from, sleevePoint(rec), 320); pull = null; return; }
+    if (moved || !target) return; const i = +target.dataset.i;
+    if (i !== focus) setFocus(i); else if (S.rec === RECORDS[i]) takeOff(); else putOn(RECORDS[i]);
   };
-  const up = ev => {
-    b.removeEventListener('pointermove', move); b.removeEventListener('pointerup', up); b.removeEventListener('pointercancel', up);
-    if (!drag){ putOn(rec); return; }
-    const from = { x: drag.x, y: drag.y, s: drag.sc }; drag.c.remove();
-    const pp = platterPoint(); if (Math.hypot(drag.x - pp.x, drag.y - pp.y) < U * 1.6) putOn(rec, from);
-    else { const f = flyDisc(rec, from, sleevePoint(rec), 320); }
-  };
-  b.addEventListener('pointermove', move); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
-});
+  crate.addEventListener('pointerup', up); crate.addEventListener('pointercancel', () => { x0 = null; if (pull){ pull.c.remove(); pull = null; } });
+  let wheelAcc = 0; crate.addEventListener('wheel', e => { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; wheelAcc += d; if (Math.abs(wheelAcc) > 40){ setFocus(focus + Math.sign(wheelAcc)); wheelAcc = 0; } e.preventDefault(); }, { passive: false });
+}
 
 /* ---------- keys ---------- */
 addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
-  const k = e.key.toLowerCase();
+  if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(), onBody = e.target === document.body;
   if (k === 'h') document.body.classList.toggle('clean');
-  else if (k === ' ' && e.target === document.body){ e.preventDefault(); audioInit(); setMotor(!S.motor); }
-  else if ('1234'.includes(k) && k) { const r = RECORDS[+k - 1]; if (r) S.rec === r ? takeOff() : putOn(r); }
-  else if (k === 'l'){ audioInit(); if (A.down) liftArm(true); else if (S.rec){ S.phi = phiFor(R_OUT - .005); S.armHome = false; lowerArm(); } }
+  else if (k === 'arrowleft' && onBody) setFocus(focus - 1);
+  else if (k === 'arrowright' && onBody) setFocus(focus + 1);
+  else if (k === 'enter' && onBody){ const r = RECORDS[focus]; S.rec === r ? takeOff() : putOn(r); }
+  else if (k === ' ' && onBody){ e.preventDefault(); audioInit(); setMotor(!S.motor, S.rpm); }
+  else if (k === 'f') flip();
+  else if (k === 'l'){ audioInit(); if (A.down) liftArm(true); else if (S.rec){ S.phi = phiFor(R_OUT - .005); S.armHome = false; S.cue = 0; setCue(0, true); lowerArm(); } }
 });
 
-addEventListener('resize', () => { size(); });
-size();
-(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { for (const rec of RECORDS) rec.img = null; paintCovers(); });
-paintCovers();
-setTimeout(() => RECORDS.reduce((p, r) => p.then(() => render(r)), Promise.resolve()), 600);
+addEventListener('resize', () => { size(); layoutCrate(); });
+size(); paintCovers(); layoutCrate();
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { RECORDS.forEach(r => { r.imgA = r.imgB = null; }); paintCovers(); });
+setTimeout(() => RECORDS.reduce((p, r) => p.then(() => render(r, 'A')), Promise.resolve()), 700);
 requestAnimationFrame(frame);
 }
 </script>
