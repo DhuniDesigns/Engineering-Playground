@@ -85,31 +85,18 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .shelf{display:grid;justify-items:center;gap:10px}
 .crate{position:relative;width:min(100vw,720px);height:clamp(120px,19svh,170px);perspective:1100px;perspective-origin:50% 30%;touch-action:pan-y;user-select:none;overflow:visible}
 .sleeve{--sw:min(clamp(92px,15svh,134px),28vw);position:absolute;left:50%;bottom:6px;width:var(--sw);aspect-ratio:1;margin-left:calc(var(--sw) / -2);border-radius:2px;background:#ccc center/cover;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 16px 26px -14px rgba(10,12,20,.55);transform-origin:50% 100%;will-change:transform;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),1px 1px 0 #d9d7d1,2px 2px 0 #cdcac3,3px 2.5px 0 #c2bfb8,0 18px 26px -14px rgba(10,12,20,.55);transform-origin:50% 100%;will-change:transform;
   -webkit-box-reflect:below 3px linear-gradient(transparent 62%,rgba(255,255,255,.22))}
-.sleeve::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,rgba(255,255,255,.16),transparent 30%,transparent 70%,rgba(0,0,0,.12)),linear-gradient(90deg,rgba(0,0,0,.28),transparent 6%);pointer-events:none}
-.sleeve.out{filter:saturate(.3) brightness(.95)}
-.sleeve .rim{pointer-events:none;position:absolute;top:5%;right:0;width:90%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#2b2b2e 0 13%,#121214 14% 100%);z-index:-1;transform:translateX(calc(var(--near,0) * 28%));opacity:var(--near,0)}
-.sleeve.out .rim{display:none}
+.sleeve::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.22),transparent 28%,transparent 72%,rgba(0,0,0,.1)),linear-gradient(90deg,rgba(0,0,0,.22),transparent 4%,transparent 97%,rgba(255,255,255,.18));pointer-events:none}
+.sleeve.out{filter:saturate(.35) brightness(.96)}
+.sleeve .wear{pointer-events:none;position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,transparent 66%,rgba(255,255,255,.13) 68.5%,transparent 71%,transparent 96%,rgba(255,255,255,.1) 98%,transparent 100%);mix-blend-mode:screen}
+.sleeve.out .wear{opacity:.4}
 .cap{display:grid;justify-items:center;gap:1px;text-align:center;min-height:52px}
 .cap b{font-weight:600;font-size:15px;letter-spacing:-.01em}
 .cap span{font-size:13px;color:var(--ink-2)}
 .cap .m{font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-top:3px}
 .cap .big{display:none}
-/* wide screens: the turntable on the left, the shelf and its caption on the right */
-@media (min-width:1040px) and (min-aspect-ratio:5/4){
-  .app{display:grid;grid-template-columns:auto minmax(400px,540px);grid-template-rows:1fr auto;column-gap:clamp(40px,6vw,96px);align-items:center;justify-content:center;padding-top:calc(56px + env(safe-area-inset-top,0px))}
-  .deck{width:calc((100svh - 140px) * 1010 / 1177);max-width:600px}
-  .shelf{gap:26px;justify-items:start}
-  .crate{width:100%;height:190px;perspective-origin:50% 20%}
-  .sleeve{--sw:150px}
-  .cap{justify-items:start;text-align:left;gap:4px;order:-1}
-  .cap b{font-size:clamp(30px,3vw,42px);line-height:1.05;letter-spacing:-.035em;font-weight:600}
-  .cap span{font-size:16px}
-  .cap .m{font-size:11px;margin-top:8px}
-  .hint{grid-column:1 / -1}
-}
-@media (prefers-reduced-motion:reduce){.sleeve,.cue .knob,.sleeve .rim{transition:none}}
+@media (prefers-reduced-motion:reduce){.sleeve,.cue .knob,.sleeve .wear{transition:none}}
 </style>
 </head>
 <body>
@@ -611,7 +598,7 @@ function cover(rec){
 }
 /* ---------- the crate ---------- */
 const crate = $('#crate'); let focus = 0;
-RECORDS.forEach((rec, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sleeve'; b.setAttribute('role', 'option'); b.setAttribute('aria-label', `${rec.title} by ${rec.artist}`); b.innerHTML = '<i class="rim"></i>'; b.dataset.i = i; crate.appendChild(b); rec.sleeve = b; });
+RECORDS.forEach((rec, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sleeve'; b.setAttribute('role', 'option'); b.setAttribute('aria-label', `${rec.title} by ${rec.artist}`); b.innerHTML = '<i class="wear"></i>'; b.dataset.i = i; crate.appendChild(b); rec.sleeve = b; });
 function paintCovers(){ RECORDS.forEach(rec => { rec.coverUrl = cover(rec); rec.sleeve.style.backgroundImage = `url(${rec.coverUrl})`; }); if (S.rec) $('#thumb').style.backgroundImage = `url(${S.rec.coverUrl})`; caption(); }
 // the covers stand on a curved shelf; the one facing you is the one you can play
 let focusF = 0, focusV = 0, dragging = false;
