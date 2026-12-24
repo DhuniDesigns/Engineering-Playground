@@ -17,6 +17,14 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 
 141 years of the light switch, nine real wall switches modelled in Blender, each turning in place on a turntable in a real-time Three.js scene lit by a studio HDRI. Scrub the ruler (its ticks rise in a wave around your finger, with a year pill on top) and the old switch spins away as the next spins up: a slate knife switch that sparks as its copper blades seat, mother-of-pearl push buttons, a Bakelite rotary, a chrome bat-handle toggle, a rocker, a beige clap switch you tap to clap, a paddle dimmer with a slide, a black glass touch panel whose ring lights up, and an aluminium smart button you turn to dim. Anatomy turns the switch to three-quarters, pulls it apart and labels each part.
 
+## Coffee Order Dial
+
+[Live](https://dhunidesigns.github.io/Engineering-Playground/coffee-dial/) · `coffee-dial/index.html`
+
+![Coffee Order Dial](media/coffee-dial.png)
+
+A coffee order you build by hand in a clear iced cup. Turn the arc dial for the size (with momentum and detents), tap + to drop espresso shots in, toggle ice and watch the cubes fall and float, and hold the jug to pour milk. The drink's name updates live from the ratio, from doppio to cortado to flat white to latte. Ordering snaps a lid on, slides in a straw, sticks on a name label and tracks the order to the counter.
+
 ## Glass Boarding Pass
 
 A boarding pass you can tear. Check-in, the pass, a live gate change and boarding, in the Glass Slider style. Harmattan Air and every detail are mock data.
