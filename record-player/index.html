@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
 <link rel="preload" as="image" href="assets/deck.webp">
 <style>
 /* Glass Slider family. Record player: a slate turntable rendered in Blender, with the record, the arm and the controls live on top. All the music is synthesised in the page. */
@@ -39,7 +40,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .app{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3svh,30px);padding:calc(62px + env(safe-area-inset-top,0px)) 12px calc(18px + env(safe-area-inset-bottom,0px))}
 
 /* ---------- the turntable ---------- */
-.deck{position:relative;width:min(94vw,560px,calc((100svh - 330px) * 1010 / 1177));aspect-ratio:1010/1177;container-type:inline-size;touch-action:none;perspective:1400px}
+.deck{position:relative;width:min(94vw,560px,calc((100svh - 380px) * 1010 / 1177));aspect-ratio:1010/1177;container-type:inline-size;touch-action:none;perspective:1400px}
 .deck::before{content:"";position:absolute;inset:.4% .4% .2%;border-radius:1%;box-shadow:0 2.5cqw 5cqw -1cqw rgba(22,28,26,.38),0 10cqw 14cqw -6cqw rgba(22,28,26,.4);pointer-events:none}
 .deck canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .deck.grab{cursor:grabbing}
@@ -83,26 +84,39 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 
 /* ---------- the shelf: covers stand on a curve, spin it and pick one ---------- */
 .shelf{display:grid;justify-items:center;gap:10px}
-.crate{position:relative;width:min(100vw,720px);height:clamp(120px,19svh,170px);perspective:1100px;perspective-origin:50% 30%;touch-action:pan-y;user-select:none;overflow:visible}
-.sleeve{--sw:min(clamp(92px,15svh,134px),28vw);position:absolute;left:50%;bottom:6px;width:var(--sw);aspect-ratio:1;margin-left:calc(var(--sw) / -2);border-radius:2px;background:#ccc center/cover;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),1px 1px 0 #d9d7d1,2px 2px 0 #cdcac3,3px 2.5px 0 #c2bfb8,0 18px 26px -14px rgba(10,12,20,.55);transform-origin:50% 100%;will-change:transform;
-  -webkit-box-reflect:below 3px linear-gradient(transparent 62%,rgba(255,255,255,.22))}
-.sleeve::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.22),transparent 28%,transparent 72%,rgba(0,0,0,.1)),linear-gradient(90deg,rgba(0,0,0,.22),transparent 4%,transparent 97%,rgba(255,255,255,.18));pointer-events:none}
-.sleeve.out{filter:saturate(.35) brightness(.96)}
-.sleeve.add{display:grid;place-items:center;align-content:center;gap:8px;background:rgba(20,24,40,.04);box-shadow:inset 0 0 0 1.5px rgba(20,24,40,.18);color:var(--ink-2);font:500 12px var(--sans);-webkit-box-reflect:unset}
-.sleeve.add::after{display:none}
-.sleeve.add i{font-size:26px}
-.sleeve.loading{animation:breathe 1.2s ease-in-out infinite}
-@keyframes breathe{50%{filter:brightness(.8) saturate(.6)}}
+.crate{position:relative;width:min(100vw,720px);height:clamp(150px,24svh,214px);perspective:1100px;perspective-origin:50% 30%;touch-action:pan-y;user-select:none;overflow:visible}
+/* each record is a song card, the way a shared song previews: the art, then a strip with the title and a play button */
+.sleeve{--sw:min(clamp(104px,16svh,148px),30vw);position:absolute;left:50%;bottom:6px;width:var(--sw);margin-left:calc(var(--sw) / -2);display:flex;flex-direction:column;padding:0;border-radius:calc(var(--sw) * .09);overflow:hidden;background:#fbfbfa;text-align:left;
+  box-shadow:0 0 0 .5px rgba(10,12,20,.1),0 1px 2px rgba(10,12,20,.06),0 18px 30px -16px rgba(10,12,20,.45);transform-origin:50% 100%;will-change:transform;
+  -webkit-box-reflect:below 4px linear-gradient(transparent 70%,rgba(255,255,255,.2))}
+.sleeve .art{display:block;width:100%;aspect-ratio:1;background:#d9d9dc center/cover;position:relative}
+.sleeve .art::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.18),transparent 34%);pointer-events:none}
+.sleeve .band{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;padding:calc(var(--sw) * .06) calc(var(--sw) * .07)}
+.sleeve .band b{display:block;font:600 calc(var(--sw) * .088)/1.2 var(--sans);letter-spacing:-.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sleeve .band span{display:block;font:400 calc(var(--sw) * .075)/1.25 var(--sans);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sleeve .band em{width:calc(var(--sw) * .19);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font-size:calc(var(--sw) * .09);font-style:normal}
+.sleeve.out{filter:saturate(.4)}
+.sleeve.out .band em{background:#ff3b30}
+.sleeve.loading .art{animation:breathe 1.1s ease-in-out infinite}
+@keyframes breathe{50%{filter:brightness(.82) saturate(.6)}}
+/* add your music: a white-label record in a plain sleeve, waiting for a song */
+.sleeve.add{background:#fbfbfa}
+.sleeve.add .art{background:radial-gradient(circle at 50% 50%,transparent 0 31%,rgba(0,0,0,.12) 31.4%,transparent 32.5%),linear-gradient(135deg,#ecebe7,#dcdad4);overflow:hidden}
+.sleeve.add .disc{position:absolute;inset:9%;border-radius:50%;background:repeating-radial-gradient(circle,#18181b 0 1.2px,#111113 1.2px 2.4px);box-shadow:0 6px 14px -6px rgba(0,0,0,.5);transition:transform .5s var(--sheet)}
+.sleeve.add .disc::before{content:"";position:absolute;inset:32%;border-radius:50%;background:#f7f6f2;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.sleeve.add .disc::after{content:"";position:absolute;left:50%;top:50%;width:4%;height:4%;margin:-2% 0 0 -2%;border-radius:50%;background:#d5d4cf}
+.sleeve.add .plus{position:absolute;inset:0;display:grid;place-items:center;color:#18181b;font-size:calc(var(--sw) * .16)}
+.sleeve.add .hole{position:absolute;inset:0;background:linear-gradient(135deg,#f1f0ec,#e2e0da);-webkit-mask:radial-gradient(circle at 50% 50%,transparent 0 24%,#000 24.5%);mask:radial-gradient(circle at 50% 50%,transparent 0 24%,#000 24.5%)}
+.sleeve.add.focus .disc,body.dropping .sleeve.add .disc{transform:translateY(-14%) rotate(40deg)}
+.sleeve.add .band em{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(20,24,40,.25)}
+body.dropping .sleeve.add{box-shadow:0 0 0 2px var(--ink),0 18px 30px -16px rgba(10,12,20,.45)}
 body.dropping .deck{outline:2px dashed rgba(20,24,40,.35);outline-offset:10px;border-radius:2%}
-.sleeve .wear{pointer-events:none;position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,transparent 66%,rgba(255,255,255,.13) 68.5%,transparent 71%,transparent 96%,rgba(255,255,255,.1) 98%,transparent 100%);mix-blend-mode:screen}
-.sleeve.out .wear{opacity:.4}
 .cap{display:grid;justify-items:center;gap:1px;text-align:center;min-height:52px}
 .cap b{font-weight:600;font-size:15px;letter-spacing:-.01em}
 .cap span{font-size:13px;color:var(--ink-2)}
 .cap .m{font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-top:3px}
 .cap .big{display:none}
-@media (prefers-reduced-motion:reduce){.sleeve,.cue .knob,.sleeve .wear{transition:none}}
+@media (prefers-reduced-motion:reduce){.sleeve,.cue .knob,.sleeve.add .disc{transition:none}}
 </style>
 </head>
 <body>
@@ -601,28 +615,21 @@ function art(rec){
   grain(g, W, 22);
   rec.art = c; return c;
 }
-function cover(rec){
-  if (rec.user && rec.img) return art(rec).toDataURL('image/jpeg', .9);
-  const W = 600, c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'); g.drawImage(art(rec), 0, 0);
-  const dark = ['sleigh', 'star', 'baubles'].includes(rec.cover), fg = dark ? '#ffffff' : '#141416';
-  g.fillStyle = fg; g.font = `700 ${rec.title.length > 20 ? 44 : 54}px Geist, system-ui, sans-serif`; g.textBaseline = 'alphabetic';
-  const words = rec.title.split(' '); let y = W - 40 - (words.length > 2 ? 54 : 0);
-  if (words.length > 2){ g.fillText(words.slice(0, 2).join(' '), 34, y); g.fillText(words.slice(2).join(' '), 34, y + 54); } else g.fillText(rec.title, 34, y + (words.length > 2 ? 0 : 0));
-  g.font = '500 20px "Geist Mono", monospace'; g.globalAlpha = .8; g.fillText(rec.artist.toUpperCase(), 36, 52); g.textAlign = 'right'; g.fillText(`${rec.id.slice(0, 3).toUpperCase()}-001`, W - 36, 52); g.globalAlpha = 1;
-  return c.toDataURL('image/jpeg', .9);
-}
+function cover(rec){ return art(rec).toDataURL('image/jpeg', .88); }
 /* ---------- the crate ---------- */
 const crate = $('#crate'); let focus = 0;
-function addSleeve(rec){ const b = document.createElement('button'); b.type = 'button'; b.className = 'sleeve'; b.setAttribute('role', 'option'); b.setAttribute('aria-label', `${rec.title} by ${rec.artist}`); b.innerHTML = '<i class="wear"></i>'; b.dataset.i = RECORDS.indexOf(rec); crate.insertBefore(b, addCard); rec.sleeve = b; return b; }
+function addSleeve(rec){ const b = document.createElement('button'); b.type = 'button'; b.className = 'sleeve'; b.setAttribute('role', 'option'); b.setAttribute('aria-label', `${rec.title} by ${rec.artist}`); b.innerHTML = '<i class="art"></i><span class="band"><span><b></b><span></span></span><em><i class="ph-fill ph-play"></i></em></span>'; b.dataset.i = RECORDS.indexOf(rec); crate.insertBefore(b, addCard); rec.sleeve = b; cardText(rec); return b; }
+function cardText(rec){ const b = rec.sleeve; b.querySelector('.band b').textContent = rec.title; b.querySelector('.band span span').textContent = rec.artist; b.setAttribute('aria-label', `${rec.title} by ${rec.artist}`); }
+function cardArt(rec){ rec.sleeve.querySelector('.art').style.backgroundImage = `url(${rec.coverUrl})`; }
 const addCard = document.createElement('button'); addCard.type = 'button'; addCard.className = 'sleeve add'; addCard.dataset.add = '1'; addCard.setAttribute('role', 'option'); addCard.setAttribute('aria-label', 'Add your own music');
-addCard.innerHTML = '<i class="ph ph-plus"></i><span>Add your music</span>'; crate.appendChild(addCard);
+addCard.innerHTML = '<i class="art"><i class="disc"></i><i class="hole"></i><i class="plus"><i class="ph ph-plus"></i></i></i><span class="band"><span><b>Add your music</b><span>MP3 · M4A · WAV</span></span><em><i class="ph ph-upload-simple"></i></em></span>'; crate.appendChild(addCard);
 RECORDS.forEach(addSleeve);
 const items = () => RECORDS.map(r => r.sleeve).concat(addCard), LAST = () => RECORDS.length;
-function paintCovers(){ RECORDS.forEach(rec => { if (rec.user && rec.coverUrl) return; rec.coverUrl = cover(rec); rec.sleeve.style.backgroundImage = `url(${rec.coverUrl})`; }); if (S.rec) $('#thumb').style.backgroundImage = `url(${S.rec.coverUrl})`; caption(); }
+function paintCovers(){ RECORDS.forEach(rec => { if (rec.user && rec.coverUrl) return; rec.coverUrl = cover(rec); cardArt(rec); }); if (S.rec) $('#thumb').style.backgroundImage = `url(${S.rec.coverUrl})`; caption(); }
 // the covers stand on a curved shelf; the one facing you is the one you can play
 let focusF = 0, focusV = 0, dragging = false;
 function layoutCrate(){
-  const sw = addCard.offsetWidth, R = sw * 2.1, STEP = 26;
+  const sw = addCard.offsetWidth, R = sw * 2.2, STEP = 25;
   items().forEach((el, i) => { const d = i - focusF, a = Math.abs(d), th = d * STEP, near = clamp(1 - a, 0, 1);
     el.style.transform = `translateZ(${-R}px) rotateY(${th}deg) translateZ(${R}px) translateY(${-14 * near}px)`;
     el.style.opacity = String(clamp(1.35 - a * .22, 0, 1)); el.style.zIndex = String(100 - Math.round(a * 10));
@@ -631,7 +638,7 @@ function layoutCrate(){
 function caption(){
   if (focus === LAST()){ $('#capT').textContent = 'Add your music'; $('#capA').textContent = 'Pick songs from your device, or drop them here'; $('#capM').textContent = 'Plays here · never uploaded'; return; }
   const rec = RECORDS[focus], on = S.rec === rec; $('#capT').textContent = rec.title; $('#capA').textContent = rec.artist;
-  $('#capM').textContent = `${rec.user ? 'Your music' : rec.picture ? 'Picture disc' : '12" LP'} · ${on ? 'On the platter' : rec.user ? (rec.hasCover ? 'Picture disc' : 'One side') : 'Two sides'}`; }
+  $('#capM').textContent = `${rec.user ? (rec.coverFrom ? 'Your music · cover from ' + rec.coverFrom : 'Your music') : rec.picture ? 'Picture disc' : '12" LP'} · ${on ? 'On the platter' : rec.user ? (rec.hasCover ? 'Picture disc' : 'One side') : 'Two sides'}`; }
 function setFocus(i, sound = true){ i = clamp(i, 0, LAST()); if (i === focus) return; focus = i; caption(); if (sound){ blip(1500 + i * 70, .025, .02); buzz(3); } }
 function crateLoop(){
   if (!dragging){ focusV += (focus - focusF) * .18; focusV *= .62; focusF += focusV; if (Math.abs(focus - focusF) < .001 && Math.abs(focusV) < .001){ focusF = focus; focusV = 0; } }
@@ -715,6 +722,19 @@ function id3(ab){
   }
   return out;
 }
+// no cover in the file: ask Apple Music's public search for the song's artwork
+async function findCover(rec, fillNames){
+  const q = `${rec.artist === 'Your music' ? '' : rec.artist} ${rec.title}`.replace(/\(.*?\)|\[.*?\]|official|audio|video|lyrics/gi, ' ').trim();
+  if (!q) return;
+  try {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=song&limit=5`, { signal: ctl.signal }); clearTimeout(to);
+    const j = await r.json(), hit = j.results && j.results[0]; if (!hit || !hit.artworkUrl100) return;
+    const img = new Image(); img.crossOrigin = 'anonymous'; img.src = hit.artworkUrl100.replace('100x100bb', '600x600bb');
+    await img.decode(); rec.img = img; rec.hasCover = true; rec.picture = true; rec.coverFrom = 'Apple Music';
+    if (fillNames){ rec.title = hit.trackName || rec.title; rec.artist = hit.artistName || rec.artist; }
+  } catch (e) {}
+}
 const toast = msg => { const t = $('#capM'); t.textContent = msg; };
 async function addFiles(files){
   audioInit(); if (!A.ctx) return;
@@ -723,13 +743,15 @@ async function addFiles(files){
     const name = f.name.replace(/\.[^.]+$/, ''), guess = name.split(' - ');
     const rec = { id: 'u' + Math.random().toString(36).slice(2, 7), user: true, title: guess[1] || name, artist: guess[1] ? guess[0] : 'Your music', vinyl: '#0d0d0f', label: '#e8e6df', ink: '#141416', side: 'A' };
     let resolve, reject; rec.ready = new Promise((a, b) => { resolve = a; reject = b; }); rec.ready.catch(() => {});
-    RECORDS.push(rec); addSleeve(rec); rec.coverUrl = cover(rec); rec.sleeve.style.backgroundImage = `url(${rec.coverUrl})`; rec.sleeve.classList.add('loading');
+    RECORDS.push(rec); addSleeve(rec); rec.coverUrl = cover(rec); cardArt(rec); rec.sleeve.classList.add('loading');
     setFocus(RECORDS.length - 1); caption();
     try {
       const ab = await f.arrayBuffer(), tags = id3(ab);
       if (tags.title) rec.title = tags.title; if (tags.artist) rec.artist = tags.artist;
       if (tags.pic){ const img = new Image(); img.src = URL.createObjectURL(tags.pic); await img.decode().then(() => { rec.img = img; rec.hasCover = true; rec.picture = true; }).catch(() => {}); }
-      rec.art = null; rec.imgA = rec.imgB = null; rec.coverUrl = cover(rec); rec.sleeve.style.backgroundImage = `url(${rec.coverUrl})`; rec.sleeve.setAttribute('aria-label', `${rec.title} by ${rec.artist}`);
+      if (!rec.img) await findCover(rec, !tags.title);
+      rec.art = null; rec.imgA = rec.imgB = null; rec.coverUrl = cover(rec); cardArt(rec); cardText(rec);
+      if (S.rec === rec){ $('#title').textContent = rec.title; $('#artist').textContent = rec.artist; $('#thumb').style.backgroundImage = `url(${rec.coverUrl})`; }
       const buf = await A.ctx.decodeAudioData(ab.slice(0)), sr = buf.sampleRate, lead = Math.round(LEAD * sr), len = lead + buf.length + Math.round(.5 * sr);
       const L = new Float32Array(len), R = new Float32Array(len); L.set(buf.getChannelData(0), lead); R.set(buf.getChannelData(buf.numberOfChannels > 1 ? 1 : 0), lead);
       resolve({ L, R, sr, len, music: buf.duration });
