@@ -158,6 +158,20 @@ h1,h2,p{margin:0}
 [aria-checked=true] .tog{background:#f8a52b}[aria-checked=true] .tog::after{transform:translateX(20px)}
 .row em{height:34px;padding:0 14px;border-radius:17px;display:grid;place-items:center;font-style:normal;font-weight:550;font-size:14px;background:var(--ghost)}
 
+/* purchases */
+.corner{position:absolute;right:20px;top:62px;width:44px;height:44px;font-size:20px}
+#hist{justify-content:flex-start;padding-top:62px;padding-bottom:0}
+.bar{flex:none;height:44px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center}.bar .cb{position:static;width:44px;height:44px;font-size:18px}.bar h1{font-size:17px;font-weight:600;letter-spacing:-.012em;text-align:center}
+.spent{flex:none;padding:26px 0 4px;display:flex;flex-direction:column}.spent .big{margin-top:0}
+.hl{flex:1;overflow-y:auto;margin:8px -20px 0;padding:8px 20px 56px;scrollbar-width:none;-webkit-mask:linear-gradient(#0000,#000 14px,#000 calc(100% - 70px),#0000);mask:linear-gradient(#0000,#000 14px,#000 calc(100% - 70px),#0000)}.hl::-webkit-scrollbar{display:none}
+.hl h2{margin:18px 4px 10px;font-size:15px;font-weight:550;color:var(--ink-3)}.hl .card{padding:2px 16px}
+.pu{width:100%;min-height:74px;display:grid;grid-template-columns:44px 1fr auto;column-gap:14px;align-items:center;transition:opacity .15s}.pu:active{opacity:.6}.pu+.pu{border-top:1px solid var(--line)}
+.pu b{display:block;font-size:17px;line-height:1.35;font-weight:550;letter-spacing:-.015em}.pu small{display:block;font-size:14px;line-height:1.4;color:var(--ink-3)}
+.pu em,.fact em{font-style:normal;font-size:14px;color:var(--ink-3)}.pu em.hot,.fact em.hot{font-weight:550;color:var(--gold)}
+.bl{width:44px;height:46px;background-repeat:no-repeat;background-size:264px 143px}.bl{filter:brightness(1.7)}.lit .bl{filter:none}.bl.dim{opacity:.45}
+.facts{margin-top:18px;padding:4px 18px}.fact{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--ink-2)}.fact+.fact{border-top:1px solid var(--line)}.fact b{font-weight:550;letter-spacing:-.012em;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.fact .x{margin:6px -6px 6px 0;font-size:18px;color:var(--ink)}.note{margin-top:8px;color:var(--ink-2);text-wrap:pretty}
+.acts{margin-top:18px;display:flex;gap:12px}
 /* sheet */
 .shade{position:absolute;inset:0;z-index:20;background:rgba(4,5,8,.58);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);opacity:0;pointer-events:none}.lit .shade{background:rgba(60,44,16,.26)}
 .sheet{position:absolute;left:8px;right:8px;bottom:8px;z-index:21;padding:10px 20px 38px;border-radius:36px 36px 46px 46px;background:var(--sheet);box-shadow:inset 0 1px 0 var(--line),0 -20px 50px -20px rgba(0,0,0,.35);visibility:hidden;transform:translateY(110%);touch-action:none}
@@ -178,13 +192,13 @@ h1,h2,p{margin:0}
 @media (max-width:500px){
   body{padding:0 0 26px;justify-content:flex-start}.stagewrap{width:100%;height:auto!important}
   .device{width:100vw;height:100svh;min-height:580px;padding:0;border-radius:0;box-shadow:none;transform:none!important}
-  .screen{width:100%;height:100%;border-radius:0}.status,.homebar{display:none}.back{top:14px}
+  .screen{width:100%;height:100%;border-radius:0}.status,.homebar{display:none}.back,.corner{top:14px}#hist{padding-top:14px}
   .island{opacity:0}.island.alert{opacity:1}.hint{padding:0 20px}.sheet{border-radius:38px 38px 26px 26px}.view{padding-bottom:22px}
   #token{padding-top:140px}
 }
 @media (max-width:500px) and (max-height:779px){
   .view{padding-bottom:16px}.big{font-size:48px;margin-top:12px}.lasts{margin:6px 0 4px}.quick{margin:14px 0 12px}.pill,.cb{height:54px}.cb{width:54px}.quick button{height:42px}.g{font-size:88px}.wcard{margin-top:16px}.steps{padding:16px 18px}.sp+.sp{margin-top:12px}.sp:not(:last-child)::before{bottom:-8px}.sp.now b{font-size:19px}.sp p{font-size:15px;line-height:21px;margin-top:3px}.stub{margin:0 18px;padding:12px 0 13px}.key{margin-bottom:18px}.keys{height:220px}.rows{margin:12px 0}.row{min-height:54px}.stat h1{font-size:36px}.empty{margin-bottom:14px}
-  #token{padding-top:116px}.cb.back{width:44px;height:44px}
+  #token{padding-top:116px}.cb.back,.cb.corner,.bar .cb{width:44px;height:44px}.spent{padding-top:16px}
 }
 @media (max-width:380px){.rows{padding:2px 16px}.row{column-gap:10px}.row em{padding:0 12px}.row small{letter-spacing:-.015em}}
 @media (prefers-reduced-motion:reduce){.sp.now b em{-webkit-text-fill-color:currentColor;background:none}*,*::before,*::after{animation:none!important;transition-duration:0s!important}}
@@ -201,10 +215,11 @@ h1,h2,p{margin:0}
   <div class="cord" id="cord"><button type="button" id="knob" aria-label="My light came on. Pull the cord" tabindex="-1"></button></div>
 
   <section class="view on" id="home" aria-label="Your light">
-    <div class="empty" id="empty"><h1 class="title">Your light has finished</h1><p class="sub">Each building is one day. Buy light to switch them on.</p></div>
+    <button class="cb corner press" id="hBtn" type="button" aria-label="What you've bought"><i class="ph ph-clock-counter-clockwise"></i></button>
+    <div class="empty" id="empty"><h1 class="title" id="eT"></h1><p class="sub" id="eS"></p></div>
     <div class="town" id="t1"><canvas></canvas><div class="stat" id="stat"><h1 id="oD" aria-live="polite"></h1><p id="oW"></p></div><div class="tv" role="group" aria-label="How to show your days"><button type="button" data-v="0" aria-label="Show in 3D"><i class="ph-fill ph-cube"></i></button><button type="button" data-v="1" aria-label="Show flat"><i class="ph-fill ph-squares-four"></i></button></div><div class="tip"></div></div>
     <div class="rows card" id="rows"><button class="row" id="rem" type="button" role="switch" aria-checked="true"><i class="ph ph-bell"></i><span><b>Remind me 2 days before</b></span><span class="tog" style="flex:none"></span></button>
-    <button class="row" id="saved" type="button"><i class="ph ph-receipt"></i><span><b id="oU"></b><small id="oT"></small></span><em id="oC">Copy</em></button></div>
+    <button class="row" id="saved" type="button"><i class="ph ph-receipt"></i><span><b id="oU"></b><small id="oT"></small></span><i class="ph-bold ph-caret-right" style="font-size:15px;color:var(--ink-3)"></i></button></div>
     <button class="pill press" id="more" type="button"></button>
   </section>
 
@@ -221,21 +236,29 @@ h1,h2,p{margin:0}
   <section class="view" id="wait" aria-label="Getting your token">
     <h1 class="title" id="wT" aria-live="polite"></h1><p class="prog" id="wP"></p>
     <div class="wcard card"><ol class="steps" id="steps"></ol>
-    <div class="stub"><i class="ph ph-shield-check"></i><span id="stub"></span></div></div>
+    <div class="stub"><i class="ph ph-shield-check" id="stubI"></i><span id="stub"></span></div></div>
     <div class="foot" id="wFoot"></div>
   </section>
 
   <section class="view" id="token" aria-label="Your token">
+    <button class="cb back press" data-later type="button" aria-label="Do this later"><i class="ph ph-x"></i></button>
     <div><h1 class="title">Type this on your meter</h1><div class="bars" id="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
     <div class="wheel" id="wheel"></div>
     <div class="foot"><button class="cb press" id="read" type="button" aria-pressed="false" aria-label="Read the numbers out loud"><i class="ph ph-speaker-high"></i></button><button class="pill press" id="next" type="button"></button><button class="cb press" id="copy" type="button" aria-label="Copy the whole token"><i class="ph ph-copy"></i></button></div>
   </section>
 
   <section class="view" id="pull" aria-label="Turn it on">
+    <button class="cb back press" data-later type="button" aria-label="Do this later"><i class="ph ph-x"></i></button>
     <div class="key" aria-hidden="true"><i class="ph-bold ph-arrow-elbow-down-left"></i></div>
     <h1 class="title">Press Enter on your meter</h1>
     <p class="sub" id="pS"></p>
     <div class="foot" id="pFoot"></div>
+  </section>
+
+  <section class="view" id="hist" aria-label="What you've bought">
+    <div class="bar"><button class="cb press" id="hBack" type="button" aria-label="Back"><i class="ph ph-caret-left"></i></button><h1>Your purchases</h1></div>
+    <div class="spent"><div class="big" id="hS"></div><p class="lasts">spent on light this month</p></div>
+    <div class="hl" id="hL"></div>
   </section>
 
   <div class="shade" id="shade"></div>
@@ -287,8 +310,11 @@ const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e)
 /* ---------- state (all sample figures) ---------- */
 const UNIT = 225, STEP = 500, MIN = 1000, MAXD = 30, REFUND = 10, COLS = 10, ROWS = 3;     // ₦ per unit; minutes before the money comes back
 const METERS = {home:{n:'Home', no:'4502 1187 930', who:'Hafsoh Bashar', k:1, i:'ph-house'}, mum:{n:"Mum's house", no:'0416 8829 154', who:'Rukayat Bashar', k:.7, i:'ph-house-line'}};
-const TOKENS = ['4821 0937 5516 2740 8863', '1706 4459 8213 0628 9374'];
-const S = {m:'home', a:10000, left:0, base:0, view:0, lit:false, late:true, tok:-1, g:0, day:0, rem:true, order:null};
+const TOKENS = ['4821 0937 5516 2740 8863', '1706 4459 8213 0628 9374', '6630 2918 4075 7351 1294', '3059 8842 1167 5903 4726'], PAYER = 'Cowry Bank';
+const S = {m:'home', a:10000, left:0, base:0, view:0, lit:false, late:true, tok:-1, g:0, day:0, rem:true, order:null,
+  log:[   // d counts days like the town does: -1 is today, Thu 24 Dec
+    {a:10000, d:-9, t:19 * 60 + 12, m:'home', st:'done', l:8, tk:'2284 6103 9957 0418 7736'}, {a:5000, d:-14, t:8 * 60 + 40, m:'home', st:'done', l:5, tk:'7195 3380 2246 8071 5529'},
+    {a:7500, d:-20, t:13 * 60 + 5, m:'mum', st:'done', tk:'5012 7764 1893 6620 3348'}, {a:20000, d:-32, t:18 * 60 + 31, m:'home', st:'done', l:18, tk:'9447 0256 6381 1720 8895'}, {a:20000, d:-32, t:18 * 60 + 14, m:'home', st:'back'}]};
 let T = 19 * 60 + 42, view = 'home';
 /* every day is different: weekends use more, Christmas uses the most. Units a day, day 0 = Fri 25 Dec 2026 */
 const WEEK = [4.6, 6.1, 6.4, 4.2, 4, 4.4, 4.3], FEAST = {0:['Christmas Day', 8.9], 1:['Boxing Day', 7.6], 6:["New Year's Eve", 7.2], 7:["New Year's Day", 8.1]};
@@ -299,7 +325,7 @@ const maxA = () => Math.max(MIN, Math.floor((unitsTo(MAXD) - S.left) * UNIT / ST
 const at = t => `${Math.floor(t / 60) % 12 || 12}:${String(Math.floor(t) % 60).padStart(2, '0')} ${Math.floor(t / 60) % 24 < 12 ? 'AM' : 'PM'}`;
 const whole = d => Math.max(1, Math.round(d)), dword = d => d < .5 ? 'less than a day' : `${whole(d)} day${whole(d) > 1 ? 's' : ''}`;
 const dt = (d, o) => new Date(Date.UTC(2026, 11, 25 + d)).toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short', timeZone:'UTC', ...o}).replace(',', ''), until = d => FEAST[S.day + whole(d) - 1] ? FEAST[S.day + whole(d) - 1][0] : dt(S.day + whole(d) - 1);
-const groups = () => TOKENS[Math.max(0, S.tok) % 2].split(' ');
+const groups = () => ((S.order || S.last || {}).tk || TOKENS[0]).split(' ');
 
 /* ---------- toast, island, sheet ---------- */
 let isT = 0;
@@ -324,8 +350,8 @@ const sp = (x, k, z) => ({x, v:0, to:x, k, c:2 * z * Math.sqrt(k)});
 const L = {th:sp(0, 26, .09), y:sp(0, 120, .9), s:sp(.7, 120, 1), cy:sp(-420, 95, .62), p:sp(0, 420, .34), cth:sp(0, 34, .12)};
 let em = 0, on = 0, raf = 0, prev = 0, hold = null;
 const H = () => $('#screen').clientHeight;
-const roomFor = () => { const f = [...el(view).children].find(c => !c.hidden && !c.classList.contains('back')); return f.offsetTop; };      // the bulb fills whatever space the content leaves
-function pose(){ const h = H(), y = view === 'token' ? h * .02 : h * .045 + 8, s = clamp((roomFor() - (view === 'token' ? 14 : 30) - y) / 325, .22, 1); L.y.to = y; L.s.to = s; L.cy.to = view === 'pull' && !S.lit ? y + 340 * s * .84 : -420; wake(); }
+const roomFor = () => { const f = [...el(view).children].find(c => !c.hidden && !c.matches('.back,.corner')); return f.offsetTop; };      // the bulb fills whatever space the content leaves
+function pose(){ if (view === 'hist'){ L.y.to = -420; L.cy.to = -420; wake(); return; } const h = H(), y = view === 'token' ? h * .02 : h * .045 + 8, s = clamp((roomFor() - (view === 'token' ? 14 : 30) - y) / 325, .22, 1); L.y.to = y; L.s.to = s; L.cy.to = view === 'pull' && !S.lit ? y + 340 * s * .84 : -420; wake(); }
 function paintLamp(){ lamp.style.transform = `rotate(${L.th.x}deg) translateY(${L.y.x + L.p.x * .08}px) scale(${L.s.x})`; const w = $('#screen').clientWidth; cord.style.transform = `translateX(${Math.min(94, w * .245)}px) rotate(${L.cth.x}deg) translateY(${L.cy.x + L.p.x}px)`; }
 function wake(){ if (REDUCED){ for (const k in L) if (!(hold && k === hold.k)) L[k].x = L[k].to; paintLamp(); return; } if (!raf){ prev = performance.now(); raf = requestAnimationFrame(tick); } }
 function tick(t){ let dt = Math.min(.04, (t - prev) / 1000), live = false; prev = t;
@@ -334,7 +360,7 @@ function tick(t){ let dt = Math.min(.04, (t - prev) / 1000), live = false; prev 
     if (Math.abs(q.x - q.to) < .02 / (k === 's' ? 40 : 1) && Math.abs(q.v) < .05){ q.x = q.to; q.v = 0; } else live = true; }
   paintLamp(); raf = live ? requestAnimationFrame(tick) : 0; }
 function glow(){ $('#iEmb').style.opacity = S.lit ? 0 : em; $('#iOn').style.opacity = on; $('#iOff').style.opacity = 1; $('#halo').style.opacity = Math.max(on * .95, S.lit ? .9 : 0, em * .16); }
-function ember(){ em = S.lit ? 0 : view === 'home' ? 0 : view === 'buy' ? .12 + .8 * clamp(lastsFor(S.a / UNIT) / 24, 0, 1) : view === 'wait' ? .5 : view === 'token' ? .45 + S.g * .11 : 1; glow(); }
+function ember(){ em = S.lit ? 0 : view === 'home' || view === 'hist' ? 0 : view === 'buy' ? .12 + .8 * clamp(lastsFor(S.a / UNIT) / 24, 0, 1) : view === 'wait' ? .5 : view === 'token' ? .45 + S.g * .11 : 1; glow(); }
 function theme(){ document.documentElement.classList.toggle('lit', S.lit); $('meta[name=theme-color]').content = S.lit ? '#f4f4f5' : '#08090b'; $('#iDay').style.opacity = S.lit ? 1 : 0; for (const i of ['#iOff', '#iOn']) $(i).style.visibility = S.lit ? 'hidden' : ''; }
 const unscale = () => $('#screen').getBoundingClientRect().width / $('#screen').clientWidth;
 { let d = null; const b = $('#bulb');                   // the bulb can be nudged
@@ -356,7 +382,7 @@ function lightOn(){ if (firing || S.lit) return; firing = true;
   setTimeout(() => { S.lit = true; accept(); theme(); on = 0; ember(); const h = H(), y = L.y.x + 225 * L.s.x;
     if (!REDUCED){ $('#day').animate([{clipPath:`circle(0px at 50% ${y}px)`}, {clipPath:`circle(${h * 1.15}px at 50% ${y}px)`}], {duration:820, easing:'cubic-bezier(.3,.1,.2,1)'}); $('#halo').animate([{transform:'scale(.6)'}, {transform:'scale(1.12)', offset:.45}, {transform:'none'}], {duration:900, easing:OUT}); }
     [392, 523, 659, 784].forEach((f, i) => Sound.tone(f, .04 - i * .005, .9, .05 + i * .07)); buzz([10, 50, 18]); firing = false; town1.wave(); go('home'); }, REDUCED ? 60 : 260); }
-function accept(){ const o = S.order; if (!o) return; S.left += o.u; S.base = S.day; S.last = o; S.order = null; $('#live').textContent = `Your light is on. It should last about ${dword(lastsFor(S.left))}.`; }
+function accept(){ const o = S.order; if (!o) return; S.left += o.u; S.base = S.day; S.last = o; o.st = 'on'; S.order = null; $('#live').textContent = `Your light is on. It should last about ${dword(lastsFor(S.left))}.`; }
 
 /* ---------- moving between views ---------- */
 function go(id, back){ const a = el(view), b = el(id); if (a === b){ render(); return; } view = id; if (id !== 'token') hush(); render(); pose(); ember();
@@ -419,7 +445,7 @@ function keypad(){ let s = ''; const max = maxA();
 let kp = null;
 $('#amt').addEventListener('click', keypad); $('#other').addEventListener('click', keypad);
 $('#meter').addEventListener('click', () => { if (S.left){ toast(`Topping up ${METERS[S.m].n}`, METERS[S.m].i); return; } openSheet(`${head('Which meter?')}<div class="opts card">${Object.entries(METERS).map(([k, m]) => `<button class="op" type="button" data-m="${k}"><i class="ph ${m.i}"></i><span><b>${m.n}</b><small>${m.who}</small><small>${m.no}</small></span><span class="rad ${k === S.m ? 'on' : ''}">${k === S.m ? '<i class="ph-bold ph-check"></i>' : ''}</span></button>`).join('')}</div>`, () => $$('[data-m]').forEach(b => b.addEventListener('click', () => { S.m = b.dataset.m; closeSheet(); setA(S.a, true); }))); });
-$('#pay').addEventListener('click', () => { S.tok++; S.order = {a:S.a, u:S.a / UNIT, t0:T, land:S.late ? 4.2 : .8, st:'waiting'}; stepKey = ''; Sound.click(.2, 1800); Sound.tone(520, .03, .3, .03); buzz(10); go('wait'); });
+$('#pay').addEventListener('click', () => { S.tok++; S.order = {tk:TOKENS[S.tok % 4], m:S.m, d:S.day - 1, t:T, a:S.a, u:S.a / UNIT, t0:T, land:S.late ? 4.2 : .8, st:'waiting'}; S.log.unshift(S.order); stepKey = ''; $('#steps').replaceChildren(); Sound.click(.2, 1800); Sound.tone(520, .03, .3, .03); buzz(10); go('wait'); });
 $('#buyBack').addEventListener('click', () => go('home', true));
 
 /* ---------- waiting ---------- */
@@ -427,32 +453,40 @@ let stepKey = '';
 const ms = m => { const s = Math.max(0, Math.floor(m * 60)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const words = t => t.split(' ').map(w => `<span>${w} </span>`).join('');
 function plan(o){ const late = o.land > 1, e = T - o.t0, no = METERS[S.m].no;      // what gets done, when it starts and ends (minutes). A slow answer adds a step
-  if (o.st === 'back') return [{id:'paid', s:'ok', t:`You paid ${money(o.a)}`, w:at(o.t0)}, {id:'ask', s:'bad', t:'No answer from the power company', w:''}, {id:'back', s:'ok end', t:`${money(o.a)} is back`, w:at(o.t1)}];
+    if (o.r0){ const L = [{id:'stop', a:0, b:.45, t:'Stopping the order', d:'Order stopped', p:"So a late token can't be charged to you."}, {id:'used', a:.45, b:.9, t:'Checking your meter', d:'Nothing was loaded', p:'Making sure no light was added.'}, {id:'send', a:.9, b:RT, t:'Sending your money', d:`${money(o.a)} is back`, p:`To ${PAYER}, where you paid from.`}];
+    return follow([{id:'paid', s:'ok', t:`You paid ${money(o.a)}`, w:at(o.t0)}, {id:'ask', s:'bad', t:'No token came', w:''}], L, T - o.r0, o.st === 'back'); }
   const L = [{id:'ask', a:0, b:late ? 2 : o.land * .65, t:'Asking for your token', d:'Asked for your token', p:'The power company usually answers in seconds.'}];
   if (late && e >= 2) L.push({id:'retry', a:2, b:o.land - .7, t:'Trying another way', d:'Got it another way', p:"They're slow today. Your money is safe, so don't pay twice."});
   L.push({id:'check', a:late ? o.land - .7 : o.land * .65, b:o.land, t:'Checking your meter', d:'Matches your meter', p:`Matching it to ${no}.`});
-  const R = [{id:'paid', s:'ok', t:`You paid ${money(o.a)}`, w:at(o.t0)}]; let nx = false;
-  L.forEach(q => { if (o.st === 'here' || e >= q.b) R.push({id:q.id, s:q.id === 'ask' && late ? 'slow' : 'ok', t:q.id === 'ask' && late ? 'No answer yet' : q.d, w:ms((o.st === 'here' ? Math.min(q.b, o.land) : q.b) - q.a)}); else if (e >= q.a) R.push({id:q.id, s:'now', t:q.t, p:q.p, a:q.a}); else if (!nx){ nx = true; R.push({id:q.id, s:'next', t:q.t, w:''}); } });
+  return follow([{id:'paid', s:'ok', t:`You paid ${money(o.a)}`, w:at(o.t0)}], L, e, o.st === 'here', q => q.id === 'ask' && late ? {s:'slow', t:'No answer yet'} : {}); }
+const RT = 1.5;                                        // minutes a refund takes
+function follow(R, L, e, fin, tweak = () => ({})){ let nx = false; R.total = R.length + L.length;
+  L.forEach(q => { if (fin || e >= q.b) R.push({id:q.id, s:'ok', t:q.d, w:ms(q.b - q.a), ...tweak(q)}); else if (e >= q.a) R.push({id:q.id, s:'now', t:q.t, p:q.p, a:q.a}); else if (!nx){ nx = true; R.push({id:q.id, s:'next', t:q.t, w:''}); } });
   return R; }
-function renderWait(){ const o = S.order; if (!o) return; const rows = plan(o), live = rows.find(q => q.s === 'now'), key = o.st + rows.map(q => q.id + q.s).join();
-  if (live){ const t = $('.sp.now time'); if (t && key === stepKey) t.textContent = ms(T - o.t0 - live.a); }
+function renderWait(){ const o = S.order; if (!o) return; const z = o.r0 || o.t0; const rows = plan(o), live = rows.find(q => q.s === 'now'), key = o.st + rows.map(q => q.id + q.s).join();
+  if (live){ const t = $('.sp.now time'); if (t && key === stepKey) t.textContent = ms(T - z - live.a); }
   if (key === stepKey) return; const first = !stepKey, y0 = $('#wT').offsetTop; stepKey = key; const slow = !!live && live.id === 'retry', done = rows.filter(q => q.s !== 'now' && q.s !== 'next').length;
-  $('#wT').textContent = o.st === 'back' ? 'Your money is back' : o.st === 'here' ? 'Your token is here' : 'Getting your token';
-  $('#wP').textContent = o.st === 'back' ? 'That order is cancelled, so you can try again' : o.st === 'here' ? `${rows.length} steps in ${ms(o.t1 - o.t0)}` : `Step ${done + 1} of ${rows.length}`;
-  $('#stub').textContent = o.st === 'here' ? `${o.u.toFixed(1)} units for ${METERS[S.m].n}` : o.st === 'back' ? 'You were not charged' : `Refunded if it's not here by ${at(o.t0 + REFUND)}`;
-  $('#wFoot').innerHTML = o.st === 'back' ? '<button class="pill press" type="button" data-w="again">Try again</button>' : slow ? '<button class="pill lt press" type="button" data-w="back">Cancel and get my money back</button>' : '';
+  const back = o.st === 'back';
+  $('#wT').textContent = back ? 'Your money is back' : o.r0 ? 'Getting your money back' : o.st === 'here' ? 'Your token is here' : 'Getting your token';
+  $('#wP').textContent = back ? `Refunded in ${ms(RT)}` : o.st === 'here' ? `${rows.length} steps in ${ms(o.t1 - o.t0)}` : `Step ${done + 1} of ${rows.total}`;
+  $('#stubI').className = 'ph ' + (o.r0 ? 'ph-bank' : 'ph-shield-check'); $('#stub').textContent = back ? `It's in your ${PAYER} account` : o.r0 ? `Going to your ${PAYER} account` : o.st === 'here' ? `${o.u.toFixed(1)} units for ${METERS[S.m].n}` : `Refunded if not here by ${at(o.t0 + REFUND)}`;
+  $('#wFoot').innerHTML = back ? '<button class="pill lt press" type="button" data-w="done">Not now</button><button class="pill press" type="button" data-w="again">Try again</button>' : slow ? '<button class="pill lt press" type="button" data-w="ask">Get my money back</button>' : '';
   const ol = $('#steps'), old = {}, was = {}; [...ol.children].forEach(li => { old[li.dataset.id] = li; was[li.dataset.id] = li.offsetTop; }); const h0 = ol.offsetHeight;
   const els = rows.map(q => { let li = old[q.id]; const fresh = !li || li.dataset.s !== q.s + q.t; if (!li){ li = document.createElement('li'); li.dataset.id = q.id; } if (fresh){ li.dataset.s = q.s + q.t; li.className = 'sp ' + q.s; const ic = {ok:'ph-check', bad:'ph-x', slow:'ph-dots-three'}[q.s.split(' ')[0]];
-      li.innerHTML = `<span class="n">${ic ? `<i class="ph-bold ${ic}"></i>` : ''}</span><b>${q.s === 'now' ? `<em>${q.t}</em>` : q.t}</b><time>${q.s === 'now' ? ms(T - o.t0 - q.a) : q.w}</time>${q.p ? `<p>${words(q.p)}</p>` : ''}`; q.s === 'now' ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'); } li.fresh = fresh; return li; });
+      li.innerHTML = `<span class="n">${ic ? `<i class="ph-bold ${ic}"></i>` : ''}</span><b>${q.s === 'now' ? `<em>${q.t}</em>` : q.t}</b><time>${q.s === 'now' ? ms(T - z - q.a) : q.w}</time>${q.p ? `<p>${words(q.p)}</p>` : ''}`; q.s === 'now' ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'); } li.fresh = fresh; return li; });
   ol.replaceChildren(...els); if (first || REDUCED){ if (REDUCED) pose(); return; } const E = 'cubic-bezier(.32,.72,0,1)';
-  if (live && o.st === 'waiting' && done > 1){ Sound.click(.09, 1700 + done * 260); buzz(5); }
+  if (live && done > 1){ Sound.click(.09, 1700 + done * 260); buzz(5); }
   els.forEach(li => { const id = li.dataset.id, dy = id in was ? was[id] - li.offsetTop : 14; if (dy) li.animate([{transform:`translateY(${dy}px)`}, {transform:'none'}], {duration:420, easing:E});
     if (li.fresh){ const ic = li.querySelector('.n i'); ic && ic.animate([{transform:'scale(.4)', opacity:0}, {transform:'scale(1.18)', opacity:1, offset:.6}, {transform:'none'}], {duration:340, easing:OUT}); li.querySelector('b').animate([{opacity:0, transform:'translateY(4px)'}, {opacity:1, transform:'none'}], {duration:280, easing:OUT});
       li.querySelectorAll('p span').forEach((w, i) => w.animate([{opacity:0, transform:'translateY(5px)', filter:'blur(3px)'}, {opacity:1, transform:'none', filter:'none'}], {duration:300, delay:160 + i * 42, easing:OUT, fill:'backwards'})); } });
   requestAnimationFrame(() => { pose(); const dy = y0 - $('#wT').offsetTop; if (dy) [...$('#wait').children].forEach(c => c.animate([{transform:`translateY(${dy}px)`}, {transform:'none'}], {duration:420, easing:E})); });
 }
-$('#wFoot').addEventListener('click', e => { const b = e.target.closest('[data-w]'), o = S.order; if (!b) return; if (b.dataset.w === 'back'){ o.st = 'back'; o.t1 = T; Sound.tone(440, .03, .4); Sound.tone(660, .03, .4, .1); buzz([6, 40, 6]); renderWait(); } else { S.order = null; go('buy', true); } });
-function land(){ const o = S.order; o.st = 'here'; o.t1 = T; S.g = 0; renderWait(); drawWheel(); Sound.tone(660, .035, .4); Sound.tone(990, .03, .5, .1); buzz([6, 40, 10]); $('#live').textContent = 'Your token is here.'; setTimeout(() => { if (S.order === o && view === 'wait') go('token'); }, 1700); }
+const late_ = v => { S.late = v; $$('[data-out]').forEach(q => q.setAttribute('aria-pressed', (q.dataset.out === 'late') === v)); };
+$('#wFoot').addEventListener('click', e => { const b = e.target.closest('[data-w]'), o = S.order; if (!b) return; const w = b.dataset.w;
+  if (w === 'ask') openSheet(`${head('Get your money back?')}<p class="note">We'll stop this order first, so you won't be charged if the token comes late.</p><div class="facts card"><div class="fact">You get back<b>${money(o.a)}</b></div><div class="fact">Goes to<b>${PAYER}</b></div><div class="fact">Takes<b>About a minute</b></div></div><div class="acts"><button class="pill lt press" type="button" data-x>Keep waiting</button><button class="pill press" type="button" id="rf">Refund me</button></div>`, () => $('#rf').addEventListener('click', () => { closeSheet(); if (o.st !== 'waiting') return; o.st = 'refunding'; o.r0 = T; Sound.tone(440, .03, .4); buzz(8); renderWait(); render(); }));
+  else { S.a = o.a; S.order = null; if (w === 'again'){ late_(false); go('buy', true); } else go('home', true); } });      // the second try goes straight through
+function refunded(){ const o = S.order; o.st = 'back'; o.t1 = T; Sound.tone(523, .035, .4); Sound.tone(784, .03, .5, .1); buzz([6, 40, 10]); $('#live').textContent = `${money(o.a)} is back in your account.`; renderWait(); }
+function land(){ const o = S.order; if (sheetOn){ closeSheet(); toast('Your token just came'); } o.st = 'here'; o.t1 = T; S.g = 0; renderWait(); drawWheel(); Sound.tone(660, .035, .4); Sound.tone(990, .03, .5, .1); buzz([6, 40, 10]); $('#live').textContent = 'Your token is here.'; setTimeout(() => { if (S.order === o && view === 'wait') go('token'); }, 1700); }
 
 /* ---------- token: four digits at a time ---------- */
 const wheel = $('#wheel'); let reading = false;
@@ -466,8 +500,10 @@ const voice = window.speechSynthesis;
 function hush(){ reading = false; $('#read').setAttribute('aria-pressed', 'false'); try { voice && voice.cancel(); } catch (e) {} }
 function say(){ if (!reading || !voice) return; try { voice.cancel(); const u = new SpeechSynthesisUtterance(groups()[S.g].split('').join(', ')); u.rate = .75; voice.speak(u); } catch (e) {} }
 $('#read').addEventListener('click', () => { if (!voice){ toast("Can't read aloud on this browser", 'ph-warning'); return; } if (reading){ hush(); return; } reading = true; $('#read').setAttribute('aria-pressed', 'true'); say(); });
-async function copyTok(){ let ok = true; const t = groups().join(' '); try { await navigator.clipboard.writeText(t); } catch (e) { ok = false; } toast(ok ? 'Token copied' : 'Copying is blocked here', ok ? 'ph-check' : 'ph-warning'); buzz(6); if (ok) Sound.tone(880, .03, .25); return ok; }
+async function copyTok(tk){ let ok = true; const t = typeof tk === 'string' ? tk : groups().join(' '); try { await navigator.clipboard.writeText(t); } catch (e) { ok = false; } toast(ok ? 'Token copied' : 'Copying is blocked here', ok ? 'ph-check' : 'ph-warning'); buzz(6); if (ok) Sound.tone(880, .03, .25); return ok; }
 $('#copy').addEventListener('click', copyTok);
+
+$$('[data-later]').forEach(b => b.addEventListener('click', () => { if (S.g > 4) S.g = 0; go('home', true); toast('Token saved', 'ph-check'); }));
 
 /* ---------- pull, or what to do when the meter says no ---------- */
 function renderPull(){ $('#pS').textContent = S.lit ? 'You should see your new units on it.' : 'When your light comes on, pull the cord.'; $('#pFoot').innerHTML = `<button class="pill lt press" type="button" data-p="no">It didn't work</button>${S.lit ? '<button class="pill press" type="button" data-p="yes">It worked</button>' : ''}`; }
@@ -476,24 +512,41 @@ $('#pFoot').addEventListener('click', e => { const b = e.target.closest('[data-p
     $('#n1').addEventListener('click', () => { closeSheet(); S.g = 0; drawWheel(); go('token', true); }); $('#n2').addEventListener('click', () => { closeSheet(); if (S.lit){ accept(); town1.wave(); go('home'); } else yank(); }); $('#n3').addEventListener('click', () => { closeSheet(); toast('Sent to support', 'ph-paper-plane-tilt'); }); }); });
 
 /* ---------- light is on: days go out one by one ---------- */
-function renderHome(){ const d = S.left > 0 ? lastsFor(S.left) : 0, on_ = d > 0, low = d < 2.5; $('#empty').hidden = on_; $('#stat').hidden = !on_; $('#rows').hidden = !on_;
+function renderHome(){ const d = S.left > 0 ? lastsFor(S.left) : 0, on_ = d > 0, low = d < 2.5; const pend = S.order && S.order.st === 'here'; $('#eT').textContent = pend ? 'Your token is waiting' : 'Your light has finished'; $('#eS').textContent = pend ? 'Type it on your meter when you get home.' : 'Each building is one day. Buy light to switch them on.'; $('#empty').hidden = on_; $('#stat').hidden = !on_; $('#rows').hidden = !on_;
   if (on_){ $('#oD').textContent = d < .5 ? 'Hours left' : dword(d) + ' left'; $('#oD').style.color = low ? 'var(--gold)' : ''; $('#oW').textContent = d < .5 ? 'Buy more today' : `Until ${until(d)}`; }
-  town1.set(S.base, 0, on_ ? S.day - S.base + d : 0, S.day - S.base); const o = S.last; if (o) $('#oU').textContent = `${o.u.toFixed(1)} units added`; $('#oT').textContent = groups().join(' '); $('#rem').setAttribute('aria-checked', S.rem);
-  const b = $('#more'); b.classList.toggle('soft', on_ && !low); b.textContent = on_ ? 'Buy more' : 'Buy light'; }
+  town1.set(S.base, 0, on_ ? S.day - S.base + d : 0, S.day - S.base); const o = S.last; if (o) $('#oU').textContent = `${o.u.toFixed(1)} units added`; if (o) $('#oT').textContent = `${money(o.a)}, ${whenOf(o)}`; $('#rem').setAttribute('aria-checked', S.rem);
+  const b = $('#more'); b.classList.toggle('soft', on_ && !low && !pend); b.textContent = pend ? 'Type in your token' : on_ ? 'Buy more' : 'Buy light'; }
 function nextDay(){ $('#t1 .tip').classList.remove('on'); S.left -= useOf(S.day); S.day++; Sound.click(.12, 900); if (S.left <= .3){ out(); return; } renderHome(); if (S.rem && whole(lastsFor(S.left)) === 2 && lastsFor(S.left) >= 1.5){ alertIsland('<i class="ph-fill ph-lightbulb"></i>2 days of light left'); Sound.tone(660, .03, .4); buzz([6, 40, 6]); } }
-function out(){ S.left = 0; S.base = S.day; S.lit = false; S.a = 10000; Sound.click(.35, 500); buzz(20); theme(); on = 0; if (!REDUCED){ $('#day').style.visibility = 'visible'; $('#day').animate([{opacity:1}, {opacity:0}], {duration:420, easing:'ease-out'}).finished.then(() => $('#day').style.visibility = ''); } renderHome(); pose(); ember(); }
-$('#more').addEventListener('click', () => { S.a = Math.min(10000, maxA()); go('buy'); });
+function out(){ S.log.forEach(e => { if (e.st === 'on'){ e.st = 'done'; e.l = Math.max(1, S.day - e.d - 1); } }); S.left = 0; S.base = S.day; S.lit = false; S.a = 10000; Sound.click(.35, 500); buzz(20); theme(); on = 0; if (!REDUCED){ $('#day').style.visibility = 'visible'; $('#day').animate([{opacity:1}, {opacity:0}], {duration:420, easing:'ease-out'}).finished.then(() => $('#day').style.visibility = ''); } renderHome(); pose(); ember(); }
+$('#more').addEventListener('click', () => { if (S.order && S.order.st === 'here'){ typeIn(); return; } S.a = Math.min(10000, maxA()); go('buy'); });
+function typeIn(){ if (S.g > 4) S.g = 0; drawWheel(); go('token'); }
+
+/* ---------- what you've bought: a building for each top-up, lit while its light is on ---------- */
+{ const st = document.createElement('style'); st.textContent = `.bl{background-image:url(${SHEET[0].src})}.lit .bl{background-image:url(${SHEET[1].src})}`; document.head.append(st); }
+const month = d => dt(d, {weekday:undefined, day:undefined, month:'long'}), whenOf = e => S.day - 1 - e.d === 0 ? 'today' : S.day - 1 - e.d === 1 ? 'yesterday' : dt(e.d);
+const state = e => e.st === 'back' ? ['Money returned'] : e.st === 'here' ? ['Not typed in yet', 1] : e.st === 'waiting' || e.st === 'refunding' ? ['On its way', 1] : e.st === 'on' ? [e === S.last ? 'On now' : 'Added', 1] : e.m !== 'home' ? [METERS[e.m].n] : [`Lasted ${e.l} day${e.l > 1 ? 's' : ''}`];
+function renderHist(){ const now = month(S.day - 1), G = {}; S.log.forEach((e, i) => (G[month(e.d)] ||= []).push([e, i])); $('#hS').innerHTML = big(S.log.filter(e => month(e.d) === now && e.st !== 'back').reduce((s, e) => s + e.a, 0));
+  const key = S.log.map(e => e.a + e.st + e.d).join() + S.day; if ($('#hL').dataset.k === key) return; $('#hL').dataset.k = key;
+  $('#hL').innerHTML = Object.entries(G).map(([m, L]) => `<h2>${m}</h2><div class="card">${L.map(([e, i]) => { const [t, hot] = state(e), n = clamp(Math.round(e.a / 6000) + 1, 1, 4); return `<button class="pu" type="button" data-e="${i}"><span class="bl ${e.st === 'back' ? 'dim' : ''}" style="background-position:${-(n - 1) * 44}px ${e.st === 'on' ? -96.5 : -25}px"></span><span><b>${money(e.a)}</b><small>${whenOf(e).replace(/^./, c => c.toUpperCase())}</small></span><em class="${hot ? 'hot' : ''}">${t}</em></button>`; }).join('')}</div>`).join(''); }
+$('#hBtn').addEventListener('click', () => { $('#hL').scrollTop = 0; go('hist'); }); $('#hBack').addEventListener('click', () => go('home', true));
+$('#hL').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (b) receipt(S.log[+b.dataset.e]); });
+$('#saved').addEventListener('click', () => S.last && receipt(S.last));
+function receipt(e){ const [t, hot] = state(e), gone = e.st === 'back', due = e.st === 'here', f = (k, v) => `<div class="fact">${k}<b>${v}</b></div>`;
+  openSheet(`${head(money(e.a) + (gone ? ' returned' : ' of light'))}${gone ? `<p class="note">No token came, so your money went back to ${PAYER}.</p>` : ''}<div class="facts card">${gone ? '' : f('Units', (e.a / UNIT).toFixed(1))}${f('Meter', `${METERS[e.m].n}, ${METERS[e.m].no}`)}${f('Bought', `${dt(e.d)}, ${at(e.t)}`)}${gone ? '' : `<div class="fact">Status<em class="${hot ? 'hot' : ''}">${t}</em></div><div class="fact"><b>${e.tk}</b><button class="x press" type="button" id="cT" aria-label="Copy the token"><i class="ph ph-copy"></i></button></div>`}</div><div class="acts"><button class="pill press" type="button" id="rB">${due ? 'Type it in' : gone ? 'Try again' : 'Buy this again'}</button></div>`, () => {
+    const c = $('#cT'); c && c.addEventListener('click', async () => { if (await copyTok(e.tk)){ c.innerHTML = '<i class="ph ph-check"></i>'; setTimeout(() => c.innerHTML = '<i class="ph ph-copy"></i>', 1500); } });
+    $('#rB').addEventListener('click', () => { closeSheet(); if (due){ typeIn(); return; } if (S.order && S.order.st === 'here'){ toast('Type in your new token first', 'ph-warning'); return; } if (!S.left) S.m = e.m; S.a = Math.min(e.a, maxA()); go('buy'); }); }); }
+
 { const g = $('#t1'), tip = g.querySelector('.tip'); let h = 0; g.addEventListener('click', e => { if (e.target.closest('.tv')) return; const i = town1.hit(e); if (i < 0){ tip.classList.remove('on'); return; } const d = S.base + i, [x, y] = town1.top(i), W = g.clientWidth;      // tap a building to see that day
     tip.innerHTML = `<b>${FEAST[d] ? FEAST[d][0] : dt(d)}</b>About ${useOf(d).toFixed(1)} units`; tip.style.transform = `translate(${clamp(x - tip.offsetWidth / 2, 12, W - tip.offsetWidth - 12)}px,${Math.max(-6, y - tip.offsetHeight - 6)}px)`; tip.classList.add('on'); town1.pop(i); Sound.click(.1, 1400 + floors(d) * 220); buzz(5); clearTimeout(h); h = setTimeout(() => tip.classList.remove('on'), 2400); }); }
 $('#rem').addEventListener('click', () => { S.rem = !S.rem; Sound.click(.12, S.rem ? 2600 : 1600); buzz(5); renderHome(); });
-$('#saved').addEventListener('click', async () => { if (await copyTok()){ $('#oC').textContent = 'Copied'; setTimeout(() => $('#oC').textContent = 'Copy', 1500); } });
+
 
 /* ---------- time and page controls ---------- */
-function render(){ $('#clock').textContent = at(T).replace(/ .*/, ''); ({home:renderHome, buy:renderBuy, wait:renderWait, token:() => {}, pull:renderPull})[view](); $('#skip span').textContent = view === 'home' ? 'Next day' : 'Skip ahead'; $('#skip').disabled = !((view === 'home' && S.left > 0) || (view === 'wait' && S.order && S.order.st === 'waiting')); }
+function render(){ $('#clock').textContent = at(T).replace(/ .*/, ''); ({hist:renderHist, home:renderHome, buy:renderBuy, wait:renderWait, token:() => {}, pull:renderPull})[view](); $('#skip span').textContent = view === 'home' ? 'Next day' : 'Skip ahead'; $('#skip').disabled = !((view === 'home' && S.left > 0) || (view === 'wait' && S.order && /waiting|refunding/.test(S.order.st))); }
 let last = performance.now();
-setInterval(() => { const t = performance.now(), dt = Math.min(1, (t - last) / 1000); last = t; const o = S.order, w = view === 'wait' && o && o.st === 'waiting'; T += dt / (w ? 6 : 60); if (w && T - o.t0 >= o.land) land(); if (view === 'wait'){ renderWait(); $('#skip').disabled = o.st !== 'waiting'; } $('#clock').textContent = at(T).replace(/ .*/, ''); }, 200);
-$('#skip').addEventListener('click', () => { if (view === 'home'){ nextDay(); render(); return; } const o = S.order; { const e = T - o.t0, stops = o.land > 1 ? [2, o.land - .7, o.land] : [o.land * .65, o.land]; T = o.t0 + (stops.find(q => q > e + .001) || o.land) + .001; } Sound.click(.1, 2600); });
-$$('[data-out]').forEach(b => b.addEventListener('click', () => { S.late = b.dataset.out === 'late'; $$('[data-out]').forEach(q => q.setAttribute('aria-pressed', q === b)); const o = S.order; if (o && o.st === 'waiting') { const e = T - o.t0; o.land = S.late ? Math.max(4.2, e + 1) : e < .5 ? .8 : Math.max(1.4, e + .75); } Sound.click(.1, 2600); }));
+setInterval(() => { const t = performance.now(), dt = Math.min(1, (t - last) / 1000); last = t; const o = S.order, w = view === 'wait' && o && o.st === 'waiting', b = view === 'wait' && o && o.st === 'refunding'; T += dt / (w || b ? 6 : 60); if (w && T - o.t0 >= o.land) land(); else if (b && T - o.r0 >= RT) refunded(); if (view === 'wait'){ renderWait(); $('#skip').disabled = !(o && (o.st === 'waiting' || o.st === 'refunding')); } $('#clock').textContent = at(T).replace(/ .*/, ''); }, 200);
+$('#skip').addEventListener('click', () => { if (view === 'home'){ nextDay(); render(); return; } const o = S.order; if (o.r0) T = o.r0 + ([.45, .9, RT].find(q => q > T - o.r0 + .001) || RT) + .001; else { const e = T - o.t0, stops = o.land > 1 ? [2, o.land - .7, o.land] : [o.land * .65, o.land]; T = o.t0 + (stops.find(q => q > e + .001) || o.land) + .001; } Sound.click(.1, 2600); });
+$$('[data-out]').forEach(b => b.addEventListener('click', () => { late_(b.dataset.out === 'late'); const o = S.order; if (o && o.st === 'waiting') { const e = T - o.t0; o.land = S.late ? Math.max(4.2, e + 1) : e < .5 ? .8 : Math.max(1.4, e + .75); } Sound.click(.1, 2600); }));
 $('#reset').addEventListener('click', () => location.reload());
 addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'Escape' && sheetOn){ closeSheet(); return; }
   if (sheetOn && $('#kA')){ if (/^\d$/.test(e.key)) kp(e.key); if (e.key === 'Backspace') kp('<'); return; }

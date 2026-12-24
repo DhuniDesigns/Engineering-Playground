@@ -86,6 +86,8 @@ A working redesign of buying prepaid electricity in Nigeria, set at the worst mo
 
 - **A 3D town of days:** every building is one day, and it is taller on days you use more light, like Christmas. Drag along the street to choose how long your light should last, and the amount follows. Switch between 3D and a flat grid, like GitHub's contribution chart.
 - **Steps that work like an agent:** one step appears at a time. The live one is large with a spinner and a running clock, finished ones shrink back, and the next waits in a soft blur. If the power company is slow, it adds a step and tries another way, tells you not to pay twice, and offers a refund.
+- **Getting your money back:** ask for a refund and it stops the order, checks your meter and sends the money back, step by step. Then try again with the same amount and go straight on to typing the token.
+- **Your purchases:** every top-up with what it cost, how long it lasted, its token and what was refunded. Bought light while you're out? The token waits until you're home.
 - **Four digits at a time:** the 20-digit token reads like lyrics, one big group with a tick on the ones you've typed. It can also read them out loud while your hands are on the meter.
 - **Pull the cord:** the room stays dark until the token works. Pull the cord and the whole page lights up. If the meter says no, there is a clear next step.
 - **Days left at a glance:** a building goes dark each day, with a reminder two days before your light finishes. Tap a building to see that day.
