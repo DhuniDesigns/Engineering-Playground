@@ -9,14 +9,6 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
-## Typed
-
-[Live](https://dhunidesigns.github.io/Engineering-Playground/typed/) · `typed/index.html`
-
-![Typed](media/typed.png)
-
-A typewriter that makes real notes. Type on round chrome-ringed keys (or your own keyboard) and the carriage slides under a fixed strike point, a typebar flicks up for every letter, the bell rings six characters from the margin, and a return lever on the platen starts the next line. Every letter lands slightly off, the same way each time. Switch the ribbon to red for a word or two. Pull the sheet out to save it as an image, copy the text, or send a link: whoever opens it watches your note type itself out again, then can type one back. Drafts stay in the browser; nothing is sent to a server, the note lives in the link itself.
-
 ## The Light Switch, 1884–2025
 
 [Live](https://dhunidesigns.github.io/Engineering-Playground/light-switch/) · `light-switch/index.html`
@@ -24,14 +16,6 @@ A typewriter that makes real notes. Type on round chrome-ringed keys (or your ow
 ![The Light Switch](media/light-switch.png)
 
 141 years of the light switch, nine real wall switches modelled in Blender, each turning in place on a turntable in a real-time Three.js scene lit by a studio HDRI. Scrub the ruler (its ticks rise in a wave around your finger, with a year pill on top) and the old switch spins away as the next spins up: a slate knife switch that sparks as its copper blades seat, mother-of-pearl push buttons, a Bakelite rotary, a chrome bat-handle toggle, a rocker, a beige clap switch you tap to clap, a paddle dimmer with a slide, a black glass touch panel whose ring lights up, and an aluminium smart button you turn to dim. Anatomy turns the switch to three-quarters, pulls it apart and labels each part.
-
-## Coffee Order Dial
-
-[Live](https://dhunidesigns.github.io/Engineering-Playground/coffee-dial/) · `coffee-dial/index.html`
-
-![Coffee Order Dial](media/coffee-dial.png)
-
-A coffee order you build by hand in a clear iced cup. Turn the arc dial for the size (with momentum and detents), tap + to drop espresso shots in, toggle ice and watch the cubes fall and float, and hold the jug to pour milk. The drink's name updates live from the ratio, from doppio to cortado to flat white to latte. Ordering snaps a lid on, slides in a straw, sticks on a name label and tracks the order to the counter.
 
 ## Glass Boarding Pass
 
@@ -48,41 +32,6 @@ A boarding pass you can tear. Check-in, the pass, a live gate change and boardin
 Springs for flip, tear and slide-in · soft clicks, tones and haptics (shared sound toggle) · keyboard: Enter on the stub tears it · reduced-motion support · **H** hides the controls
 
 [Live demo](https://dhunidesigns.github.io/Engineering-Playground/boarding-pass/) · [Source](boarding-pass/index.html)
-
----
-
-## Glass Night Journal
-
-A journal page for 2am thoughts. Inspired by a lamp that follows you as you type and an eraser you rub with instead of deleting, kept in the Glass Slider style. A full-page desk scene rather than a phone.
-
-![Glass night journal](media/night-journal.png)
-
-- **The lamp:** a green enamel pendant hangs over the page and follows your words on a spring. It swings as it moves, every keystroke nudges it like a shaky desk, and its warm pool of light sits where you're writing. The rest of the room falls into the dark.
-- **Typewriter feel:** soft clicks on every key (lighter on space), a little ding on Return, and each new letter inks in from a slight blur. It starts mid-thought, with the first lines typing themselves until you take over.
-- **The chain:** pull the brass bead down (it stretches and springs back) to switch the lamp off into cold moonlight, and again to switch it on. The lamp button in the toolbar does the same.
-- **The eraser:** switch to Eraser and a pink-and-blue eraser follows your pointer, with the lamp following it. Rub over words and they fade over a few passes, with scratchy sounds and crumbs that fall to the desk. Each letter leaves a faint pencil ghost exactly where it was, and the gap stays (monospace, so nothing jumps). Nothing written is ever wholly gone.
-- **New page:** the old sheet slides off the desk and a fresh one slides in.
-
-Springs for the lamp, swing, light and chain · Web Audio typewriter sounds (shared sound toggle) · keyboard: Esc leaves the eraser, Enter or Space on the chain · reduced-motion support · **H** hides the controls
-
-[Live demo](https://dhunidesigns.github.io/Engineering-Playground/night-journal/) · [Source](night-journal/index.html)
-
----
-
-## Glass Gift Box
-
-Money, but wrapped. A playful, colourful take on sending money as a gift, inspired by game-like fintech posts (leaderboards and badges, a gumball machine timer, an eraser you rub with) and kept in the Glass Slider style. All names and amounts are mock data.
-
-![Glass gift box](media/gift-box.png)
-
-- **Pick a box:** four wrappings (Festive, Birthday, Ocean, Jollof). The box squashes, the bow wiggles and the gift tag text changes. Swipe the box to flip through them.
-- **Fill it:** the lid lifts and floats. Tap ₦1,000, ₦5,000 or ₦10,000 coins and each one spins up in an arc and lands on the pile with a clink, while the box squashes a little and the total rolls up. Undo takes the last coin out. Write a note for the tag.
-- **Seal it:** the lid drops back with a thud. Drag your finger across and packing tape follows it, with crinkly sounds. Let go early and it peels back. Once sealed, a gift tag swings in. Send makes the box crouch, hop and fly off the screen.
-- **Open it (on Tolu's phone):** a glass notification drops in and the box falls from the sky and bounces. Shake it side to side and the coins rattle inside, with clinks on every change of direction. Then drag the tape back to peel it. The lid pops off and flies away, coins and confetti burst out, the amount counts up and the note appears. "Add to balance", then "Send one back".
-
-Springs for the box, squash and lid · canvas confetti and spinning coins · tones, clinks and haptics (shared sound toggle) · "do it for me" buttons for the drag gestures · reduced-motion support · **H** hides the controls
-
-[Live demo](https://dhunidesigns.github.io/Engineering-Playground/gift-box/) · [Source](gift-box/index.html)
 
 ---
 
@@ -242,22 +191,6 @@ A component study for non-conversational agent UI, in the Glass Slider style, in
 Spring-sized card that grows and shrinks with its content · word-by-word agent line · receipts with a check that springs in · Phosphor icons (vendored) · soft clicks and tones (shared sound toggle) · arrow keys move the meeting and switch tabs · reduced-motion support · **H** hides the controls for recording
 
 [Live demo](https://dhunidesigns.github.io/Engineering-Playground/agent-cards/) · [Source](agent-cards/index.html) · [Video](media/agent-cards.mp4)
-
----
-
-## Glass Jelly Keyboard
-
-A phone keyboard made of jelly, in the Glass Slider style. The keycaps are translucent and you can see the stem through them. They sit in a white glass tray lit from below, and each key casts a coloured glow onto it. Press a key and it squashes, wobbles back and gives its neighbours a small nudge. Pick a flavour and the whole board melts into it while a wave runs through the keys.
-
-![Glass jelly keyboard](media/jelly-keyboard.gif)
-
-- **Flavours:** Honey (clear amber with the stems showing), Strawberry milk (milky and soft) and Blue soda. The colours are registered CSS properties, so they melt from one to the next instead of snapping.
-- **Jelly physics:** every key runs on an underdamped spring. A press squashes it shorter and wider, and the rebound stretches it taller and thinner, keeping the volume. The shine slides down the cap as it squashes and the glow underneath tightens. Nearby keys dip a little, less the further away they are.
-- **A real keyboard:** suggestions as you type, with a tap to finish the word. Shift auto-capitalises at the start of a sentence, a double tap turns on caps lock, and a double space adds a full stop. There's a 123 layer with a ripple when you switch, and holding delete speeds up. The emoji key adds the flavour (🍯 🍓 🫧). Each letter drops into the message with a little squish.
-
-Soft noise clicks with a small "bloop" pitched by where the key sits · reacts on press, not release · click the message field to type with your own keyboard · reduced-motion support · scales to fit phones · **H** hides the controls for recording
-
-[Live demo](https://dhunidesigns.github.io/Engineering-Playground/jelly-keyboard/) · [Source](jelly-keyboard/index.html) · [Video](media/jelly-keyboard.mp4)
 
 ---
 
