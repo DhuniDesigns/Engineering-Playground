@@ -48,12 +48,12 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);out
 
 /* ---------- page ---------- */
 body{background:#fafaf8;justify-content:flex-start;gap:0;padding:0;min-height:100svh;overflow:hidden}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;transition:opacity .9s ease;
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .9s ease;
   background:radial-gradient(60% 46% at 50% 44%,rgba(255,206,130,.34),rgba(255,214,150,.12) 45%,rgba(255,220,160,0) 75%)}
 body.lit::before{opacity:1}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.0;transition:opacity .9s ease;background:rgba(20,22,30,.035)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.0;transition:opacity .9s ease;background:rgba(20,22,30,.035)}
 body:not(.lit)::after{opacity:1}
-.wrap{position:relative;z-index:1;width:100%;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto auto auto;justify-items:center;padding:max(28px,env(safe-area-inset-top)) 18px 26px}
+.wrap{position:relative;z-index:2;width:100%;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto auto auto;justify-items:center;padding:max(28px,env(safe-area-inset-top)) 18px 26px}
 .head{text-align:center;padding-top:8px}
 .head b{display:block;font:500 11.5px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--ink)}
 .head span{display:block;margin-top:6px;font-size:12.5px;color:var(--ink-3)}
@@ -62,10 +62,14 @@ body:not(.lit)::after{opacity:1}
 .lit .lamp{color:#8a5a12;background:rgba(255,196,110,.18)}
 .lit .lamp i{background:#ffb648;box-shadow:0 0 10px 2px rgba(255,182,72,.7)}
 
-.stage{position:relative;width:min(420px,92vw);height:100%;min-height:330px;display:grid;place-items:center}
-.era{position:absolute;inset:0;display:grid;place-items:center;visibility:hidden}
-.era.on{visibility:visible}
-.obj{position:relative;transform:scale(var(--s,1));transition:transform .6s var(--ease-out)}
+.stage{position:relative;width:100%;height:100%;min-height:300px;pointer-events:none}
+#gl{position:fixed;inset:0;z-index:0;touch-action:none;cursor:grab}
+#gl.grab{cursor:grabbing}
+#gl.hand{cursor:pointer}
+#gl canvas{display:block;width:100%!important;height:100%!important}
+.wrap{pointer-events:none}
+.wrap .head,.wrap .cap,.wrap .tl,.wrap .nav,.wrap .foot{pointer-events:auto}
+.ld{position:fixed;inset:0;display:grid;place-items:center;z-index:2;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);transition:opacity .6s ease;pointer-events:none}
 
 .cap{text-align:center;margin-top:6px;min-height:72px}
 .cap .yr{font-size:24px;font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -96,132 +100,26 @@ body:not(.lit)::after{opacity:1}
 @media (hover:hover) and (pointer:fine){.nb:hover,.pill:not([aria-pressed="true"]):hover{background:rgba(20,22,30,.08);color:var(--ink)}}
 .foot{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:18px}
 
-/* ---------- anatomy labels ---------- */
-.lab{position:absolute;display:flex;align-items:center;gap:6px;white-space:nowrap;font:500 10.5px var(--mono);letter-spacing:.04em;color:var(--ink-2);opacity:0;pointer-events:none;transform:translateX(var(--lx,0));transition:opacity .35s ease,transform .5s var(--ease-out)}
-.lab::before{content:"";width:var(--ll,26px);height:1px;background:#b9bcc4;order:var(--lo,0)}
-.lab.r{flex-direction:row}
+
+/* ---------- anatomy labels, pinned to the 3D parts ---------- */
+#labs{position:fixed;inset:0;z-index:3;pointer-events:none}
+.lab{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;white-space:nowrap;font:500 10.5px var(--mono);letter-spacing:.04em;color:var(--ink-2);opacity:0;transition:opacity .3s ease;will-change:transform}
+.lab::before{content:"";width:34px;height:1px;background:#a9acb4}
+.lab i{width:5px;height:5px;border-radius:50%;background:var(--ink);flex:none;order:-1}
 .lab.l{flex-direction:row-reverse}
-.anat .lab{opacity:1;transform:none;transition-delay:calc(var(--i,0) * 60ms + 120ms)}
-.part{transition:transform .65s cubic-bezier(.3,1.15,.4,1)}
-.anat .part{transform:var(--ex)}
-
-/* ---------- 1884 knife switch ---------- */
-.kn{width:210px;height:290px;perspective:700px}
-.kn .slate{position:absolute;inset:0;border-radius:12px;background:#3d4643;overflow:hidden;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 3px rgba(0,0,0,.35),0 2px 3px rgba(0,0,0,.25),0 22px 40px -18px rgba(20,24,30,.55)}
-.kn .slate::before{content:"";position:absolute;inset:0;opacity:.55;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
-.kn .slate::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,0) 40%,rgba(0,0,0,.18))}
-.screw{position:absolute;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#d8a94a 45%,#8a6420 85%);box-shadow:0 1px 1px rgba(0,0,0,.45),inset 0 -1px 1px rgba(0,0,0,.3)}
-.screw::after{content:"";position:absolute;left:2px;right:2px;top:50%;height:2px;margin-top:-1px;background:rgba(70,45,10,.75);transform:rotate(var(--r,30deg));border-radius:1px}
-.brass{background:linear-gradient(90deg,#7a5418,#e6bd5e 30%,#fff0b8 45%,#d9a94b 60%,#8a611c);box-shadow:0 1px 2px rgba(0,0,0,.5)}
-.kn .jaw,.kn .hinge{position:absolute;width:30px;border-radius:3px}
-.kn .jaw{top:38px;height:40px}
-.kn .hinge{bottom:44px;height:34px}
-.kn .jaw::before,.kn .jaw::after{content:"";position:absolute;top:-2px;bottom:4px;width:6px;border-radius:2px;background:inherit;box-shadow:inherit}
-.kn .jaw::before{left:4px}.kn .jaw::after{right:4px}
-.kn .lever{position:absolute;left:0;right:0;bottom:61px;height:190px;transform-origin:50% 100%;transform-style:preserve-3d;will-change:transform;cursor:grab;touch-action:none}
-.kn .blade{position:absolute;bottom:0;width:8px;height:178px;margin-left:-4px;border-radius:2px;background:linear-gradient(90deg,#7c3b17,#e98a4e 35%,#ffc59a 50%,#d8743a 65%,#7a3714)}
-.kn .bar{position:absolute;top:2px;left:58px;right:58px;height:12px;border-radius:3px;background:linear-gradient(180deg,#5a5a5a,#1d1d1d)}
-.kn .handle{position:absolute;top:-38px;left:50%;width:30px;height:46px;margin-left:-15px;border-radius:15px 15px 8px 8px;
-  background:radial-gradient(90% 60% at 35% 25%,rgba(255,255,255,.35),rgba(255,255,255,0) 55%),linear-gradient(90deg,#0b0908,#3a2c24 40%,#120d0a)}
-.kn .spark{position:absolute;left:0;top:0;width:210px;height:290px;pointer-events:none}
-
-/* ---------- 1917 push buttons ---------- */
-.pb{width:150px;height:250px}
-.pb .plate{position:absolute;inset:0;border-radius:10px;
-  background:linear-gradient(135deg,#f6dc93,#c89a3e 38%,#f3d488 55%,#a9792a 80%,#e0b85c);
-  box-shadow:inset 0 0 0 1px rgba(255,240,190,.6),inset 0 -2px 4px rgba(80,50,10,.35),0 2px 3px rgba(60,40,10,.35),0 20px 36px -16px rgba(60,40,10,.5)}
-.pb .plate::after{content:"";position:absolute;inset:8px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(110,75,20,.35),0 0 0 1px rgba(255,240,200,.45)}
-.pb .collar{position:absolute;left:50%;width:62px;height:62px;margin-left:-31px;border-radius:50%;
-  background:radial-gradient(circle at 50% 50%,#6b4a14 0 48%,#f2d58c 52%,#b28433 70%,#ffe9a8 86%,#9c7024 100%);box-shadow:0 1px 2px rgba(60,40,10,.4)}
-.pb .btn{position:absolute;left:50%;width:42px;height:42px;margin-left:-21px;border-radius:50%;cursor:pointer;
-  background:radial-gradient(circle at 36% 30%,#fff 0,#f7efe9 22%,#e6dcef 45%,#d8e6e6 62%,#efe3d6 80%,#c9bfb6 100%);
-  box-shadow:0 3px 3px rgba(60,40,10,.45),inset 0 -2px 3px rgba(120,100,90,.35),inset 0 2px 2px rgba(255,255,255,.9);
-  transition:transform .16s cubic-bezier(.3,1.4,.5,1),box-shadow .16s ease}
-.pb .btn.dn{transform:scale(.94) translateY(1px);box-shadow:0 0 1px rgba(60,40,10,.5),inset 0 2px 5px rgba(90,70,60,.45),inset 0 -1px 1px rgba(255,255,255,.6)}
-.pb .btn.dark{background:radial-gradient(circle at 36% 30%,#8a8580 0,#3d3734 30%,#1a1715 70%,#0d0b0a 100%)}
-.pb .eng{position:absolute;left:0;right:0;text-align:center;font:600 8.5px var(--mono);letter-spacing:.3em;color:rgba(90,60,15,.6);text-shadow:0 1px 0 rgba(255,240,200,.6)}
-
-/* ---------- 1938 bakelite rotary ---------- */
-.ro{width:230px;height:230px}
-.ro .base{position:absolute;inset:0;border-radius:50%;
-  background:radial-gradient(70% 70% at 38% 30%,#7a4a2b,#3a1f10 55%,#1c0d05 100%);
-  box-shadow:inset 0 2px 3px rgba(255,220,190,.25),inset 0 -6px 12px rgba(0,0,0,.5),0 3px 4px rgba(30,15,5,.4),0 26px 40px -18px rgba(30,15,5,.6)}
-.ro .base::after{content:"";position:absolute;inset:18px;border-radius:50%;box-shadow:inset 0 1px 2px rgba(0,0,0,.6),0 1px 0 rgba(255,220,190,.15)}
-.ro .dome{position:absolute;left:50%;top:50%;width:118px;height:118px;margin:-59px 0 0 -59px;border-radius:50%;
-  background:radial-gradient(60% 60% at 40% 32%,#8a5835,#43230f 60%,#22110a);box-shadow:0 6px 10px rgba(20,10,4,.55),inset 0 2px 2px rgba(255,220,190,.3)}
-.ro .knob{position:absolute;left:50%;top:50%;width:150px;height:36px;margin:-18px 0 0 -75px;border-radius:18px;cursor:grab;touch-action:none;will-change:transform;
-  background:linear-gradient(180deg,#9a6640 0,#5a3018 40%,#2a1408 100%);box-shadow:0 8px 10px rgba(20,10,4,.55),inset 0 2px 1px rgba(255,225,195,.45),inset 0 -2px 2px rgba(0,0,0,.4)}
-.ro .knob::after{content:"";position:absolute;right:12px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#e9d7b8;box-shadow:inset 0 1px 1px rgba(0,0,0,.4)}
-.ro .mk{position:absolute;font:600 9px var(--mono);letter-spacing:.2em;color:rgba(240,215,180,.5)}
-
-/* ---------- 1959 chrome toggle ---------- */
-.tg{width:150px;height:240px;perspective:600px}
-.tg .plate{position:absolute;inset:0;border-radius:8px;background:linear-gradient(160deg,#fffdf6,#efe7d4 55%,#e2d8c2);
-  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px rgba(120,100,60,.25),0 2px 3px rgba(80,70,40,.25),0 20px 34px -16px rgba(80,70,40,.45)}
-.tg .esc{position:absolute;left:50%;top:50%;width:44px;height:80px;margin:-40px 0 0 -22px;border-radius:22px;
-  background:linear-gradient(90deg,#8d939b,#f4f6f8 35%,#b7bcc3 55%,#eef0f2 75%,#7d838b);box-shadow:0 1px 2px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.5)}
-.tg .hole{position:absolute;left:50%;top:50%;width:16px;height:30px;margin:-15px 0 0 -8px;border-radius:8px;background:#1a1b1d;box-shadow:inset 0 2px 3px #000}
-.tg .bat{position:absolute;left:50%;top:50%;width:18px;height:74px;margin-left:-9px;transform-origin:50% 0;cursor:grab;touch-action:none;will-change:transform;transform-style:preserve-3d}
-.tg .bat::before{content:"";position:absolute;inset:0;border-radius:9px 9px 6px 6px;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);
-  background:linear-gradient(90deg,#6f757d,#ffffff 30%,#c4c9cf 52%,#f7f8fa 70%,#6a7078)}
-.tg .bat::after{content:"";position:absolute;left:-2px;right:-2px;bottom:-6px;height:14px;border-radius:50%;background:linear-gradient(90deg,#6f757d,#ffffff 35%,#bfc4ca 60%,#6a7078)}
-.tg .screw{--r:90deg;background:radial-gradient(circle at 35% 30%,#fff,#c8ccd2 45%,#7e848c 85%)}
-.tg .screw::after{background:rgba(60,62,66,.7)}
-
-/* ---------- 1977 rocker ---------- */
-.rk{width:200px;height:200px;perspective:500px}
-.rk .plate{position:absolute;inset:0;border-radius:16px;background:linear-gradient(160deg,#ffffff,#f1f1ee 60%,#e6e5e0);
-  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 4px rgba(0,0,0,.08),0 2px 3px rgba(0,0,0,.12),0 22px 36px -18px rgba(0,0,0,.3)}
-.rk .well{position:absolute;left:50%;top:50%;width:84px;height:132px;margin:-66px 0 0 -42px;border-radius:10px;background:#dedcd6;box-shadow:inset 0 2px 4px rgba(0,0,0,.18)}
-.rk .paddle{position:absolute;left:50%;top:50%;width:76px;height:124px;margin:-62px 0 0 -38px;border-radius:8px;cursor:pointer;will-change:transform;
-  background:linear-gradient(180deg,var(--t,#fbfbf9),var(--b,#e9e8e3));box-shadow:0 2px 3px rgba(0,0,0,.14),inset 0 1px 0 #fff}
-.rk .paddle::after{content:"";position:absolute;left:50%;top:14px;width:22px;height:3px;margin-left:-11px;border-radius:2px;background:#e2473a;opacity:var(--ind,0);transition:opacity .3s ease}
-
-/* ---------- 1984 pixel checkbox ---------- */
-.mc{width:300px;height:250px}
-.mc .bezel{position:absolute;inset:0;border-radius:18px 18px 10px 10px;background:linear-gradient(180deg,#ebe4d3,#d9d0bc);
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 4px rgba(90,80,60,.25),0 3px 4px rgba(60,50,30,.2),0 24px 40px -20px rgba(60,50,30,.45)}
-.mc .scr{position:absolute;left:30px;top:24px;width:240px;height:176px;border-radius:10px;background:#1c1d1a;box-shadow:inset 0 3px 8px rgba(0,0,0,.8)}
-.mc canvas{position:absolute;left:40px;top:34px;width:220px;height:156px;image-rendering:pixelated;border-radius:4px;cursor:pointer}
-.mc .vent{position:absolute;left:50%;bottom:16px;width:80px;height:10px;margin-left:-40px;background:repeating-linear-gradient(90deg,rgba(90,80,60,.35) 0 2px,transparent 2px 6px);border-radius:2px}
-
-/* ---------- 2007 glossy slide toggle ---------- */
-.gl{width:176px;height:60px;--s:1.5}
-.gl .track{position:absolute;inset:0;border-radius:30px;overflow:hidden;background:#cfd2d6;box-shadow:inset 0 2px 4px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.9),0 0 0 1px rgba(0,0,0,.25);cursor:pointer;touch-action:none}
-.gl .strip{position:absolute;top:0;bottom:0;left:-116px;width:292px;display:flex;align-items:center;will-change:transform}
-.gl .on,.gl .off{width:146px;height:100%;display:grid;place-items:center;font:700 19px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.02em}
-.gl .on{color:#fff;text-shadow:0 -1px 0 rgba(0,40,120,.6);background:linear-gradient(180deg,#3b7be0,#5b9cf2 50%,#2f6fd6 51%,#5f9ff2)}
-.gl .off{color:#7d828b;text-shadow:0 1px 0 #fff;background:linear-gradient(180deg,#e4e6e9,#f6f7f8 50%,#e7e9ec 51%,#f9fafb)}
-.gl .knob{position:absolute;top:1px;left:130px;width:58px;height:58px;margin-left:-29px;border-radius:50%;
-  background:radial-gradient(circle at 50% 20%,#ffffff,#f1f2f4 45%,#d2d5da 75%,#bfc3c9);box-shadow:0 2px 4px rgba(0,0,0,.45),inset 0 -2px 3px rgba(0,0,0,.12)}
-.gl .gloss{position:absolute;left:2px;right:2px;top:1px;height:46%;border-radius:30px 30px 14px 14px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.05));pointer-events:none}
-
-/* ---------- 2013 flat toggle ---------- */
-.fl{width:102px;height:62px;--s:1.9}
-.fl .track{position:absolute;inset:0;border-radius:31px;background:#e9e9ea;box-shadow:inset 0 0 0 2px #e3e3e5;cursor:pointer;transition:background-color .3s ease,box-shadow .3s ease;touch-action:none}
-.fl .track::before{content:"";position:absolute;inset:2px;border-radius:29px;background:#fff;transform:scale(var(--wh,1));transition:transform .3s ease}
-.fl .knob{position:absolute;top:2px;left:2px;width:58px;height:58px;border-radius:29px;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06),0 0 0 .5px rgba(0,0,0,.04);will-change:transform,width}
-
-/* ---------- 2025 liquid glass ---------- */
-.lg{width:118px;height:56px;--s:1.8}
-.lg .track{position:absolute;inset:0;border-radius:28px;cursor:pointer;touch-action:none;
-  background:rgba(120,120,128,.16);box-shadow:inset 0 1px 2px rgba(0,0,0,.08);transition:background-color .35s ease}
-.lg .fill{position:absolute;inset:0;border-radius:28px;background:linear-gradient(180deg,#46d17a,#2fbf63);opacity:0;transition:opacity .35s ease}
-.lg .knob{position:absolute;top:4px;left:4px;width:64px;height:48px;border-radius:24px;will-change:transform;
-  background:radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.95),rgba(255,255,255,.55) 45%,rgba(255,255,255,.35));
-  box-shadow:0 6px 16px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.12),inset 0 1px 1px rgba(255,255,255,1),inset 0 -2px 4px rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.8);
-  -webkit-backdrop-filter:blur(3px) saturate(1.6);backdrop-filter:blur(3px) saturate(1.6)}
-.lg .knob::after{content:"";position:absolute;left:12%;right:12%;top:3px;height:38%;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0))}
-
-@media (prefers-reduced-motion:reduce){.part,.obj{transition:none}}
-@media (max-height:720px){.stage{min-height:280px}.cap .nt{display:none}}
+.lab.l i{order:1}
+.anat .lab{opacity:1;transition-delay:calc(var(--i,0) * 70ms + 200ms)}
+.tip{position:fixed;z-index:3;left:50%;bottom:0;transform:translate(-50%,0);font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);pointer-events:none;transition:opacity .4s ease}
+@media (max-height:720px){.cap .nt{display:none}}
 
 </style>
 </head>
 <body>
 <button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Turn sounds off"><i class="ph ph-speaker-high on"></i><i class="ph ph-speaker-slash off"></i></button>
 
+<div id="gl" aria-hidden="true"></div>
+<div class="ld" id="ld">Wiring the wall…</div>
+<div id="labs"></div>
 <main class="wrap">
   <header class="head">
     <b>The light switch</b>
@@ -229,73 +127,7 @@ body:not(.lit)::after{opacity:1}
     <div class="lamp" id="lamp" aria-live="polite"><i></i><span id="lampT">Lights off</span></div>
   </header>
 
-  <section class="stage" id="stage" aria-label="Switch">
-    <!-- 1884 -->
-    <div class="era" data-i="0"><div class="obj kn" id="kn">
-      <div class="part slate" style="--ex:none"></div>
-      <span class="part screw" style="left:12px;top:12px;--r:20deg;--ex:translate(-10px,-10px)"></span><span class="part screw" style="right:12px;top:12px;--r:70deg;--ex:translate(10px,-10px)"></span>
-      <span class="part screw" style="left:12px;bottom:12px;--r:-30deg;--ex:translate(-10px,10px)"></span><span class="part screw" style="right:12px;bottom:12px;--r:110deg;--ex:translate(10px,10px)"></span>
-      <span class="part jaw brass" style="left:60px;--ex:translateY(-16px)"></span><span class="part jaw brass" style="left:120px;--ex:translateY(-16px)"></span>
-      <span class="part hinge brass" style="left:60px;--ex:translateY(16px)"></span><span class="part hinge brass" style="left:120px;--ex:translateY(16px)"></span>
-      <div class="part" style="position:absolute;inset:0;--ex:translate(128px,-8px)"><div class="lever" id="knLever">
-        <span class="blade" style="left:75px"></span><span class="blade" style="left:135px"></span><span class="bar"></span><span class="handle"></span>
-      </div></div>
-      <canvas class="spark" id="spark" width="420" height="580"></canvas>
-    </div></div>
-    <!-- 1917 -->
-    <div class="era" data-i="1"><div class="obj pb">
-      <div class="part plate" style="--ex:none"></div>
-      <span class="screw" style="left:50%;margin-left:-7px;top:12px;--r:15deg"></span><span class="screw" style="left:50%;margin-left:-7px;bottom:12px;--r:80deg"></span>
-      <span class="eng" style="top:36px">ON</span><span class="eng" style="bottom:36px">OFF</span>
-      <span class="part collar" style="top:62px;--ex:translateX(44px)"></span><span class="part collar" style="top:126px;--ex:translateX(44px)"></span>
-      <button class="part btn" id="pbOn" type="button" aria-label="On" style="top:72px;--ex:translateX(92px)"></button>
-      <button class="part btn dark dn" id="pbOff" type="button" aria-label="Off" style="top:136px;--ex:translateX(92px)"></button>
-    </div></div>
-    <!-- 1938 -->
-    <div class="era" data-i="2"><div class="obj ro">
-      <div class="part base" style="--ex:none"></div>
-      <span class="mk" style="left:50%;bottom:22px;transform:translateX(-50%)">ON</span><span class="mk" style="right:22px;top:50%;transform:translateY(-50%)">OFF</span>
-      <div class="part dome" style="--ex:translateY(-34px)"></div>
-      <div class="part" style="position:absolute;inset:0;--ex:translateY(-84px)"><div class="knob" id="roKnob"></div></div>
-    </div></div>
-    <!-- 1959 -->
-    <div class="era" data-i="3"><div class="obj tg">
-      <div class="part plate" style="--ex:none"></div>
-      <span class="screw" style="left:50%;margin-left:-7px;top:20px"></span><span class="screw" style="left:50%;margin-left:-7px;bottom:20px"></span>
-      <div class="part" style="position:absolute;inset:0;--ex:translateX(40px)"><span class="esc"></span><span class="hole"></span></div>
-      <div class="part" style="position:absolute;inset:0;--ex:translateX(92px)"><span class="bat" id="bat"></span></div>
-    </div></div>
-    <!-- 1977 -->
-    <div class="era" data-i="4"><div class="obj rk">
-      <div class="part plate" style="--ex:none"></div>
-      <div class="part well" style="--ex:translateX(0)"></div>
-      <div class="part" style="position:absolute;inset:0;--ex:translateX(110px)"><button class="paddle" id="paddle" type="button" aria-label="Rocker switch"></button></div>
-    </div></div>
-    <!-- 1984 -->
-    <div class="era" data-i="5"><div class="obj mc">
-      <div class="part bezel" style="--ex:none"></div>
-      <div class="scr"></div>
-      <span class="vent"></span>
-      <div class="part" style="position:absolute;inset:0;--ex:translate(70px,-36px)"><canvas id="mac" width="110" height="78" role="checkbox" aria-checked="false" aria-label="Light" tabindex="0"></canvas></div>
-    </div></div>
-    <!-- 2007 -->
-    <div class="era" data-i="6"><div class="obj gl">
-      <div class="track" id="glTrack"><div class="strip" id="glStrip"><span class="on">ON</span><span class="off">OFF</span></div></div>
-      <span class="part gloss" style="--ex:translateY(-30px)"></span>
-      <span class="part knob" id="glKnob" style="--ex:translateY(-44px)"></span>
-    </div></div>
-    <!-- 2013 -->
-    <div class="era" data-i="7"><div class="obj fl">
-      <div class="track" id="flTrack"></div>
-      <span class="part knob" id="flKnob" style="--ex:translateY(-40px)"></span>
-    </div></div>
-    <!-- 2025 -->
-    <div class="era" data-i="8"><div class="obj lg">
-      <div class="track" id="lgTrack"><span class="fill" id="lgFill"></span></div>
-      <span class="part knob" id="lgKnob" style="--ex:translateY(-40px)"></span>
-    </div></div>
-    <div class="labs" id="labs" style="position:absolute;left:50%;top:50%;width:0;height:0"></div>
-  </section>
+  <section class="stage" id="stage" aria-label="The switch, in 3D. Drag its moving part to flip it; drag the wall to look around."></section>
 
   <div class="cap" aria-live="polite">
     <div class="yr" id="yr">1884</div>
@@ -318,14 +150,14 @@ body:not(.lit)::after{opacity:1}
   </div>
 
   <div class="foot">
-    <p class="hint"><b>Flip</b> each switch · <b>drag</b> the timeline · <b>← →</b> years · <b>space</b> flips · <b>A</b> anatomy · <b>H</b> hides controls</p>
+    <p class="hint"><b>Drag</b> the lever, knob or slider · <b>drag</b> the wall to look around · <b>← →</b> years · <b>space</b> flips · <b>A</b> anatomy · <b>H</b> hides</p>
   </div>
 </main>
 <p class="sr" aria-live="polite" id="live"></p>
 
-<script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
 
-{
 const $ = s => document.querySelector(s);
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -370,175 +202,258 @@ const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e)
 
 
 
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
 const live = $('#live');
 const ease = 'cubic-bezier(.23,1,.32,1)';
 function swap(el, html){ if (el.innerHTML === html) return; if (REDUCED){ el.innerHTML = html; return; } el.classList.add('swap'); setTimeout(() => { el.innerHTML = html; el.classList.remove('swap'); }, 170); }
 
-/* ---------- the eras ---------- */
+/* ---------- the eras (models are modelled in Blender, one wall, 7 units apart) ---------- */
+const SP = 7;
 const ERAS = [
-  {y:1884, n:'Knife switch', p:'Slate, brass, copper', t:'Lights were wired like machinery. You threw a lever, and a spark jumped as the blades hit the jaws.',
-   labs:[['Ebony handle', 132, -130, 'r'], ['Copper blades', 150, -30, 'r'], ['Brass jaws', -112, -100, 'l'], ['Pivot hinge', -112, 92, 'l'], ['Slate base', -112, 0, 'l']]},
-  {y:1917, n:'Push buttons', p:'Brass and mother-of-pearl', t:'Two buttons on one plate. Press one in and the other pops out.',
-   labs:[['Mother-of-pearl · on', 76, -32, 'r'], ['Ebonite · off', 76, 32, 'r'], ['Brass plate', -82, 0, 'l']]},
-  {y:1938, n:'Rotary switch', p:'Bakelite', t:'The first plastic switches. Turn the bar a quarter, feel the clunk.',
-   labs:[['Bakelite knob', 84, -84, 'r'], ['Spindle cap', -66, -36, 'l'], ['Bakelite base', -120, 60, 'l']]},
-  {y:1959, n:'Toggle switch', p:'Chrome and ivory', t:'The chrome bat handle. Flick it up and it snaps over centre.',
-   labs:[['Chrome bat handle', 104, -40, 'r'], ['Escutcheon', 58, 50, 'r'], ['Ivory plate', -84, 0, 'l']]},
-  {y:1977, n:'Rocker switch', p:'Moulded plastic', t:'Flat, quiet and easy to hit in the dark. Press the top.',
-   labs:[['Rocker paddle', 150, -30, 'r'], ['Pivot well', -54, 66, 'l'], ['Plastic plate', -108, -50, 'l']]},
-  {y:1984, n:'Checkbox', p:'1-bit screen', t:'The switch moves onto a screen. One click, one pixel X.',
-   labs:[['1-bit window', 156, -72, 'r'], ['Checkbox', 156, -30, 'r'], ['CRT bezel', -150, 60, 'l']]},
-  {y:2007, n:'Slide to switch', p:'Glossy, labelled', t:'Made for a fingertip. Glossy, with ON and OFF written right on it.',
-   labs:[['Glossy knob', 84, -76, 'r'], ['ON / OFF labels', -150, 0, 'l'], ['Gloss layer', 120, -38, 'r']]},
-  {y:2013, n:'Flat toggle', p:'No texture at all', t:'Everything stripped away: a circle in a green pill.',
-   labs:[['Knob', 80, -72, 'r'], ['Track', -110, 0, 'l']]},
-  {y:2025, n:'Liquid glass', p:'Translucent', t:'A drop of glass you push across. It stretches as it moves.',
-   labs:[['Glass knob', 90, -72, 'r'], ['Tinted track', -120, 0, 'l']]},
+  {y:1884, n:'Knife switch', p:'Slate, brass, copper', t:'Lights were wired like machinery. Throw the lever and a spark jumps as the blades hit the jaws.', grip:'k_lever',
+   labs:[['Ebony handle', 'ebony__k_handle'], ['Copper blades', 'copper__k_blade03'], ['Brass jaws', 'brass__k_jawb-03'], ['Pivot hinge', 'brass__k_hing-03'], ['Slate base', 'slate__k_base']]},
+  {y:1917, n:'Push buttons', p:'Brass and mother-of-pearl', t:'Two buttons on one plate. Press one in and the other pops out.', grip:'p_btnOn',
+   labs:[['Mother-of-pearl · on', 'pearl__p_btnOnm'], ['Ebonite · off', 'ebonite__p_btnOffm'], ['Brass plate', 'brass__p_plate']]},
+  {y:1938, n:'Rotary switch', p:'Bakelite', t:'One of the first plastics. Turn the bar a quarter and feel the clunk.', grip:'r_knob',
+   labs:[['Bakelite knob', 'bakelite__r_bar'], ['Spindle cap', 'bakelite__r_dome'], ['Bakelite base', 'bakelite__r_base']]},
+  {y:1959, n:'Toggle switch', p:'Chrome and ivory', t:'The chrome bat handle. Flick it up and it snaps over centre.', grip:'t_bat',
+   labs:[['Chrome bat handle', 'chrome__t_shaft'], ['Escutcheon', 'chrome__t_esc'], ['Ivory plate', 'ivory__t_plate']]},
+  {y:1977, n:'Rocker switch', p:'Moulded plastic', t:'Flat, quiet and easy to hit in the dark. Press the top.', grip:'rk_paddle',
+   labs:[['Rocker paddle', 'plastic__rk_pad'], ['Pivot well', 'plasticdark__rk_well'], ['Wall plate', 'plastic__rk_plate']]},
+  {y:1984, n:'Checkbox', p:'1-bit screen', t:'The switch moves onto a screen. One click, one pixel X.', grip:'m_screen',
+   labs:[['1-bit window', 'screen'], ['Floppy slot', 'dark__m_slot'], ['Case', 'beige__m_body']]},
+  {y:2007, n:'Slide to switch', p:'Glossy, labelled', t:'Made for a fingertip: glossy, with ON and OFF written right on it.', grip:'g_knob',
+   labs:[['Glossy knob', 'glossy__g_kn'], ['ON / OFF labels', 'strip'], ['Chrome bezel', 'chrome__g_bezel']]},
+  {y:2013, n:'Flat toggle', p:'No texture at all', t:'Everything stripped away: a circle in a green pill.', grip:'f_knob',
+   labs:[['Knob', 'white__f_kn'], ['Track', 'track__f_track']]},
+  {y:2025, n:'Liquid glass', p:'Translucent', t:'A drop of glass you push across. It stretches as it moves.', grip:'l_knob',
+   labs:[['Glass knob', 'glass__l_kn'], ['Tinted track', 'gtrack__l_track']]},
 ];
-const Y0 = 1880, Y1 = 2030;
 let cur = 0, lit = false, anat = false;
-const eras = [...document.querySelectorAll('.era')];
 
-/* ---------- the shared light ---------- */
-function setLit(on, by){
-  if (on === lit) return; lit = on;
-  document.body.classList.toggle('lit', on);
-  $('#lampT').textContent = on ? 'Lights on' : 'Lights off';
-  sync(by);
-  live.textContent = (on ? 'Light on' : 'Light off') + ', ' + ERAS[cur].n + ', ' + ERAS[cur].y;
-}
-function flip(){ setLit(!lit, cur); }
+/* ---------- renderer, camera, light ---------- */
+const host = $('#gl');
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+host.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xf1efea);
+const cam = new THREE.PerspectiveCamera(26, 1, .1, 200);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .7;
+new EXRLoader().load('assets/studio.exr', t => { t.mapping = THREE.EquirectangularReflectionMapping; scene.environment = pmrem.fromEquirectangular(t).texture; scene.environmentIntensity = .9; scene.environmentRotation = new THREE.Euler(0, -.5, 0); t.dispose(); }, undefined, () => {});
 
-/* ---------- per-switch behaviour ---------- */
-// 1884 knife switch: drag the lever; it closes with a spark
-const KN = new Spring(-72, .7, .32);
-const knLever = $('#knLever'), spark = $('#spark'), sg = spark.getContext('2d');
-let sparks = [], knSnapped = false;
-function knThrow(on){ KN.t = on ? 0 : -72; knSnapped = false; }
-{ let d = null;
-  knLever.addEventListener('pointerdown', e => { d = {y:e.clientY, a:KN.x, moved:false}; knLever.setPointerCapture(e.pointerId); e.stopPropagation(); });
-  knLever.addEventListener('pointermove', e => { if (!d) return; const dy = e.clientY - d.y; if (Math.abs(dy) > 4) d.moved = true;
-    KN.x = KN.t = clamp(d.a - dy * .55, -88, 4); KN.v = 0; });
-  const end = () => { if (!d) return; const tap = !d.moved; d = null;
-    const on = tap ? !lit : KN.x > -40; setLit(on, 0); knThrow(on); };
-  knLever.addEventListener('pointerup', end); knLever.addEventListener('pointercancel', end); }
-function burst(){
-  for (let i = 0; i < 26; i++){ const side = i % 2 ? 150 : 270, a = -Math.PI / 2 + (Math.random() - .5) * 2.6, s = 120 + Math.random() * 320;
-    sparks.push({x:side, y:154, vx:Math.cos(a) * s, vy:Math.sin(a) * s, life:0, max:.25 + Math.random() * .35}); }
-  Sound.click(.22, 4800); Sound.click(.12, 6200, .015); Sound.click(.1, 3600, .04); Sound.click(.18, 380, .01); buzz([6, 20, 10]);
-}
+// soft key light that casts the shadow onto the wall, following the current switch
+const key = new THREE.DirectionalLight(0xfff6ec, 2.1); key.position.set(-4, 6, 9); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 9; key.shadow.blurSamples = 16; key.shadow.bias = -.0004;
+Object.assign(key.shadow.camera, {left:-4, right:4, top:4, bottom:-4, near:1, far:30}); scene.add(key, key.target);
+const fill = new THREE.HemisphereLight(0xfffaf2, 0xd9d0c2, .6); scene.add(fill);
+const warm = new THREE.PointLight(0xffb462, 0, 14, 1.6); scene.add(warm);
 
-// 1917 push buttons
-$('#pbOn').addEventListener('click', () => { if (!lit){ setLit(true, 1); } else nudge($('#pbOn')); });
-$('#pbOff').addEventListener('click', () => { if (lit){ setLit(false, 1); } else nudge($('#pbOff')); });
-function nudge(el){ if (!REDUCED) el.animate([{transform:'scale(.94) translateY(1px)'}, {transform:'scale(.92) translateY(2px)'}, {transform:'scale(.94) translateY(1px)'}], {duration:160}); Sound.click(.05, 1200); }
+// the wall: warm white plaster
+const noise = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), d = g.createImageData(256, 256);
+  for (let i = 0; i < d.data.length; i += 4){ const n = 120 + Math.random() * 30; d.data[i] = d.data[i + 1] = d.data[i + 2] = n; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(30, 6); return t; })();
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(120, 30), new THREE.MeshStandardMaterial({color:0xf3f0ea, roughness:.96, bumpMap:noise, bumpScale:.35}));
+wall.position.set(SP * 4, 0, 0); wall.receiveShadow = true; scene.add(wall);
+// warm halo on the wall behind the switch when the light is on
+const haloTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(128, 128, 20, 128, 128, 128); gr.addColorStop(0, 'rgba(255,190,110,.9)'); gr.addColorStop(.35, 'rgba(255,190,110,.35)'); gr.addColorStop(1, 'rgba(255,190,110,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
+const halo = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 6.5), new THREE.MeshBasicMaterial({map:haloTex, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false}));
+halo.position.z = .005; scene.add(halo);
 
-// 1938 rotary: turn the bar a quarter
-const RO = new Spring(0, .75, .3), roKnob = $('#roKnob');
-{ let d = null;
-  const ang = e => { const r = roKnob.parentElement.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; };
-  roKnob.addEventListener('pointerdown', e => { d = {a0:ang(e), r0:RO.x, moved:false}; roKnob.setPointerCapture(e.pointerId); });
-  roKnob.addEventListener('pointermove', e => { if (!d) return; let da = ang(e) - d.a0; if (da > 180) da -= 360; if (da < -180) da += 360; if (Math.abs(da) > 3) d.moved = true;
-    RO.x = RO.t = clamp(d.r0 + da, -8, 98); RO.v = 0; });
-  const end = () => { if (!d) return; const tap = !d.moved; d = null; const on = tap ? !lit : RO.x > 45; RO.t = on ? 90 : 0; setLit(on, 2); if (lit === on) Sound.click(.2, 520); };
-  roKnob.addEventListener('pointerup', end); roKnob.addEventListener('pointercancel', end); }
+/* ---------- materials, by the name Blender gave each part ---------- */
+const P = (o) => new THREE.MeshPhysicalMaterial(o), S = (o) => new THREE.MeshStandardMaterial(o);
+const MATS = {
+  slate:S({color:0x39413f, roughness:.82, bumpMap:noise, bumpScale:1.2}),
+  brass:S({color:0xd8ab52, metalness:1, roughness:.26}), brassdark:S({color:0xa9823a, metalness:1, roughness:.48}),
+  copper:S({color:0xdf7d4f, metalness:1, roughness:.22}),
+  ebony:P({color:0x16110d, roughness:.28, clearcoat:.7, clearcoatRoughness:.2}),
+  dark:S({color:0x121213, roughness:.55}),
+  pearl:P({color:0xf3eee8, roughness:.22, clearcoat:1, clearcoatRoughness:.1, iridescence:.9, iridescenceIOR:1.6, iridescenceThicknessRange:[200, 600], sheen:.6, sheenColor:new THREE.Color(0xe7d9ff)}),
+  ebonite:P({color:0x141110, roughness:.18, clearcoat:1}),
+  bakelite:P({color:0x4b2512, roughness:.32, clearcoat:.9, clearcoatRoughness:.12}),
+  cream:S({color:0xeadfc6, roughness:.5}),
+  ivory:P({color:0xefe6d0, roughness:.42, clearcoat:.4, clearcoatRoughness:.3}),
+  chrome:S({color:0xf4f6f8, metalness:1, roughness:.07}),
+  plastic:P({color:0xf5f4f0, roughness:.48, clearcoat:.2}), plasticdark:S({color:0xd7d4cd, roughness:.6}),
+  red:S({color:0x9a2b22, roughness:.4, emissive:0xff3b2a, emissiveIntensity:0}),
+  beige:S({color:0xdcd2bc, roughness:.72}), beigedark:S({color:0xc5baa2, roughness:.75}),
+  glossy:P({color:0xfbfbfc, roughness:.12, clearcoat:1, clearcoatRoughness:.05}),
+  track:S({color:0xe8e8ea, roughness:.5}), white:P({color:0xffffff, roughness:.35, clearcoat:.3}),
+  gtrack:P({color:0xc9cbd0, roughness:.18, clearcoat:1, transparent:true, opacity:.85}),
+  glass:P({color:0xffffff, roughness:.04, transmission:1, thickness:.6, ior:1.45, clearcoat:1, attenuationColor:new THREE.Color(0xeef6ff), attenuationDistance:4}),
+};
+const ON_GREEN = new THREE.Color(0x4cd964), OFF_GREY = new THREE.Color(0xe8e8ea), G_ON = new THREE.Color(0x34c76a), G_OFF = new THREE.Color(0xc9cbd0);
 
-// 1959 chrome toggle: flick up
-const TG = new Spring(-35, .62, .22), bat = $('#bat');
-{ let d = null;
-  bat.addEventListener('pointerdown', e => { d = {y:e.clientY, a:TG.x, moved:false}; bat.setPointerCapture(e.pointerId); });
-  bat.addEventListener('pointermove', e => { if (!d) return; const dy = e.clientY - d.y; if (Math.abs(dy) > 4) d.moved = true; TG.x = TG.t = clamp(d.a + dy * 1.4, -150, -30); TG.v = 0; });
-  const end = () => { if (!d) return; const tap = !d.moved; d = null; const on = tap ? !lit : TG.x < -90; setLit(on, 3); TG.t = on ? -145 : -35; };
-  bat.addEventListener('pointerup', end); bat.addEventListener('pointercancel', end); }
-
-// 1977 rocker: press the top or bottom
-const RK = new Spring(-9, .8, .18), paddle = $('#paddle');
-paddle.addEventListener('pointerdown', e => { const r = paddle.getBoundingClientRect(); setLit(e.clientY < r.top + r.height / 2, 4); });
-paddle.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); flip(); } });
-
-// 1984 1-bit checkbox
-const mac = $('#mac'), mg = mac.getContext('2d');
+/* ---------- screens painted on canvases: the 1-bit checkbox, the glossy ON/OFF strip ---------- */
+const macC = document.createElement('canvas'); macC.width = 110; macC.height = 78; const mg = macC.getContext('2d');
+const macTex = new THREE.CanvasTexture(macC); macTex.magFilter = THREE.NearestFilter; macTex.minFilter = THREE.NearestFilter; macTex.colorSpace = THREE.SRGBColorSpace;
 const FONT = {L:['10000','10000','10000','10000','11111'], I:['111','010','010','010','111'], G:['01110','10000','10111','10001','01110'], H:['10001','10001','11111','10001','10001'], T:['11111','00100','00100','00100','00100'],
   C:['01111','10000','10000','10000','01111'], O:['01110','10001','10001','10001','01110'], N:['10001','11001','10101','10011','10001'], R:['11110','10001','11110','10010','10001'], P:['11110','10001','11110','10000','10000'],
   A:['01110','10001','11111','10001','10001'], M:['10001','11011','10101','10001','10001'], E:['11111','10000','11110','10000','11111'], ' ':['000','000','000','000','000']};
 function txt(s, x, y){ for (const ch of s){ const g = FONT[ch] || FONT[' ']; g.forEach((row, r) => [...row].forEach((b, c) => { if (b === '1') mg.fillRect(x + c, y + r, 1, 1); })); x += g[0].length + 1; } }
 function drawMac(){
-  mg.fillStyle = '#d9dfd6'; mg.fillRect(0, 0, 110, 78);                          // desktop, phosphor white
-  mg.fillStyle = '#111'; for (let y = 0; y < 78; y += 2) for (let x = (y / 2) % 2; x < 110; x += 2) mg.fillRect(x, y, 1, 1);   // classic 50% grey dither
-  mg.fillStyle = '#eef2ea'; mg.fillRect(12, 12, 86, 54); mg.fillStyle = '#111'; mg.strokeStyle = '#111';
+  mg.fillStyle = '#dfe5dc'; mg.fillRect(0, 0, 110, 78); mg.fillStyle = '#151615';
+  for (let y = 0; y < 78; y += 2) for (let x = (y / 2) % 2; x < 110; x += 2) mg.fillRect(x, y, 1, 1);
+  mg.fillStyle = '#eef2ea'; mg.fillRect(12, 12, 86, 54); mg.fillStyle = '#151615';
   mg.fillRect(12, 12, 86, 1); mg.fillRect(12, 65, 86, 1); mg.fillRect(12, 12, 1, 54); mg.fillRect(97, 12, 1, 54); mg.fillRect(13, 66, 86, 1); mg.fillRect(98, 13, 1, 54);
-  for (let y = 14; y < 22; y += 2) mg.fillRect(14, y, 82, 1);                     // title bar stripes
-  mg.fillStyle = '#eef2ea'; mg.fillRect(33, 13, 46, 9); mg.fillStyle = '#111'; txt('CONTROL', 36, 15);
-  mg.fillStyle = '#eef2ea'; mg.fillRect(16, 14, 7, 7); mg.fillStyle = '#111'; mg.fillRect(16, 14, 7, 1); mg.fillRect(16, 20, 7, 1); mg.fillRect(16, 14, 1, 7); mg.fillRect(22, 14, 1, 7);
+  for (let y = 14; y < 22; y += 2) mg.fillRect(14, y, 82, 1);
+  mg.fillStyle = '#eef2ea'; mg.fillRect(33, 13, 46, 9); mg.fillStyle = '#151615'; txt('CONTROL', 36, 15);
   mg.fillRect(12, 22, 86, 1);
-  // the checkbox
   const bx = 26, by = 36; mg.fillRect(bx, by, 11, 1); mg.fillRect(bx, by + 10, 11, 1); mg.fillRect(bx, by, 1, 11); mg.fillRect(bx + 10, by, 1, 11);
   if (lit) for (let k = 2; k < 9; k++){ mg.fillRect(bx + k, by + k, 1, 1); mg.fillRect(bx + 10 - k, by + k, 1, 1); }
-  txt('LIGHT', 43, 39);
-  txt(lit ? 'ON' : '  ', 74, 39);
-  mg.fillStyle = '#111'; txt('ROOM LAMP', 26, 54);
+  txt('LIGHT', 43, 39); if (lit) txt('ON', 74, 39); txt('ROOM LAMP', 26, 54);
+  macTex.needsUpdate = true;
 }
-mac.addEventListener('click', () => flip());
-mac.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); flip(); } });
-
-// 2007 glossy slide, 2013 flat toggle, 2025 liquid glass: drag or tap
-const GL = new Spring(0, .9, .26), FLp = new Spring(0, 1, .24), LGp = new Spring(0, .78, .3), LGs = new Spring(0, .7, .2);
-function slider(track, knobEl, spring, idx, range){
-  let d = null;
-  const start = e => { d = {x:e.clientX, p:spring.x, moved:false}; track.setPointerCapture ? track.setPointerCapture(e.pointerId) : 0; press(idx, true); };
-  const move = e => { if (!d) return; const s = parseFloat(getComputedStyle(knobEl.closest('.obj')).getPropertyValue('--s')) || 1;
-    const dx = (e.clientX - d.x) / s / devScale(); if (Math.abs(dx) > 3) d.moved = true; spring.x = spring.t = clamp(d.p + dx / range, -.08, 1.08); spring.v = 0; };
-  const end = () => { if (!d) return; const tap = !d.moved; d = null; press(idx, false); const on = tap ? !lit : spring.x > .5; spring.t = on ? 1 : 0; setLit(on, idx); };
-  [track, knobEl].forEach(el => { el.addEventListener('pointerdown', start); el.addEventListener('pointermove', move); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); });
+const stripC = document.createElement('canvas'); stripC.width = 512; stripC.height = 180; const sg2 = stripC.getContext('2d');
+const stripTex = new THREE.CanvasTexture(stripC); stripTex.colorSpace = THREE.SRGBColorSpace; stripTex.anisotropy = 4;
+function drawStrip(p){
+  const g = sg2, W = 512, H = 180, r = H / 2; g.clearRect(0, 0, W, H); g.save();
+  g.beginPath(); g.moveTo(r, 0); g.lineTo(W - r, 0); g.arc(W - r, r, r, -Math.PI / 2, Math.PI / 2); g.lineTo(r, H); g.arc(r, r, r, Math.PI / 2, Math.PI * 1.5); g.closePath(); g.clip();
+  const off = (p - 1) * (W - H);                                     // the ON|OFF strip slides with the knob
+  const on = g.createLinearGradient(0, 0, 0, H); on.addColorStop(0, '#2f6fd6'); on.addColorStop(.5, '#5b9cf2'); on.addColorStop(.51, '#2a66cf'); on.addColorStop(1, '#5f9ff2');
+  g.fillStyle = on; g.fillRect(off, 0, W - H / 2, H);
+  const of = g.createLinearGradient(0, 0, 0, H); of.addColorStop(0, '#dcdee2'); of.addColorStop(.5, '#f4f5f7'); of.addColorStop(.51, '#e2e4e8'); of.addColorStop(1, '#f9fafb');
+  g.fillStyle = of; g.fillRect(off + W - H / 2, 0, W, H);
+  g.font = '700 70px "Helvetica Neue",Helvetica,Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#fff'; g.fillText('ON', off + (W - H) / 2, H / 2 + 3);
+  g.fillStyle = '#7d828b'; g.fillText('OFF', off + W - H / 2 + (W - H) / 2 + H / 2, H / 2 + 3);
+  const sh = g.createLinearGradient(0, 0, 0, H); sh.addColorStop(0, 'rgba(0,0,0,.35)'); sh.addColorStop(.18, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.fillRect(0, 0, W, H);
+  g.restore(); stripTex.needsUpdate = true;
 }
-let pressing = -1;
-function press(idx, on){ pressing = on ? idx : -1; if (idx === 8) LGs.t = on ? 1 : 0; }
-slider($('#glTrack'), $('#glKnob'), GL, 6, 116);
-slider($('#flTrack'), $('#flKnob'), FLp, 7, 40);
-slider($('#lgTrack'), $('#lgKnob'), LGp, 8, 46);
-const devScale = () => 1;
 
-/* each switch shows the shared light's state, wherever you are in time */
+/* ---------- load the Blender models ---------- */
+const eraG = [], grips = {}, base = {}, explode = [];
+let ready = false;
+new GLTFLoader().load('assets/switches.glb', gltf => {
+  const root = gltf.scene; scene.add(root);
+  root.traverse(o => {
+    if (o.isMesh && /^dark__.*_sc.*s$/.test(o.name)) o.visible = false;
+    if (o.isMesh){ const m = o.name.split('__')[0]; o.material = MATS[m] || MATS.dark; o.castShadow = true; o.receiveShadow = true; }
+  });
+  for (let i = 0; i < ERAS.length; i++){
+    const g = root.getObjectByName('era' + i); eraG[i] = g;
+    // anatomy: push each part toward the viewer by how far forward it already sits
+    const kids = g.children.map(c => { const b = new THREE.Box3().setFromObject(c); return {c, z:b.max.z}; }).sort((a, b) => a.z - b.z);
+    const ranks = [...new Set(kids.map(k => k.z.toFixed(2)))];
+    explode[i] = kids.map(k => ({o:k.c, base:k.c.position.clone(), dz:ranks.indexOf(k.z.toFixed(2)) * .7}));
+  }
+  ['k_lever', 'p_btnOn', 'p_btnOff', 'r_knob', 't_bat', 'rk_paddle', 'm_screen', 'g_knob', 'f_knob', 'l_knob', 'g_track'].forEach(n => { const o = root.getObjectByName(n); grips[n] = o; base[n] = o.position.clone(); });
+  // the 1984 screen and the 2007 strip are canvases on planes
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.78, 1.27), new THREE.MeshBasicMaterial({map:macTex, toneMapped:false}));
+  scr.name = 'screen'; grips.m_screen.add(scr); scr.position.z = .001;
+  const strip = new THREE.Mesh(new THREE.PlaneGeometry(2.22, .78), new THREE.MeshPhysicalMaterial({map:stripTex, transparent:true, roughness:.25, clearcoat:1}));
+  strip.name = 'strip'; grips.g_track.add(strip); strip.position.z = .002;
+  drawMac(); drawStrip(0); sync(); ready = true; $('#ld').style.opacity = 0;
+  pose(true);
+}, undefined, () => { $('#ld').textContent = 'The 3D models could not load here'; });
+
+/* ---------- switch state, springs per part ---------- */
+const KN = new Spring(1.15, .7, .32), RO = new Spring(0, .75, .3), TG = new Spring(2.64, .62, .24), RK = new Spring(.12, .8, .18);
+const PB = new Spring(0, .8, .14), GLp = new Spring(0, .9, .26), FLp = new Spring(0, 1, .24), LGp = new Spring(0, .78, .3), LGs = new Spring(0, .7, .2), FLs = new Spring(0, .9, .2);
+const HALO = new Spring(0, 1, .6), EXP = new Spring(0, .85, .5);
+let knSnapped = true, sparks = [];
+function setLit(on, by){
+  if (on === lit) return; lit = on;
+  document.body.classList.toggle('lit', on); $('#lampT').textContent = on ? 'Lights on' : 'Lights off';
+  sync(by); live.textContent = (on ? 'Light on' : 'Light off') + ', ' + ERAS[cur].n + ', ' + ERAS[cur].y;
+}
+function flip(){ setLit(!lit, cur); }
 function sync(by){
-  KN.t = lit ? 0 : -72; RO.t = lit ? 90 : 0; TG.t = lit ? -145 : -35; RK.t = lit ? 9 : -9; GL.t = FLp.t = LGp.t = lit ? 1 : 0;
-  $('#pbOn').classList.toggle('dn', lit); $('#pbOff').classList.toggle('dn', !lit);
-  mac.setAttribute('aria-checked', String(lit)); drawMac();
-  $('#lgFill').style.opacity = lit ? 1 : 0;
-  $('#flTrack').style.background = lit ? '#4cd964' : '#e9e9ea'; $('#flTrack').style.boxShadow = lit ? 'inset 0 0 0 2px #4cd964' : 'inset 0 0 0 2px #e3e3e5'; $('#flTrack').style.setProperty('--wh', lit ? 0 : 1);
+  KN.t = lit ? 0 : 1.15; RO.t = lit ? -Math.PI / 2 : 0; TG.t = lit ? .5 : 2.64; RK.t = lit ? -.12 : .12; PB.t = lit ? 1 : 0;
+  GLp.t = FLp.t = LGp.t = lit ? 1 : 0; HALO.t = lit ? 1 : 0; if (lit) knSnapped = false;
+  if (ready) drawMac();
+  MATS.red.emissiveIntensity = lit ? 2.2 : 0;
   if (by == null) return;
-  const s = [() => {}, () => { Sound.click(.16, 900); Sound.click(.08, 2600, .02); },
-    () => { Sound.click(.24, 420); Sound.click(.1, 1400, .025); }, () => { Sound.click(.26, 2200); Sound.click(.14, 700, .012); },
-    () => { Sound.click(.16, 1500); }, () => { Sound.click(.1, 3800); }, () => { Sound.click(.12, 1900); Sound.tone(lit ? 880 : 660, .02, .12); },
-    () => { Sound.click(.1, 2600); }, () => { Sound.click(.08, 3000); Sound.tone(lit ? 1320 : 990, .018, .18); }][by];
-  s(); buzz(by === 0 ? 0 : [3, 12, 3][by % 3] || 4);
+  const snd = [() => {}, () => { Sound.click(.16, 900); Sound.click(.08, 2600, .02); }, () => { Sound.click(.24, 420); Sound.click(.1, 1400, .025); },
+    () => { Sound.click(.26, 2200); Sound.click(.14, 700, .012); }, () => { Sound.click(.16, 1500); }, () => { Sound.click(.1, 3800); },
+    () => { Sound.click(.12, 1900); Sound.tone(lit ? 880 : 660, .02, .12); }, () => { Sound.click(.1, 2600); }, () => { Sound.click(.08, 3000); Sound.tone(lit ? 1320 : 990, .018, .18); }][by];
+  snd(); if (by) buzz(5);
 }
 
-/* ---------- moving through time ---------- */
-const YR = new Spring(ERAS[0].y, .9, .5);
+/* ---------- picking and dragging parts ---------- */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const ORB = {x:new Spring(0, 1, .7), y:new Spring(0, 1, .7)};
+let drag = null;
+function pick(e){
+  const r = renderer.domElement.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ndc, cam); if (!eraG[cur]) return null;
+  const hit = ray.intersectObject(eraG[cur], true)[0]; if (!hit) return null;
+  let o = hit.object; while (o && !grips[o.name]) o = o.parent;
+  return o ? {name:o.name, point:hit.point} : {name:null, point:hit.point};
+}
+host.addEventListener('pointerdown', e => {
+  stopPlay(); const h = pick(e); host.setPointerCapture(e.pointerId);
+  drag = {x:e.clientX, y:e.clientY, moved:false, name:h && h.name, point:h && h.point, start:{KN:KN.x, RO:RO.x, TG:TG.x, GL:GLp.x, FL:FLp.x, LG:LGp.x}, ox:ORB.x.t, oy:ORB.y.t};
+  if (drag.name === 'l_knob') LGs.t = 1; if (drag.name === 'f_knob') FLs.t = 1;
+  if (!drag.name) host.classList.add('grab');
+});
+host.addEventListener('pointermove', e => {
+  if (!drag){ const h = ready && pick(e); host.classList.toggle('hand', !!(h && h.name)); return; }
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 5) drag.moved = true;
+  const k = 1 / (innerHeight / 900);
+  switch (drag.name){
+    case 'k_lever': KN.x = KN.t = clamp(drag.start.KN + dy * .006 * k, -.04, 1.3); KN.v = 0; break;
+    case 'r_knob': { const c = new THREE.Vector3().setFromMatrixPosition(grips.r_knob.matrixWorld).project(cam), r = renderer.domElement.getBoundingClientRect();
+      const cx = (c.x + 1) / 2 * r.width + r.left, cy = (1 - c.y) / 2 * r.height + r.top;
+      if (drag.a0 == null) drag.a0 = Math.atan2(drag.y - cy, drag.x - cx);
+      let da = Math.atan2(e.clientY - cy, e.clientX - cx) - drag.a0; if (da > Math.PI) da -= Math.PI * 2; if (da < -Math.PI) da += Math.PI * 2;
+      RO.x = RO.t = clamp(drag.start.RO - da, -Math.PI / 2 - .15, .15); RO.v = 0; break; }
+    case 't_bat': TG.x = TG.t = clamp(drag.start.TG + dy * .012 * k, .4, 2.75); TG.v = 0; break;
+    case 'g_knob': GLp.x = GLp.t = clamp(drag.start.GL + dx * .0042 * k, -.06, 1.06); GLp.v = 0; break;
+    case 'f_knob': FLp.x = FLp.t = clamp(drag.start.FL + dx * .0062 * k, -.06, 1.06); FLp.v = 0; break;
+    case 'l_knob': LGp.x = LGp.t = clamp(drag.start.LG + dx * .006 * k, -.06, 1.06); LGp.v = 0; break;
+    case null: case undefined: ORB.x.t = clamp(drag.ox + dx * .0035, -.6, .6); ORB.y.t = clamp(drag.oy + dy * .0025, -.3, .35); break;
+  }
+});
+const endDrag = () => {
+  if (!drag) return; const d = drag; drag = null; host.classList.remove('grab'); LGs.t = 0; FLs.t = 0;
+  const tap = !d.moved;
+  switch (d.name){
+    case 'k_lever': setLit(tap ? !lit : KN.x < .55, 0); KN.t = lit ? 0 : 1.15; break;
+    case 'p_btnOn': if (!lit) setLit(true, 1); else Sound.click(.05, 1200); break;
+    case 'p_btnOff': if (lit) setLit(false, 1); else Sound.click(.05, 1200); break;
+    case 'r_knob': setLit(tap ? !lit : RO.x < -Math.PI / 4, 2); RO.t = lit ? -Math.PI / 2 : 0; break;
+    case 't_bat': setLit(tap ? !lit : TG.x < 1.57, 3); TG.t = lit ? .5 : 2.64; break;
+    case 'rk_paddle': { const local = grips.rk_paddle.worldToLocal(d.point.clone()); setLit(local.y > 0, 4); break; }
+    case 'm_screen': flip(); break;
+    case 'g_knob': setLit(tap ? !lit : GLp.x > .5, 6); GLp.t = lit ? 1 : 0; break;
+    case 'f_knob': setLit(tap ? !lit : FLp.x > .5, 7); FLp.t = lit ? 1 : 0; break;
+    case 'l_knob': setLit(tap ? !lit : LGp.x > .5, 8); LGp.t = lit ? 1 : 0; break;
+    default: if (tap && d.point && ERAS[cur]) flip();       // tapping the switch body flips it too
+  }
+  ORB.x.t = anat ? .62 : 0; ORB.y.t = anat ? .2 : 0;           // the view eases back (to three-quarters in anatomy)
+};
+host.addEventListener('pointerup', endDrag); host.addEventListener('pointercancel', endDrag);
+
+/* ---------- moving through time: the camera walks along the wall ---------- */
+const POS = new Spring(0, 1, .7);
 let scrubbing = false;
+const yearToPos = y => { if (y <= ERAS[0].y) return 0; for (let i = 0; i < ERAS.length - 1; i++){ const a = ERAS[i].y, b = ERAS[i + 1].y; if (y <= b) return i + (y - a) / (b - a); } return ERAS.length - 1; };
+const posToYear = p => { const i = clamp(Math.floor(p), 0, ERAS.length - 2), f = clamp(p - i, 0, 1); return ERAS[i].y + (ERAS[i + 1].y - ERAS[i].y) * f; };
 function go(i, opts = {}){
   i = clamp(i, 0, ERAS.length - 1); if (i === cur && !opts.force) return;
-  const dir = i > cur ? 1 : -1, from = eras[cur], to = eras[i]; cur = i;
-  if (!opts.keepYear) YR.t = ERAS[i].y;
-  to.classList.add('on');
-  if (!REDUCED && from !== to){
-    from.animate([{opacity:1, transform:'none', filter:'blur(0)'}, {opacity:0, transform:`translateX(${-46 * dir}px) scale(.9)`, filter:'blur(10px)'}], {duration:opts.fast ? 240 : 420, easing:'cubic-bezier(.4,0,.2,1)'}).finished.then(() => { if (eras[cur] !== from) from.classList.remove('on'); });
-    to.animate([{opacity:0, transform:`translateX(${46 * dir}px) scale(.9)`, filter:'blur(10px)'}, {opacity:1, transform:'none', filter:'blur(0)'}], {duration:opts.fast ? 320 : 560, easing:ease});
-  } else if (from !== to) from.classList.remove('on');
+  cur = i; if (!opts.keep) POS.t = i;
   const E = ERAS[i];
   swap($('#nm'), `${E.n} <em>· ${E.p}</em>`); swap($('#nt'), E.t);
   if (!scrubbing) $('#yr').textContent = E.y;
   document.querySelectorAll('.tl .tk.mj').forEach((t, k) => t.classList.toggle('on', k === i));
-  $('#prev').disabled = i === 0; $('#next').disabled = i === ERAS.length - 1;
-  $('#tl').setAttribute('aria-valuenow', E.y);
-  labels(); Sound.click(.05, 2400 + i * 120);
+  $('#prev').disabled = i === 0; $('#next').disabled = i === ERAS.length - 1; $('#tl').setAttribute('aria-valuenow', E.y);
+  buildLabels(); Sound.click(.05, 2400 + i * 120);
   live.textContent = `${E.y}, ${E.n}. ${lit ? 'Light on' : 'Light off'}.`;
 }
 $('#prev').addEventListener('click', () => { stopPlay(); go(cur - 1); });
 $('#next').addEventListener('click', () => { stopPlay(); go(cur + 1); });
 
-/* the ruler */
-const tl = $('#tl'), needle = $('#needle');
+const tl = $('#tl'), needle = $('#needle'), Y0 = 1880, Y1 = 2030;
 const yx = y => (y - Y0) / (Y1 - Y0) * tl.clientWidth;
 function buildTicks(){
   let h = '';
@@ -546,72 +461,126 @@ function buildTicks(){
   ERAS.forEach((e, k) => h += `<span class="tk mj${k === cur ? ' on' : ''}" style="left:${yx(e.y).toFixed(1)}px"></span>`);
   $('#ticks').innerHTML = h;
 }
-const nearest = y => ERAS.reduce((b, e, k) => Math.abs(e.y - y) < Math.abs(ERAS[b].y - y) ? k : b, 0);
 { let d = null;
   const yearAt = x => { const r = tl.getBoundingClientRect(); return Y0 + clamp((x - r.left) / r.width, 0, 1) * (Y1 - Y0); };
-  tl.addEventListener('pointerdown', e => { stopPlay(); d = {hist:[]}; scrubbing = true; tl.classList.add('drag'); tl.setPointerCapture(e.pointerId); YR.t = yearAt(e.clientX); });
-  tl.addEventListener('pointermove', e => { if (!d) return; const y = clamp(yearAt(e.clientX), ERAS[0].y - 4, ERAS[ERAS.length - 1].y + 4); YR.t = y;
-    const n = performance.now(); d.hist.push([n, y]); while (d.hist.length > 2 && n - d.hist[0][0] > 90) d.hist.shift();
-    const k = nearest(y); if (k !== cur) go(k, {fast:true, keepYear:true}); });
+  tl.addEventListener('pointerdown', e => { stopPlay(); d = {hist:[]}; scrubbing = true; tl.classList.add('drag'); tl.setPointerCapture(e.pointerId); POS.t = yearToPos(yearAt(e.clientX)); });
+  tl.addEventListener('pointermove', e => { if (!d) return; const p = yearToPos(yearAt(e.clientX)); POS.t = p;
+    const n = performance.now(); d.hist.push([n, p]); while (d.hist.length > 2 && n - d.hist[0][0] > 90) d.hist.shift();
+    const k = Math.round(p); if (k !== cur) go(k, {keep:true}); });
   const end = () => { if (!d) return; const h = d.hist; d = null; scrubbing = false; tl.classList.remove('drag');
     let v = 0; if (h.length > 1) v = (h[h.length - 1][1] - h[0][1]) / Math.max(16, h[h.length - 1][0] - h[0][0]) * 1000;
-    const k = nearest(YR.t + v * .12); if (k !== cur) go(k, {fast:true}); else YR.t = ERAS[k].y; $('#yr').textContent = ERAS[k].y; };
+    const k = clamp(Math.round(POS.t + v * .15), 0, ERAS.length - 1); if (k !== cur) go(k); else POS.t = k; $('#yr').textContent = ERAS[k].y; };
   tl.addEventListener('pointerup', end); tl.addEventListener('pointercancel', end);
   tl.addEventListener('keydown', e => { if (e.key === 'ArrowRight'){ e.preventDefault(); go(cur + 1); } if (e.key === 'ArrowLeft'){ e.preventDefault(); go(cur - 1); } }); }
 
-/* ---------- anatomy: take the switch apart ---------- */
-function labels(){
-  const E = ERAS[cur];
-  $('#labs').innerHTML = E.labs.map(([t, x, y, side], k) =>
-    `<span class="lab ${side}" style="${side === 'r' ? `left:${x}px` : `right:${-x}px`};top:${y}px;margin-top:-7px;--i:${k};--lx:${side === 'r' ? -10 : 10}px">${t}</span>`).join('');
+/* ---------- anatomy: the parts come apart toward you, labelled ---------- */
+let labEls = [];
+function buildLabels(){
+  $('#labs').innerHTML = ERAS[cur].labs.map(([t], k) => `<span class="lab" style="--i:${k}"><i></i>${t}</span>`).join('');
+  labEls = [...$('#labs').children];
 }
-function setAnat(on){
-  anat = on; $('#stage').classList.toggle('anat', on); $('#anat').setAttribute('aria-pressed', String(on));
-  Sound.click(.08, on ? 1800 : 1400); buzz(4);
-}
+function setAnat(on){ anat = on; document.body.classList.toggle('anat', on); $('#anat').setAttribute('aria-pressed', String(on)); EXP.t = on ? 1 : 0; ORB.x.t = on ? .62 : 0; ORB.y.t = on ? .2 : 0; Sound.click(.08, on ? 1800 : 1400); buzz(4); }
 $('#anat').addEventListener('click', () => setAnat(!anat));
 
-/* ---------- play: walk through the years, flipping as it goes ---------- */
+/* ---------- play ---------- */
 let playT = 0;
 function stopPlay(){ if (!playT) return; clearInterval(playT); playT = 0; $('#play').setAttribute('aria-pressed', 'false'); $('#play').innerHTML = '<i class="ph ph-play"></i>Play'; }
 $('#play').addEventListener('click', () => {
   if (playT){ stopPlay(); return; }
   $('#play').setAttribute('aria-pressed', 'true'); $('#play').innerHTML = '<i class="ph ph-pause"></i>Pause';
   if (cur === ERAS.length - 1) go(0);
-  const stepPlay = () => { setTimeout(() => { flip(); if (cur === 0 && lit){ knThrow(true); } }, 700); };
-  stepPlay();
-  playT = setInterval(() => { if (cur >= ERAS.length - 1){ stopPlay(); return; } go(cur + 1); stepPlay(); }, 2300);
+  const stepPlay = () => setTimeout(() => flip(), 900);
+  stepPlay(); playT = setInterval(() => { if (cur >= ERAS.length - 1){ stopPlay(); return; } go(cur + 1); stepPlay(); }, 2600);
 });
+
+/* ---------- sparks for the knife switch ---------- */
+const sparkGeo = new THREE.BufferGeometry(), SPN = 60, sparkPos = new Float32Array(SPN * 3);
+sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+const sparkMat = new THREE.PointsMaterial({color:0xffd27a, size:.07, transparent:true, opacity:1, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false});
+const sparkPts = new THREE.Points(sparkGeo, sparkMat); sparkPts.frustumCulled = false; scene.add(sparkPts);
+const flash = new THREE.PointLight(0xffc870, 0, 5, 2); scene.add(flash);
+function burst(){
+  sparks = [];
+  for (let i = 0; i < SPN; i++){ const side = i % 2 ? .3 : -.3, a = Math.random() * Math.PI * 2;
+    sparks.push({p:new THREE.Vector3(side, .95, .45), v:new THREE.Vector3(Math.cos(a) * (1 + Math.random() * 2.5), 1 + Math.random() * 3, .5 + Math.random() * 2), life:0, max:.25 + Math.random() * .4}); }
+  flash.intensity = 6; Sound.click(.22, 4800); Sound.click(.12, 6200, .015); Sound.click(.1, 3600, .04); Sound.click(.18, 380, .01); buzz([6, 20, 10]);
+}
+
+/* ---------- pose every part from its spring ---------- */
+const tmpV = new THREE.Vector3();
+function pose(){
+  if (!ready) return;
+  grips.k_lever.rotation.x = KN.x;
+  grips.p_btnOn.position.z = base.p_btnOn.z - .07 * PB.x; grips.p_btnOff.position.z = base.p_btnOff.z - .07 * (1 - PB.x);
+  grips.r_knob.rotation.z = RO.x;
+  grips.t_bat.rotation.x = TG.x;
+  grips.rk_paddle.rotation.x = RK.x;
+  grips.g_knob.position.x = base.g_knob.x + GLp.x * 1.48; drawStrip(GLp.x);
+  grips.f_knob.position.x = base.f_knob.x + FLp.x * .88; grips.f_knob.scale.set(1 + .14 * FLs.x, 1, 1);
+  MATS.track.color.copy(OFF_GREY).lerp(ON_GREEN, clamp(FLp.x, 0, 1));
+  const st = LGs.x + Math.min(.4, Math.abs(LGp.v) * .2);
+  grips.l_knob.position.x = base.l_knob.x + LGp.x * 1.0; grips.l_knob.scale.set(1 + .16 * st, 1 + .1 * LGs.x, 1 + .1 * LGs.x);
+  MATS.gtrack.color.copy(G_OFF).lerp(G_ON, clamp(LGp.x, 0, 1));
+  // anatomy: explode toward the viewer
+  const e = EXP.x; explode.forEach((list, i) => list.forEach(k => { k.o.position.z = k.base.z + (i === cur ? k.dz * e : 0) + (grips[k.o.name] ? (k.o.position.z - k.base.z - (i === cur ? k.dz * e : 0)) * 0 : 0); }));
+}
 
 /* ---------- every frame ---------- */
 let last = performance.now();
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h); cam.aspect = w / h; cam.setViewOffset(w, h, 0, h * .13, w, h); cam.updateProjectionMatrix(); buildTicks(); }
+addEventListener('resize', resize); resize();
 function frame(now){
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  [KN, RO, TG, RK, GL, FLp, LGp, LGs, YR].forEach(s => s.step(dt));
-  // knife lever, with the spark when the blades seat
-  knLever.style.transform = `rotateX(${KN.x.toFixed(2)}deg)`;
-  if (!knSnapped && lit && KN.x > -4){ knSnapped = true; burst(); }
-  sg.clearRect(0, 0, 420, 580);
-  for (let i = sparks.length - 1; i >= 0; i--){ const p = sparks[i]; p.life += dt; p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-    const a = 1 - p.life / p.max; if (a <= 0){ sparks.splice(i, 1); continue; }
-    sg.strokeStyle = `rgba(255,${200 + 55 * a | 0},${120 * a | 0},${a})`; sg.lineWidth = 2.2 * a + .6; sg.beginPath(); sg.moveTo(p.x, p.y); sg.lineTo(p.x - p.vx * .025, p.y - p.vy * .025); sg.stroke(); }
-  if (sparks.length){ const g = sg.createRadialGradient(210, 154, 0, 210, 154, 110); g.addColorStop(0, `rgba(255,220,150,${Math.min(.5, sparks.length / 40)})`); g.addColorStop(1, 'rgba(255,220,150,0)'); sg.fillStyle = g; sg.fillRect(0, 0, 420, 580); }
-  roKnob.style.transform = `rotate(${RO.x.toFixed(2)}deg)`;
-  bat.style.transform = `rotateX(${TG.x.toFixed(2)}deg)`;
-  const rk = RK.x; paddle.style.transform = `rotateX(${rk.toFixed(2)}deg)`;
-  paddle.style.setProperty('--t', rk > 0 ? '#e7e6e1' : '#fdfdfb'); paddle.style.setProperty('--b', rk > 0 ? '#fdfdfb' : '#e5e4de'); paddle.style.setProperty('--ind', rk > 0 ? 1 : 0);
-  $('#glStrip').style.transform = `translateX(${(GL.x * 116).toFixed(2)}px)`; $('#glKnob').style.transform = `translateX(${(GL.x * 116 - 116 + 116 * 0).toFixed(2)}px)`;
-  $('#glKnob').style.left = (30 + GL.x * 116) + 'px';
-  $('#glKnob').style.transform = anat ? 'translateY(-44px)' : 'none';
-  const fw = 58 + (pressing === 7 ? 10 : 0); $('#flKnob').style.width = fw + 'px'; $('#flKnob').style.transform = `translateX(${(FLp.x * (98 - fw - 2) ).toFixed(2)}px)${anat ? ' translateY(-40px)' : ''}`;
-  const st = LGs.x, lw = 64 + 10 * st + Math.abs(LGp.v) * 6; $('#lgKnob').style.width = lw.toFixed(1) + 'px';
-  $('#lgKnob').style.transform = `translateX(${(LGp.x * (110 - lw)).toFixed(2)}px) scale(${(1 + .14 * st).toFixed(3)})${anat ? ' translateY(-40px)' : ''}`;
-  // ruler needle and live year while scrubbing
-  needle.style.transform = `translateX(${yx(YR.x).toFixed(2)}px)`;
-  $('#yrs').style.left = yx(YR.x) + 'px'; $('#yrs').textContent = Math.round(YR.x);
-  if (scrubbing) $('#yr').textContent = Math.round(clamp(YR.x, ERAS[0].y, ERAS[ERAS.length - 1].y));
+  [KN, RO, TG, RK, PB, GLp, FLp, LGp, LGs, FLs, HALO, EXP, POS, ORB.x, ORB.y].forEach(s => s.step(dt));
+  if (ready){
+    // keep button presses after the explode positions are set
+    explode.forEach((list, i) => list.forEach(k => { if (!grips[k.o.name]) k.o.position.z = k.base.z + (i === cur ? k.dz * EXP.x : 0); }));
+    grips.k_lever.rotation.x = KN.x;
+    grips.p_btnOn.position.z = base.p_btnOn.z - .07 * PB.x + (cur === 1 ? dzOf('p_btnOn') * EXP.x : 0);
+    grips.p_btnOff.position.z = base.p_btnOff.z - .07 * (1 - PB.x) + (cur === 1 ? dzOf('p_btnOff') * EXP.x : 0);
+    ['k_lever', 'r_knob', 't_bat', 'rk_paddle', 'g_knob', 'f_knob', 'l_knob', 'm_screen', 'g_track'].forEach(n => { grips[n].position.z = base[n].z + (eraOf(n) === cur ? dzOf(n) * EXP.x : 0); });
+    grips.r_knob.rotation.z = RO.x; grips.t_bat.rotation.x = TG.x; grips.rk_paddle.rotation.x = RK.x;
+    grips.g_knob.position.x = base.g_knob.x + GLp.x * 1.48; if (Math.abs(GLp.v) > .001 || drag) drawStrip(GLp.x);
+    grips.f_knob.position.x = base.f_knob.x + FLp.x * .88; grips.f_knob.scale.set(1 + .14 * FLs.x, 1, 1);
+    MATS.track.color.copy(OFF_GREY).lerp(ON_GREEN, clamp(FLp.x, 0, 1));
+    const st = LGs.x + Math.min(.4, Math.abs(LGp.v) * .2);
+    grips.l_knob.position.x = base.l_knob.x + LGp.x * 1.0; grips.l_knob.scale.set(1 + .16 * st, 1 + .1 * LGs.x, 1 + .1 * LGs.x);
+    MATS.gtrack.color.copy(G_OFF).lerp(G_ON, clamp(LGp.x, 0, 1));
+    if (!knSnapped && lit && KN.x < .03){ knSnapped = true; if (cur === 0) burst(); }
+  }
+  // camera walks along the wall; drag orbits a little, pointer adds parallax
+  const X = POS.x * SP, narrow = cam.aspect < .8, dist = narrow ? 10.2 / Math.max(.42, cam.aspect) : 14.5;
+  const yaw = ORB.x.x, pitch = ORB.y.x;
+  cam.position.set(X + Math.sin(yaw) * dist, .35 + Math.sin(pitch) * dist * .6, Math.cos(yaw) * dist);
+  cam.lookAt(X, narrow ? .45 : .25, 0);
+  key.position.set(X - 4, 6, 9); key.target.position.set(X, 0, 0); key.target.updateMatrixWorld();
+  halo.position.x = X - (POS.x - Math.round(POS.x)) * SP; halo.position.x = Math.round(POS.x) * SP; halo.material.opacity = HALO.x * .85;
+  warm.position.set(Math.round(POS.x) * SP + .5, 1.2, 3.5); warm.intensity = HALO.x * 9;
+  renderer.toneMappingExposure = 1 + .06 * HALO.x;
+  // sparks
+  if (sparks.length){ const gx = eraG[0] ? eraG[0].position.x : 0;
+    for (let i = 0; i < SPN; i++){ const s = sparks[i]; if (!s) { sparkPos[i * 3 + 1] = -99; continue; } s.life += dt; s.v.y -= 9 * dt; s.p.addScaledVector(s.v, dt);
+      const alive = s.life < s.max; sparkPos[i * 3] = gx + s.p.x; sparkPos[i * 3 + 1] = alive ? s.p.y : -99; sparkPos[i * 3 + 2] = s.p.z; }
+    sparkGeo.attributes.position.needsUpdate = true; if (sparks.every(s => s.life >= s.max)) sparks = []; }
+  flash.position.set(0, .95, .8); flash.intensity *= Math.pow(.02, dt);
+  // labels follow their parts
+  if (ready && labEls.length){
+    const r = renderer.domElement.getBoundingClientRect();
+    ERAS[cur].labs.forEach(([, name], k) => { const o = scene.getObjectByName(name), el = labEls[k]; if (!o || !el) return;
+      const b = new THREE.Box3().setFromObject(o); b.getCenter(tmpV); const right = tmpV.x >= POS.x * SP - .05;
+      tmpV.x = right ? b.max.x : b.min.x; tmpV.project(cam);
+      const sx = (tmpV.x + 1) / 2 * r.width, sy = (1 - tmpV.y) / 2 * r.height;
+      el.classList.toggle('l', !right); el.style.transform = `translate(${right ? sx + 6 : sx - el.offsetWidth - 6}px,${sy - 7}px)`; });
+  }
+  // the ruler follows the camera
+  const yr = posToYear(POS.x); needle.style.transform = `translateX(${yx(yr).toFixed(2)}px)`; $('#yrs').style.left = yx(yr) + 'px'; $('#yrs').textContent = Math.round(yr);
+  if (scrubbing) $('#yr').textContent = Math.round(yr);
+  renderer.render(scene, cam);
   requestAnimationFrame(frame);
 }
+const ERA_OF = {k_lever:0, p_btnOn:1, p_btnOff:1, r_knob:2, t_bat:3, rk_paddle:4, m_screen:5, g_knob:6, g_track:6, f_knob:7, l_knob:8};
+const eraOf = n => ERA_OF[n];
+const dzOf = n => { const L = explode[ERA_OF[n]]; const k = L && L.find(k => k.o.name === n); return k ? k.dz : 0; };
 
 /* ---------- chrome ---------- */
 addEventListener('keydown', e => {
@@ -622,15 +591,13 @@ addEventListener('keydown', e => {
   if (e.target === tl) return;
   if (e.key === 'ArrowRight'){ stopPlay(); go(cur + 1); }
   if (e.key === 'ArrowLeft'){ stopPlay(); go(cur - 1); }
-  if (e.key === ' ' && !/BUTTON|CANVAS/.test(e.target.tagName)){ e.preventDefault(); flip(); }
+  if (e.key === ' ' && e.target.tagName !== 'BUTTON'){ e.preventDefault(); flip(); }
 });
 (() => { const b = $('#sound'), paint = () => { b.setAttribute('aria-pressed', String(Sound.on)); b.setAttribute('aria-label', Sound.on ? 'Turn sounds off' : 'Turn sounds on'); };
   paint(); b.addEventListener('click', () => { Sound.on = !Sound.on; try { localStorage.setItem('gs-sound', Sound.on ? 'on' : 'off'); } catch (e) {} paint(); if (Sound.on){ Sound.ensure(); setTimeout(() => Sound.click(.2, 3000), 40); } }); })();
-addEventListener('resize', buildTicks, {passive:true});
 
-eras[0].classList.add('on'); buildTicks(); sync(); go(0, {force:true});
-requestAnimationFrame(frame);
-}
+go(0, {force:true}); requestAnimationFrame(frame);
+
 </script>
 </body>
 </html>
