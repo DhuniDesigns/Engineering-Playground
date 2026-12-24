@@ -202,22 +202,6 @@ Spring-sized card that grows and shrinks with its content · word-by-word agent 
 
 ---
 
-## Glass Brew Timer
-
-A shot timer and a milestone card in the Glass Slider style, inspired by a tick-ruler espresso timer and a rolling odometer milestone. One white glass widget holds both. Press play and a ruler of ticks fills in orange second by second while it scrolls under you, its ends blurring away like a drum. The target is a small orange dot. Ticks past it turn rose so you can see the shot running long. Stop, and you get a verdict ("Nice shot", "Ran quick", "Ran long"). When that shot is a milestone, the widget reshapes into a square card and the odometer rolls from 099 to 100.
-
-![Glass brew timer](media/brew-timer.gif)
-
-- **Set the shot:** drag the ruler to pick a time from 12 to 42 seconds (it clicks on every second), or tap the brew name to switch between Ristretto, Espresso and Lungo. The big number rolls to match.
-- **While it runs:** the ticks ripple when you press play, the live tick swells as it fills, the 10s labels light up as you pass them, and the stop button pulses once a second. A chime and a haptic mark the moment you reach the target.
-- **Milestone:** the card springs to its new shape and the drums spin up with motion blur, landing from right to left. The ones spin the most and the hundreds turn last, with a click for each digit that passes.
-
-Spring-driven card morph and ruler camera · digits that roll with blur · soft noise clicks every second and glassy tones (shared sound toggle) · Space to start and stop · ← → to adjust the target · reduced-motion support · scales to fit phones · **H** hides the controls for recording
-
-[Live demo](https://dhunidesigns.github.io/Engineering-Playground/brew-timer/) · [Source](brew-timer/index.html) · [Video](media/brew-timer.mp4)
-
----
-
 ## Kids Bedtime Add-on · Sheet
 
 The next version of the kids paywall: instead of a full page, the add-on slides up as an iOS-style sheet over the parent’s existing plan screen, and everything fits on one screen with no scroll. A short night-sky band with the mascot breaking out of the sheet, three benefit rows with glossy 3D icon tiles, two plans side by side and one button.
@@ -230,20 +214,6 @@ The next version of the kids paywall: instead of a full page, the add-on slides 
 Made for TinyPal’s UI/UX design task, with TinyPal’s own brand assets (Tinu, Jiyu, experts).
 
 [Live demo](https://dhunidesigns.github.io/Engineering-Playground/kids-bedtime-addon-sheet/) · [Source](kids-bedtime-addon-sheet/index.html)
-
----
-
-## Kids Bedtime Add-on · Paywall
-
-A colourful paywall for a parenting app’s bedtime companion for kids. The parent pays, the child uses it, so the screen shows the child’s night instead of listing features: a night-sky hero, a debate the parent can try (tap a choice and the companion replies), bright cards for what happens each night, and a short “for you, the parent” block that answers the AI and screen-time worries up front.
-
-- **Honest pricing:** the billed amount is the big number, the weekly price sits under it, and the plan that matches the parent’s main plan is picked by default.
-- **Try tonight free:** a real switch that opens a three-step timeline (free tonight, a reminder tomorrow morning, charged tomorrow night unless turned off), the honest-paywall pattern.
-- **Small things:** a 44 pt close button that is never hidden, press feedback on every button, a frosted bottom bar that content scrolls under, radio and switch semantics with arrow keys, a focus ring, reduced-motion and reduced-transparency fallbacks, full screen on phones.
-
-Made for TinyPal’s UI/UX design task, with TinyPal’s own brand assets (Tinu, Jiyu, experts).
-
-[Live demo](https://dhunidesigns.github.io/Engineering-Playground/kids-bedtime-paywall/) · [Source](kids-bedtime-paywall/index.html)
 
 ---
 
@@ -325,20 +295,6 @@ Three sliders with a liquid-glass thumb. At rest it is a small white knob; grab 
 Apple-style springs (damping and response), velocity hand-off and momentum projection · pointer capture with the grab offset kept · arrow keys, Shift for big steps, Home/End · screen-reader labels · reduced-motion and reduced-transparency support · click sounds with a mute switch · haptic ticks on Android
 
 [All three](https://dhunidesigns.github.io/Engineering-Playground/glass-slider/) · [Volume](https://dhunidesigns.github.io/Engineering-Playground/glass-slider/volume/) · [Text size](https://dhunidesigns.github.io/Engineering-Playground/glass-slider/text-size/) · [Speed](https://dhunidesigns.github.io/Engineering-Playground/glass-slider/speed/) · [Source](glass-slider/) · [Video](media/glass-slider.mp4)
-
----
-
-## Agent Composer
-
-A prompt box for running a small team of AI agents, with everything they use visible around it. Repository, folders, skills and reference images plug in from the left, research notes from below, and agents from the right, joined by soft pipes. Type `/` to add a skill, set 1 to 4 agents, then send: the pipes start flowing, research ticks off, each agent fills its progress bar and the reply sums up what ran using the context you gave it. Close a panel and its pipe fades with it. The agents are simulated; nothing reads a real repo.
-
-![Agent composer](media/agent-composer.gif)
-
-Live SVG pipes that redraw on resize · slash-command skill menu with keyboard support · agent stepper with enter animation · staged research and agent progress · Stop mid-run · Plan first toggle · stacks to one column on phones
-
-Layout inspired by [shawn.](https://x.com/zzzzshawn)'s agent composer concept.
-
-[Live demo](https://dhunidesigns.github.io/Engineering-Playground/agent-composer/) · [Source](agent-composer/index.html) · [Video](media/agent-composer.mp4)
 
 ---
 
