@@ -75,10 +75,10 @@ const wear = () => paint(256, 256, (g, S) => { g.fillStyle = '#8c8c8c'; g.fillRe
 const stamp = () => paint(128, 512, (g, w, h) => { g.clearRect(0, 0, w, h); g.translate(w / 2, h / 2); g.rotate(Math.PI / 2); g.font = '800 62px Geist, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.letterSpacing = '7px'; g.fillStyle = 'rgba(255,255,255,.8)'; g.fillText('OFFLOAD', 0, 5); g.fillStyle = 'rgba(28,33,46,.85)'; g.fillText('OFFLOAD', 0, 0); });
 
 /* The slider: two plates joined by a wedge, a bridge on top, and the pull tab that hangs off it. x is the way it closes, z is up off the zip. */
-function slider(metal, dark) {
+function slider(metal, dark, top) {
   const g = new THREE.Group(), body = new THREE.Group(), add = (geo, m, p = body) => { const x = new THREE.Mesh(geo, m); x.castShadow = x.receiveShadow = true; p.add(x); return x; };
   const plate = (k = 1) => { const s = new THREE.Shape(); s.moveTo(-.16, -.078 * k); s.quadraticCurveTo(-.172, 0, -.16, .078 * k); s.bezierCurveTo(-.1, .092 * k, -.02, .098 * k, .05, .132 * k); s.quadraticCurveTo(.13, .15 * k, .158, .098 * k); s.quadraticCurveTo(.172, .04, .128, 0); s.quadraticCurveTo(.172, -.04, .158, -.098 * k); s.quadraticCurveTo(.13, -.15 * k, .05, -.132 * k); s.bezierCurveTo(-.02, -.098 * k, -.1, -.092 * k, -.16, -.078 * k); return s; };
-  add(slab(plate(), .03, .011, 4), metal).position.z = .056; add(slab(plate(.98), .026, .009, 3), metal).position.z = -.05;
+  add(slab(plate(), .03, .011, 4), top).position.z = .056; add(slab(plate(.98), .026, .009, 3), metal).position.z = -.05;
   for (const s of [1, -1]) { const w = add(slab(along2([[-.158, .078 * s], [-.02, .098 * s], [.07, .135 * s], [.07, .117 * s], [-.02, .08 * s], [-.158, .06 * s]]), .056, .005, 2), metal); w.position.z = .02; }
   add(slab(along2([[.13, 0], [.06, .05], [-.03, 0], [.06, -.05]]), .09, .006, 2), dark);
   const bridge = new THREE.CatmullRomCurve3([V(-.118, 0, .062), V(-.112, 0, .1), V(-.07, 0, .135), V(-.005, 0, .142), V(.05, 0, .13), V(.078, 0, .098), V(.082, 0, .062)]), b = add(new THREE.TubeGeometry(bridge, 40, .0165, 14), metal); b.scale.y = 1.55;
@@ -110,12 +110,12 @@ export class Scene {
     this.lips = [1, -1].map((z) => { const g = new Rope(61); add(g, blue); return [g, z]; }); this.sideRopes = [1, -1].map((k) => { const g = new Rope(36, 10); add(g, blue, false); return [g, k]; });
     this.handles = [1, -1].map((z) => { const g = new Rope(49); add(g, blue); return [g, z]; });
     this.studs = this.handles.flatMap(([, z]) => [-1, 1].map((x) => { const m = add(new THREE.SphereGeometry(.052, 20, 14), mat(0xe6e9ef, { metalness: .95, roughness: .24, envMapIntensity: 1.8 })); return [m, x, z]; }));
-    const scratches = wear(), silver = this.silver = new THREE.MeshPhysicalMaterial({ color: 0xc9ced8, metalness: 1, roughness: .33, roughnessMap: scratches, bumpMap: scratches, bumpScale: .1, envMapIntensity: 1.5, clearcoat: .25, clearcoatRoughness: .3 }), old = new THREE.MeshStandardMaterial({ color: 0x6d7482, metalness: 1, roughness: .5, envMapIntensity: 1.3 });
+    const scratches = wear(), silver = this.silver = new THREE.MeshPhysicalMaterial({ color: 0xe6e9ef, metalness: 1, roughness: .38, roughnessMap: scratches, bumpMap: scratches, bumpScale: .1, envMapIntensity: 2.1, clearcoat: .25, clearcoatRoughness: .3 }), old = new THREE.MeshStandardMaterial({ color: 0x6d7482, metalness: 1, roughness: .5, envMapIntensity: 1.3 });
     scratches.repeat.set(8, 8);
     const tape = new THREE.MeshStandardMaterial({ map: twill(), roughness: .85, side: THREE.DoubleSide }); this.tapes = [1, -1].map((z) => { const g = new Grid(5, 120); add(g, tape); return [g, z]; });
     this.beads = [1, -1].map((z) => { const g = new Rope(120, 8); add(g, blue, false); return [g, z]; });
     const tg = toothGeometry(), steel = silver.clone(); steel.bumpMap = null; steel.roughness = .34; steel.roughnessMap = null; this.teeth = [1, -1].map((z) => { const m = new THREE.InstancedMesh(tg, steel, TEETH); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; bag.add(m); const c = new THREE.Color(); for (let i = 0; i < TEETH; i++) m.setColorAt(i, c.setScalar(.86 + .14 * Math.abs(Math.sin(i * 12.9898 + z) * 43758.5453 % 1))); return [m, z]; });
-    this.slider = slider(silver, old); bag.add(this.slider.g);
+    const top = silver.clone(); top.color.set(0x9aa1ae); top.envMapIntensity = 1.35; top.clearcoat = 0; top.roughness = .5; this.slider = slider(silver, old, top); bag.add(this.slider.g);
     const claw = slab(along2([[-.026, -.062], [.026, -.062], [.026, .062], [-.026, .062]]), .075, .013, 4), clip = slab(along2([[-.026, -.034], [.026, -.034], [.026, .034], [-.026, .034]]), .066, .012, 4);
     this.stopL = add(claw, silver); this.stopsR = [1, -1].map((z) => [add(clip, silver), z]);
     const end = mat(0x1c3f9f, { roughness: .7, clearcoat: 0 }); this.ends = [-1, 1].map((x) => [add(new RoundedBoxGeometry(.1, .055, .44, 4, .024), end), x]);
