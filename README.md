@@ -9,6 +9,21 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 ---
 
 
+## Offload
+
+[Live, with pretend files](https://dhunidesigns.github.io/Engineering-Playground/offload/) · `offload/index.html` · Mac app in `offload/mac`
+
+![Offload](media/offload.png)
+
+A checked market bag that lives in your Mac's menu bar and packs up what you don't need: app leftovers, old logs, exact copies, old installers, old screenshots and big files you forgot. Each kind is one small object that shows in the list and peeks out of the bag. Tick more and the bag bulges and starts to worry. The zip is the Glass Slider: drag it across and the things sink in as it passes. Let go early and it springs back.
+
+- **Looking changes nothing.** You see every file first, and only the safest are ticked.
+- **Zipped is not gone.** The bag can be put back, with every file returned to where it was. Throwing it out only moves it to the Trash.
+- **One of each copy always stays.** Copies are matched by their full contents, never by name. The one that stays cannot be ticked anywhere.
+- **It leaves alone** project folders, app packages, photo libraries, hidden files, Apple's own caches, caches it doesn't recognise, and files that live only in iCloud.
+
+Keyboard: arrow keys move the zip, Enter closes it · light and dark · reduced-motion support · 13 safety tests (`npm test` in `offload/mac`) · build with `npm install && npm run build`
+
 ## Record player
 
 [Live](https://dhunidesigns.github.io/Engineering-Playground/record-player/) · `record-player/index.html`

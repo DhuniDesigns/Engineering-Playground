@@ -1,0 +1,12 @@
+{
+  "name": "offload",
+  "productName": "Offload",
+  "version": "1.0.0",
+  "description": "A bag in your Mac's menu bar that packs up what you don't need.",
+  "author": "Hafsoh Bashar",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": { "start": "node build.js ui && electron .", "test": "node --test test/engine.test.js", "build": "node build.js" },
+  "devDependencies": { "@electron/packager": "20.3.1", "electron": "45.8.2" }
+}
