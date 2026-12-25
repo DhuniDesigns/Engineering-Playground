@@ -33,7 +33,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .sound:active{transform:scale(.94)}
 .sound .off{display:none}.sound[aria-pressed="false"] .on{display:none}.sound[aria-pressed="false"] .off{display:block}
 .brand{position:fixed;z-index:30;top:calc(26px + env(safe-area-inset-top,0px));left:calc(24px + env(safe-area-inset-left,0px));font:500 12px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.85)}
-.hint{position:fixed;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom,0px));margin:0;font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.5);text-align:center;transition:opacity .4s}
+.hint{position:fixed;z-index:24;pointer-events:none;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom,0px));margin:0;font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.5);text-align:center;transition:opacity .4s}
 .hint b{font-weight:500;color:rgba(255,255,255,.85)}
 .clean .hint,.clean .sound,.clean .brand,.clean .dock{visibility:hidden}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
@@ -63,7 +63,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 /* ---------- the card ---------- */
 .card{position:absolute;left:50%;top:50%;width:var(--cw);aspect-ratio:4/5;margin:calc(var(--cw) * -.625) 0 0 calc(var(--cw) * -.5);transform-style:preserve-3d;will-change:transform;cursor:grab;z-index:2;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .card.inenv{cursor:default}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-style:preserve-3d}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-style:flat;isolation:isolate}
 .face.back{transform:rotateY(180deg)}
 .paper{position:absolute;inset:0;padding:calc(var(--cw) * .05);background:var(--cream);
   -webkit-mask:linear-gradient(#000 0 0) content-box,radial-gradient(circle,transparent calc(var(--cw) * .0145),#000 calc(var(--cw) * .0155)) calc(var(--cw) * -.025) calc(var(--cw) * -.025)/calc(var(--cw) * .05) calc(var(--cw) * .05) round;-webkit-mask-composite:source-over;
@@ -73,21 +73,22 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .sheen{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:.9}
 .field{position:absolute;left:8%;right:8%;top:6.4%;bottom:19%;background:var(--pink);overflow:hidden}
 .field svg{position:absolute;inset:-6%;width:112%;height:112%}
-.field .lay{will-change:transform}
+.field .lay{backface-visibility:hidden}
 .field .fgl{z-index:2}
-.field .fgl{filter:drop-shadow(var(--bx,0px) var(--by,10px) 7px rgba(120,20,40,.32))}
+.field .fgl{filter:drop-shadow(0 9px 6px rgba(120,20,40,.3))}
 .field::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 3px 6px rgba(90,20,30,.28),inset 0 -1px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(90,20,30,.12)}
-.face.front{transform:translateZ(3px)}
-.face.back{transform:rotateY(180deg) translateZ(3px)}
-.slab{position:absolute;inset:0;pointer-events:none;background:#d9ccb2}
-.slab.mid{background:#cbbd9f}
+.face.front{transform:translateZ(var(--hz,4px))}
+.face.back{transform:rotateY(180deg) translateZ(var(--hz,4px))}
+.slab{position:absolute;inset:0;pointer-events:none;background:#e3d7c0;backface-visibility:visible}
+.slab.mid{background:#c9b998}
+.slab.deep{background:#b9a783}
 .rim{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay}
 .title{position:absolute;left:6%;bottom:7%;z-index:1;font-family:var(--display);color:var(--ink);line-height:.9;letter-spacing:-.035em}
-.title b{display:block;font-weight:800;font-size:calc(var(--cw) * .1)}
+.title b{display:block;font-weight:800;font-size:calc(var(--cw) * .1);text-shadow:0 1px 0 rgba(255,255,255,.55),0 -.5px 0 rgba(80,10,20,.25)}
 .title span{display:block;margin-top:calc(var(--cw) * .018);font:700 calc(var(--cw) * .05) var(--hand);letter-spacing:0;color:var(--red)}
 .foot{position:absolute;left:8%;right:8%;bottom:5%;display:flex;align-items:flex-end;justify-content:space-between;color:var(--ink)}
 .val{display:grid;gap:1px}
-.val b{font:800 calc(var(--cw) * .068)/1 var(--display);letter-spacing:-.04em;position:relative;width:max-content}
+.val b{font:800 calc(var(--cw) * .068)/1 var(--display);letter-spacing:-.04em;position:relative;width:max-content;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 .val b::before{content:"";position:absolute;left:-6%;right:-4%;top:28%;bottom:4%;background:var(--gold);border-radius:40% 55% 45% 50%;z-index:-1;transform:rotate(-3deg)}
 .val span{font:600 calc(var(--cw) * .032) var(--display);letter-spacing:.06em;text-transform:uppercase}
 .mark{text-align:right;font:500 calc(var(--cw) * .026)/1.35 var(--mono);letter-spacing:.14em;text-transform:uppercase}
@@ -117,7 +118,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .rubber svg{width:100%;height:auto;display:block;filter:drop-shadow(0 24px 18px rgba(0,0,0,.4))}
 
 /* the dock: what you can do now */
-.dock{position:fixed;left:50%;bottom:calc(52px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:10px;opacity:0;transition:opacity .4s,transform .4s var(--sheet);pointer-events:none}
+.dock{position:fixed;z-index:25;left:50%;bottom:calc(52px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:10px;opacity:0;transition:opacity .4s,transform .4s var(--sheet);pointer-events:none}
 .dock.show{opacity:1;pointer-events:auto}
 .pill{height:46px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:#fff;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:nowrap;transition:transform 160ms var(--ease-out),background .2s}
 .pill:active{transform:scale(.96)}
@@ -294,30 +295,43 @@ function drawSnow(dt){ sg.clearRect(0, 0, innerWidth, innerHeight); sg.fillStyle
 
 /* ---------- springs: tilt, flip, lift, and a pendulum for every bauble ---------- */
 const Sp = (x, k = 170, c = 22) => ({ x, v: 0, t: x, k, c, step(dt){ const a = -this.k * (this.x - this.t) - this.c * this.v; this.v += a * dt; this.x += this.v * dt; } });
-const RX = Sp(0, 140, 16), RY = Sp(0, 140, 16), FL = Sp(0, 120, 17), LIFT = Sp(0, 150, 20), SC = Sp(.58, 160, 22), TY = Sp(.04, 150, 21);
+const RX = Sp(0, 140, 16), RY = Sp(0, 140, 16), FL = Sp(0, 150, 19), LIFT = Sp(0, 150, 20), SC = Sp(.58, 160, 22), TY = Sp(.04, 150, 21);
 const bobs = [...document.querySelectorAll('.bob')].map(el => ({ el, a: 0, v: 0, L: +el.dataset.l, x: +el.dataset.x, y: +el.dataset.y }));
 let lastRY = 0, lastRX = 0, state = 'sealed', side = 0;
 
 const card = $('#card');
-{ const box = $('#slabs'); for (let k = 0; k < 9; k++){ const d = document.createElement('div'); d.className = 'paper slab' + (k > 2 && k < 6 ? ' mid' : ''); d.style.transform = `translateZ(${(-2.8 + k * .7).toFixed(2)}px)`; box.appendChild(d); } box.style.cssText = 'position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none'; }
+const slabBox = $('#slabs'); slabBox.style.cssText = 'position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none';
+const SLABS = Array.from({ length: 12 }, (_, i) => { const d = document.createElement('div'); d.className = 'paper slab' + (i === 0 || i === 11 ? '' : (i > 3 && i < 8 ? ' deep' : ' mid')); slabBox.appendChild(d); return d; });
+const faceF = document.querySelector('.face.front'), faceB = document.querySelector('.face.back');
+let K = 1;
+function sizeCard(){ const w = card.offsetWidth || 440; K = w / 440; const T = Math.max(5, w * .017);   // card thickness in px
+  card.style.setProperty('--hz', (T / 2 + .7).toFixed(2) + 'px');
+  SLABS.forEach((d, i) => d.style.transform = `translateZ(${(-T / 2 + i * T / 11).toFixed(2)}px)`); }
+sizeCard(); addEventListener('resize', sizeCard);
 const layBg = $('#layBg'), layFg = $('#layFg'), layTi = $('#layTi'), field = document.querySelector('.field');
+let still = 0;
 function frame(dt){
-  [RX, RY, FL, LIFT, SC, TY].forEach(s => s.step(dt));
+  const SP = [RX, RY, FL, LIFT, SC, TY]; SP.forEach(s => s.step(dt));
+  const busy = SP.some(s => Math.abs(s.v) > .002 || Math.abs(s.x - s.t) > .0005) || bobs.some(b => Math.abs(b.v) > .0008 || Math.abs(b.a) > .0008);
+  if (!busy){ if (++still > 2) return; } else still = 0;
   const ry = RY.x + FL.x * 180, rx = RX.x;
-  card.style.transform = `translate3d(0, ${TY.x * 100}%, ${LIFT.x * 60}px) scale(${SC.x}) rotateX(${rx}deg) rotateY(${ry}deg)`;
+  const arc = Math.sin(clamp(FL.x, 0, 1) * Math.PI), lift = LIFT.x + arc * .9;   // a flip rises toward you, then settles
+  card.style.transform = `translate3d(0, ${(TY.x * 100).toFixed(3)}%, ${(lift * 70).toFixed(2)}px) scale(${(SC.x * (1 + arc * .03)).toFixed(4)}) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg) rotateZ(${(arc * (FL.t ? -3 : 3)).toFixed(3)}deg)`;
+  // show only the face that points at you, so nothing on the front can bleed through the back
+  const a = ((ry % 360) + 360) % 360, backOn = a > 90 && a < 270;
+  if (faceF._on !== !backOn){ faceF._on = !backOn; faceF.style.visibility = backOn ? 'hidden' : 'visible'; faceB.style.visibility = backOn ? 'visible' : 'hidden'; }
   // shadow moves away from the light as the card tilts and lifts
-  $('#shadow').style.transform = `translate3d(${-RY.x * 1.2}px, ${18 + LIFT.x * 30 + RX.x * .8}px, -40px) scale(${.96 + LIFT.x * .04})`;
-  $('#shadow').style.opacity = String(.55 - LIFT.x * .15);
+  $('#shadow').style.transform = `translate3d(${(-RY.x * 1.2).toFixed(2)}px, ${(18 + lift * 34 + RX.x * .8).toFixed(2)}px, -40px) scale(${(.96 + lift * .05).toFixed(3)})`;
+  $('#shadow').style.opacity = String((.55 - lift * .18).toFixed(3));
   // light: a soft highlight that slides across the paper
   const lx = 50 - RY.x * 2.2, ly = 30 + RX.x * 2.2;
   const sheen = `radial-gradient(70% 55% at ${lx}% ${ly}%, rgba(255,255,255,.65), rgba(255,255,255,0) 60%), linear-gradient(${120 + RY.x * 2}deg, rgba(255,255,255,0) 35%, rgba(255,255,255,.35) 50%, rgba(255,255,255,0) 65%)`;
   $('#sheenF').style.background = sheen; $('#sheenB').style.background = sheen;
   // depth inside the stamp window: the back moves with the paper, the baubles hang in front of it
-  const px = RY.x, py = -RX.x, k = card.offsetWidth / 440;
-  layBg.style.transform = `translate3d(${(px * -.25 * k).toFixed(2)}px, ${(py * -.25 * k).toFixed(2)}px, 0)`;
-  layTi.style.transform = `translate3d(${(px * .28 * k).toFixed(2)}px, ${(py * .28 * k).toFixed(2)}px, 0)`;
-  layFg.style.transform = `translate3d(${(px * .75 * k).toFixed(2)}px, ${(py * .75 * k).toFixed(2)}px, 0)`;
-  field.style.setProperty('--bx', (-px * .45 * k).toFixed(1) + 'px'); field.style.setProperty('--by', (10 + py * .45 * k).toFixed(1) + 'px');
+  const px = RY.x, py = -RX.x, k = K;
+  layBg.style.transform = `translate3d(${(px * -.4 * k).toFixed(2)}px, ${(py * -.4 * k).toFixed(2)}px, 0)`;
+  layTi.style.transform = `translate3d(${(px * .35 * k).toFixed(2)}px, ${(py * .35 * k).toFixed(2)}px, 0)`;
+  layFg.style.transform = `translate3d(${(px * 1.05 * k).toFixed(2)}px, ${(py * 1.05 * k).toFixed(2)}px, 0)`;
   // the baubles feel the card move: a pendulum each, longer strings swing slower
   const dRY = (RY.x - lastRY) / Math.max(dt, .001), dRX = (RX.x - lastRX) / Math.max(dt, .001); lastRY = RY.x; lastRX = RX.x;
   for (const b of bobs){ const w = Math.sqrt(9.81 / (b.L / 120)); b.v += (-w * w * b.a - 1.6 * b.v + (dRY * .9 + dRX * .25) * .06) * dt; b.a += b.v * dt; b.a = clamp(b.a, -.5, .5);
@@ -347,20 +361,20 @@ function shards(){ for (let i = 0; i < 6; i++){ const s = document.createElement
 
 /* ---------- tilt with the pointer, tap to flip ---------- */
 let down = null;
-card.addEventListener('pointerdown', e => { if (state !== 'open') return; Sound.ensure(); down = { x: e.clientX, y: e.clientY, t: performance.now(), moved: false }; card.setPointerCapture(e.pointerId); LIFT.t = .25; card.style.cursor = 'grabbing'; });
+card.addEventListener('pointerdown', e => { if (state !== 'open') return; Sound.ensure(); down = { x: e.clientX, y: e.clientY, t: performance.now(), moved: false, ry: RY.t, rx: RX.t }; /* start from the hover tilt, no jump */ card.setPointerCapture(e.pointerId); LIFT.t = .25; card.style.cursor = 'grabbing'; });
 card.addEventListener('pointermove', e => {
   if (state !== 'open') return; const r = card.getBoundingClientRect(), nx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2), ny = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-  if (down){ if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) down.moved = true; RY.t = clamp((e.clientX - down.x) * .25, -32, 32); RX.t = clamp(-(e.clientY - down.y) * .25, -28, 28); }
+  if (down){ if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) down.moved = true; RY.t = clamp(down.ry + (e.clientX - down.x) * .3, -38, 38); RX.t = clamp(down.rx - (e.clientY - down.y) * .3, -32, 32); }
   else if (matchMedia('(hover:hover)').matches){ RY.t = clamp(nx, -1.2, 1.2) * 12; RX.t = clamp(-ny, -1.2, 1.2) * 10; }
 });
 const release = () => { if (!down) return; const tap = !down.moved && performance.now() - down.t < 350; down = null; LIFT.t = 0; RX.t = 0; RY.t = 0; card.style.cursor = 'grab'; if (tap) flip(); };
 card.addEventListener('pointerup', release); card.addEventListener('pointercancel', release);
 card.addEventListener('pointerleave', () => { if (!down){ RX.t = 0; RY.t = 0; } });
-function flip(){ if (state !== 'open') return; side = side ? 0 : 1; FL.t = side; LIFT.t = .3; setTimeout(() => LIFT.t = 0, 260); Sound.flip(); buzz(8); for (const b of bobs) b.v += (side ? 1 : -1) * .9;
+function flip(){ if (state !== 'open') return; side = side ? 0 : 1; FL.t = side; Sound.flip(); buzz(8); for (const b of bobs) b.v += (side ? 1 : -1) * .9;
   $('#flipB').lastChild.textContent = side ? 'Flip to front' : 'Flip'; card.setAttribute('aria-label', side ? 'Back of the card' : 'Front of the card'); }
 $('#flipB').addEventListener('click', flip);
 // a device that tilts tilts the card too
-addEventListener('deviceorientation', e => { if (state !== 'open' || down || e.gamma == null) return; RY.t = clamp(e.gamma * .6, -20, 20); RX.t = clamp((e.beta - 45) * -.4, -18, 18); });
+addEventListener('deviceorientation', e => { if (state !== 'open' || down || e.gamma == null) return; const gy = clamp(e.gamma * .6, -20, 20), gx = clamp((e.beta - 45) * -.4, -18, 18); if (Math.abs(gy - RY.t) > .6) RY.t = gy; if (Math.abs(gx - RX.t) > .6) RX.t = gx; });
 
 /* ---------- stamp it: a rubber stamp comes down and inks a postmark ---------- */
 const STAMPS = [
