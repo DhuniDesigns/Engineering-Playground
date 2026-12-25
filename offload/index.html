@@ -26,23 +26,24 @@ body{font:14px/1.5 var(--sans);color:var(--ink);background:var(--ground);-webkit
 body.mac{background:color-mix(in srgb,var(--ground) 84%,transparent)}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 h1{font-size:26px;line-height:1.15;letter-spacing:-.025em;font-weight:600;margin:0;text-wrap:balance}
-p{margin:0;color:var(--ink-2);max-width:58ch}
+p{margin:0;color:var(--ink-2);max-width:62ch;text-wrap:pretty}
 :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 h1:focus{outline:none}
 ::selection{background:var(--blue-1);color:#fff}
-.app{display:grid;grid-template-columns:392px minmax(0,1fr);height:100%}
+/* One centred pair. Everything on the right shares one left edge and one right edge, and the bar at the bottom shares the pair's. */
+:root{--wide:1200px;--edge:max(28px,calc((100vw - var(--wide)) / 2))}
+.app{display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.5fr);column-gap:clamp(20px,3.6vw,56px);height:100%;padding:0 var(--edge) 60px}
 .drag{position:fixed;inset:0 0 auto;height:44px;-webkit-app-region:drag}
 
-/* stage: the bag */
-.stage{display:flex;flex-direction:column;align-items:center;padding:64px 20px 20px;min-height:0;position:relative}
-.sum{text-align:center;min-height:92px}
-.num{display:inline-flex;align-items:baseline;font-size:52px;font-weight:600;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums}
+/* the bag */
+.stage{display:grid;place-items:center;min-width:0;min-height:0;padding-top:44px}
+.num{display:inline-flex;align-items:baseline;font-size:44px;font-weight:600;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums}
 .num .u{font-size:.46em;letter-spacing:-.01em;color:var(--ink-3);margin-left:.18em;font-weight:500}
 .col{display:inline-block;height:1.1em;width:.62em;overflow:hidden;text-align:center;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
 .col i{display:block;font-style:normal;transition:transform 420ms var(--out)}
 .col b{display:block;font-weight:inherit;height:1.1em}
-.sub{color:var(--ink-2);margin-top:2px}
-.bagbox{position:relative;width:392px;max-width:100%;flex:1 1 auto;min-height:250px;max-height:430px;margin:auto 0}
+.sub{color:var(--ink-2);font-size:13px;line-height:1.4}
+.bagbox{position:relative;width:100%;height:clamp(300px,66vh,580px)}
 .bagbox.flat{width:340px;height:330px;flex:none}
 .bagbox canvas{position:absolute;inset:0;display:block;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 84%,transparent)}
 .bagbox>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -56,8 +57,8 @@ h1:focus{outline:none}
 .solid .pull{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;margin:0;border-radius:22px}
 .solid .pull::before,.solid .pull svg{display:none}
 .pull[aria-disabled=true]{opacity:0;pointer-events:none}
-.under{min-height:76px;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--ink-2);text-align:center}
-.foot{width:100%;display:flex;align-items:center;justify-content:space-between;color:var(--ink-3);font-size:13px;padding:0 4px}
+.bar{position:fixed;inset:auto var(--edge) 16px;display:flex;align-items:center;justify-content:space-between;color:var(--ink-3);font-size:13px;pointer-events:none}
+.bar .icon{pointer-events:auto;margin-right:-7px}
 
 /* buttons */
 .btn{color:var(--ink);height:40px;padding:0 18px;border-radius:999px;font-weight:500;background:var(--soft);white-space:nowrap;transition:transform 140ms var(--out),opacity 160ms ease}
@@ -71,11 +72,18 @@ h1:focus{outline:none}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 
 /* right side */
-.side{min-width:0;min-height:0;padding:56px 28px 0 8px;display:flex;flex-direction:column}
-.side.mid{justify-content:center;padding-bottom:56px;gap:26px}
-.head{display:flex;flex-direction:column;gap:6px;padding:0 4px 18px}
+.side{min-width:0;min-height:0;padding-top:52px;display:flex;flex-direction:column}
+.side.mid{justify-content:center;gap:26px}
+.side>*{flex:none;animation:rise 260ms var(--out) backwards}.side>:nth-child(2){animation-delay:40ms}.side>:nth-child(3){animation-delay:80ms}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.head{display:flex;flex-direction:column;gap:6px;padding-bottom:20px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px}.top .link{flex:none;margin-right:-2px}
 .side.mid .head{padding-bottom:0;gap:10px}
-.list{overflow:auto;min-height:0;padding:0 4px 28px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+.list{flex:0 1 auto;scroll-padding:24px;overflow:auto;min-height:0;margin:0 -24px;padding:1px 24px 24px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-mask-image:linear-gradient(#000 calc(100% - 24px),transparent);mask-image:linear-gradient(#000 calc(100% - 24px),transparent)}
+/* What you picked and what to do about it, right under the list. */
+.total{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:72px}
+.side.mid .total{min-height:0}
+.total .act{display:flex;align-items:center;gap:12px;color:var(--ink-2)}
 .card{background:var(--card);border-radius:22px;box-shadow:inset 0 0 0 1px var(--card-edge),var(--card-shadow)}
 .group+.group{border-top:1px solid var(--line)}
 .g{display:grid;grid-template-columns:44px 40px minmax(0,1fr) auto 36px;align-items:center;padding:14px 10px 14px 6px}
@@ -101,20 +109,20 @@ input[type=checkbox]{appearance:none;-webkit-appearance:none;margin:0;width:20px
 input[type=checkbox]:checked,input[type=checkbox]:indeterminate{background-color:#2563eb;box-shadow:none}
 input[type=checkbox]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7.5 5.8 10.2 11 4.4'/%3E%3C/svg%3E")}
 input[type=checkbox]:indeterminate{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' stroke='white' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3.5 7h7'/%3E%3C/svg%3E")}
-.note{padding:14px 8px 0;font-size:13px;color:var(--ink-2)}
+.note{padding:14px 0 0;font-size:13px;color:var(--ink-2)}
 .where{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:flex;align-items:center;gap:9px;height:42px;padding:0 18px 0 12px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;font-weight:500}
 .chip:has(:checked){box-shadow:inset 0 0 0 1.5px var(--blue)}
 .path{height:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 ul.stay{margin:0;padding:0;list-style:none;font-size:13px;color:var(--ink-2);max-height:180px;overflow:auto}
 ul.stay li{padding:4px 0}ul.stay b{font-weight:500;color:var(--ink)}
-.set{position:fixed;inset:auto auto 58px 20px;margin:0;border:0;width:344px;padding:8px 18px;color:var(--ink);background:color-mix(in srgb,var(--ground) 80%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);border-radius:22px;box-shadow:inset 0 0 0 1px var(--card-edge),0 0 0 1px var(--line),0 24px 60px -20px var(--shade);
-  transform-origin:0 100%;transition:transform 180ms var(--out),opacity 180ms var(--out)}
+.set{position:fixed;inset:auto calc(var(--edge) - 7px) 58px auto;margin:0;border:0;width:344px;padding:8px 18px;color:var(--ink);background:color-mix(in srgb,var(--ground) 80%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);border-radius:22px;box-shadow:inset 0 0 0 1px var(--card-edge),0 0 0 1px var(--line),0 24px 60px -20px var(--shade);
+  transform-origin:100% 100%;transition:transform 180ms var(--out),opacity 180ms var(--out)}
 @starting-style{.set:popover-open{opacity:0;transform:scale(.96)}}
 .set label{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;padding:12px 0;cursor:pointer;font-weight:500}
 .set label+label{border-top:1px solid var(--line)}
 .set small{grid-row:2;color:var(--ink-2);font-weight:400;line-height:1.4}.set input{grid-row:1/3;grid-column:2}
-.demo{position:fixed;right:20px;bottom:16px;padding:7px 14px;border-radius:999px;background:var(--btn);color:var(--btn-ink);font-size:12.5px;z-index:5}
+.demo{position:fixed;left:50%;transform:translateX(-50%);bottom:17px;white-space:nowrap;padding:7px 14px;border-radius:999px;background:var(--btn);color:var(--btn-ink);font-size:12.5px;z-index:5}
 
 /* menu bar panel */
 body.mini .app{display:none}
@@ -124,9 +132,9 @@ body.mini .app{display:none}
 .panel .row{margin-top:auto;width:100%;flex-wrap:nowrap}.panel .btn{flex:1;padding:0 10px}
 
 @media (max-width:760px){
-  body{overflow:auto}.app{display:block;height:auto}.stage{padding-top:32px}.side,.side.mid{padding:20px 16px 72px}.list{overflow:visible;-webkit-mask-image:none;mask-image:none;padding:0}.f .icon{opacity:1}.bagbox{margin:8px 0}
+  body{overflow:auto}.app{display:block;height:auto;padding:0 16px 116px}.stage{padding-top:16px}.bagbox{height:320px}.side,.side.mid{padding:12px 0 0!important}.list{overflow:visible;-webkit-mask-image:none;mask-image:none;margin:0;padding:0}.f .icon{opacity:1}.total{flex-wrap:wrap;padding-top:16px}.bar{bottom:10px;inset-inline:16px}.demo{bottom:56px}
   .g{grid-template-columns:44px 38px minmax(0,1fr) auto 24px}}
-@media (prefers-reduced-motion:reduce){*,*::before{transition-duration:.01ms!important}}
+@media (prefers-reduced-motion:reduce){*,*::before{transition-duration:.01ms!important;animation:none!important}}
 @media (prefers-reduced-transparency:reduce){body.mac{background:var(--ground)}.card,.chip,.set{background:var(--ground)}.pull,.set{-webkit-backdrop-filter:none;backdrop-filter:none}.pull{background:#fff}}
 </style>
 </head>
@@ -143,12 +151,10 @@ body.mini .app{display:none}
 <main class="app" id="app">
   <div class="drag"></div>
   <section class="stage" aria-label="The bag">
-    <div class="sum" id="sum"></div>
     <div class="bagbox" id="bag"></div>
-    <div class="under" id="under"></div>
-    <div class="foot"><span id="disk"></span><button class="icon" popovertarget="set" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
   </section>
   <section class="side" id="side"></section>
+  <footer class="bar"><span id="disk"></span><button class="icon" popovertarget="set" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></footer>
 </main>
 <div class="set" id="set" popover>
   <label>Open when I log in<small>Offload waits in your menu bar.</small><input type="checkbox" id="s-login"></label>
@@ -168,7 +174,7 @@ const ago = (t) => { const d = Math.floor((Date.now() - t) / 864e5); return d < 
 
 const GROUPS = {
   caches: ['App leftovers', 'Saved by apps for speed. They make them again.'],
-  logs: ['Old logs', 'Notes apps wrote to themselves over two weeks ago.'],
+  logs: ['Old logs', 'Notes apps kept, over two weeks old.'],
   copies: ['Exact copies', 'The same file twice. One of each always stays.'],
   installers: ['Old installers', 'Used once to set up an app. The app itself stays.'],
   screenshots: ['Old screenshots', 'Screenshots and recordings more than a month old.'],
@@ -218,7 +224,7 @@ class Bag {
   }
   set(k, to, now, response = .42, damping = .72) { const s = this.v[k] || (this.v[k] = { x: to, v: 0 }); Object.assign(s, { to, response, damping }); if (now !== undefined || calm.matches) { s.x = to; s.v = now || 0; } this.go?.(); }
   get(k) { return this.v[k].x; }
-  go() { if (!this.p || this.raf) return; let last = performance.now(); const step = (t) => { let dt = Math.min(.032, (t - last) / 1000), live = false; last = t; for (const s of Object.values(this.v)) { const w = 2 * Math.PI / s.response; for (let i = 0; i < 4; i++) { s.v += (w * w * (s.to - s.x) - 2 * s.damping * w * s.v) * dt / 4; s.x += s.v * dt / 4; } if (Math.abs(s.to - s.x) > .001 || Math.abs(s.v) > .01) live = true; else { s.x = s.to; s.v = 0; } } this.draw(); this.raf = live ? requestAnimationFrame(step) : 0; }; this.raf = requestAnimationFrame(step); }
+  go() { if (!this.p || this.raf) return; let last = performance.now(); const step = (t) => { let dt = Math.min(.032, Math.max(0, (t - last) / 1000)), live = false; last = t; for (const s of Object.values(this.v)) { const w = 2 * Math.PI / s.response; for (let i = 0; i < 4; i++) { s.v += (w * w * (s.to - s.x) - 2 * s.damping * w * s.v) * dt / 4; s.x += s.v * dt / 4; } if (Math.abs(s.to - s.x) > .001 || Math.abs(s.v) > .01) live = true; else { s.x = s.to; s.v = 0; } } this.draw(); this.raf = live ? requestAnimationFrame(step) : 0; }; this.raf = requestAnimationFrame(step); }
   draw() {
     if (this.solid) {
       if (!this.solid.w) return; const g = (k) => this.get(k), items = {}; for (const k of KEYS) items[k] = g('i_' + k);
@@ -332,18 +338,18 @@ const total = (l) => l.reduce((a, b) => a + b.size, 0);
 const fullness = (b) => .16 + .84 * (1 - Math.exp(-b / 3.2e9));
 
 function stage() {
-  const sum = $('#sum'), under = $('#under'), p = picked(), t = total(p);
+  const sum = $('#sum'), p = picked(), t = total(p);
   if (S.disk) $('#disk').textContent = `${size(S.disk.free)} free of ${size(S.disk.total)}`;
-  const say = (n, sub) => { if (n === null) sum.innerHTML = ''; else roll(sum, n); let s = $('.sub', sum); if (!s) { sum.insertAdjacentHTML('beforeend', '<div class="sub"></div>'); s = $('.sub', sum); } s.textContent = sub || ''; };
+  const say = (n, sub) => { if (!sum) return; roll(sum, n); let s = $('.sub', sum); if (!s) { sum.insertAdjacentHTML('beforeend', '<div class="sub"></div>'); s = $('.sub', sum); } s.textContent = sub || ''; };
   if (S.view === 'review') {
-    say(t, p.length ? `picked from ${size(total(items()))}` : 'Nothing picked yet');
-    under.innerHTML = p.length ? '<span>Pull the zip across to close the bag</span><button class="btn" data-do="zip">Zip it for me</button>' : '<span>Tick something to put it in the bag</span>';
+    say(t, p.length ? `picked from ${size(total(items()))}` : 'Tick something to fill the bag');
+$('[data-do=zip]').disabled = !p.length;
     bag.set('full', fullness(t)); KEYS.forEach((k, n) => bag.put(k, S.result.groups[k].some((i) => S.on.has(i.id)), n * 60));
     bag.ready(!!p.length); if (p.length && !S.nudged) { S.nudged = true; setTimeout(() => bag.swing(4), 900); } bag.face(t > 4e9 ? 'stuffed' : 'calm');
   } else {
-    bag.ready(false); under.innerHTML = '';
+    bag.ready(false);
     if (S.view === 'zipped') { say(S.held.size, 'in the bag'); bag.set('zip', 1); bag.set('full', fullness(S.held.size)); bag.face('happy'); }
-    else { say(null); const shut = bag.get('zip') > .5; KEYS.forEach((k) => (shut ? bag.set('i_' + k, 0, 0) : bag.put(k, false))); bag.set('zip', 0); bag.set('full', .16); bag.face(S.view === 'scanning' ? 'look' : ['clean', 'thrown'].includes(S.view) ? 'happy' : 'calm'); }
+    else { const shut = bag.get('zip') > .5; KEYS.forEach((k) => (shut ? bag.set('i_' + k, 0, 0) : bag.put(k, false))); bag.set('zip', 0); bag.set('full', .16); bag.face(S.view === 'scanning' ? 'look' : ['clean', 'thrown'].includes(S.view) ? 'happy' : 'calm'); }
   }
 }
 
@@ -352,7 +358,7 @@ const EYE = '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d
 function fileRow(i) {
   const note = i.busy ? '<small class="warn">Used today. Quit the app before you bag this.</small>'
     : i.keep || i.keepName ? `<small>In ${esc(i.where)}. Keeping “${esc(i.keepName)}” in ${esc(i.keepWhere)}</small>`
-    : `<small>${i.kind === 'folder' ? '' : esc(i.where) + ', '}${i.group === 'big' ? 'last used' : 'last changed'} ${ago(i.group === 'big' ? i.used : i.mtime)}</small>`;
+    : `<small>${i.kind === 'folder' ? 'Last' : esc(i.where) + ', last'} ${i.group === 'big' ? 'used' : 'changed'} ${ago(i.group === 'big' ? i.used : i.mtime)}</small>`;
   return `<div class="f"><label class="tick"><input type="checkbox" data-id="${i.id}" ${S.on.has(i.id) ? 'checked' : ''} aria-label="${esc(i.name)}, ${size(i.size)}"></label><div style="min-width:0"><b style="display:block" title="${esc(i.name)}">${esc(i.name)}</b>${note}</div><span class="size">${size(i.size)}</span><button class="icon" data-show="${i.id}" title="Show in Finder" aria-label="Show ${esc(i.name)} in Finder">${EYE}</button></div>`;
 }
 function filesOf(k) { const l = S.result.groups[k], cut = S.all.has(k) ? l.length : 40; return l.slice(0, cut).map(fileRow).join('') + (l.length > cut ? `<button class="link more" data-all="${k}">Show ${plural(l.length - cut, 'more', 'more')}</button>` : ''); }
@@ -364,9 +370,15 @@ function ticks() { for (const c of document.querySelectorAll('[data-group]')) { 
 const stayed = () => (S.failed.length ? `<div><b style="font-weight:500">${plural(S.failed.length, 'thing')} stayed where ${S.failed.length === 1 ? 'it was' : 'they were'}</b><ul class="stay">${S.failed.map((f) => `<li><b>${esc(f.name)}</b><br>${esc(f.why)}</li>`).join('')}</ul></div>` : '');
 const blockedNote = () => (S.result?.blocked.length ? `<p class="note" style="max-width:none">macOS did not let me look in ${S.result.blocked.map(esc).join(', ')}. <button class="link" data-do="privacy">Open Privacy settings</button></p>` : '');
 
+/* The closed list sits level with the bag. Opening a group grows it downwards, so nothing you are reading jumps. */
+function settle() {
+  const el = $('#side'); if (S.view !== 'review') { el.style.paddingTop = ''; return; }
+  const l = $('.list', el), open = [...el.querySelectorAll('.files:not([hidden])')].reduce((a, f) => a + f.offsetHeight, 0), need = $('.head', el).offsetHeight + l.scrollHeight - open + $('.total', el).offsetHeight;
+  el.style.paddingTop = Math.max(52, Math.round((el.offsetHeight + 44 - need) / 2)) + 'px';
+}
 function side() {
-  const el = $('#side'), mid = S.view !== 'review'; el.className = 'side' + (mid ? ' mid' : '');
-  const h = (t, p) => `<div class="head"><h1 tabindex="-1">${t}</h1><p>${p}</p></div>`;
+  const el = $('#side'), mid = S.view !== 'review'; el.className = 'side' + (mid ? ' mid' : ''); el.style.paddingTop = '';
+  const h = (t, p, extra = '') => `<div class="head"><div class="top"><h1 tabindex="-1">${t}</h1>${extra}</div><p>${p}</p></div>`;
   if (S.view === 'home') {
     const s = S.settings, chip = (v, on, n = v) => `<label class="chip"><input type="checkbox" data-folder="${v}" ${on ? 'checked' : ''}>${n}</label>`;
     el.innerHTML = h('What should I look through?', 'Looking changes nothing. You see everything first and choose what goes in the bag.') +
@@ -375,12 +387,12 @@ function side() {
     el.innerHTML = h('Having a look', '<span id="step">Starting</span>') + '<p class="path" id="path"></p><div class="row"><button class="btn" data-do="stop">Stop</button></div>';
   } else if (S.view === 'review') {
     const r = S.result, ks = KEYS.filter((k) => r.groups[k].length);
-    el.innerHTML = h(`I found ${size(total(items()))} you may not need`, `Looked at ${plural(r.seen, 'file')}${r.projects ? ` and left ${plural(r.projects, 'project folder')} alone` : ''}. Only the safest are ticked.`) +
-      `<div class="list"><div class="card">${ks.map(groupHtml).join('')}</div>${blockedNote()}${r.cloud ? `<p class="note">${plural(r.cloud, 'file')} live only in iCloud, so I skipped them. They take no space here.</p>` : ''}<p class="note"><button class="link" data-do="home">Look somewhere else</button></p></div>`; ticks();
+    el.innerHTML = h(`I found ${size(total(items()))} you may not need`, `Looked at ${plural(r.seen, 'file')}${r.projects ? ` and left ${plural(r.projects, 'project folder')} alone` : ''}. Only the safest are ticked.`, '<button class="link" data-do="home">Change folders</button>') +
+      `<div class="list"><div class="card">${ks.map(groupHtml).join('')}</div>${blockedNote()}${r.cloud ? `<p class="note">${plural(r.cloud, 'file')} live only in iCloud, so I skipped them. They take no space here.</p>` : ''}</div><div class="total"><div id="sum"></div><div class="act"><span>Pull the zip, or</span><button class="btn main" data-do="zip">Zip it for me</button></div></div>`; ticks(); settle();
   } else if (S.view === 'clean') {
     el.innerHTML = h('Nothing to pack', `I looked at ${plural(S.result.seen, 'file')} and there is nothing worth clearing in there.`) + blockedNote() + '<div class="row"><button class="btn main" data-do="home">Look somewhere else</button></div>';
   } else if (S.view === 'zipped') {
-    el.innerHTML = h('Zipped, not gone', 'Everything is in the bag. Put it back and each file returns to where it was. Throw it out and it goes to your Trash.') + `<div class="row"><button class="btn main" data-do="throw">Throw it out</button><button class="btn" data-do="back">Put it all back</button></div>` + stayed();
+    el.innerHTML = h('Zipped, not gone', 'Everything is in the bag. Put it back and each file returns to where it was. Throw it out and it goes to your Trash.') + `<div class="total"><div id="sum"></div><div class="act"><button class="btn" data-do="back">Put it all back</button><button class="btn main" data-do="throw">Throw it out</button></div></div>` + stayed();
   } else if (S.view === 'thrown') {
     el.innerHTML = h(`${size(S.thrown)} is in your Trash`, 'Your space comes back when you empty the Trash. Have one last look in there first.') + '<div class="row"><button class="btn main" data-do="trash">Open Trash</button><button class="btn" data-do="home">Done</button></div>';
   } else if (S.view === 'back') {
@@ -443,7 +455,7 @@ let gx = 0; addEventListener('pointermove', (e) => { if (!bag || S.view === 'sca
   bag = new Bag($('#bag'), { zip: true }); bag.onclose = zipped; if (bag.solid) { Object.assign(ICON, bag.solid.portraits(168)); bag.draw(); } $('#s-login').checked = s.settings.login; $('#s-weekly').checked = s.settings.weekly; $('#s-sound').checked = !!s.settings.sound;
   api.on((m) => { if (m.found) { if (['home', 'clean', 'thrown', 'back'].includes(S.view)) take(m.found); return; } if (S.view !== 'scanning' || !m.step) return; $('#step').textContent = { looking: `Looked at ${plural(m.seen, 'file')}`, comparing: 'Checking which files are exact copies', caches: 'Weighing what apps left behind' }[m.step]; $('#path').textContent = m.where; });
   if (api.demo) document.body.insertAdjacentHTML('beforeend', '<div class="demo">Pretend files. Nothing on your computer is touched.</div>');
-  show(S.held ? 'zipped' : 'home', false); addEventListener('resize', () => bag.draw());
+  show(S.held ? 'zipped' : 'home', false); addEventListener('resize', () => { settle(); bag.draw(); });
 })();
 </script>
 </body>

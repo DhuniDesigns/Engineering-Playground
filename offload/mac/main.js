@@ -67,7 +67,7 @@ const web = { preload: path.join(__dirname, 'preload.js'), contextIsolation: tru
 function openMain() {
   if (mac) app.dock.show();
   if (win) { win.show(); win.focus(); return; }
-  win = new BrowserWindow({ width: 1000, height: 680, minWidth: 860, minHeight: 620, show: false, title: 'Offload', titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 20, y: 18 }, ...(mac ? { vibrancy: 'under-window', visualEffectState: 'followWindow', backgroundColor: '#00000000' } : {}), webPreferences: web });
+  win = new BrowserWindow({ width: 1120, height: 720, minWidth: 900, minHeight: 620, show: false, title: 'Offload', titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 20, y: 18 }, ...(mac ? { vibrancy: 'under-window', visualEffectState: 'followWindow', backgroundColor: '#00000000' } : {}), webPreferences: web });
   win.loadFile(page); win.once('ready-to-show', () => win.show());
   win.on('close', (e) => { if (leaving || !mac) return; e.preventDefault(); win.hide(); app.dock.hide(); });
   win.on('closed', () => { win = null; });
