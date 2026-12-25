@@ -13,7 +13,7 @@ const page = path.join(__dirname, 'ui', 'index.html');
 const mac = process.platform === 'darwin';
 
 let win, panel, tray, worker, found = null, last = null, known = new Map(), leaving = false;
-const defaults = { folders: ['Downloads', 'Desktop'], caches: true, weekly: false, lastLook: 0 };
+const defaults = { folders: ['Downloads', 'Desktop'], caches: true, weekly: false, sound: false, lastLook: 0 };
 let settings = { ...defaults };
 try { settings = { ...defaults, ...JSON.parse(fs.readFileSync(prefs, 'utf8')) }; } catch { /* first run */ }
 const keep = () => { fs.mkdirSync(path.dirname(prefs), { recursive: true }); fs.writeFileSync(prefs, JSON.stringify(settings)); };
@@ -24,7 +24,7 @@ async function held() { const l = await engine.bags(store); return l.length ? { 
 async function state() {
   const d = await fs.promises.statfs(HOME);
   return { disk: { free: d.bavail * d.bsize, total: d.blocks * d.bsize }, held: await held(), found: found && { size: found.size, groups: found.groups },
-    settings: { folders: settings.folders, caches: settings.caches, weekly: settings.weekly, login: mac && app.getLoginItemSettings().openAtLogin } };
+    settings: { folders: settings.folders, caches: settings.caches, weekly: settings.weekly, sound: settings.sound, login: mac && app.getLoginItemSettings().openAtLogin } };
 }
 function look() {
   if (worker) return Promise.resolve({ stopped: true });
@@ -49,6 +49,7 @@ const api = {
     if (Array.isArray(s.folders)) settings.folders = s.folders.filter((f) => engine.FOLDERS.includes(f));
     if (typeof s.caches === 'boolean') settings.caches = s.caches;
     if (typeof s.weekly === 'boolean') settings.weekly = s.weekly;
+    if (typeof s.sound === 'boolean') settings.sound = s.sound;
     if (typeof s.login === 'boolean' && mac) app.setLoginItemSettings({ openAtLogin: s.login });
     keep();
   },

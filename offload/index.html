@@ -53,6 +53,8 @@ h1:focus{outline:none}
 .pull::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(60% 34% at 50% 10%,var(--spec),transparent 70%)}
 .pull svg{position:absolute;inset:0;margin:auto;width:22px;height:22px;stroke:#15171c;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pull:active{cursor:grabbing}
+.solid .pull{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;margin:0;border-radius:22px}
+.solid .pull::before,.solid .pull svg{display:none}
 .pull[aria-disabled=true]{opacity:0;pointer-events:none}
 .under{min-height:76px;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--ink-2);text-align:center}
 .foot{width:100%;display:flex;align-items:center;justify-content:space-between;color:var(--ink-3);font-size:13px;padding:0 4px}
@@ -151,6 +153,7 @@ body.mini .app{display:none}
 <div class="set" id="set" popover>
   <label>Open when I log in<small>Offload waits in your menu bar.</small><input type="checkbox" id="s-login"></label>
   <label>Look around once a week<small>It only looks, then tells you what it found.</small><input type="checkbox" id="s-weekly"></label>
+  <label>Zip sound<small>Small metal clicks as you close the bag.</small><input type="checkbox" id="s-sound"></label>
 </div>
 <script src="bag3d.js"></script>
 <script>
@@ -179,8 +182,8 @@ const L = 56, R = 284, Y = 118, SLOT = { copies: 112, caches: 142, installers: 1
 class Bag {
   constructor(el, { zip = false } = {}) {
     this.el = el; this.v = {}; this.mood = 'calm'; this.look = [0, 0]; this.blink = false; this.raf = 0;
-    this.set('full', .16, 0); this.set('zip', 0, 0); KEYS.forEach((k) => this.set('i_' + k, 0, 0)); this.set('hop', 0, 0); ['lx', 'ly', 'yaw', 'pitch'].forEach((k) => this.set(k, 0, 0));
-    try { this.solid = new Bag3D.Scene(el); } catch { this.solid = null; el.classList.add('flat'); }   // No 3D on this machine: the drawn bag steps in.
+    this.set('full', .16, 0); this.set('zip', 0, 0); KEYS.forEach((k) => this.set('i_' + k, 0, 0)); this.set('hop', 0, 0); ['lx', 'ly', 'yaw', 'pitch', 'tug', 'sway'].forEach((k) => this.set(k, 0, 0));
+    try { this.solid = new Bag3D.Scene(el); el.classList.add('solid'); } catch { this.solid = null; el.classList.add('flat'); }   // No 3D on this machine: the drawn bag steps in.
     const u = 'b' + Math.random().toString(36).slice(2, 7);
     if (!this.solid) el.innerHTML = `<svg viewBox="0 0 340 330" aria-hidden="true"><defs>
       <pattern id="${u}p" width="44" height="44" patternUnits="userSpaceOnUse" x="16" y="6"><rect width="44" height="44" fill="#FBFBF8"/>
@@ -219,8 +222,8 @@ class Bag {
   draw() {
     if (this.solid) {
       if (!this.solid.w) return; const g = (k) => this.get(k), items = {}; for (const k of KEYS) items[k] = g('i_' + k);
-      this.solid.update({ full: g('full'), zip: g('zip'), items, hop: g('hop'), mood: this.mood, blink: this.blink, look: [g('lx'), g('ly')], turn: [g('yaw'), g('pitch')] });
-      if (this.pull) { const [x, y] = this.solid.pull(); this.pull.style.transform = `translate(${x}px,${y}px)`; this.pull.setAttribute('aria-valuenow', Math.round(clamp01(g('zip')) * 100)); } return;
+      this.solid.update({ full: g('full'), zip: g('zip'), items, hop: g('hop'), mood: this.mood, blink: this.blink, look: [g('lx'), g('ly')], turn: [g('yaw'), g('pitch')], tug: g('tug'), sway: g('sway') }); if (this.pull) zipTo(g('zip'));
+      if (this.pull) { const { c, t } = this.solid.grip(), x0 = Math.min(c[0], t[0]) - 26, y0 = Math.min(c[1], t[1]) - 20; Object.assign(this.pull.style, { transform: `translate(${x0}px,${y0}px)`, width: Math.max(c[0], t[0]) + 26 - x0 + 'px', height: Math.max(c[1], t[1]) + 14 - y0 + 'px' }); this.pull.setAttribute('aria-valuenow', Math.round(clamp01(g('zip')) * 100)); } return;
     }
     const f = Math.max(0, this.get('full')), z = Math.min(1, Math.max(0, this.get('zip'))), zx = L + 14 + (R - L - 14) * z, w = R - zx, m = (zx + R) / 2;
     const up = Math.min(30, w * .15) * (.6 + f * .4), dn = Math.min(20, w * .1), set = (k, d) => this.p[k].setAttribute('d', d);
@@ -262,19 +265,32 @@ class Bag {
   later() { if (!this.raf && !this.soon) this.soon = requestAnimationFrame(() => { this.soon = 0; this.draw(); }); }
   gaze(x, y) { if (!this.solid) { this.look = [x, y]; return this.face(); } this.set('lx', x, undefined, .22, 1); this.set('ly', y, undefined, .22, 1); if (!this.held) { this.set('yaw', x * .17, undefined, .8, 1); this.set('pitch', y * .05, undefined, .8, 1); } }
   put(k, on, wait = 0) { const s = this.v['i_' + k]; if (s.to === +on) return; s.to = +on; setTimeout(() => { if (s.to !== +on) return; this.set('i_' + k, +on, undefined, on ? .5 : .32, on ? .6 : 1); if (on && this.solid && !calm.matches) setTimeout(() => { this.v.hop.v -= 150; this.set('hop', 0, undefined, .36, .5); }, 190); }, calm.matches ? 0 : wait); }
+  swing(v) { if (calm.matches || !this.solid) return; this.v.sway.v += v; this.set('sway', 0, undefined, .62, .13); }
   gesture() {
     const el = this.pull, along = (dx, dy) => { if (!this.solid) return dx / span(); const [x, y] = this.solid.track(); return (dx * x + dy * y) / (x * x + y * y); }, span = () => (R - L - 14) * this.el.clientWidth / 340; let d = null;
     const on = () => el.getAttribute('aria-disabled') !== 'true';
-    el.addEventListener('pointerdown', (e) => { if (!on() || d) return; el.setPointerCapture(e.pointerId); this.held = true; ['yaw', 'pitch'].forEach((k) => this.set(k, this.get(k), 0)); d = { id: e.pointerId, x: e.clientX, y: e.clientY, z: this.get('zip'), h: [[e.timeStamp, this.get('zip')]] }; });
-    el.addEventListener('pointermove', (e) => { if (!d || e.pointerId !== d.id) return; let z = d.z + along(e.clientX - d.x, e.clientY - d.y); z = z < 0 ? z * .2 : z > 1 ? 1 : z; d.h.push([e.timeStamp, z]); d.h = d.h.slice(-5); this.set('zip', z, 0); this.draw(); });
-    const up = (e) => { if (!d || e.pointerId !== d.id) return; const [a, b] = [d.h[0], d.h.at(-1)], v = b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) * 1000 : 0; d = null; this.held = false; const z = this.get('zip');
+    el.addEventListener('pointerdown', (e) => { if (!on() || d) return; el.setPointerCapture(e.pointerId); this.held = true; this.set('tug', .7, undefined, .2, .9); ['yaw', 'pitch'].forEach((k) => this.set(k, this.get(k), 0)); d = { id: e.pointerId, x: e.clientX, y: e.clientY, z: this.get('zip'), h: [[e.timeStamp, this.get('zip')]] }; });
+    el.addEventListener('pointermove', (e) => { if (!d || e.pointerId !== d.id) return; let z = d.z + along(e.clientX - d.x, e.clientY - d.y); z = z < 0 ? z * .2 : z > 1 ? 1 : z; d.h.push([e.timeStamp, z]); d.h = d.h.slice(-5); { const s = z - d.h[0][1]; if (Math.abs(s) > .006) this.set('tug', Math.sign(s), undefined, .2, .85); } this.set('zip', z, 0); this.draw(); });
+    const up = (e) => { if (!d || e.pointerId !== d.id) return; const [a, b] = [d.h[0], d.h.at(-1)], v = b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) * 1000 : 0; d = null; this.held = false; this.set('tug', 0, undefined, .34, .8); this.swing(Math.max(-5, Math.min(5, v * 3 || 1.5))); const z = this.get('zip');
       if (e.type === 'pointerup' && z > .8 && z + v * .12 > .92) this.close(v); else { this.set('zip', 0, undefined, .4, .85); } };
+    el.addEventListener('pointerenter', () => { if (on() && !d) this.swing(1.4); });
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     el.addEventListener('keydown', (e) => { if (!on()) return; const z = this.v.zip.to, k = { ArrowRight: .1, ArrowUp: .1, ArrowLeft: -.1, ArrowDown: -.1 }[e.key]; if (k) { e.preventDefault(); const n = Math.min(1, Math.max(0, z + k)); n > .99 ? this.close() : this.set('zip', n, 0); this.draw(); } else if (e.key === 'End' || e.key === 'Enter') { e.preventDefault(); this.close(); } else if (e.key === 'Home' || e.key === 'Escape') this.set('zip', 0); });
   }
-  close(v = 0) { this.ready(false); this.v.zip.v = Math.max(0, v); this.set('zip', 1, undefined, .32, 1); setTimeout(() => this.onclose?.(), calm.matches ? 0 : 300); }
+  close(v = 0) { this.ready(false); if (this.solid) { this.set('tug', 1, undefined, .16, .9); setTimeout(() => { this.set('tug', 0, undefined, .34, .8); this.swing(4); }, 330); } this.v.zip.v = Math.max(0, v); this.set('zip', 1, undefined, .32, 1); setTimeout(() => this.onclose?.(), calm.matches ? 0 : 300); }
   ready(on) { if (this.pull) { this.pull.setAttribute('aria-disabled', String(!on)); this.pull.tabIndex = on ? 0 : -1; } }
   hop() { if (calm.matches) return; this.v.hop.v = 260; this.set('hop', 0, undefined, .4, .5); }
+}
+
+/* ---------- the zip's sound: one small metal click per tooth. Off until it is turned on in settings. ---------- */
+let ac, clickBuf, heard = 0;
+function zipTo(z) {
+  const n = Math.round(clamp01(z) * 33), step = n - heard; heard = n; if (!step || !S.settings?.sound) return;
+  try {
+    ac ||= new AudioContext(); if (ac.state === 'suspended') ac.resume();
+    if (!clickBuf) { clickBuf = ac.createBuffer(1, ac.sampleRate * .022, ac.sampleRate); const c = clickBuf.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * .0032)); }
+    const m = Math.min(6, Math.abs(step)); for (let i = 0; i < m; i++) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = clickBuf; s.playbackRate.value = .85 + Math.random() * .35; f.type = 'bandpass'; f.frequency.value = 2600 + 1500 * z + Math.random() * 500; f.Q.value = 1.6; g.gain.value = .16 + Math.random() * .06; s.connect(f).connect(g).connect(ac.destination); s.start(ac.currentTime + i * .016 / m); }
+  } catch { /* no sound here */ }
 }
 
 /* ---------- pretend Mac, for the web version ---------- */
@@ -289,7 +305,7 @@ function pretend() {
     big: [f('big', 'Portfolio export 2024.mov', 'Movies', 2300, 420), f('big', 'Workshop recording.mp4', 'Documents/Class', 940, 260)] };
   const by = Object.fromEntries(Object.values(groups).flat().map((i) => [i.id, i])), wait = (t) => new Promise((r) => setTimeout(r, t));
   const free = 38.2e9;
-  return { demo: true, state: async () => ({ disk: { free, total: 245e9 }, held: null, settings: { folders: ['Downloads', 'Desktop'], caches: true, login: false, weekly: false } }), on: (h) => listeners.push(h), save: async () => {},
+  return { demo: true, state: async () => ({ disk: { free, total: 245e9 }, held: null, settings: { folders: ['Downloads', 'Desktop'], caches: true, login: false, weekly: false, sound: false } }), on: (h) => listeners.push(h), save: async () => {},
     scan: async () => { const me = ++cancel, w = ['Downloads', 'Downloads/Invoices', 'Desktop', 'Documents/Work', 'Documents/Family', 'Movies/Lekki', 'Library/Caches']; for (let i = 0; i < 22; i++) { await wait(110); if (me !== cancel) return { stopped: true }; listeners.forEach((h) => h({ step: i < 12 ? 'looking' : i < 17 ? 'comparing' : 'caches', seen: Math.round(412 * (i + 1) * 1.7), where: w[i % 7] })); } return { groups, seen: 15408, projects: 6, cloud: 0, blocked: [] }; },
     stop: async () => { cancel++; }, bag: async (ids) => { held = ids.reduce((a, i) => a + by[i].size, 0); return { moved: ids.length, size: held, failed: [] }; }, putBack: async () => ({ back: 1, failed: [] }), throwOut: async () => ({ size: held, ok: true }), reveal() {}, openTrash() {}, openPrivacy() {}, openMain() {} };
 }
@@ -321,9 +337,9 @@ function stage() {
   const say = (n, sub) => { if (n === null) sum.innerHTML = ''; else roll(sum, n); let s = $('.sub', sum); if (!s) { sum.insertAdjacentHTML('beforeend', '<div class="sub"></div>'); s = $('.sub', sum); } s.textContent = sub || ''; };
   if (S.view === 'review') {
     say(t, p.length ? `picked from ${size(total(items()))}` : 'Nothing picked yet');
-    under.innerHTML = p.length ? '<span>Drag the zip across to close the bag</span><button class="btn" data-do="zip">Zip it for me</button>' : '<span>Tick something to put it in the bag</span>';
+    under.innerHTML = p.length ? '<span>Pull the zip across to close the bag</span><button class="btn" data-do="zip">Zip it for me</button>' : '<span>Tick something to put it in the bag</span>';
     bag.set('full', fullness(t)); KEYS.forEach((k, n) => bag.put(k, S.result.groups[k].some((i) => S.on.has(i.id)), n * 60));
-    bag.ready(!!p.length); bag.face(t > 4e9 ? 'stuffed' : 'calm');
+    bag.ready(!!p.length); if (p.length && !S.nudged) { S.nudged = true; setTimeout(() => bag.swing(4), 900); } bag.face(t > 4e9 ? 'stuffed' : 'calm');
   } else {
     bag.ready(false); under.innerHTML = '';
     if (S.view === 'zipped') { say(S.held.size, 'in the bag'); bag.set('zip', 1); bag.set('full', fullness(S.held.size)); bag.face('happy'); }
@@ -409,7 +425,7 @@ document.addEventListener('change', (e) => {
   const c = e.target, d = c.dataset;
   if (d.id) c.checked ? S.on.add(d.id) : S.on.delete(d.id); else if (d.group) S.result.groups[d.group].forEach((i) => (c.checked ? S.on.add(i.id) : S.on.delete(i.id)));
   else if (d.folder) { const s = S.settings; if (d.folder === 'caches') s.caches = c.checked; else s.folders = c.checked ? [...s.folders, d.folder] : s.folders.filter((f) => f !== d.folder); api.save({ folders: s.folders, caches: s.caches }); $('[data-do=scan]').disabled = !s.caches && !s.folders.length; return; }
-  else if (c.id === 's-login') return api.save({ login: c.checked }); else if (c.id === 's-weekly') return api.save({ weekly: c.checked }); else return;
+  else if (c.id === 's-login') return api.save({ login: c.checked }); else if (c.id === 's-weekly') return api.save({ weekly: c.checked }); else if (c.id === 's-sound') { S.settings.sound = c.checked; return api.save({ sound: c.checked }); } else return;
   ticks(); stage();
 });
 let gx = 0; addEventListener('pointermove', (e) => { if (!bag || S.view === 'scanning' || calm.matches) return; const t = performance.now(); if (t - gx < 60) return; gx = t; const r = bag.el.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height * .6, l = Math.hypot(x, y) || 1, m = Math.min(1, l / 220); bag.gaze(x / l * m, y / l * m); }, { passive: true });
@@ -424,7 +440,7 @@ let gx = 0; addEventListener('pointermove', (e) => { if (!bag || S.view === 'sca
       $('#mt').textContent = s.held ? `${size(s.held.size)} is zipped up` : f?.size ? `${size(f.size)} to look at` : 'All quiet in here'; $('#mp').textContent = s.held ? 'Put it back or throw it out.' : `${size(s.disk.free)} free on this Mac.`; $('#mo').textContent = s.held || f?.size ? 'Open' : 'Have a look'; };
     paint(s); api.on((m) => m.refresh && api.state().then(paint)); $('#mo').onclick = () => api.openMain(); $('#mq').onclick = () => api.quit?.(); return;
   }
-  bag = new Bag($('#bag'), { zip: true }); bag.onclose = zipped; if (bag.solid) { Object.assign(ICON, bag.solid.portraits(168)); bag.draw(); } $('#s-login').checked = s.settings.login; $('#s-weekly').checked = s.settings.weekly;
+  bag = new Bag($('#bag'), { zip: true }); bag.onclose = zipped; if (bag.solid) { Object.assign(ICON, bag.solid.portraits(168)); bag.draw(); } $('#s-login').checked = s.settings.login; $('#s-weekly').checked = s.settings.weekly; $('#s-sound').checked = !!s.settings.sound;
   api.on((m) => { if (m.found) { if (['home', 'clean', 'thrown', 'back'].includes(S.view)) take(m.found); return; } if (S.view !== 'scanning' || !m.step) return; $('#step').textContent = { looking: `Looked at ${plural(m.seen, 'file')}`, comparing: 'Checking which files are exact copies', caches: 'Weighing what apps left behind' }[m.step]; $('#path').textContent = m.where; });
   if (api.demo) document.body.insertAdjacentHTML('beforeend', '<div class="demo">Pretend files. Nothing on your computer is touched.</div>');
   show(S.held ? 'zipped' : 'home', false); addEventListener('resize', () => bag.draw());

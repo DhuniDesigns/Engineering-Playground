@@ -13,7 +13,7 @@ export const KEYS = ['caches', 'logs', 'copies', 'installers', 'screenshots', 'b
 function studio() {
   const s = new THREE.Scene();
   s.add(new THREE.Mesh(new THREE.BoxGeometry(20, 20, 20), new THREE.MeshBasicMaterial({ color: 0x8c93a4, side: THREE.BackSide })));
-  for (const [x, y, z, w, h, p] of [[-5, 6, 5, 7, 4, 7], [7, 2, 3, 2, 8, 4], [0, 8, -4, 9, 3, 4]]) {
+  for (const [x, y, z, w, h, p] of [[-5, 6, 5, 7, 4, 7], [7, 2, 3, 2, 8, 4], [0, 8, -4, 9, 3, 4], [1, 3.2, 9, 7, 2.4, 2.6]]) {
     const b = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color().setScalar(p), side: THREE.DoubleSide }));
     b.position.set(x, y, z); b.lookAt(0, 0, 0); s.add(b);
   }
@@ -58,14 +58,47 @@ class Rope extends Grid { constructor(n, side = 14) { super(side + 1, n); this.n
 
 const ROWS = []; for (const s of [0, .35, .7, 1]) ROWS.push([0, s, 0]); for (let i = 1; i <= 6; i++) ROWS.push([1, 1, i / 6 * Math.PI / 2]); for (let i = 1; i <= 30; i++) ROWS.push([2, 1, i / 30]);
 const CR = .2;
+/* The zip. HALF: from the cloth's edge to the middle. TILT: how far the zip leans towards you. */
+const HALF = .185, BIG = 1.24, TILT = .36, SIN = Math.sin(TILT), COS = Math.cos(TILT), PITCH = .072, FROM = -RIM + .27, TO = RIM - .25, TEETH = Math.floor((TO + .1 - FROM + .1) / PITCH);
+const along2 = (pts) => { const s = new THREE.Shape(); pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); s.closePath(); return s; };
+const slab = (shape, depth, bevel = .006, seg = 3) => { const g = new THREE.ExtrudeGeometry(shape, { depth: depth - bevel * 2, bevelSize: bevel, bevelThickness: bevel, bevelOffset: -bevel, bevelSegments: seg, curveSegments: 10 }); g.translate(0, 0, -(depth - bevel * 2) / 2); return g; };
+
+/* One stamped tooth: a clamp that grips the tape, a narrow neck, and a head with a dimple that sits in the neck of the tooth opposite. x runs along the zip, y points at the other side. */
+function toothGeometry() {
+  const s = new THREE.Shape(), a = .0165, n = .0095, h = .0165;
+  s.moveTo(-a, -.034); s.lineTo(a, -.034); s.lineTo(a, .004); s.quadraticCurveTo(a, .012, n, .017); s.lineTo(n, .025); s.quadraticCurveTo(h, .028, h, .038); s.quadraticCurveTo(h, .052, 0, .053); s.quadraticCurveTo(-h, .052, -h, .038); s.quadraticCurveTo(-h, .028, -n, .025); s.lineTo(-n, .017); s.quadraticCurveTo(-a, .012, -a, .004); s.closePath();
+  const g = slab(s, .05, .0065, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), z = p.getZ(i); if (z > 0) p.setZ(i, z + .009 * Math.exp(-Math.pow((y - .04) / .008, 2)) - .006 * Math.exp(-Math.pow((y - .021) / .007, 2))); } g.computeVertexNormals(); g.scale(BIG, BIG, BIG); return g;
+}
+const twill = () => paint(128, 256, (g, w, h) => { g.fillStyle = '#173685'; g.fillRect(0, 0, w, h); g.lineWidth = 2.2; for (let i = -w; i < h + w; i += 8) for (let c = 0; c < 8; c++) { const x = c * 16, up = c % 2; g.strokeStyle = 'rgba(255,255,255,.13)'; g.beginPath(); g.moveTo(x, up ? i : i + 7); g.lineTo(x + 16, up ? i + 7 : i); g.stroke(); g.strokeStyle = 'rgba(0,4,30,.3)'; g.beginPath(); g.moveTo(x, (up ? i : i + 7) + 4); g.lineTo(x + 16, (up ? i + 7 : i) + 4); g.stroke(); } g.fillStyle = '#cfdbf8'; for (let y = 4; y < h; y += 32) { g.fillStyle = 'rgba(0,4,30,.5)'; g.fillRect(24, y + 3, 8, 20); g.fillStyle = '#cfdbf8'; g.fillRect(22, y, 7, 20); } const e = g.createLinearGradient(w * .7, 0, w, 0); e.addColorStop(0, 'rgba(0,4,30,0)'); e.addColorStop(1, 'rgba(0,4,30,.55)'); g.fillStyle = e; g.fillRect(0, 0, w, h); });
+/* Fine scratches and finger wear, so the metal is never perfectly even. */
+const wear = () => paint(256, 256, (g, S) => { g.fillStyle = '#8c8c8c'; g.fillRect(0, 0, S, S); let q = 7; const R = () => (q = (q * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 60; i++) { const x = R() * S, y = R() * S, z = 14 + R() * 40, c = g.createRadialGradient(x, y, 0, x, y, z), v = R() > .5 ? 255 : 40; c.addColorStop(0, `rgba(${v},${v},${v},.16)`); c.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = c; g.fillRect(0, 0, S, S); } for (let i = 0; i < 420; i++) { const x = R() * S, y = R() * S, a = R() * 6.3, l = 6 + R() * 38; g.strokeStyle = R() > .4 ? 'rgba(255,255,255,.28)' : 'rgba(0,0,0,.28)'; g.lineWidth = .4 + R() * .9; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); } }, false);
+const stamp = () => paint(128, 512, (g, w, h) => { g.clearRect(0, 0, w, h); g.translate(w / 2, h / 2); g.rotate(Math.PI / 2); g.font = '800 62px Geist, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.letterSpacing = '7px'; g.fillStyle = 'rgba(255,240,200,.75)'; g.fillText('OFFLOAD', 0, 5); g.fillStyle = 'rgba(58,34,4,.85)'; g.fillText('OFFLOAD', 0, 0); });
+
+/* The slider: two plates joined by a wedge, a bridge on top, and the pull tab that hangs off it. x is the way it closes, z is up off the zip. */
+function slider(metal, dark) {
+  const g = new THREE.Group(), body = new THREE.Group(), add = (geo, m, p = body) => { const x = new THREE.Mesh(geo, m); x.castShadow = x.receiveShadow = true; p.add(x); return x; };
+  const plate = (k = 1) => { const s = new THREE.Shape(); s.moveTo(-.16, -.078 * k); s.quadraticCurveTo(-.172, 0, -.16, .078 * k); s.bezierCurveTo(-.1, .092 * k, -.02, .098 * k, .05, .132 * k); s.quadraticCurveTo(.13, .15 * k, .158, .098 * k); s.quadraticCurveTo(.172, .04, .128, 0); s.quadraticCurveTo(.172, -.04, .158, -.098 * k); s.quadraticCurveTo(.13, -.15 * k, .05, -.132 * k); s.bezierCurveTo(-.02, -.098 * k, -.1, -.092 * k, -.16, -.078 * k); return s; };
+  add(slab(plate(), .03, .011, 4), metal).position.z = .056; add(slab(plate(.98), .026, .009, 3), metal).position.z = -.05;
+  for (const s of [1, -1]) { const w = add(slab(along2([[-.158, .078 * s], [-.02, .098 * s], [.07, .135 * s], [.07, .117 * s], [-.02, .08 * s], [-.158, .06 * s]]), .056, .005, 2), metal); w.position.z = .02; }
+  add(slab(along2([[.13, 0], [.06, .05], [-.03, 0], [.06, -.05]]), .09, .006, 2), dark);
+  const bridge = new THREE.CatmullRomCurve3([V(-.118, 0, .062), V(-.112, 0, .1), V(-.07, 0, .135), V(-.005, 0, .142), V(.05, 0, .13), V(.078, 0, .098), V(.082, 0, .062)]), b = add(new THREE.TubeGeometry(bridge, 40, .0165, 14), metal); b.scale.y = 1.55;
+  for (const x of [-.118, .082]) { const f = add(new THREE.CylinderGeometry(.03, .036, .014, 24), metal); f.rotation.x = Math.PI / 2; f.position.set(x, 0, .074); }
+  g.add(body);
+  const tab = new THREE.Group(), s = new THREE.Shape(); s.moveTo(-.036, .036); s.quadraticCurveTo(-.05, .02, -.046, -.03); s.bezierCurveTo(-.05, -.12, -.07, -.18, -.072, -.34); s.quadraticCurveTo(-.07, -.4, 0, -.402); s.quadraticCurveTo(.07, -.4, .072, -.34); s.bezierCurveTo(.07, -.18, .05, -.12, .046, -.03); s.quadraticCurveTo(.05, .02, .036, .036); s.quadraticCurveTo(0, .05, -.036, .036);
+  const eye = new THREE.Path(); eye.moveTo(-.022, .012); eye.quadraticCurveTo(-.022, .024, 0, .024); eye.quadraticCurveTo(.022, .024, .022, .012); eye.lineTo(.022, -.036); eye.quadraticCurveTo(.022, -.05, 0, -.05); eye.quadraticCurveTo(-.022, -.05, -.022, -.036); eye.closePath(); s.holes.push(eye);
+  add(slab(s, .03, .009, 4), metal, tab);
+  const words = new THREE.MeshStandardMaterial({ map: stamp(), transparent: true, roughness: .5, metalness: .4, polygonOffset: true, polygonOffsetFactor: -2 });
+  for (const z of [1, -1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.075, .27), words); m.position.set(0, -.235, z * .0156); if (z < 0) m.rotation.y = Math.PI; tab.add(m); }
+  tab.position.set(-.005, 0, .125); g.add(tab); g.scale.setScalar(1.36); return { g, tab };
+}
 
 export class Scene {
-  constructor(host, { pr = Math.min(devicePixelRatio, 2) } = {}) {
+  constructor(host, { pr = Math.min(Math.max(devicePixelRatio, 1.5), 2) } = {}) {
     const r = this.r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
     r.setPixelRatio(pr); r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.16; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.domElement.setAttribute('aria-hidden', 'true'); host?.prepend(r.domElement);
     const s = this.s = new THREE.Scene(), pm = new THREE.PMREMGenerator(r); s.environment = pm.fromScene(studio(), .03).texture; s.environmentIntensity = .62; pm.dispose();
-    const key = this.key = new THREE.DirectionalLight(0xfff6ea, 2.1); key.position.set(-2.6, 6, 4.2); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 7; key.shadow.bias = -.0006; key.shadow.normalBias = .03; Object.assign(key.shadow.camera, { left: -2.6, right: 2.6, top: 3.2, bottom: -2.2, near: 1, far: 14 }); key.target.position.set(0, .8, 0); s.add(key, key.target);
-    this.cam = new THREE.PerspectiveCamera(24, 1, .1, 40); this.cam.position.set(0, 3.5, 9); this.cam.lookAt(0, 1.24, 0);
+    const key = this.key = new THREE.DirectionalLight(0xfff6ea, 2.1); key.position.set(-2.6, 6, 4.2); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 7; key.shadow.bias = -.0014; key.shadow.normalBias = .03; Object.assign(key.shadow.camera, { left: -2.6, right: 2.6, top: 3.2, bottom: -2.2, near: 1, far: 14 }); key.target.position.set(0, .8, 0); s.add(key, key.target);
+    this.cam = new THREE.PerspectiveCamera(20.5, 1, .1, 40); this.cam.position.set(0, 4.8, 8.5); this.cam.lookAt(0, 1.13, 0);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), this.floor = new THREE.ShadowMaterial({ opacity: .2, color: 0x14204a })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; s.add(floor);
     const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 2.3), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, map: paint(256, 256, (g, S) => { const q = g.createRadialGradient(S / 2, S / 2, S * .2, S / 2, S / 2, S / 2); q.addColorStop(0, 'rgba(16,26,66,.5)'); q.addColorStop(.5, 'rgba(16,26,66,.16)'); q.addColorStop(1, 'rgba(16,26,66,0)'); g.fillStyle = q; g.fillRect(0, 0, S, S); }) })); pool.rotation.x = -Math.PI / 2; pool.position.y = .004; this.pool = pool; s.add(pool);
 
@@ -77,9 +110,15 @@ export class Scene {
     this.lips = [1, -1].map((z) => { const g = new Rope(61); add(g, blue); return [g, z]; }); this.sideRopes = [1, -1].map((k) => { const g = new Rope(36, 10); add(g, blue, false); return [g, k]; });
     this.handles = [1, -1].map((z) => { const g = new Rope(49); add(g, blue); return [g, z]; });
     this.studs = this.handles.flatMap(([, z]) => [-1, 1].map((x) => { const m = add(new THREE.SphereGeometry(.052, 20, 14), mat(0xf3d27a, { metalness: .85, roughness: .25 })); return [m, x, z]; }));
-    const tooth = new RoundedBoxGeometry(.022, .035, .06, 2, .008); this.teeth = [1, -1].map((z) => { const m = new THREE.InstancedMesh(tooth, mat(0xf2f5fc, { metalness: .2, roughness: .3 }), 54); m.frustumCulled = false; bag.add(m); return [m, z]; });
-    this.runner = add(new RoundedBoxGeometry(.15, .09, .17, 4, .035), mat(0xe9edf6, { metalness: .9, roughness: .22 }));
-    this.stops = [-1, 1].map((x) => [add(new THREE.SphereGeometry(.062, 20, 16), blue), x]);
+    const scratches = wear(), brass = this.brass = new THREE.MeshPhysicalMaterial({ color: 0xe2b860, metalness: 1, roughness: .42, roughnessMap: scratches, bumpMap: scratches, bumpScale: .1, envMapIntensity: 2.1, clearcoat: .25, clearcoatRoughness: .3 }), old = new THREE.MeshStandardMaterial({ color: 0x8a6426, metalness: 1, roughness: .5, envMapIntensity: 1.3 });
+    scratches.repeat.set(8, 8);
+    const tape = new THREE.MeshStandardMaterial({ map: twill(), roughness: .85, side: THREE.DoubleSide }); this.tapes = [1, -1].map((z) => { const g = new Grid(5, 120); add(g, tape); return [g, z]; });
+    this.beads = [1, -1].map((z) => { const g = new Rope(120, 8); add(g, blue, false); return [g, z]; });
+    const tg = toothGeometry(), steel = brass.clone(); steel.bumpMap = null; steel.roughness = .34; steel.roughnessMap = null; this.teeth = [1, -1].map((z) => { const m = new THREE.InstancedMesh(tg, steel, TEETH); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; bag.add(m); const c = new THREE.Color(); for (let i = 0; i < TEETH; i++) m.setColorAt(i, c.setScalar(.86 + .14 * Math.abs(Math.sin(i * 12.9898 + z) * 43758.5453 % 1))); return [m, z]; });
+    this.slider = slider(brass, old); bag.add(this.slider.g);
+    const claw = slab(along2([[-.026, -.062], [.026, -.062], [.026, .062], [-.026, .062]]), .075, .013, 4), clip = slab(along2([[-.026, -.034], [.026, -.034], [.026, .034], [-.026, .034]]), .066, .012, 4);
+    this.stopL = add(claw, brass); this.stopsR = [1, -1].map((z) => [add(clip, brass), z]);
+    const end = mat(0x1c3f9f, { roughness: .7, clearcoat: 0 }); this.ends = [-1, 1].map((x) => [add(new RoundedBoxGeometry(.1, .055, .44, 4, .024), end), x]);
 
     /* face */
     const ink = this.ink = mat(0x11131a, { roughness: .18, clearcoat: 1, clearcoatRoughness: .08 }), white = mat(0xffffff, { roughness: .2, clearcoat: 1, clearcoatRoughness: .1 });
@@ -94,20 +133,23 @@ export class Scene {
     this.items = {}; for (const k of KEYS) { const g = new THREE.Group(), m = MAKE[k](); m.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); g.add(m); bag.add(g); this.items[k] = g; }
     this.host = host; this.sig = '';
   }
-  resize(w, h) { this.w = w; this.h = h; this.r.setSize(w, h); this.cam.aspect = w / h; const k = Math.min(1, (w / h) / .98); this.cam.fov = 2 * Math.atan(Math.tan(24 * Math.PI / 360) / k) * 180 / Math.PI; this.cam.updateProjectionMatrix(); }
+  resize(w, h) { this.w = w; this.h = h; this.r.setSize(w, h); this.cam.aspect = w / h; const k = Math.min(1, (w / h) / .98); this.cam.fov = 2 * Math.atan(Math.tan(20.5 * Math.PI / 360) / k) * 180 / Math.PI; this.cam.updateProjectionMatrix(); }
   /* The bag's skin. k runs -1..1 across, q is the front (+) or back (-), v runs 0..1 up the wall. */
   shape(f, z) {
-    const H = 1.72 + .16 * f, zx = lerp(-RIM + .1, RIM, z), span = RIM - zx, db = .5 + .3 * f, slack = 1 - f;
+    const H = 1.72 + .16 * f, zx = lerp(FROM, TO, z), span = TO + .13 - zx, db = .5 + .3 * f, slack = 1 - f;
     this.H = H; this.zx = zx;
-    const lens = (x) => { if (x <= zx || span < .02) return 0; const t = (x - zx) / span; return Math.pow(Math.max(0, 4 * t * (1 - t)), .75); };
-    const gap = Math.min(.36, span * .22), out = V(0, 0, 0);
-    this.rim = (x, side) => { const l = lens(x); return V(x, H - (side > 0 ? .085 : -.03) * l * Math.min(1, span) + .012 * Math.cos(x * 3), side * (gap * l + .03)); };
+    const lens = (x) => { if (x <= zx || x >= zx + span) return 0; const t = (x - zx) / span; return Math.pow(Math.max(0, 4 * t * (1 - t)), .75); };
+    const gap = Math.min(.34, span * .22) * smooth(.12, .4, span), out = V(0, 0, 0);
+    const dip = (l, sd) => (sd > 0 ? .1 : -.03) * l * Math.min(1, span) + sd * HALF * SIN;       // The front lip sinks as the bag opens, and always sits lower than the back.
+    this.rim = (x, side) => { const l = lens(x); return V(x, H - dip(l, side) + .012 * Math.cos(x * 3), side * (gap * l + HALF * COS)); };
+    /* Which way the tape points: flat to the middle when shut, standing up when open. */
+    this.lean = (x, side) => { const o = smooth(0, .6, lens(x)) * smooth(.15, .5, span) * .8; return V(0, lerp(side * SIN, .93, o), lerp(-side * COS, -side * .32, o)).normalize(); };
     this.wall = (k, q, v, inset = 0, y = v * H, to = out) => {
       const w = RIM + (.06 + .2 * f) * Math.sin(Math.PI * Math.pow(v, .85)) + .05 * (1 - v), d = db * (1 - .4 * v * v * v), x = k * (w - inset), t = smooth(.5, 1, v), sd = Math.sign(q) || 1;
-      const l = lens(k * RIM), rz = sd * (gap * l + .03) * Math.min(1, Math.abs(q) * 6);
+      const l = lens(k * RIM), near = Math.min(1, Math.abs(q) * 6), rz = sd * (gap * l + HALF * COS) * near;
       let zz = lerp(q * (d - inset), rz, t * t * .55 + t * .45); const m = Math.sin(Math.PI * clamp(v)) * Math.abs(q);
       zz += sd * m * (slack * .034 * Math.sin(k * 7 + v * 6 + sd) + .016 * Math.sin(k * 13 - v * 11)) ;
-      const yy = y - t * ((sd > 0 ? .085 : -.03) * l * Math.min(1, span) - .012 * Math.cos(x * 3)) - slack * .03 * Math.sin(k * 4 + 1) * Math.sin(Math.PI * v);
+      const yy = y - t * (dip(l, sd) * near - .012 * Math.cos(x * 3)) - slack * .03 * Math.sin(k * 4 + 1) * Math.sin(Math.PI * v);
       return to.set(x, yy, zz);
     };
     this.front = (k, v, side = 1) => { const q = side * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(k), N)), 1 / N); return this.wall(k, q, v, 0, v * H, V()); };
@@ -122,27 +164,42 @@ export class Scene {
     const e = .002, P = (k, v, s, lift) => { const p = this.front(k, v, s), a = this.front(k + e, v, s).sub(p), b = this.front(k, Math.min(1, v + e), s).sub(this.front(k, v - e, s)), n = a.cross(b).normalize().multiplyScalar(s); return { p: p.addScaledVector(n, lift), n }; }; this.P = P;
     for (const [g, k, s] of this.straps) g.fill((a, b) => P(k + (a - .5) * .15 * s, lerp(.09, .985, b), s, .014 + .012 * Math.sin(a * Math.PI)).p, (a, b) => [a, b * 2.6]);
     const up = V(0, 1, 0), Z = V(0, 0, 1);
-    for (const [g, s] of this.lips) g.along(Array.from({ length: 61 }, (_, i) => this.rim(lerp(-RIM, RIM, i / 60), s)), .036, up);
+    for (const [g, s] of this.lips) g.along(Array.from({ length: 61 }, (_, i) => this.rim(lerp(-RIM, RIM, i / 60), s)), .03, up);
     for (const [g, k] of this.sideRopes) g.along(Array.from({ length: 36 }, (_, i) => { const v = lerp(.1, 1, i / 35); return this.wall(k, 0, v, -.012, v * H, V()); }), .026, Z);
-    for (const [g, s] of this.handles) { const a = this.rim(-.46 * RIM, s), b = this.rim(.46 * RIM, s), h = .8 + .06 * f; g.along(Array.from({ length: 49 }, (_, i) => { const t = i / 48, w = Math.sin(Math.PI * t); return V(lerp(a.x, b.x, .5 - .5 * Math.cos(Math.PI * t)) , lerp(a.y, b.y, t) - .05 + (h + .05) * Math.pow(w, .72), lerp(a.z, b.z, t) + s * (.045 + (s > 0 ? .24 : .1) * w)); }), .05, Z); }
+    for (const [g, s] of this.handles) { const a = this.rim(-.46 * RIM, s), b = this.rim(.46 * RIM, s), h = .58 + .06 * f; g.along(Array.from({ length: 49 }, (_, i) => { const t = i / 48, w = Math.sin(Math.PI * t); return V(lerp(a.x, b.x, .5 - .5 * Math.cos(Math.PI * t)) , lerp(a.y, b.y, t) - .05 + (h + .05) * Math.pow(w, .72), lerp(a.z, b.z, t) + s * (.05 + (s > 0 ? .2 : .1) * w)); }), .05, Z); }
     for (const [m, x, s] of this.studs) { const { p } = P(x * .46, .93, s, .035); m.position.copy(p); m.scale.set(1, 1, .5); }
-    for (const [m, x] of this.stops) m.position.copy(this.rim(x * (RIM - .005), 1)).setZ(0);
-    const q = new THREE.Matrix4(); for (const [m, s] of this.teeth) { for (let i = 0; i < 54; i++) { const x = lerp(-RIM + .05, RIM - .05, (i + (s > 0 ? .5 : 0)) / 54), p = this.rim(x, s); q.makeTranslation(p.x, p.y + .03, p.z - s * (p.z * s > .05 ? .035 : .022)); m.setMatrixAt(i, q); } m.instanceMatrix.needsUpdate = true; }
-    const r = this.rim(this.zx, 1); this.runner.position.set(this.zx, r.y + .035, 0);
+    const D = HALF - .022 * BIG, edge = (x, s) => this.rim(x, s).addScaledVector(this.lean(x, s), D), X = V(), Y = V(), W = V(), M = new THREE.Matrix4();
+    const frame = (x, s) => { const p = edge(x, s); X.subVectors(edge(x + .004, s), edge(x - .004, s)).normalize(); Y.copy(this.lean(x, s)); Y.addScaledVector(X, -Y.dot(X)).normalize(); W.crossVectors(X, Y); if (s < 0) { X.negate(); } else { W.negate(); X.negate(); } W.crossVectors(X, Y); if (W.y < -.2 || (Math.abs(W.y) <= .2 && W.z * s < 0)) { X.negate(); W.negate(); } return M.makeBasis(X, Y, W).setPosition(p); };
+    const a0 = -RIM + .04, a1 = RIM - .04;
+    for (const [g, s] of this.tapes) g.fill((a, b) => { const x = lerp(a0, a1, b); return this.rim(x, s).addScaledVector(this.lean(x, s), D * a).add(V(0, .012 * Math.sin(a * Math.PI), 0)); }, (a, b) => [a, b * 7.6]);
+    for (const [g, s] of this.beads) g.along(Array.from({ length: 120 }, (_, i) => edge(lerp(a0, a1, i / 119), s)), .0165, up);
+    // Teeth inside the slider can't be seen, so they are left out and never poke through it.
+    for (const [m, s] of this.teeth) { for (let i = 0; i < TEETH; i++) { const x = FROM - .1 + (i + (s > 0 ? .5 : 0)) * PITCH, t = frame(x, s); if (x > this.zx - .12 && x < this.zx + .17) t.scale(X.setScalar(.001)); m.setMatrixAt(i, t); } m.instanceMatrix.needsUpdate = true; }
+    const flat = (m, x, y = .012, z = 0) => { m.position.set(x, H + y * COS - z * SIN + .012 * Math.cos(x * 3), y * SIN + z * COS); m.rotation.set(TILT, 0, 0); };
+    flat(this.slider.g, this.zx, .008); this.slider.g.rotation.set(TILT - Math.PI / 2, 0, 0);
+    flat(this.stopL, FROM - .205, .006); this.stopL.rotation.x = TILT - Math.PI / 2;
+    for (const [m, s] of this.stopsR) { m.matrixAutoUpdate = false; m.matrix.copy(frame(TO + .212, s)); m.matrixWorldNeedsUpdate = true; }
+    for (const [m, x] of this.ends) flat(m, x * (RIM - .025), .0);
     const look = V(); for (const { g, x } of this.eyes) { const { p, n } = P(x * .245, .6, 1, -.015); g.position.copy(p); g.lookAt(look.copy(p).add(n.lerp(Z, .45))); }
     const { p, n } = P(0, .4, 1, .012); this.mouth.position.copy(p); this.mouth.lookAt(look.copy(p).add(n.lerp(Z, .3)));
   }
-  update({ full, zip, items, hop, mood, blink, look, turn }) {
+  update({ full, zip, items, hop, mood, blink, look, turn, tug = 0, sway = 0 }) {
     const f = clamp(full, 0, 1.12), z = clamp(zip); const sig = f.toFixed(4) + z.toFixed(4); if (sig !== this.sig) { this.sig = sig; this.bag.rotation.set(0, 0, 0); this.bag.position.set(0, 0, 0); this.bag.scale.set(1, 1, 1); this.bag.updateMatrixWorld(true); this.rebuild(f, z); }
+    this.pose(tug, sway);
     for (const e of this.eyes) { const happy = mood === 'happy'; e.arc.visible = happy; e.lid.visible = blink && !happy; e.pupil.visible = !happy && !blink; e.brow.visible = mood === 'stuffed'; const lx = look[0] * .085, ly = -look[1] * .075; e.pupil.position.set(lx, ly, Math.sqrt(Math.max(.2, 1 - (lx * lx + ly * ly) / .04)) * .1 - .012); }
     for (const k in this.mouths) this.mouths[k].visible = k === mood;
-    KEYS.forEach((k, i) => { const g = this.items[k], p = items[k], x = SLOT[k], cover = smooth(x - .16, x + .1, this.zx); g.visible = p > .02 && cover < .995; if (!g.visible) return; const tall = { copies: .23, caches: .33, installers: .16, screenshots: .23, logs: .36, big: .3 }[k]; const s = (k === 'big' ? .86 : 1.02) * smooth(0, .3, p); g.scale.setScalar(s); g.position.set(x * (1 - .06 * cover), this.H - .4 + tall * .55 + (1 - p) * 1.5 - cover * 1.05, { copies: -.02, caches: .02, installers: -.02, screenshots: .04, logs: -.14, big: -.03 }[k]); g.rotation.set(-.04, (1 - p) * 1.6 + [.25, -.2, .15, .1, -.18, -.3][i], [.12, -.12, .1, .03, -.07, -.16][i] + (1 - p) * .5); });
+    KEYS.forEach((k, i) => { const g = this.items[k], p = items[k], x = SLOT[k], cover = smooth(x - .16, x + .1, this.zx); g.visible = p > .02 && cover < .995; if (!g.visible) return; const tall = { copies: .23, caches: .33, installers: .16, screenshots: .23, logs: .36, big: .3 }[k]; const s = (k === 'big' ? .86 : 1.02) * smooth(0, .3, p) * (1 - .3 * cover); g.scale.setScalar(s); g.position.set(x * (1 - .06 * cover), this.H - .4 + tall * .55 + (1 - p) * 1.5 - cover * .95, -.2 * cover + { copies: -.02, caches: .02, installers: -.02, screenshots: .04, logs: -.14, big: -.03 }[k]); g.rotation.set(-.04, (1 - p) * 1.6 + [.25, -.2, .15, .1, -.18, -.3][i], [.12, -.12, .1, .03, -.07, -.16][i] + (1 - p) * .5); });
     const sq = hop * .0009; this.bag.position.y = Math.max(0, hop) / 150; this.bag.scale.set(1 - sq, 1 + sq * 1.6, 1 - sq); this.bag.rotation.set(turn[1], -.3 + turn[0], turn[2] || 0);
     this.pool.scale.setScalar(1 - Math.max(0, hop) / 320 + .04 * f); this.r.render(this.s, this.cam);
   }
+  /* tug 0: the tab lies over the front lip. tug 1: it points the way you pull. sway swings it on its hinge. */
+  pose(tug, sway) {
+    const basis = (len, wide) => { const y = len.normalize().negate(), x = wide.addScaledVector(y, -wide.dot(y)).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, V().crossVectors(x, y))); };
+    const hang = basis(V(Math.sin(sway), -.93 * Math.cos(sway), -.2), V(1, 0, 0)), t = Math.sign(tug || 1), pull = basis(V(t, -.36, .3), V(0, .86 * t, .5)); this.slider.tab.quaternion.copy(hang).slerp(pull, clamp(Math.abs(tug)));
+  }
   project(p) { const v = p.clone().applyMatrix4(this.bag.matrixWorld).project(this.cam); return [(v.x + 1) / 2 * this.w, (1 - v.y) / 2 * this.h]; }
-  pull() { const a = this.rim(this.zx, 1); return this.project(V(this.zx, a.y + .05, .02)); }
-  track() { const a = this.project(V(-RIM + .1, this.H, 0)), b = this.project(V(RIM, this.H, 0)); return [b[0] - a[0], b[1] - a[1]]; }
+  grip() { this.bag.updateMatrixWorld(true); const c = this.project(V(this.zx, this.H + .05, .02)), e = this.slider.tab.localToWorld(V(0, -.36, 0)).project(this.cam), t = [(e.x + 1) / 2 * this.w, (1 - e.y) / 2 * this.h]; return { c, t }; }
+  track() { const a = this.project(V(FROM, this.H, 0)), b = this.project(V(TO, this.H, 0)); return [b[0] - a[0], b[1] - a[1]]; }
   dark(on) { this.floor.opacity = on ? .45 : .2; this.floor.color.set(on ? 0 : 0x14204a); this.pool.material.color.set(on ? 0 : 0xffffff); this.s.environmentIntensity = on ? .55 : .62; }
   /* Each object photographed once, for the list. */
   portraits(px = 128) {

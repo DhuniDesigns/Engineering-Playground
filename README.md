@@ -15,7 +15,7 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 
 ![Offload](media/offload.png)
 
-A checked market bag that lives in your Mac's menu bar and packs up what you don't need: app leftovers, old logs, exact copies, old installers, old screenshots and big files you forgot. Everything is real-time 3D, modelled in code with Three.js: woven plastic cloth, stitched straps, brass studs, a zip with 108 teeth, and six clay objects, one for each kind of clutter. Tick one and it drops into the bag. Tick more and the bag bulges and starts to worry. The zip is the Glass Slider: drag it across and the things sink in as it passes. Let go early and it springs back.
+A checked market bag that lives in your Mac's menu bar and packs up what you don't need: app leftovers, old logs, exact copies, old installers, old screenshots and big files you forgot. Everything is real-time 3D, modelled in code with Three.js: woven plastic cloth, stitched straps, brass studs, and six clay objects, one for each kind of clutter. Tick one and it drops into the bag. Tick more and the bag bulges and starts to worry. The zip is a working brass zipper: stamped teeth on woven tape that spread and mesh as the slider passes, a two-plate slider with a bridge, and a stamped pull tab that follows your hand and swings on its hinge when you let go. Let go early and it slides back open. Optional zip clicks are in settings.
 
 - **Looking changes nothing.** You see every file first, and only the safest are ticked.
 - **Zipped is not gone.** The bag can be put back, with every file returned to where it was. Throwing it out only moves it to the Trash.
