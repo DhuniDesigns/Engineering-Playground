@@ -24,6 +24,14 @@ A checked market bag that lives in your Mac's menu bar and packs up what you don
 
 Keyboard: arrow keys move the zip, Enter closes it · light and dark · reduced-motion support · draws nothing while idle except a blink · a flat drawn bag steps in where 3D can't run · 13 safety tests (`npm test` in `offload/mac`) · build with `npm install && npm run build`
 
+## Holiday post
+
+[Live](https://dhunidesigns.github.io/Engineering-Playground/holiday-card/) · `holiday-card/index.html`
+
+![Holiday post](media/holiday-card.png)
+
+A Christmas card that arrives in a red envelope, sealed with wax. Tap the seal and it cracks into pieces, the flap folds back and the card slides out and comes up to you. The card is a perforated postage stamp printed on speckled paper: four baubles (striped, wavy, snowflake and checker) hang on bead strings over a pink field, with "Merry Christmas" and a 25¢ value. Tilt it with your finger, the mouse or the phone itself and the light moves across the paper while each bauble swings on its own pendulum, longer strings swinging slower. Tap to flip it to a handwritten postcard back, then press Stamp it: a wooden rubber stamp comes down with a thump and leaves an inked postmark, a different one each time, in red, blue and green. Snow falls behind it. Paper, wax, bells and the stamp are all synthesised in the page. Keyboard: Space opens, F flips, S stamps, H hides the controls · sound toggle · reduced-motion support
+
 ## Record player
 
 [Live](https://dhunidesigns.github.io/Engineering-Playground/record-player/) · `record-player/index.html`
