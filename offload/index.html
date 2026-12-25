@@ -42,7 +42,9 @@ h1:focus{outline:none}
 .col i{display:block;font-style:normal;transition:transform 420ms var(--out)}
 .col b{display:block;font-weight:inherit;height:1.1em}
 .sub{color:var(--ink-2);margin-top:2px}
-.bagbox{position:relative;width:340px;height:330px;flex:none;margin:auto 0}
+.bagbox{position:relative;width:392px;max-width:100%;flex:1 1 auto;min-height:250px;max-height:430px;margin:auto 0}
+.bagbox.flat{width:340px;height:330px;flex:none}
+.bagbox canvas{position:absolute;inset:0;display:block;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 84%,transparent)}
 .bagbox>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .pull{position:absolute;left:0;top:0;width:66px;height:46px;margin:-23px 0 0 -33px;border-radius:999px;cursor:grab;touch-action:none;
   background:var(--lens);-webkit-backdrop-filter:blur(3px) saturate(1.5);backdrop-filter:blur(3px) saturate(1.5);
@@ -76,7 +78,8 @@ h1:focus{outline:none}
 .group+.group{border-top:1px solid var(--line)}
 .g{display:grid;grid-template-columns:44px 40px minmax(0,1fr) auto 36px;align-items:center;padding:14px 10px 14px 6px}
 .g .open{grid-column:2/-1;display:grid;grid-template-columns:subgrid;align-items:center;text-align:left;border-radius:12px}
-.g .obj{width:30px;height:38px}
+.g .obj{width:34px;height:42px;object-fit:contain;margin-left:-3px;transition:transform 180ms var(--out)}
+@media (hover:hover){.g:hover .obj{transform:rotate(-7deg) scale(1.1)}}
 .g b,.f b{font-weight:500}
 .g b{font-size:15px;letter-spacing:-.005em}
 .g small,.f small{display:block;font-size:13px;color:var(--ink-2);line-height:1.4}
@@ -114,7 +117,7 @@ ul.stay li{padding:4px 0}ul.stay b{font-weight:500;color:var(--ink)}
 /* menu bar panel */
 body.mini .app{display:none}
 .panel{display:flex;flex-direction:column;align-items:center;text-align:center;height:100%;padding:10px 18px 18px}
-.panel .bagbox{width:170px;height:165px;margin:0}
+.panel .bagbox{width:200px;height:182px;flex:none;min-height:0;margin:-6px 0 0}
 .panel h1{font-size:19px}.panel p{font-size:13px;margin-top:4px}
 .panel .row{margin-top:auto;width:100%;flex-wrap:nowrap}.panel .btn{flex:1;padding:0 10px}
 
@@ -149,6 +152,7 @@ body.mini .app{display:none}
   <label>Open when I log in<small>Offload waits in your menu bar.</small><input type="checkbox" id="s-login"></label>
   <label>Look around once a week<small>It only looks, then tells you what it found.</small><input type="checkbox" id="s-weekly"></label>
 </div>
+<script src="bag3d.js"></script>
 <script>
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
@@ -169,14 +173,16 @@ const GROUPS = {
 };
 const KEYS = Object.keys(GROUPS);
 
-/* ---------- the bag ---------- */
+/* ---------- the bag: 3D from bag3d.js, or drawn flat where 3D can't run ---------- */
+const clamp01 = (x) => Math.min(1, Math.max(0, x)), ICON = {};
 const L = 56, R = 284, Y = 118, SLOT = { copies: 112, caches: 142, installers: 173, screenshots: 205, logs: 235, big: 262 };
 class Bag {
   constructor(el, { zip = false } = {}) {
     this.el = el; this.v = {}; this.mood = 'calm'; this.look = [0, 0]; this.blink = false; this.raf = 0;
-    this.set('full', .16, 0); this.set('zip', 0, 0); KEYS.forEach((k) => this.set('i_' + k, 0, 0)); this.set('hop', 0, 0);
+    this.set('full', .16, 0); this.set('zip', 0, 0); KEYS.forEach((k) => this.set('i_' + k, 0, 0)); this.set('hop', 0, 0); ['lx', 'ly', 'yaw', 'pitch'].forEach((k) => this.set(k, 0, 0));
+    try { this.solid = new Bag3D.Scene(el); } catch { this.solid = null; el.classList.add('flat'); }   // No 3D on this machine: the drawn bag steps in.
     const u = 'b' + Math.random().toString(36).slice(2, 7);
-    el.innerHTML = `<svg viewBox="0 0 340 330" aria-hidden="true"><defs>
+    if (!this.solid) el.innerHTML = `<svg viewBox="0 0 340 330" aria-hidden="true"><defs>
       <pattern id="${u}p" width="44" height="44" patternUnits="userSpaceOnUse" x="16" y="6"><rect width="44" height="44" fill="#FBFBF8"/>
         <g style="mix-blend-mode:multiply"><path d="M8 0v44M0 8h44" stroke="#D9304C" stroke-opacity=".78" stroke-width="7"/><path d="M27 0v44M0 27h44" stroke="#2A56C6" stroke-opacity=".78" stroke-width="10"/><path d="M39 0v44M0 39h44" stroke="#2A56C6" stroke-opacity=".5" stroke-width="2"/></g>
         <path d="M0 2h44M0 6h44M0 10h44M0 14h44M0 18h44M0 22h44M0 26h44M0 30h44M0 34h44M0 38h44M0 42h44" stroke="#fff" stroke-opacity=".16" stroke-width="1"/></pattern>
@@ -196,10 +202,13 @@ class Bag {
         <path data-p="lipD" fill="none" stroke="#1D3F9C" stroke-width="8" stroke-linecap="round"/>
         <path data-p="teethD" fill="none" stroke="#DCE4F7" stroke-width="4" stroke-dasharray="2.6 3.4"/>
         <path data-p="teeth" fill="none" stroke="#DCE4F7" stroke-width="6" stroke-dasharray="3 3"/>
-        <g data-p="face"></g></g></svg>` + (zip ? `<div class="pull" role="slider" tabindex="0" aria-label="Zip the bag closed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-disabled="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13.5 6.5 19 12l-5.5 5.5"/></svg></div>` : '');
+        <g data-p="face"></g></g></svg>`;
+    if (zip) el.insertAdjacentHTML('beforeend', `<div class="pull" role="slider" tabindex="0" aria-label="Zip the bag closed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-disabled="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13.5 6.5 19 12l-5.5 5.5"/></svg></div>`);
     this.p = Object.fromEntries([...el.querySelectorAll('[data-p]')].map((n) => [n.dataset.p, n]));
     this.items = Object.fromEntries([...el.querySelectorAll('[data-i]')].map((n) => [n.dataset.i, n]));
-    this.pull = $('.pull', el); this.face(); this.draw();
+    this.pull = $('.pull', el);
+    if (this.solid) { const fit = () => { if (!el.clientWidth || !el.clientHeight) return; this.solid.resize(el.clientWidth, el.clientHeight); this.draw(); }, d = matchMedia('(prefers-color-scheme:dark)'), tone = () => { this.solid.dark(d.matches); this.draw(); }; this.face(); fit(); tone(); new ResizeObserver(fit).observe(el); d.addEventListener('change', tone); }
+    else { this.face(); this.draw(); }
     if (this.pull) this.gesture();
     const wink = () => { if (!document.hidden) { this.blink = true; this.face(); setTimeout(() => { this.blink = false; this.face(); }, 130); } this.t = setTimeout(wink, 3000 + Math.random() * 3000); };
     if (!calm.matches) this.t = setTimeout(wink, 2500);
@@ -208,6 +217,11 @@ class Bag {
   get(k) { return this.v[k].x; }
   go() { if (!this.p || this.raf) return; let last = performance.now(); const step = (t) => { let dt = Math.min(.032, (t - last) / 1000), live = false; last = t; for (const s of Object.values(this.v)) { const w = 2 * Math.PI / s.response; for (let i = 0; i < 4; i++) { s.v += (w * w * (s.to - s.x) - 2 * s.damping * w * s.v) * dt / 4; s.x += s.v * dt / 4; } if (Math.abs(s.to - s.x) > .001 || Math.abs(s.v) > .01) live = true; else { s.x = s.to; s.v = 0; } } this.draw(); this.raf = live ? requestAnimationFrame(step) : 0; }; this.raf = requestAnimationFrame(step); }
   draw() {
+    if (this.solid) {
+      if (!this.solid.w) return; const g = (k) => this.get(k), items = {}; for (const k of KEYS) items[k] = g('i_' + k);
+      this.solid.update({ full: g('full'), zip: g('zip'), items, hop: g('hop'), mood: this.mood, blink: this.blink, look: [g('lx'), g('ly')], turn: [g('yaw'), g('pitch')] });
+      if (this.pull) { const [x, y] = this.solid.pull(); this.pull.style.transform = `translate(${x}px,${y}px)`; this.pull.setAttribute('aria-valuenow', Math.round(clamp01(g('zip')) * 100)); } return;
+    }
     const f = Math.max(0, this.get('full')), z = Math.min(1, Math.max(0, this.get('zip'))), zx = L + 14 + (R - L - 14) * z, w = R - zx, m = (zx + R) / 2;
     const up = Math.min(30, w * .15) * (.6 + f * .4), dn = Math.min(20, w * .1), set = (k, d) => this.p[k].setAttribute('d', d);
     const b = 26 * f, base = 302, squash = 1 - .1 * (1 - f);
@@ -236,7 +250,7 @@ class Bag {
     if (this.pull) { const s = this.el.clientWidth / 340 || 1, sx = 1 + .04 * (1 - squash), ty = base + (Y - base) * squash - hop; this.pull.style.transform = `translate(${(170 + (zx - 170) * sx) * s}px,${ty * s}px)`; this.pull.setAttribute('aria-valuenow', Math.round(z * 100)); }
   }
   face(mood = this.mood) {
-    this.mood = mood; const ink = '#15171c', [lx, ly] = this.look, a = 138, c = 202, y = 198;
+    this.mood = mood; if (this.solid) return this.later(); const ink = '#15171c', [lx, ly] = this.look, a = 138, c = 202, y = 198;
     const eye = (x) => mood === 'happy' ? `<circle cx="${x}" cy="${y}" r="20" fill="#fff"/><path d="M${x - 10} ${y + 4}q10-13 20 0" fill="none" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>`
       : this.blink ? `<circle cx="${x}" cy="${y}" r="20" fill="#fff"/><path d="M${x - 10} ${y}q10 7 20 0" fill="none" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>`
       : `<circle cx="${x}" cy="${y}" r="20" fill="#fff"/><circle cx="${x + lx * 8}" cy="${y + ly * 8}" r="10.5" fill="${ink}"/><circle cx="${x + lx * 8 + 3.5}" cy="${y + ly * 8 - 4}" r="3.2" fill="#fff"/>`;
@@ -245,13 +259,15 @@ class Bag {
       ${mood === 'stuffed' ? `<path d="M118 172l22-7M222 172l-22-7" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>` : ''}
       ${mood === 'happy' ? `<path d="M150 232h40c0 16-9 23-20 23s-20-7-20-23Z" fill="${ink}"/><path d="M159 249q11-9 22 0-5 6-11 6t-11-6Z" fill="#F0705F"/>` : `<path d="${mouth}" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="${mouth}" fill="none" stroke="${ink}" stroke-width="5.5" stroke-linecap="round"/>`}`;
   }
-  gaze(x, y) { this.look = [x, y]; this.face(); }
+  later() { if (!this.raf && !this.soon) this.soon = requestAnimationFrame(() => { this.soon = 0; this.draw(); }); }
+  gaze(x, y) { if (!this.solid) { this.look = [x, y]; return this.face(); } this.set('lx', x, undefined, .22, 1); this.set('ly', y, undefined, .22, 1); if (!this.held) { this.set('yaw', x * .17, undefined, .8, 1); this.set('pitch', y * .05, undefined, .8, 1); } }
+  put(k, on, wait = 0) { const s = this.v['i_' + k]; if (s.to === +on) return; s.to = +on; setTimeout(() => { if (s.to !== +on) return; this.set('i_' + k, +on, undefined, on ? .5 : .32, on ? .6 : 1); if (on && this.solid && !calm.matches) setTimeout(() => { this.v.hop.v -= 150; this.set('hop', 0, undefined, .36, .5); }, 190); }, calm.matches ? 0 : wait); }
   gesture() {
-    const el = this.pull, span = () => (R - L - 14) * this.el.clientWidth / 340; let d = null;
+    const el = this.pull, along = (dx, dy) => { if (!this.solid) return dx / span(); const [x, y] = this.solid.track(); return (dx * x + dy * y) / (x * x + y * y); }, span = () => (R - L - 14) * this.el.clientWidth / 340; let d = null;
     const on = () => el.getAttribute('aria-disabled') !== 'true';
-    el.addEventListener('pointerdown', (e) => { if (!on() || d) return; el.setPointerCapture(e.pointerId); d = { id: e.pointerId, x: e.clientX, z: this.get('zip'), h: [[e.timeStamp, e.clientX]] }; });
-    el.addEventListener('pointermove', (e) => { if (!d || e.pointerId !== d.id) return; let z = d.z + (e.clientX - d.x) / span(); z = z < 0 ? z * .2 : z > 1 ? 1 : z; d.h.push([e.timeStamp, e.clientX]); d.h = d.h.slice(-5); this.set('zip', z, 0); this.draw(); });
-    const up = (e) => { if (!d || e.pointerId !== d.id) return; const [a, b] = [d.h[0], d.h.at(-1)], v = b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) * 1000 / span() : 0; d = null; const z = this.get('zip');
+    el.addEventListener('pointerdown', (e) => { if (!on() || d) return; el.setPointerCapture(e.pointerId); this.held = true; ['yaw', 'pitch'].forEach((k) => this.set(k, this.get(k), 0)); d = { id: e.pointerId, x: e.clientX, y: e.clientY, z: this.get('zip'), h: [[e.timeStamp, this.get('zip')]] }; });
+    el.addEventListener('pointermove', (e) => { if (!d || e.pointerId !== d.id) return; let z = d.z + along(e.clientX - d.x, e.clientY - d.y); z = z < 0 ? z * .2 : z > 1 ? 1 : z; d.h.push([e.timeStamp, z]); d.h = d.h.slice(-5); this.set('zip', z, 0); this.draw(); });
+    const up = (e) => { if (!d || e.pointerId !== d.id) return; const [a, b] = [d.h[0], d.h.at(-1)], v = b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) * 1000 : 0; d = null; this.held = false; const z = this.get('zip');
       if (e.type === 'pointerup' && z > .8 && z + v * .12 > .92) this.close(v); else { this.set('zip', 0, undefined, .4, .85); } };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     el.addEventListener('keydown', (e) => { if (!on()) return; const z = this.v.zip.to, k = { ArrowRight: .1, ArrowUp: .1, ArrowLeft: -.1, ArrowDown: -.1 }[e.key]; if (k) { e.preventDefault(); const n = Math.min(1, Math.max(0, z + k)); n > .99 ? this.close() : this.set('zip', n, 0); this.draw(); } else if (e.key === 'End' || e.key === 'Enter') { e.preventDefault(); this.close(); } else if (e.key === 'Home' || e.key === 'Escape') this.set('zip', 0); });
@@ -306,12 +322,12 @@ function stage() {
   if (S.view === 'review') {
     say(t, p.length ? `picked from ${size(total(items()))}` : 'Nothing picked yet');
     under.innerHTML = p.length ? '<span>Drag the zip across to close the bag</span><button class="btn" data-do="zip">Zip it for me</button>' : '<span>Tick something to put it in the bag</span>';
-    bag.set('full', fullness(t)); for (const k of KEYS) bag.set('i_' + k, S.result.groups[k].some((i) => S.on.has(i.id)) ? 1 : 0, undefined, .42, .62);
+    bag.set('full', fullness(t)); KEYS.forEach((k, n) => bag.put(k, S.result.groups[k].some((i) => S.on.has(i.id)), n * 60));
     bag.ready(!!p.length); bag.face(t > 4e9 ? 'stuffed' : 'calm');
   } else {
     bag.ready(false); under.innerHTML = '';
     if (S.view === 'zipped') { say(S.held.size, 'in the bag'); bag.set('zip', 1); bag.set('full', fullness(S.held.size)); bag.face('happy'); }
-    else { say(null); KEYS.forEach((k) => bag.set('i_' + k, 0)); bag.set('zip', 0); bag.set('full', .16); bag.face(S.view === 'scanning' ? 'look' : ['clean', 'thrown'].includes(S.view) ? 'happy' : 'calm'); }
+    else { say(null); const shut = bag.get('zip') > .5; KEYS.forEach((k) => (shut ? bag.set('i_' + k, 0, 0) : bag.put(k, false))); bag.set('zip', 0); bag.set('full', .16); bag.face(S.view === 'scanning' ? 'look' : ['clean', 'thrown'].includes(S.view) ? 'happy' : 'calm'); }
   }
 }
 
@@ -326,7 +342,7 @@ function fileRow(i) {
 function filesOf(k) { const l = S.result.groups[k], cut = S.all.has(k) ? l.length : 40; return l.slice(0, cut).map(fileRow).join('') + (l.length > cut ? `<button class="link more" data-all="${k}">Show ${plural(l.length - cut, 'more', 'more')}</button>` : ''); }
 function groupHtml(k) {
   const l = S.result.groups[k], open = S.open.has(k);
-  return `<div class="group" data-g="${k}"><div class="g"><label class="tick"><input type="checkbox" data-group="${k}" aria-label="All of ${GROUPS[k][0]}"></label><button class="open" aria-expanded="${open}" data-open="${k}"><svg class="obj" viewBox="0 0 48 60" aria-hidden="true"><use href="#o-${k}"/></svg><span><b>${GROUPS[k][0]}</b><small>${GROUPS[k][1]}</small></span><span class="size">${size(total(l))}<em>${plural(l.length, k === 'caches' ? 'app' : 'file')}</em></span>${GO}</button></div><div class="files" ${open ? '' : 'hidden'}>${open ? filesOf(k) : ''}</div></div>`;
+  return `<div class="group" data-g="${k}"><div class="g"><label class="tick"><input type="checkbox" data-group="${k}" aria-label="All of ${GROUPS[k][0]}"></label><button class="open" aria-expanded="${open}" data-open="${k}">${ICON[k] ? `<img class="obj" src="${ICON[k]}" alt="">` : `<svg class="obj" viewBox="0 0 48 60" aria-hidden="true"><use href="#o-${k}"/></svg>`}<span><b>${GROUPS[k][0]}</b><small>${GROUPS[k][1]}</small></span><span class="size">${size(total(l))}<em>${plural(l.length, k === 'caches' ? 'app' : 'file')}</em></span>${GO}</button></div><div class="files" ${open ? '' : 'hidden'}>${open ? filesOf(k) : ''}</div></div>`;
 }
 function ticks() { for (const c of document.querySelectorAll('[data-group]')) { const l = S.result.groups[c.dataset.group], n = l.filter((i) => S.on.has(i.id)).length; c.checked = n === l.length; c.indeterminate = n > 0 && n < l.length; } for (const c of document.querySelectorAll('[data-id]')) c.checked = S.on.has(c.dataset.id); }
 const stayed = () => (S.failed.length ? `<div><b style="font-weight:500">${plural(S.failed.length, 'thing')} stayed where ${S.failed.length === 1 ? 'it was' : 'they were'}</b><ul class="stay">${S.failed.map((f) => `<li><b>${esc(f.name)}</b><br>${esc(f.why)}</li>`).join('')}</ul></div>` : '');
@@ -408,7 +424,7 @@ let gx = 0; addEventListener('pointermove', (e) => { if (!bag || S.view === 'sca
       $('#mt').textContent = s.held ? `${size(s.held.size)} is zipped up` : f?.size ? `${size(f.size)} to look at` : 'All quiet in here'; $('#mp').textContent = s.held ? 'Put it back or throw it out.' : `${size(s.disk.free)} free on this Mac.`; $('#mo').textContent = s.held || f?.size ? 'Open' : 'Have a look'; };
     paint(s); api.on((m) => m.refresh && api.state().then(paint)); $('#mo').onclick = () => api.openMain(); $('#mq').onclick = () => api.quit?.(); return;
   }
-  bag = new Bag($('#bag'), { zip: true }); bag.onclose = zipped; $('#s-login').checked = s.settings.login; $('#s-weekly').checked = s.settings.weekly;
+  bag = new Bag($('#bag'), { zip: true }); bag.onclose = zipped; if (bag.solid) { Object.assign(ICON, bag.solid.portraits(168)); bag.draw(); } $('#s-login').checked = s.settings.login; $('#s-weekly').checked = s.settings.weekly;
   api.on((m) => { if (m.found) { if (['home', 'clean', 'thrown', 'back'].includes(S.view)) take(m.found); return; } if (S.view !== 'scanning' || !m.step) return; $('#step').textContent = { looking: `Looked at ${plural(m.seen, 'file')}`, comparing: 'Checking which files are exact copies', caches: 'Weighing what apps left behind' }[m.step]; $('#path').textContent = m.where; });
   if (api.demo) document.body.insertAdjacentHTML('beforeend', '<div class="demo">Pretend files. Nothing on your computer is touched.</div>');
   show(S.held ? 'zipped' : 'home', false); addEventListener('resize', () => bag.draw());

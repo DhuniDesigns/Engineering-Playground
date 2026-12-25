@@ -5,6 +5,7 @@ const fs = require('node:fs'), path = require('node:path');
 const here = __dirname, ui = path.join(here, 'ui');
 fs.rmSync(ui, { recursive: true, force: true }); fs.mkdirSync(ui);
 fs.copyFileSync(path.join(here, '../index.html'), path.join(ui, 'index.html'));
+fs.copyFileSync(path.join(here, '../bag3d.js'), path.join(ui, 'bag3d.js'));
 fs.cpSync(path.join(here, '../fonts'), path.join(ui, 'fonts'), { recursive: true });
 if (process.argv[2] !== 'ui') (async () => {
   const { packager } = await import('@electron/packager');
