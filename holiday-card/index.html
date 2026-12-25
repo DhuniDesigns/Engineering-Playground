@@ -73,7 +73,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .sheen{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:.9}
 .field{position:absolute;left:8%;right:8%;top:6.4%;bottom:19%;background:var(--pink);overflow:hidden}
 .field svg{position:absolute;inset:-6%;width:112%;height:112%}
-.field .lay{backface-visibility:hidden}
+.field .lay{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .field .fgl{z-index:2}
 .field .fgl{filter:drop-shadow(0 9px 6px rgba(120,20,40,.3))}
 .field::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 3px 6px rgba(90,20,30,.28),inset 0 -1px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(90,20,30,.12)}
@@ -192,7 +192,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
       <div class="sheen" id="sheenF"></div>
     </div>
 
-    <div class="face back">
+    <div class="face back" style="display:none">
       <div class="paper"><div class="tex"></div></div>
       <div class="pc">
         <svg class="guil" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true" id="guil"></svg>
@@ -319,7 +319,7 @@ function frame(dt){
   card.style.transform = `translate3d(0, ${(TY.x * 100).toFixed(3)}%, ${(lift * 70).toFixed(2)}px) scale(${(SC.x * (1 + arc * .03)).toFixed(4)}) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg) rotateZ(${(arc * (FL.t ? -3 : 3)).toFixed(3)}deg)`;
   // show only the face that points at you, so nothing on the front can bleed through the back
   const a = ((ry % 360) + 360) % 360, backOn = a > 90 && a < 270;
-  if (faceF._on !== !backOn){ faceF._on = !backOn; faceF.style.visibility = backOn ? 'hidden' : 'visible'; faceB.style.visibility = backOn ? 'visible' : 'hidden'; }
+  if (faceF._on !== !backOn){ faceF._on = !backOn; faceF.style.display = backOn ? 'none' : ''; faceB.style.display = backOn ? '' : 'none'; }
   // shadow moves away from the light as the card tilts and lifts
   $('#shadow').style.transform = `translate3d(${(-RY.x * 1.2).toFixed(2)}px, ${(18 + lift * 34 + RX.x * .8).toFixed(2)}px, -40px) scale(${(.96 + lift * .05).toFixed(3)})`;
   $('#shadow').style.opacity = String((.55 - lift * .18).toFixed(3));
@@ -329,9 +329,9 @@ function frame(dt){
   $('#sheenF').style.background = sheen; $('#sheenB').style.background = sheen;
   // depth inside the stamp window: the back moves with the paper, the baubles hang in front of it
   const px = RY.x, py = -RX.x, k = K;
-  layBg.style.transform = `translate3d(${(px * -.4 * k).toFixed(2)}px, ${(py * -.4 * k).toFixed(2)}px, 0)`;
-  layTi.style.transform = `translate3d(${(px * .35 * k).toFixed(2)}px, ${(py * .35 * k).toFixed(2)}px, 0)`;
-  layFg.style.transform = `translate3d(${(px * 1.05 * k).toFixed(2)}px, ${(py * 1.05 * k).toFixed(2)}px, 0)`;
+  layBg.style.transform = `translate(${(px * -.4 * k).toFixed(2)}px, ${(py * -.4 * k).toFixed(2)}px)`;
+  layTi.style.transform = `translate(${(px * .35 * k).toFixed(2)}px, ${(py * .35 * k).toFixed(2)}px)`;
+  layFg.style.transform = `translate(${(px * 1.05 * k).toFixed(2)}px, ${(py * 1.05 * k).toFixed(2)}px)`;
   // the baubles feel the card move: a pendulum each, longer strings swing slower
   const dRY = (RY.x - lastRY) / Math.max(dt, .001), dRX = (RX.x - lastRX) / Math.max(dt, .001); lastRY = RY.x; lastRX = RX.x;
   for (const b of bobs){ const w = Math.sqrt(9.81 / (b.L / 120)); b.v += (-w * w * b.a - 1.6 * b.v + (dRY * .9 + dRX * .25) * .06) * dt; b.a += b.v * dt; b.a = clamp(b.a, -.5, .5);
