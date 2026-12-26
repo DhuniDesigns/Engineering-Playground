@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' offload-peek:">
 <title>Offload</title>
 <style>
 @font-face{font-family:Geist;src:url(fonts/geist-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -98,12 +98,43 @@ h1:focus{outline:none}
 .chev{justify-self:center;width:16px;height:16px;fill:none;stroke:var(--ink-3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform 200ms var(--out)}
 [aria-expanded=true] .chev{transform:rotate(90deg)}
 .files{padding:0 10px 12px 6px}
-.f{display:grid;grid-template-columns:44px minmax(0,1fr) auto 36px;align-items:center;min-height:48px;padding:5px 0;border-radius:12px}
+.f{display:grid;grid-template-columns:44px 52px minmax(0,1fr) auto 36px;align-items:center;min-height:56px;padding:5px 0;border-radius:12px}
+.f .see{display:grid;grid-template-columns:subgrid;grid-column:2/4;align-items:center;text-align:left;min-width:0;border-radius:10px}
+.f .see>span:last-child{min-width:0}.f b{display:block}
+.pic{width:42px;height:42px;border-radius:9px;background:var(--soft);display:grid;place-items:center;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:contain}.pic img.o{width:62%;height:74%}
+.pic.film{position:relative}.pic.film::after{content:"";position:absolute;border:solid transparent;border-width:5px 0 5px 8px;border-left-color:#fff;filter:drop-shadow(0 0 3px #000a)}
 .f b,.f small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .f small.warn{color:var(--warn)}
 @media (hover:hover){.f:hover{background:var(--hover)}}
 .f .icon{opacity:.0;transition:opacity 120ms ease}.f:hover .icon,.f .icon:focus-visible{opacity:1}
 .more{margin:6px 0 4px 44px}
+
+/* going through the files */
+dialog.look{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--ground);color:var(--ink);overflow:hidden}
+dialog.look[open]{display:grid;grid-template-rows:64px minmax(0,1fr) auto;animation:open 180ms var(--out)}
+dialog.look::backdrop{background:none}
+@keyframes open{from{opacity:0;transform:scale(.985)}}
+.lt{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 var(--edge);-webkit-app-region:drag}
+.lt button{-webkit-app-region:no-drag;justify-self:start}.mac .lt{padding-left:max(var(--edge),96px)}
+.lt p{text-align:center;font-variant-numeric:tabular-nums}.lt b{font-weight:600;color:var(--ink);display:block;font-size:15px;line-height:1.3}.lt p span{font-size:13px}
+.lb{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px var(--edge) 22px;min-height:84px}
+.lb>div:first-child{min-width:0}.lb b{font-weight:600;font-size:16px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb small{font-size:13px;color:var(--ink-2);display:block}.lb .act{display:flex;gap:10px;flex:none;align-items:center}
+.one{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:16px;align-items:center;padding:0 var(--edge);min-height:0}
+.one .go{width:44px;height:44px;background:var(--soft)}.one .go:disabled{opacity:.3}
+.panes{display:flex;gap:20px;height:100%;min-width:0;min-height:0}
+.panes figure{margin:0;flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px}
+.show{flex:1;min-height:0;display:grid;place-items:center;border-radius:22px;background:var(--soft);overflow:hidden;padding:16px}
+.show>*{grid-area:1/1;max-width:100%;max-height:100%;min-height:0;object-fit:contain;border-radius:6px}.show .o{width:110px;border-radius:0}
+.show p{text-align:center;max-width:36ch;align-self:end;padding-bottom:14px}
+.panes figcaption{font-size:13px;color:var(--ink-2);text-align:center}.panes figcaption b{font-weight:600;color:var(--ink)}
+.wall{overflow:auto;padding:4px var(--edge) 24px;min-height:0}
+.wall h2{font-size:15px;font-weight:600;margin:22px 0 10px;letter-spacing:-.005em;display:flex;justify-content:space-between}.wall h2:first-child{margin-top:0}.wall h2 span{font-weight:400;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:18px 14px}
+.tile{position:relative;min-width:0}.tile>button{display:block;width:100%;text-align:left;border-radius:14px}
+.tile .pic{width:100%;height:auto;aspect-ratio:4/3;border-radius:14px;padding:8px;transition:opacity 140ms ease}.tile .pic img{min-height:0;border-radius:4px}.tile .pic img.o{width:44px;height:55px}.tile .pic.film::after{border-width:9px 0 9px 15px;border-left-color:#fff}
+.tile b{font-weight:500;display:block;font-size:13.5px;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile small{font-size:12.5px;color:var(--ink-2)}
+.tile label.tick{position:absolute;left:0;top:0}.tile input{background-color:var(--ground)}.tile.off .pic{opacity:.35}
 label.tick{display:grid;place-items:center;width:44px;height:36px;cursor:pointer}
 input[type=checkbox]{appearance:none;-webkit-appearance:none;margin:0;width:20px;height:20px;border-radius:7px;box-shadow:inset 0 0 0 1.5px var(--ink-3);cursor:pointer;background:center/14px no-repeat;transition:background-color 120ms ease}
 input[type=checkbox]:checked,input[type=checkbox]:indeterminate{background-color:#2563eb;box-shadow:none}
@@ -132,7 +163,7 @@ body.mini .app{display:none}
 .panel .row{margin-top:auto;width:100%;flex-wrap:nowrap}.panel .btn{flex:1;padding:0 10px}
 
 @media (max-width:760px){
-  body{overflow:auto}.app{display:block;height:auto;padding:0 16px 72px}.stage{padding-top:16px}.bagbox{height:320px}.side,.side.mid{padding:12px 0 0!important}.list{overflow:visible;-webkit-mask-image:none;mask-image:none;margin:0;padding:0}.f .icon{opacity:1}.total{flex-wrap:wrap;padding-top:16px}.bar{position:static;margin-top:24px;grid-column:1/-1}.demo{bottom:16px}
+  body{overflow:auto}.app{display:block;height:auto;padding:0 16px 72px}.stage{padding-top:16px}.bagbox{height:320px}.side,.side.mid{padding:12px 0 0!important}.list{overflow:visible;-webkit-mask-image:none;mask-image:none;margin:0;padding:0}.f .icon{opacity:1}.one{grid-template-columns:minmax(0,1fr);position:relative}.one .go{position:absolute;top:50%;z-index:2;background:var(--ground)}.one .go:first-child{left:8px}.one .go:last-child{right:8px}.panes{flex-direction:column}.lb{flex-wrap:wrap}.tiles{grid-template-columns:repeat(2,1fr)}.total{flex-wrap:wrap;padding-top:16px}.bar{position:static;margin-top:24px;grid-column:1/-1}.demo{bottom:16px}
   .g{grid-template-columns:44px 38px minmax(0,1fr) auto 24px}}
 @media (prefers-reduced-motion:reduce){*,*::before{transition-duration:.01ms!important;animation:none!important}}
 @media (prefers-reduced-transparency:reduce){body.mac{background:var(--ground)}.card,.chip,.set{background:var(--ground)}.pull,.set{-webkit-backdrop-filter:none;backdrop-filter:none}.pull{background:#fff}}
@@ -156,6 +187,7 @@ body.mini .app{display:none}
   <section class="side" id="side"></section>
   <footer class="bar"><span id="disk"></span><button class="icon" popovertarget="set" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></footer>
 </main>
+<dialog class="look" id="look" aria-label="Go through the files"></dialog>
 <div class="set" id="set" popover>
   <label>Open when I log in<small>Offload waits in your menu bar.</small><input type="checkbox" id="s-login"></label>
   <label>Look around once a week<small>It only looks, then tells you what it found.</small><input type="checkbox" id="s-weekly"></label>
@@ -301,8 +333,9 @@ function zipTo(z) {
 
 /* ---------- pretend Mac, for the web version ---------- */
 function pretend() {
-  const D = 864e5, now = Date.now(); let n = 0, held = 0, cancel = 0; const listeners = [];
+  const D = 864e5, now = Date.now(); let n = 0, held = 0, heldIds = [], cancel = 0; const listeners = [];
   const f = (group, name, where, mb, days, x = {}) => ({ id: 'd' + n++, group, kind: group === 'caches' ? 'folder' : 'file', name, where, size: mb * 1e6, mtime: now - days * D, used: now - days * D, on: ['caches', 'logs'].includes(group) && !x.busy, ...x });
+  const pics = { 'Lekki shoot raw (1).mov': ['ride-dashboard.jpg', 'ride-dashboard.mp4'], 'Owambe album copy.zip': [], 'Screen Recording 2026-09-14.mov': ['guild-join.jpg', 'guild-join.mp4'], 'Screenshot 2026-08-02.png': ['bank-transfer.png'], 'Screenshot 2026-07-28.png': ['split-bill.png'], 'Portfolio export 2024.mov': ['signature-pad.jpg', 'signature-pad.mp4'], 'Workshop recording.mp4': ['lvlup-onboarding.jpg', 'lvlup-onboarding.mp4'], 'CV final (2).pdf': [] };
   const groups = { caches: [f('caches', 'Spotify', 'Library/Caches', 1840, 6), f('caches', 'Google Chrome', 'Library/Caches', 1120, 0, { busy: true }), f('caches', 'Figma', 'Library/Caches', 610, 3), f('caches', 'npm downloads', '.npm', 480, 12)],
     logs: [f('logs', 'install.log', 'Library/Logs', 38, 90), f('logs', 'sync-history.log', 'Library/Logs/Zoom', 14, 41)],
     copies: [f('copies', 'Lekki shoot raw (1).mov', 'Downloads', 1460, 48, { keepWhere: 'Movies/Lekki', keepName: 'Lekki shoot raw.mov' }), f('copies', 'Owambe album copy.zip', 'Desktop', 720, 120, { keepWhere: 'Documents/Family', keepName: 'Owambe album.zip' }), f('copies', 'CV final (2).pdf', 'Downloads', 2.4, 19, { keepWhere: 'Documents/Work', keepName: 'CV final.pdf' })],
@@ -313,7 +346,7 @@ function pretend() {
   const free = 38.2e9;
   return { demo: true, state: async () => ({ disk: { free, total: 245e9 }, held: null, settings: { folders: ['Downloads', 'Desktop'], caches: true, login: false, weekly: false, sound: false } }), on: (h) => listeners.push(h), save: async () => {},
     scan: async () => { const me = ++cancel, w = ['Downloads', 'Downloads/Invoices', 'Desktop', 'Documents/Work', 'Documents/Family', 'Movies/Lekki', 'Library/Caches']; for (let i = 0; i < 22; i++) { await wait(110); if (me !== cancel) return { stopped: true }; listeners.forEach((h) => h({ step: i < 12 ? 'looking' : i < 17 ? 'comparing' : 'caches', seen: Math.round(412 * (i + 1) * 1.7), where: w[i % 7] })); } return { groups, seen: 15408, projects: 6, cloud: 0, blocked: [] }; },
-    stop: async () => { cancel++; }, bag: async (ids) => { held = ids.reduce((a, i) => a + by[i].size, 0); return { moved: ids.length, size: held, failed: [] }; }, putBack: async () => ({ back: 1, failed: [] }), throwOut: async () => ({ size: held, ok: true }), reveal() {}, openTrash() {}, openPrivacy() {}, openMain() {} };
+    stop: async () => { cancel++; }, bag: async (ids) => { heldIds = ids; held = ids.reduce((a, i) => a + by[i].size, 0); return { moved: ids.length, size: held, failed: [] }; }, putBack: async () => ({ back: 1, failed: [] }), throwOut: async () => ({ size: held, ok: true }), peek: async (id, o = {}) => { const [i, v] = pics[by[id]?.name] || []; return { img: i ? '../media/' + i : null, film: v && o.big ? '../media/' + v : null }; }, inside: async () => heldIds.map((i) => by[i]), reveal() {}, openTrash() {}, openPrivacy() {}, openMain() {} };
 }
 const api = window.offload || pretend();
 const mini = new URLSearchParams(location.search).get('view') === 'mini';
@@ -342,8 +375,8 @@ function stage() {
   if (S.disk) $('#disk').textContent = `${size(S.disk.free)} free of ${size(S.disk.total)}`;
   const say = (n, sub) => { if (!sum) return; roll(sum, n); let s = $('.sub', sum); if (!s) { sum.insertAdjacentHTML('beforeend', '<div class="sub"></div>'); s = $('.sub', sum); } s.textContent = sub || ''; };
   if (S.view === 'review') {
-    say(t, p.length ? `picked from ${size(total(items()))}` : 'Tick something to fill the bag');
-$('[data-do=zip]').disabled = !p.length;
+    say(t, p.length ? `${plural(p.length, 'thing')}. Pull the zip to close it` : 'Tick something to fill the bag');
+$('[data-do=zip]').disabled = $('[data-do=through]').disabled = !p.length;
     bag.set('full', fullness(t)); KEYS.forEach((k, n) => bag.put(k, S.result.groups[k].some((i) => S.on.has(i.id)), n * 60));
     bag.ready(!!p.length); if (p.length && !S.nudged) { S.nudged = true; setTimeout(() => bag.swing(4), 900); } bag.face(t > 4e9 ? 'stuffed' : 'calm');
   } else {
@@ -355,11 +388,58 @@ $('[data-do=zip]').disabled = !p.length;
 
 const GO = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
 const EYE = '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>';
+/* ---------- going through the files ---------- */
+const FILM = /\.(mov|mp4|m4v|webm)$/i, thumbs = new Map(), objOf = (k) => (ICON[k] ? `<img class="o" src="${ICON[k]}" alt="">` : '');
+const pic = (i) => { const t = thumbs.get(i.id); return `<span class="pic${FILM.test(i.name) ? ' film' : ''}" ${t === undefined && i.kind !== 'folder' ? `data-pic="${i.id}"` : ''}>${t ? `<img src="${t}" alt="">` : objOf(i.group)}</span>`; };
+/* Small pictures load only when they scroll into view, a few at a time. */
+let queue = [], lanes = 0;
+const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { seen.unobserve(e.target); queue.push(e.target); } pump(); }, { rootMargin: '200px' });
+function pump() { while (lanes < 4 && queue.length) { const el = queue.shift(), id = el.dataset.pic; if (!el.isConnected) continue; lanes++; api.peek(id).then((r) => { thumbs.set(id, r.img || ''); if (r.img) el.innerHTML = `<img src="${r.img}" alt="">`; else el.classList.remove('film'); }, () => {}).finally(() => { lanes--; pump(); }); } }
+const watch = (root) => root.querySelectorAll('[data-pic]').forEach((el) => seen.observe(el));
+
+const LOOK = { list: [], at: 0, wall: false, back: false, closed: false, title: '' };
+function openLook(list, title, { at = -1, closed = false } = {}) { if (!list.length) return; Object.assign(LOOK, { list, title, closed, at: Math.max(0, at), wall: at < 0, back: at < 0 }); drawLook(); const d = $('#look'); if (!d.open) d.showModal(); }
+const GOL = '<svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>', GOR = '<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>', SHUT = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+function lookFoot() {
+  if (LOOK.closed) return LOOK.wall ? `<div><b>${size(total(LOOK.list))} in the bag</b><small>Nothing here is deleted yet.</small></div><div class="act"><button class="btn main" data-look="shut">Done</button></div>` : '';
+  const p = picked(); return `<div><b>${p.length ? size(total(p)) + ' picked' : 'Nothing picked'}</b><small>Untick anything you want to keep.</small></div><div class="act"><button class="btn main" data-look="shut">Done</button></div>`;
+}
+function drawLook() {
+  const d = $('#look'), l = LOOK.list;
+  if (LOOK.wall) {
+    const at = $('.wall', d)?.scrollTop ?? LOOK.top ?? 0;
+    d.innerHTML = `<header class="lt"><button class="icon" data-look="shut" aria-label="Close">${SHUT}</button><p><b>${esc(LOOK.title)}</b><span>${plural(l.length, 'thing')}</span></p><span></span></header>
+      <div class="wall">${KEYS.map((k) => { const g = l.filter((i) => i.group === k); return g.length ? `<h2>${GROUPS[k][0]}<span>${size(total(g))}</span></h2><div class="tiles">${g.map((i) => `<div class="tile${LOOK.closed || S.on.has(i.id) ? '' : ' off'}"><button data-tile="${i.id}" title="${esc(i.name)}">${pic(i)}<b>${esc(i.name)}</b><small>${size(i.size)}</small></button>${LOOK.closed ? '' : `<label class="tick"><input type="checkbox" data-id="${i.id}" ${S.on.has(i.id) ? 'checked' : ''} aria-label="${esc(i.name)}"></label>`}</div>`).join('')}</div>` : ''; }).join('')}</div><footer class="lb">${lookFoot()}</footer>`;
+    watch(d); $('.wall', d).scrollTop = at; return;
+  }
+  const i = l[LOOK.at], on = S.on.has(i.id), fig = (which, cap) => `<figure><div class="show" data-big="${which}">${objOf(i.group)}</div>${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
+  LOOK.top = $('.wall', d)?.scrollTop ?? LOOK.top;
+  d.innerHTML = `<header class="lt"><button class="icon" data-look="${LOOK.back ? 'back' : 'shut'}" aria-label="${LOOK.back ? 'Back to all' : 'Close'}">${LOOK.back ? GOL : SHUT}</button><p><b>${esc(LOOK.title)}</b><span>${LOOK.at + 1} of ${l.length.toLocaleString('en-GB')}</span></p><span></span></header>
+    <div class="one"><button class="icon go" data-look="prev" aria-label="The one before" ${LOOK.at ? '' : 'disabled'}>${GOL}</button><div class="panes">${i.keepName && !LOOK.closed ? fig('this', `<b>This copy</b> in ${esc(i.where)}`) + fig('kept', `<b>This one stays</b> in ${esc(i.keepWhere)}`) : fig('this')}</div><button class="icon go" data-look="next" aria-label="The next one" ${LOOK.at < l.length - 1 ? '' : 'disabled'}>${GOR}</button></div>
+    <footer class="lb"><div><b title="${esc(i.name)}">${esc(i.name)}</b><small>${size(i.size)}, ${esc(i.where)}${i.mtime ? `, last ${i.group === 'big' ? 'used' : 'changed'} ${ago(i.group === 'big' ? i.used : i.mtime)}` : ''}</small></div><div class="act">${LOOK.closed ? '' : `<button class="btn" data-show="${i.id}">Show in Finder</button><button class="btn main" data-look="flip" aria-pressed="${on}">${on ? 'Take it out' : 'Put it in the bag'}</button>`}</div></footer>`;
+  d.querySelectorAll('[data-big]').forEach(async (box) => {
+    const r = i.kind === 'folder' ? {} : await api.peek(i.id, { big: true, kept: box.dataset.big === 'kept' }).catch(() => ({})); if (!box.isConnected) return;
+    if (r.film) { const v = Object.assign(document.createElement('video'), { src: r.film, controls: true, playsInline: true, poster: r.img || '', preload: 'metadata' }); v.onerror = () => { box.innerHTML = r.img ? `<img src="${r.img}" alt="">` : objOf(i.group); }; box.replaceChildren(v); }
+    else if (r.img) box.innerHTML = `<img src="${r.img}" alt="Preview of ${esc(i.name)}">`;
+    else box.insertAdjacentHTML('beforeend', `<p>${i.kind === 'folder' ? 'Saved data, so there is no picture. The app makes it again when it needs it.' : 'macOS has no picture for this kind of file.'}</p>`);
+  });
+}
+const step = (n) => { const to = LOOK.at + n; if (LOOK.wall || to < 0 || to >= LOOK.list.length) return; LOOK.at = to; drawLook(); };
+const flip = () => { const id = LOOK.list[LOOK.at].id; S.on.has(id) ? S.on.delete(id) : S.on.add(id); ticks(); stage(); drawLook(); };
+function lookDo(what) { if (what === 'shut') $('#look').close(); else if (what === 'back') { LOOK.wall = true; drawLook(); } else if (what === 'prev') step(-1); else if (what === 'next') step(1); else if (what === 'flip') flip(); }
+document.addEventListener('keydown', (e) => {
+  const d = $('#look'); if (!d.open || LOOK.wall || e.target.matches?.('video')) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); }
+  else if (e.key === ' ' && !LOOK.closed) { e.preventDefault(); flip(); }
+});
+$('#look').addEventListener('cancel', (e) => { if (!LOOK.wall && LOOK.back) { e.preventDefault(); lookDo('back'); } });
+$('#look').addEventListener('close', () => { $('#look').innerHTML = ''; });
+
 function fileRow(i) {
   const note = i.busy ? '<small class="warn">Used today. Quit the app before you bag this.</small>'
     : i.keep || i.keepName ? `<small>In ${esc(i.where)}. Keeping “${esc(i.keepName)}” in ${esc(i.keepWhere)}</small>`
     : `<small>${i.kind === 'folder' ? 'Last' : esc(i.where) + ', last'} ${i.group === 'big' ? 'used' : 'changed'} ${ago(i.group === 'big' ? i.used : i.mtime)}</small>`;
-  return `<div class="f"><label class="tick"><input type="checkbox" data-id="${i.id}" ${S.on.has(i.id) ? 'checked' : ''} aria-label="${esc(i.name)}, ${size(i.size)}"></label><div style="min-width:0"><b style="display:block" title="${esc(i.name)}">${esc(i.name)}</b>${note}</div><span class="size">${size(i.size)}</span><button class="icon" data-show="${i.id}" title="Show in Finder" aria-label="Show ${esc(i.name)} in Finder">${EYE}</button></div>`;
+  return `<div class="f"><label class="tick"><input type="checkbox" data-id="${i.id}" ${S.on.has(i.id) ? 'checked' : ''} aria-label="${esc(i.name)}, ${size(i.size)}"></label><button class="see" data-see="${i.id}" title="Look at it">${pic(i)}<span><b>${esc(i.name)}</b>${note}</span></button><span class="size">${size(i.size)}</span><button class="icon" data-show="${i.id}" title="Show in Finder" aria-label="Show ${esc(i.name)} in Finder">${EYE}</button></div>`;
 }
 function filesOf(k) { const l = S.result.groups[k], cut = S.all.has(k) ? l.length : 40; return l.slice(0, cut).map(fileRow).join('') + (l.length > cut ? `<button class="link more" data-all="${k}">Show ${plural(l.length - cut, 'more', 'more')}</button>` : ''); }
 function groupHtml(k) {
@@ -388,11 +468,11 @@ function side() {
   } else if (S.view === 'review') {
     const r = S.result, ks = KEYS.filter((k) => r.groups[k].length);
     el.innerHTML = h(`I found ${size(total(items()))} you may not need`, `Looked at ${plural(r.seen, 'file')}${r.projects ? ` and left ${plural(r.projects, 'project folder')} alone` : ''}. Only the safest are ticked.`, '<button class="link" data-do="home">Change folders</button>') +
-      `<div class="list"><div class="card">${ks.map(groupHtml).join('')}</div>${blockedNote()}${r.cloud ? `<p class="note">${plural(r.cloud, 'file')} live only in iCloud, so I skipped them. They take no space here.</p>` : ''}</div><div class="total"><div id="sum"></div><div class="act"><span>Pull the zip, or</span><button class="btn main" data-do="zip">Zip it for me</button></div></div>`; ticks(); settle();
+      `<div class="list"><div class="card">${ks.map(groupHtml).join('')}</div>${blockedNote()}${r.cloud ? `<p class="note">${plural(r.cloud, 'file')} live only in iCloud, so I skipped them. They take no space here.</p>` : ''}</div><div class="total"><div id="sum"></div><div class="act"><button class="btn" data-do="through">Go through them</button><button class="btn main" data-do="zip">Zip it for me</button></div></div>`; ticks(); settle();
   } else if (S.view === 'clean') {
     el.innerHTML = h('Nothing to pack', `I looked at ${plural(S.result.seen, 'file')} and there is nothing worth clearing in there.`) + blockedNote() + '<div class="row"><button class="btn main" data-do="home">Look somewhere else</button></div>';
   } else if (S.view === 'zipped') {
-    el.innerHTML = h('Zipped, not gone', 'Everything is in the bag. Put it back and each file returns to where it was. Throw it out and it goes to your Trash.') + `<div class="total"><div id="sum"></div><div class="act"><button class="btn" data-do="back">Put it all back</button><button class="btn main" data-do="throw">Throw it out</button></div></div>` + stayed();
+    el.innerHTML = h('Zipped, not gone', 'Everything is in the bag. Put it back and each file returns to where it was. Throw it out and it goes to your Trash.') + `<div class="total"><div id="sum"></div><div class="act"><button class="btn" data-do="inside">See what’s inside</button><button class="btn" data-do="back">Put it all back</button><button class="btn main" data-do="throw">Throw it out</button></div></div>` + stayed();
   } else if (S.view === 'thrown') {
     el.innerHTML = h(`${size(S.thrown)} is in your Trash`, 'Your space comes back when you empty the Trash. Have one last look in there first.') + '<div class="row"><button class="btn main" data-do="trash">Open Trash</button><button class="btn" data-do="home">Done</button></div>';
   } else if (S.view === 'back') {
@@ -428,17 +508,22 @@ let busy = false;
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.do === 'stop') return DO.stop();
+  if (d.do === 'through') return openLook(KEYS.flatMap((k) => S.result.groups[k].filter((i) => S.on.has(i.id))), 'Going in the bag');
+  if (d.do === 'inside') return openLook(await api.inside(), 'In the bag', { closed: true });
   if (d.do) { if (busy) return; busy = true; try { await DO[d.do](); } finally { busy = false; } }
+  else if (d.look) lookDo(d.look);
+  else if (d.see) { const k = items().find((i) => i.id === d.see).group, l = S.result.groups[k]; openLook(l, GROUPS[k][0], { at: l.findIndex((i) => i.id === d.see) }); }
+  else if (d.tile) { LOOK.top = $('.wall').scrollTop; LOOK.at = LOOK.list.findIndex((i) => i.id === d.tile); LOOK.wall = false; drawLook(); }
   else if (d.show) api.reveal(d.show);
-  else if (d.open) { const k = d.open, on = !S.open.has(k); on ? S.open.add(k) : S.open.delete(k); b.setAttribute('aria-expanded', on); const box = b.closest('.group').querySelector('.files'); box.innerHTML = on ? filesOf(k) : ''; box.hidden = !on; ticks(); }
-  else if (d.all) { S.all.add(d.all); b.closest('.files').innerHTML = filesOf(d.all); }
+  else if (d.open) { const k = d.open, on = !S.open.has(k); on ? S.open.add(k) : S.open.delete(k); b.setAttribute('aria-expanded', on); const box = b.closest('.group').querySelector('.files'); box.innerHTML = on ? filesOf(k) : ''; box.hidden = !on; ticks(); watch(box); }
+  else if (d.all) { S.all.add(d.all); const box = b.closest('.files'); box.innerHTML = filesOf(d.all); watch(box); }
 });
 document.addEventListener('change', (e) => {
   const c = e.target, d = c.dataset;
   if (d.id) c.checked ? S.on.add(d.id) : S.on.delete(d.id); else if (d.group) S.result.groups[d.group].forEach((i) => (c.checked ? S.on.add(i.id) : S.on.delete(i.id)));
   else if (d.folder) { const s = S.settings; if (d.folder === 'caches') s.caches = c.checked; else s.folders = c.checked ? [...s.folders, d.folder] : s.folders.filter((f) => f !== d.folder); api.save({ folders: s.folders, caches: s.caches }); $('[data-do=scan]').disabled = !s.caches && !s.folders.length; return; }
   else if (c.id === 's-login') return api.save({ login: c.checked }); else if (c.id === 's-weekly') return api.save({ weekly: c.checked }); else if (c.id === 's-sound') { S.settings.sound = c.checked; return api.save({ sound: c.checked }); } else return;
-  ticks(); stage();
+  ticks(); stage(); if (LOOK.wall && $('#look').open) { c.closest('.tile')?.classList.toggle('off', !c.checked); $('#look .lb').innerHTML = lookFoot(); }
 });
 let gx = 0; addEventListener('pointermove', (e) => { if (!bag || S.view === 'scanning' || calm.matches) return; const t = performance.now(); if (t - gx < 60) return; gx = t; const r = bag.el.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height * .6, l = Math.hypot(x, y) || 1, m = Math.min(1, l / 220); bag.gaze(x / l * m, y / l * m); }, { passive: true });
 

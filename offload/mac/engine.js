@@ -171,7 +171,7 @@ async function bag({ items, home, store, now = new Date() }) {
   const name = `Offload bag ${now.getFullYear()}-${n(now.getMonth() + 1)}-${n(now.getDate())} ${n(now.getHours())}.${n(now.getMinutes())}.${n(now.getSeconds())}`;
   let dir = path.join(store, name); await fs.mkdir(store, { recursive: true });
   for (let i = 2; ; i++) { try { await fs.mkdir(dir); break; } catch (e) { if (e.code !== 'EEXIST') throw e; dir = path.join(store, `${name} ${i}`); } }
-  const plan = items.map((it, i) => ({ from: it.path, to: path.join(String(i + 1), path.basename(it.path)), size: it.size }));
+  const plan = items.map((it, i) => ({ from: it.path, to: path.join(String(i + 1), path.basename(it.path)), size: it.size, group: it.group, name: it.name }));
   // Written before anything moves, so a crash half way can still be put back.
   await fs.writeFile(path.join(dir, 'where these came from.json'), JSON.stringify({ made: now.toISOString(), items: plan }, null, 1));
   const failed = []; let moved = 0, size = 0;

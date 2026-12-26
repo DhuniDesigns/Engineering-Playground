@@ -18,11 +18,21 @@ Each piece is plain HTML, CSS and JavaScript (no build step, no dependencies). O
 A checked market bag that lives in your Mac's menu bar and packs up what you don't need: app leftovers, old logs, exact copies, old installers, old screenshots and big files you forgot. Everything is real-time 3D, modelled in code with Three.js: woven plastic cloth, stitched straps, silver studs, and six clay objects, one for each kind of clutter. Tick one and it drops into the bag. Tick more and the bag bulges and starts to worry. The zip is a working silver zipper: stamped teeth on woven tape that spread and mesh as the slider passes, a two-plate slider with a bridge, and a stamped pull tab that follows your hand and swings on its hinge when you let go. Let go early and it slides back open. Optional zip clicks are in settings.
 
 - **Looking changes nothing.** You see every file first, and only the safest are ticked.
+- **Go through them first.** Every file has a picture. Open one to see it large, move with the arrow keys, and press space to take it out. Copies show the one that goes beside the one that stays. You can still look inside after zipping.
 - **Zipped is not gone.** The bag can be put back, with every file returned to where it was. Throwing it out only moves it to the Trash.
 - **One of each copy always stays.** Copies are matched by their full contents, never by name. The one that stays cannot be ticked anywhere.
 - **It leaves alone** project folders, app packages, photo libraries, hidden files, Apple's own caches, caches it doesn't recognise, and files that live only in iCloud.
 
 Keyboard: arrow keys move the zip, Enter closes it · light and dark · reduced-motion support · draws nothing while idle except a blink · a flat drawn bag steps in where 3D can't run · 13 safety tests (`npm test` in `offload/mac`) · build with `npm install && npm run build`
+
+
+### Offload for phones
+
+[Swipe through pretend photos](https://dhunidesigns.github.io/Engineering-Playground/offload/phone/) · Expo app in `offload/phone-app`
+
+![Offload for phones](media/offload-phone.png)
+
+The same bag, made for your thumb. Screenshots, videos and exact copies come up one card at a time: left drops into the bag, right keeps it. Pull the zip and your phone asks once before anything goes.
 
 ## Holiday post
 

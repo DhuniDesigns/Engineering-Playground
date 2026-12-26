@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, Tray, Menu, Notification, ipcMain, shell, nativeImage, powerMonitor, session } = require('electron');
+const { app, BrowserWindow, Tray, Menu, Notification, ipcMain, shell, nativeImage, powerMonitor, session, protocol } = require('electron');
 const { Worker } = require('node:worker_threads');
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
 const engine = require('./engine.js');
@@ -7,12 +7,13 @@ const engine = require('./engine.js');
 const testHome = !app.isPackaged && process.env.OFFLOAD_TEST_HOME;        // Only for tests. A finished app ignores it.
 if (testHome) app.setPath('userData', path.join(testHome, 'Library/Application Support/Offload'));
 if (!app.requestSingleInstanceLock()) app.quit();
+protocol.registerSchemesAsPrivileged([{ scheme: 'offload-peek', privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true } }]);
 const HOME = testHome || os.homedir();
 const store = path.join(app.getPath('userData'), 'Bag'), prefs = path.join(app.getPath('userData'), 'settings.json');
 const page = path.join(__dirname, 'ui', 'index.html');
 const mac = process.platform === 'darwin';
 
-let win, panel, tray, worker, found = null, last = null, known = new Map(), leaving = false;
+let win, panel, tray, worker, found = null, last = null, known = new Map(), packed = new Map(), leaving = false;
 const defaults = { folders: ['Downloads', 'Desktop'], caches: true, weekly: false, sound: false, lastLook: 0 };
 let settings = { ...defaults };
 try { settings = { ...defaults, ...JSON.parse(fs.readFileSync(prefs, 'utf8')) }; } catch { /* first run */ }
@@ -40,6 +41,29 @@ function look() {
   });
 }
 
+// Pictures and film for the previews. Only for files the last look listed, or that are in the bag now.
+const FILMS = { '.mov': 'video/quicktime', '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.webm': 'video/webm' };
+const fileOf = (id, kept) => { const i = known.get(id) || packed.get(id); return i && i.kind !== 'folder' ? (kept ? i.keep : i.path) || null : null; };
+async function picture(file, px) {
+  try { const t = await nativeImage.createThumbnailFromPath(file, { width: px, height: px }); if (!t.isEmpty()) return t.toDataURL(); } catch { /* Quick Look has nothing for it, or this is not a Mac */ }
+  if (/\.(png|jpe?g)$/i.test(file) && (await fs.promises.stat(file)).size < 4e7) { const t = nativeImage.createFromPath(file), { width: w, height: h } = t.getSize(); if (w) return (Math.max(w, h) > px ? t.resize(w > h ? { width: px } : { height: px }) : t).toDataURL(); }
+  return null;
+}
+function serveFilm(req) {
+  const u = new URL(req.url), file = fileOf(u.hostname, u.pathname === '/kept'), type = file && FILMS[path.extname(file).toLowerCase()]; if (!type) return new Response(null, { status: 404 });
+  let size; try { size = fs.lstatSync(file).size; } catch { return new Response(null, { status: 404 }); }
+  const m = /bytes=(\d+)-(\d*)/.exec(req.headers.get('range') || ''), a = m ? +m[1] : 0, b = m && m[2] ? Math.min(+m[2], size - 1) : size - 1; if (a > b) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  return new Response(require('node:stream').Readable.toWeb(fs.createReadStream(file, { start: a, end: b })), { status: m ? 206 : 200, headers: { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Length': String(b - a + 1), ...(m ? { 'Content-Range': `bytes ${a}-${b}/${size}` } : {}) } });
+}
+async function inside() {
+  packed = new Map(); const out = [];
+  for (const [n, b] of (await engine.bags(store)).entries()) for (const it of b.items) {
+    const at = path.join(b.dir, it.to), rel = path.relative(HOME, it.from), st = await fs.promises.lstat(at).catch(() => null); if (!st) continue;
+    const id = `p${n}x${out.length}`, i = { id, path: at, kind: st.isDirectory() ? 'folder' : 'file', group: it.group || (rel.startsWith('Library' + path.sep + 'Logs') ? 'logs' : st.isDirectory() ? 'caches' : 'big'), name: it.name || path.basename(it.from), where: path.dirname(rel), size: it.size, mtime: st.mtimeMs, used: st.mtimeMs }; packed.set(id, i); out.push(i);
+  }
+  return out;
+}
+
 // The window can only name things by the ids the last look handed out. It never sends a path.
 let moving = Promise.resolve();
 const inTurn = (f) => (moving = moving.catch(() => {}).then(f));
@@ -56,6 +80,7 @@ const api = {
   bag: (ids) => inTurn(async () => { const items = [...new Set(ids)].map((i) => known.get(i)).filter(Boolean); known = new Map(); found = last = null; const r = await engine.bag({ items, home: HOME, store }); tell({ refresh: true }); return r; }),
   putBack: () => inTurn(async () => { const r = await engine.putBack(store); tell({ refresh: true }); return r; }),
   throwOut: () => inTurn(async () => { let size = 0, ok = true; for (const b of await engine.bags(store)) { try { await shell.trashItem(b.dir); size += b.size; } catch { ok = false; } } tell({ refresh: true }); return { size, ok }; }),
+  inside, peek: async (id, o = {}) => { const file = fileOf(id, o.kept); if (!file) return { img: null }; return { img: await picture(file, o.big ? 1800 : 320).catch(() => null), film: o.big && FILMS[path.extname(file).toLowerCase()] ? `offload-peek://${id}/${o.kept ? 'kept' : 'this'}` : null }; },
   reveal: (id) => { const i = known.get(id); if (i) shell.showItemInFolder(i.path); },
   openTrash: () => { if (mac) require('node:child_process').execFile('/usr/bin/open', [path.join(HOME, '.Trash')]); },
   openPrivacy: () => shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders'),
@@ -93,6 +118,7 @@ app.on('second-instance', openMain); app.on('activate', openMain); app.on('befor
 app.on('window-all-closed', () => { if (!mac) app.quit(); });
 app.on('web-contents-created', (_e, c) => { c.setWindowOpenHandler(() => ({ action: 'deny' })); c.on('will-navigate', (e) => e.preventDefault()); });
 app.whenReady().then(() => {
+  protocol.handle('offload-peek', serveFilm);
   session.defaultSession.setPermissionRequestHandler((_w, _p, cb) => cb(false));
   Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { label: 'Window', submenu: [{ role: 'minimize' }, { role: 'close' }] }]));
   const icon = nativeImage.createFromPath(path.join(__dirname, 'icons', 'bagTemplate.png')); icon.setTemplateImage(true);
