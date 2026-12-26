@@ -7,7 +7,7 @@ Go through exact copies, screen recordings, videos, screenshots, shots taken in 
 ## Try it on your own phone (free)
 
 1. Install **Expo Go** from the App Store or Google Play and sign in with a free Expo account.
-2. On the Mac, in this folder: `npm install`, then `npx expo login` (the same account), then `npx expo start`.
+2. On the Mac, in this folder: `bash start.sh`. It sets up, asks you to sign in (the same account), then shows a code.
 3. iPhone: scan the code with the Camera. The Mac and phone must be on the same Wi-Fi.
 
 ## Send it to friends
