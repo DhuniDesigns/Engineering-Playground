@@ -1,0 +1,11 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { guess, lookalikes, pickKeeper, safeToRemove } from '../src/rules.ts';
+const it = (id: string, x: any = {}) => ({ id, uri: id, kind: 'image', w: 10, h: 20, seconds: 0, time: 1, bytes: 1, sure: true, label: '', ...x }) as any;
+test('the oldest photo stays, unless another one is a favourite', () => { assert.equal(pickKeeper([{ id: 'b', time: 2, fav: false }, { id: 'a', time: 1, fav: false }]).keep.id, 'a'); assert.equal(pickKeeper([{ id: 'b', time: 2, fav: true }, { id: 'a', time: 1, fav: false }]).keep.id, 'b'); });
+test('a favourite is never offered as an extra', () => { const r = pickKeeper([{ id: 'a', time: 1, fav: true }, { id: 'b', time: 2, fav: true }, { id: 'c', time: 3, fav: false }]); assert.deepEqual(r.extras.map((e) => e.id), ['c']); });
+test('photos without a date do not beat dated ones', () => assert.equal(pickKeeper([{ id: 'a', time: null, fav: false }, { id: 'b', time: 9, fav: false }]).keep.id, 'b'));
+test('if the one meant to stay is binned too, its copies are spared', () => { const r = safeToRemove([it('keep'), it('x1', { keep: 'keep' }), it('x2', { keep: 'keep' }), it('other')]); assert.deepEqual(r.map((i) => i.id), ['keep', 'other']); });
+test('copies go when the one that stays is safe', () => assert.deepEqual(safeToRemove([it('x1', { keep: 'keep' }), it('x2', { keep: 'keep' })]).map((i) => i.id), ['x1', 'x2']));
+test('nothing is sent twice, and nothing can be its own twin', () => assert.deepEqual(safeToRemove([it('a'), it('a'), it('b', { keep: 'b' })]).map((i) => i.id), ['a']));
+test('only the same kind, shape and length are compared', () => { const g = lookalikes([it('a'), it('b'), it('c', { w: 11 }), it('d', { kind: 'video', seconds: 3 }), it('e', { kind: 'video', seconds: 4 })]); assert.deepEqual(g.map((l) => l.map((i) => i.id)), [['a', 'b']]); });
+test('size guesses are sensible', () => { assert.ok(guess('image', 1179, 2556, 0) < 2e6); const m = guess('video', 1920, 1080, 60); assert.ok(m > 60e6 && m < 200e6); });

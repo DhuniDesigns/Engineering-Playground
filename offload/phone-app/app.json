@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "Offload", "slug": "offload", "version": "1.0.0", "scheme": "offload", "orientation": "portrait", "icon": "./assets/icon.png", "userInterfaceStyle": "automatic",
+    "ios": { "supportsTablet": false, "bundleIdentifier": "com.hafsohbashar.offload.phone", "infoPlist": { "ITSAppUsesNonExemptEncryption": false } },
+    "android": { "package": "com.hafsohbashar.offload", "adaptiveIcon": { "foregroundImage": "./assets/android-icon-foreground.png", "backgroundImage": "./assets/android-icon-background.png" } },
+    "web": { "favicon": "./assets/favicon.png", "output": "single", "bundler": "metro" },
+    "experiments": { "baseUrl": "/Engineering-Playground/offload/phone" },
+    "plugins": [["expo-media-library", { "photosPermission": "Offload shows you your screenshots, videos and copies so you can choose what to delete. Your photos stay on your phone.", "savePhotosPermission": false, "granularPermissions": ["photo", "video"] }], ["expo-video", {}], "expo-font", "expo-asset", ["expo-splash-screen", { "backgroundColor": "#F4F4F6", "image": "./assets/icon.png", "imageWidth": 150, "dark": { "backgroundColor": "#0B0C10" } }]]
+  }
+}

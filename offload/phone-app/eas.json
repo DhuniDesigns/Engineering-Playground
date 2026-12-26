@@ -1,0 +1,1 @@
+{ "cli": { "version": ">=16.0.0", "appVersionSource": "remote" }, "build": { "friends": { "distribution": "internal", "android": { "buildType": "apk" } }, "store": { "autoIncrement": true } }, "submit": { "store": {} } }
