@@ -23,3 +23,20 @@ export function lookalikes<T extends { kind: string; w: number; h: number; secon
   for (const a of all) { const k = `${a.kind}|${a.w}|${a.h}|${Math.round(a.seconds * 10)}`; const l = m.get(k); if (l) l.push(a); else m.set(k, [a]); }
   return [...m.values()].filter((l) => l.length > 1).sort((a, b) => a.length - b.length);
 }
+
+/** Shots taken within a few seconds of each other in the same shape: usually several tries at one photo. */
+export function moments(photos: Item[], gap = 3000): Item[] {
+  const l = photos.filter((p) => p.time).sort((a, b) => a.time! - b.time!), out: Item[][] = []; let run: Item[] = [];
+  const close = () => { if (run.length > 1) out.push(run); run = []; };
+  for (const p of l) { const q = run.at(-1); if (q && (p.time! - q.time! > gap || p.w !== q.w || p.h !== q.h)) close(); run.push(p); }
+  close();
+  return out.sort((a, b) => b.length - a.length || b[0].time! - a[0].time!).flatMap((g) => { const mates = g.map(({ id, uri }) => ({ id, uri })); return g.map((p, i) => ({ ...p, moment: { n: i, mates } })); });
+}
+
+/** Rows for the picking grid: a heading for each month, then photos three at a time. */
+export type GridRow = { key: string; month: string; ids: string[] } | { key: string; items: Item[] };
+export function byMonth(items: Item[], across = 3, one?: string): GridRow[] {
+  const m = new Map<string, Item[]>();
+  for (const i of items) { const k = one ? one : i.time ? new Date(i.time).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : 'No date'; const l = m.get(k); if (l) l.push(i); else m.set(k, [i]); }
+  return [...m].flatMap(([month, l]) => [{ key: 'm' + month, month, ids: l.map((i) => i.id) }, ...Array.from({ length: Math.ceil(l.length / across) }, (_, n) => ({ key: `${month}${n}`, items: l.slice(n * across, n * across + across) }))]);
+}

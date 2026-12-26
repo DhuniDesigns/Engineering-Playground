@@ -1,6 +1,6 @@
 # Offload for phones
 
-Swipe through old screenshots, videos and exact copies. Left drops it in the bag, right keeps it. Nothing is deleted until you zip the bag and say yes to your phone's own question. Photos never leave the phone.
+Go through exact copies, screen recordings, videos, screenshots, shots taken in the same moment, every other photo, and files in any folder you choose. Swipe left or down to bag it, right to keep it, or use the grid to pick a whole month at once. The bag can be poked, turned and tapped open. Nothing is deleted until you zip the bag and say yes to your phone's own question. Photos never leave the phone.
 
 **Play with pretend photos:** https://dhunidesigns.github.io/Engineering-Playground/offload/phone/
 
@@ -20,6 +20,7 @@ Swipe through old screenshots, videos and exact copies. Left drops it in the bag
 - One of every set of copies always stays, even if you bag the one that was meant to stay (`src/rules.ts`, `npm test`).
 - Copies are matched by their full contents. Photos that live only in iCloud are never downloaded just to be compared.
 - Favourites are never offered.
+- Files have no bin on a phone, so the app asks about them separately before the zip deletes any. They are never remembered between launches.
 - iPhone: things go to Recently Deleted for about 30 days. Android: they are deleted for good, and the app says so first.
 
 The bag is the Mac app's own bag: `node scripts/make-bag.mjs` copies it in.

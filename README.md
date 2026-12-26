@@ -32,7 +32,7 @@ Keyboard: arrow keys move the zip, Enter closes it · light and dark · reduced-
 
 ![Offload for phones](media/offload-phone.png)
 
-The same bag, made for your thumb. Screenshots, videos and exact copies come up one card at a time: left drops into the bag, right keeps it. Pull the zip and your phone asks once before anything goes.
+The same bag, made for your thumb. Copies, screen recordings, videos, screenshots, near-identical shots, all photos and files come up one card at a time: left or down drops into the bag, right keeps it. Or pick a whole month from the grid. Poke the bag, turn it, rub it until it laughs, tap it to look inside. Pull the zip and your phone asks once before anything goes.
 
 ## Holiday post
 

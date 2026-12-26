@@ -1,10 +1,11 @@
 import { Album, Asset, AssetField, MediaSubtype, MediaType, Query, getPermissionsAsync, requestPermissionsAsync, type AssetMetadata } from 'expo-media-library';
-import { File } from 'expo-file-system';
+import { Directory, File } from 'expo-file-system';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
-import { guess, lookalikes, pickKeeper } from './rules';
-import type { Access, Item, Library } from './types';
+import { guess, lookalikes, moments, pickKeeper } from './rules';
+import type { Access, Item, Library, Scan } from './types';
 
+let whole: AssetMetadata[] = [], place: Directory | null = null;      // The chosen folder is held on to, because letting go of it ends our access.
 const NEWEST = { key: AssetField.CREATION_TIME, ascending: false } as const, PAGE = 1000;
 const toAccess = (p: Awaited<ReturnType<typeof getPermissionsAsync>>): Access => (p.granted ? (p.accessPrivileges === 'limited' ? 'some' : 'all') : p.canAskAgain ? 'ask' : 'no');
 
@@ -41,23 +42,23 @@ export const library: Library = {
   ask: async () => toAccess(await requestPermissionsAsync(false, ['photo', 'video'])),
 
   async load() {
-    await openWeights();
-    const image = () => new Query().eq(AssetField.MEDIA_TYPE, MediaType.IMAGE);
-    let shots: AssetMetadata[] = [];
-    if (Platform.OS === 'ios') shots = await every(() => image().contains(AssetField.MEDIA_SUBTYPES, MediaSubtype.SCREENSHOT));
-    else { const al = await Album.get('Screenshots'); if (al) shots = await every(() => image().album(al)); }
-    const vids = await every(() => new Query().eq(AssetField.MEDIA_TYPE, MediaType.VIDEO));
-    const ready = (l: AssetMetadata[]) => l.filter((a) => !a.isFavorite).map(toItem).map((i) => { const w = weights.get(i.id); return typeof w === 'number' ? { ...i, bytes: w, sure: true } : i; });
-    const screenshots = ready(shots).map((i) => ({ ...i, label: 'Screenshot' })).reverse(), videos = ready(vids).sort((a, b) => b.bytes - a.bytes);
-    // Weigh the ones people see first, so the numbers are real where it matters.
-    await pool([...videos.slice(0, 60), ...screenshots.slice(0, 60)], 6, () => false, async (i) => { const w = await weigh(i.id); if (typeof w === 'number') { i.bytes = w; i.sure = true; } });
-    keepWeights();
-    return { screenshots, videos: videos.sort((a, b) => b.bytes - a.bytes), total: shots.length + vids.length };
+    await openWeights(); whole = await every(() => new Query());
+    const android = new Set<string>(); if (Platform.OS === 'android') { const al = await Album.get('Screenshots').catch(() => null); if (al) for (const a of await every(() => new Query().album(al))) android.add(a.id); }
+    const out: Scan = { recordings: [], videos: [], screenshots: [], moments: [], photos: [] };
+    for (const a of whole) {
+      if (a.isFavorite || (a.mediaType !== MediaType.IMAGE && a.mediaType !== MediaType.VIDEO)) continue;
+      const i = toItem(a), w = weights.get(i.id); if (typeof w === 'number') { i.bytes = w; i.sure = true; } if (android.has(i.id) && i.kind === 'image') i.label = 'Screenshot';
+      (i.label === 'Screen recording' ? out.recordings : i.kind === 'video' ? out.videos : i.label === 'Screenshot' ? out.screenshots : out.photos).push(i);
+    }
+    const heavy = (l: Item[]) => l.sort((a, b) => b.bytes - a.bytes); heavy(out.recordings); heavy(out.videos); out.screenshots.reverse(); out.photos.reverse();     // Heaviest film first, oldest pictures first.
+    await pool([...out.recordings.slice(0, 40), ...out.videos.slice(0, 60), ...out.screenshots.slice(0, 60), ...out.photos.slice(0, 40)], 6, () => false, async (i) => { const w = await weigh(i.id); if (typeof w === 'number') { i.bytes = w; i.sure = true; } });
+    heavy(out.recordings); heavy(out.videos); out.moments = moments(out.photos); keepWeights();
+    return out;
   },
 
   async copies(onStep, stopped) {
     await openWeights();
-    const all = await every(() => new Query()), fav = new Set(all.filter((a) => a.isFavorite).map((a) => a.id));
+    const all = whole.length ? whole : await every(() => new Query()), fav = new Set(all.filter((a) => a.isFavorite).map((a) => a.id));
     const groups = lookalikes(all.filter((a) => a.mediaType === MediaType.IMAGE || a.mediaType === MediaType.VIDEO).map(toItem)), of = groups.reduce((n, g) => n + g.length, 0);
     const sets: Item[] = []; let done = 0, cloud = 0;
     for (const g of groups) {
@@ -75,18 +76,37 @@ export const library: Library = {
     return { sets: sets.sort((a, b) => b.bytes * b.extras!.length - a.bytes * a.extras!.length), cloud };
   },
 
+  async folder() {
+    let dir: Directory; try { dir = await Directory.pickDirectoryAsync(); } catch { return null; }
+    place = dir; const items: Item[] = [], todo: [Directory, number][] = [[dir, 0]];
+    while (todo.length && items.length < 5000) {
+      const [d, deep] = todo.pop()!; let l: (Directory | File)[]; try { l = d.list(); } catch { continue; }
+      for (const f of l) {
+        if (f.name.startsWith('.')) continue;
+        if (f instanceof Directory) { if (deep < 4 && !/\.(app|bundle|pages|key|numbers|photoslibrary|band|logicx)$/i.test(f.name)) todo.push([f, deep + 1]); continue; }
+        const bytes = f.size ?? 0; if (!bytes) continue; let time: number | null = null; try { time = f.info().modificationTime ?? null; } catch { /* no date */ }
+        items.push({ id: f.uri, uri: /\.(jpe?g|png|heic|webp|gif)$/i.test(f.name) ? { uri: f.uri } : null, kind: 'file', w: 0, h: 0, seconds: 0, time: time && time < 1e12 ? time * 1000 : time, bytes, sure: true, label: f.name });
+      }
+    }
+    return { name: place.name, items: items.sort((a, b) => b.bytes - a.bytes) };
+  },
+
   play: async (i) => ({ uri: await new Asset(i.id).getUri() }),
 
-  async remove(items) {
-    const ids: string[] = [];
+  async remove(items, sureAboutFiles) {
+    const files = items.filter((i) => i.kind === 'file'), gone: string[] = [], ids: string[] = [];
+    if (files.length && !(await sureAboutFiles(files.length))) return [];
     for (const i of items) {
-      try { await new Asset(i.id).getInfo(); } catch { continue; }                         // Already gone.
+      if (i.kind === 'file') continue;
+      try { await new Asset(i.id).getInfo(); } catch { gone.push(i.id); continue; }         // Already gone.
       if (i.keep) { try { await new Asset(i.keep).getInfo(); } catch { continue; } }        // Its twin has gone, so this one stays.
       ids.push(i.id);
     }
-    if (!ids.length) return true;
-    try { await Asset.delete(ids.map((id) => new Asset(id))); }
-    catch { let left = 0; for (const id of ids.slice(0, 3)) { try { await new Asset(id).getInfo(); left++; } catch { /* gone */ } } return left === 0; }
-    return true;
+    if (ids.length) {
+      try { await Asset.delete(ids.map((id) => new Asset(id))); gone.push(...ids); }
+      catch { let left = 0; for (const id of ids.slice(0, 3)) { try { await new Asset(id).getInfo(); left++; } catch { /* gone */ } } if (left) return gone; gone.push(...ids); }   // They said no: leave the files alone too.
+    }
+    for (const i of files) { try { const f = new File(i.id); if (f.size === i.bytes) { f.delete(); gone.push(i.id); } } catch { /* it stays in the bag */ } }
+    return gone;
   },
 };

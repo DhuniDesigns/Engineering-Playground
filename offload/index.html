@@ -216,7 +216,7 @@ const KEYS = Object.keys(GROUPS);
 
 /* ---------- the bag: 3D from bag3d.js, or drawn flat where 3D can't run ---------- */
 const clamp01 = (x) => Math.min(1, Math.max(0, x)), ICON = {};
-const L = 56, R = 284, Y = 118, SLOT = { copies: 112, caches: 142, installers: 173, screenshots: 205, logs: 235, big: 262 };
+const L = 56, R = 284, Y = 118, SLOT = { copies: 112, caches: 142, installers: 173, screenshots: 205, logs: 235, big: 262, camera: 142, film: 235, polaroid: 190 };
 class Bag {
   constructor(el, { zip = false } = {}) {
     this.el = el; this.v = {}; this.mood = 'calm'; this.look = [0, 0]; this.blink = false; this.raf = 0;
@@ -282,7 +282,7 @@ class Bag {
     for (const k of KEYS) {
       const covered = SLOT[k] < zx + 16 ? 1 : 0; if (covered !== this.items[k].cov) { this.items[k].cov = covered; }
       const sink = Math.min(1, Math.max(0, (zx + 30 - SLOT[k]) / 34)), out = this.get('i_' + k) * (1 - sink);
-      const h = { copies: 66, caches: 60, installers: 72, screenshots: 62, logs: 72, big: 58 }[k], tilt = { copies: -10, caches: 7, installers: -4, screenshots: 6, logs: -7, big: 9 }[k];
+      const h = { copies: 66, caches: 60, installers: 72, screenshots: 62, logs: 72, big: 58 }[k] ?? 60, tilt = { copies: -10, caches: 7, installers: -4, screenshots: 6, logs: -7, big: 9 }[k] ?? 4;
       this.items[k].setAttribute('transform', `translate(${SLOT[k] - 26} ${Y + 14 - h * out + (1 - out) * 20}) rotate(${tilt} 26 60) scale(1.1)`);
       this.items[k].style.visibility = out > .02 ? '' : 'hidden';
     }
