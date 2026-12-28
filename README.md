@@ -101,7 +101,8 @@ A working redesign of selling crypto for naira. One coin with two sides: slide i
 - **Start with the naira:** type what you need in your bank and it works out what to sell, with the fee already included. Flip it to type in crypto instead.
 - **A wheel for the coin and its network:** pull outwards from the button. The first ring is the coin, the second is its network. The middle shows how much you'd sell and the fee. A network where you have nothing can't be picked.
 - **A price that waits:** the price is held for a minute, and you can see it counting down. If it moves, everything stops and shows the new amount before you agree.
-- **The slide:** the coin turns over as you drag, one amount counts down and the other counts up. Let go early and nothing is sold. There is a tap option too.
+- **The slide:** the coin and the big number turn over together as you drag, from dollars to naira, and the light behind them turns green. Let go early and nothing is sold. There is a tap option too.
+- **Nothing disappears:** the coin and the amount are carried from screen to screen, so you never lose sight of your money.
 - **On its way:** three plain steps, then the coin drops into your bank. If the bank is slow it says so, and you can send it to another one.
 - The coins are modelled and rendered in Blender. Works in light and dark, with the keyboard and with reduced motion.
 - Inspired by a radial menu on beui.dev by Shashank, and type details by Michael Nowak.
