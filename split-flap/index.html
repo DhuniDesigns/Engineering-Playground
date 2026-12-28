@@ -19,12 +19,12 @@
   --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --ease-out:cubic-bezier(.23,1,.32,1);
   --flap:#202329; --flap-hi:#2a2e36; --char:#f1efe6; --amber:#ffc83d;
-  --bw:min(94vw,780px);
+  --bw:min(86vw,780px);
 }
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{min-height:100svh;overflow-x:hidden;color:var(--ink);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased;background:#f3f4f6;touch-action:manipulation}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(70% 55% at 50% 38%,rgba(255,255,255,.95),transparent 70%)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(46% 42% at 50% 22%,rgba(255,255,255,1),rgba(255,255,255,0) 72%),radial-gradient(120% 70% at 50% 120%,rgba(160,170,190,.28),transparent 70%)}
 button,input{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
@@ -38,8 +38,20 @@ button:focus-visible,input:focus-visible{outline:2px solid #2563eb;outline-offse
 
 main{position:relative;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:22px;padding:calc(64px + env(safe-area-inset-top,0px)) 0 calc(28px + env(safe-area-inset-bottom,0px))}
 
+/* ---------- the stage: the board hangs on the wall, in perspective ---------- */
+.stage3d{position:relative;perspective:1500px;perspective-origin:50% 30%}
+.rig{position:relative;transform-style:preserve-3d;will-change:transform}
+.wallshadow{position:absolute;left:4%;right:4%;top:10%;bottom:-6%;border-radius:40px;background:rgba(25,32,55,.42);filter:blur(34px);transform:translateZ(-70px);pointer-events:none}
+.slabs{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.slabs i{position:absolute;inset:0;border-radius:22px;background:#0d0e11}
+.slabs i:first-child{background:#2a2d34}
+.slabs i:last-child{background:#0a0b0d}
+.light{position:absolute;inset:0;border-radius:22px;pointer-events:none;z-index:6;mix-blend-mode:screen;opacity:.9}
+.mount{position:absolute;top:-34px;width:2px;height:34px;background:linear-gradient(#9aa0ad,#5b6070);transform:translateZ(-30px)}
+.mount.l{left:18%}.mount.r{right:18%}
+.mount::before{content:"";position:absolute;top:-5px;left:-4px;width:10px;height:6px;border-radius:3px;background:#c9ccd3;box-shadow:inset 0 -1px 0 rgba(0,0,0,.2)}
 /* ---------- the board: a dark housing with screws, rows of flaps ---------- */
-.board{position:relative;width:var(--bw);padding:calc(var(--bw) * .035) calc(var(--bw) * .04) calc(var(--bw) * .04);border-radius:22px;background:linear-gradient(#1b1d22,#121418);
+.board{position:relative;transform-style:preserve-3d;width:var(--bw);padding:calc(var(--bw) * .035) calc(var(--bw) * .04) calc(var(--bw) * .04);border-radius:22px;background:linear-gradient(#1b1d22,#121418);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(255,255,255,.03),0 2px 3px rgba(20,24,40,.2),0 40px 70px -36px rgba(20,30,60,.55)}
 .screw{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6b6f78,#2b2e34 70%);box-shadow:0 1px 0 rgba(255,255,255,.06)}
 .screw::after{content:"";position:absolute;left:2px;right:2px;top:4.25px;height:1.5px;background:#17191d;transform:rotate(var(--r,30deg))}
@@ -57,11 +69,15 @@ main{position:relative;min-height:100svh;display:grid;place-content:center;justi
 .colon i{width:calc(var(--bw) * .009);aspect-ratio:1;border-radius:50%;background:#e9e6db;opacity:.9}
 
 /* ---------- one flap cell ---------- */
-.cell{position:relative;width:var(--w);height:var(--h);perspective:calc(var(--h) * 4);border-radius:calc(var(--w) * .1);cursor:pointer;flex:none;
+.cell{position:relative;width:var(--w);height:var(--h);perspective:calc(var(--h) * 4);transform:translateZ(5px);border-radius:calc(var(--w) * .1);cursor:pointer;flex:none;
   box-shadow:0 2px 3px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.4)}
 .cell .hf{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:var(--flap);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .cell .top{top:0;border-radius:calc(var(--w) * .1) calc(var(--w) * .1) 0 0;background:linear-gradient(var(--flap-hi),var(--flap));transform-origin:50% 100%}
 .cell .bot{bottom:0;border-radius:0 0 calc(var(--w) * .1) calc(var(--w) * .1);background:linear-gradient(#1c1f24,#16181c);transform-origin:50% 0}
+.cell .bot:not(.fl){box-shadow:0 1.5px 0 #0c0d10,0 3px 0 #1a1c21,0 4.5px 0 #0c0d10}
+.cell .top:not(.fl){box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.row,.line,.dest,.board > .line{transform-style:preserve-3d}
+.cell .slot{position:absolute;inset:-4px;border-radius:calc(var(--w) * .16);background:#08090b;box-shadow:inset 0 2px 4px rgba(0,0,0,.8);transform:translateZ(-5px)}
 .cell .hf span{display:block;height:var(--h);line-height:var(--h);text-align:center;font:var(--fw,700) calc(var(--h) * .72)/var(--h) var(--mono);color:var(--c,var(--char));letter-spacing:-.02em}
 .cell .bot span{transform:translateY(-50%)}
 .cell .fl{z-index:2;visibility:hidden}
@@ -89,6 +105,7 @@ main{position:relative;min-height:100svh;display:grid;place-content:center;justi
 <button class="sound" id="snd" type="button" aria-pressed="true" aria-label="Sound"><i class="ph ph-speaker-high on"></i><i class="ph ph-speaker-slash off"></i></button>
 
 <main>
+  <div class="stage3d" id="stage3d"><div class="rig" id="rig"><div class="wallshadow"></div><i class="mount l"></i><i class="mount r"></i><div class="slabs" id="slabs"></div>
   <section class="board" id="board" aria-label="Departures board counting down to the new year">
     <i class="screw a"></i><i class="screw b"></i><i class="screw c"></i><i class="screw d"></i>
     <div class="head"><span class="lbl">Next departure</span><span class="lbl" id="clock">--:--</span></div>
@@ -103,7 +120,9 @@ main{position:relative;min-height:100svh;display:grid;place-content:center;justi
     </div>
     <div class="sep"></div>
     <div class="line wish"><span class="lbl">Your wish</span><div class="row" id="rWish"></div></div>
+    <div class="light" id="light"></div>
   </section>
+  </div></div>
 
   <div class="controls">
     <form class="compose" id="form" autocomplete="off">
@@ -117,6 +136,7 @@ main{position:relative;min-height:100svh;display:grid;place-content:center;justi
     <p class="hint"><b>Tap</b> any flap to flick it · <b>H</b> hides this</p>
   </div>
   <p class="sr" aria-live="polite" id="live"></p>
+<canvas id="fx" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20"></canvas>
 </main>
 
 <script>
@@ -147,7 +167,7 @@ class Cell {
   constructor(parent, set, w, h){
     this.set = set; this.ch = set[0]; this.queue = null; this.busy = false;
     const el = this.el = document.createElement('div'); el.className = 'cell'; el.style.setProperty('--w', w); el.style.setProperty('--h', h);
-    el.innerHTML = '<div class="hf top"><span></span></div><div class="hf bot"><span></span></div><div class="hf top fl"><span></span></div><div class="hf bot fl"><span></span></div>';
+    el.innerHTML = '<i class="slot"></i><div class="hf top"><span></span></div><div class="hf bot"><span></span></div><div class="hf top fl"><span></span></div><div class="hf bot fl"><span></span></div>';
     [this.top, this.bot, this.ft, this.fb] = [...el.querySelectorAll('span')]; this.ftEl = this.ft.parentNode; this.fbEl = this.fb.parentNode;
     this.top.textContent = this.bot.textContent = this.ch;
     el.addEventListener('click', () => { Sound.ensure(); if (!this.busy) this.flip(this.next(this.ch), 150); });
@@ -216,7 +236,7 @@ function tick(){
   if (left <= 0 && !arrived) arrive();
 }
 async function arrive(){
-  arrived = true; Sound.chime(); buzz([30, 60, 30, 60, 80]);
+  arrived = true; Sound.chime(); buzz([30, 60, 30, 60, 80]); JOLT.v = 9; burst();
   // every flap on the board shuffles once, then the board lands on the new year
   setText(dest, String(YEAR), 34, 70, true);
   setText(wish, ' HAPPY NEW YEAR ', 40, 40, true);
@@ -246,12 +266,48 @@ $('#preview').addEventListener('click', () => {
 
 addEventListener('keydown', e => { if (e.target === input || e.metaKey || e.ctrlKey || e.altKey) return; if (e.key.toLowerCase() === 'h') document.body.classList.toggle('clean'); });
 
-/* ---------- start: the board wakes up and clatters into place ---------- */
+/* ---------- 3D: a thick board on the wall that leans toward your pointer ---------- */
+const rig = $('#rig'), light = $('#light');
+{ const sl = $('#slabs'); for (let k = 0; k < 12; k++){ const d = document.createElement('i'); d.style.transform = `translateZ(${-(k + 1) * 2.2}px)`; sl.appendChild(d); } }
+const Sp = (x, k = 120, c = 16) => ({ x, v: 0, t: x, k, c, step(dt){ this.v += (-this.k * (this.x - this.t) - this.c * this.v) * dt; this.x += this.v * dt; } });
+const REST = { x: 5, y: innerWidth < 600 ? -4 : -8 };                                       // the board hangs at a slight angle so you read it as an object
+const RX = Sp(REDUCED ? REST.x : 62, 70, 11), RY = Sp(REDUCED ? REST.y : -24, 70, 12), TZ = Sp(REDUCED ? 0 : -260, 60, 13), JOLT = Sp(0, 260, 9);
+RX.t = REST.x; RY.t = REST.y; TZ.t = 0;
+const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+addEventListener('pointermove', e => { if (!fine) return; const nx = e.clientX / innerWidth - .5, ny = e.clientY / innerHeight - .5; RY.t = REST.y + nx * 18; RX.t = REST.x - ny * 12; });
+document.addEventListener('pointerleave', () => { RX.t = REST.x; RY.t = REST.y; });
+addEventListener('deviceorientation', e => { if (fine || e.gamma == null) return; RY.t = REST.y + Math.max(-14, Math.min(14, e.gamma * .5)); RX.t = REST.x + Math.max(-10, Math.min(10, (e.beta - 45) * -.3)); });
+let lastT = performance.now();
+function frame3d(t){
+  const dt = Math.min(.033, (t - lastT) / 1000); lastT = t;
+  RX.step(dt); RY.step(dt); TZ.step(dt); JOLT.step(dt);
+  rig.style.transform = `translate3d(0, ${(JOLT.x * 6).toFixed(2)}px, ${TZ.x.toFixed(1)}px) rotateX(${(RX.x + JOLT.x * 2).toFixed(3)}deg) rotateY(${RY.x.toFixed(3)}deg)`;
+  // the overhead light slides across the face as it turns
+  const lx = 50 + RY.x * 2.2, ly = -10 - RX.x * 3;
+  light.style.background = `radial-gradient(80% 60% at ${lx.toFixed(1)}% ${ly.toFixed(1)}%, rgba(255,255,255,.13), rgba(255,255,255,0) 70%), linear-gradient(${(100 + RY.x * 3).toFixed(1)}deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.05) 50%, rgba(255,255,255,0) 60%)`;
+  drawFx(dt); requestAnimationFrame(frame3d);
+}
+
+/* ---------- at midnight: paper flaps rain down ---------- */
+const fx = $('#fx'), g = fx.getContext('2d'); let bits = [];
+function sizeFx(){ const d = Math.min(2, devicePixelRatio || 1); fx.width = innerWidth * d; fx.height = innerHeight * d; g.setTransform(d, 0, 0, d, 0, 0); }
+sizeFx(); addEventListener('resize', sizeFx);
+function burst(){ if (REDUCED) return; const cols = ['#ffc83d', '#f1efe6', '#202329', '#ffc83d', '#e9e6db'];
+  for (let i = 0; i < 150; i++) bits.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .6, vx: (Math.random() - .5) * 60, vy: 80 + Math.random() * 140, r: Math.random() * 6, vr: (Math.random() - .5) * 8, f: Math.random() * 6, vf: 6 + Math.random() * 10, w: 8 + Math.random() * 6, h: 12 + Math.random() * 8, c: cols[i % cols.length] }); }
+function drawFx(dt){ if (!bits.length) return; g.clearRect(0, 0, innerWidth, innerHeight);
+  bits = bits.filter(b => b.y < innerHeight + 30);
+  for (const b of bits){ b.vy += 60 * dt; b.x += b.vx * dt + Math.sin(b.f) * 20 * dt; b.y += b.vy * dt; b.r += b.vr * dt; b.f += b.vf * dt;
+    g.save(); g.translate(b.x, b.y); g.rotate(b.r); g.scale(1, Math.cos(b.f)); g.fillStyle = b.c; g.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(-b.w / 2, -.5, b.w, 1); g.restore(); }
+  if (!bits.length) g.clearRect(0, 0, innerWidth, innerHeight); }
+
+/* ---------- start: the board swings up onto the wall and clatters into place ---------- */
+requestAnimationFrame(frame3d);
 setTimeout(() => {
   setText(dest, String(YEAR), 70, 90);
   setText(wish, myWish || ' MAKE A WISH', 55, 30);
   tick(); setInterval(tick, 250);
-}, 350);
+}, REDUCED ? 50 : 700);
 }
 </script>
 <script src="../embed.js"></script>
