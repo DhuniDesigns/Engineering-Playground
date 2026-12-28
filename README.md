@@ -92,6 +92,24 @@ Springs for flip, tear and slide-in · soft clicks, tones and haptics (shared so
 
 ---
 
+## Two Sides: Crypto to Naira, Redesigned
+
+A working redesign of selling crypto for naira. One coin with two sides: slide it through the glass and it turns over from dollars to naira. Fourth in the "Nigerian flows, redesigned" series. All prices, fees, names and banks are made up, and no real money moves. Stills are in `media/crypto-naira-1…5.png`.
+
+![Crypto to naira, redesigned](media/crypto-naira.png)
+
+- **Start with the naira:** type what you need in your bank and it works out what to sell, with the fee already included. Flip it to type in crypto instead.
+- **A wheel for the coin and its network:** pull outwards from the button. The first ring is the coin, the second is its network. The middle shows how much you'd sell and the fee. A network where you have nothing can't be picked.
+- **A price that waits:** the price is held for a minute, and you can see it counting down. If it moves, everything stops and shows the new amount before you agree.
+- **The slide:** the coin turns over as you drag, one amount counts down and the other counts up. Let go early and nothing is sold. There is a tap option too.
+- **On its way:** three plain steps, then the coin drops into your bank. If the bank is slow it says so, and you can send it to another one.
+- The coins are modelled and rendered in Blender. Works in light and dark, with the keyboard and with reduced motion.
+- Inspired by a radial menu on beui.dev by Shashank, and type details by Michael Nowak.
+
+[Live demo](https://dhunidesigns.github.io/Engineering-Playground/crypto-naira/) · [Source](crypto-naira/index.html)
+
+---
+
 ## Buying Light, Redesigned
 
 A working redesign of buying prepaid electricity in Nigeria, set at the worst moment: you've paid, the token hasn't come, and you're in the dark. Third in the "Nigerian flows, redesigned" series. All data and prices are mock. Stills are in `media/buy-light-1…5.png`.
