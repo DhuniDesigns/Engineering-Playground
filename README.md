@@ -111,7 +111,7 @@ A working redesign of selling crypto for naira. One coin with two sides: slide i
 - **A price that waits:** the price is held for a minute, and you can see it counting down. If it moves, everything stops and shows the new amount before you agree.
 - **The slide:** the coin and the big number turn over together as you drag, from dollars to naira, and the light behind them turns green. Let go early and nothing is sold. There is a tap option too.
 - **Nothing disappears:** the coin and the amount are carried from screen to screen, so you never lose sight of your money.
-- **On its way:** three plain steps, then the coin drops into your bank. If the bank is slow it says so, and you can send it to another one.
+- **On its way:** three plain steps while the naira coin spins above them. It gets a kick when a step is done, slows down when the bank does, and you can flick it while you wait. Then it drops into your bank. If the bank is slow it says so, and you can send it to another one.
 - The coins are modelled and rendered in Blender. Works in light and dark, with the keyboard and with reduced motion.
 - Inspired by a radial menu on beui.dev by Shashank, and type details by Michael Nowak.
 
