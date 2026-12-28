@@ -34,6 +34,14 @@ Keyboard: arrow keys move the zip, Enter closes it · light and dark · reduced-
 
 The same bag, made for your thumb. Copies, screen recordings, videos, screenshots, near-identical shots, all photos and files come up one card at a time: left or down drops into the bag, right keeps it. Or pick a whole month from the grid. Poke the bag, turn it, rub it until it laughs, tap it to look inside. Pull the zip and your phone asks once before anything goes.
 
+## Resolution jar
+
+[Live](https://dhunidesigns.github.io/Engineering-Playground/resolution-jar/) · `resolution-jar/index.html`
+
+![Resolution jar](media/resolution-jar.png)
+
+A glass jar with a gingham lid tied in twine, for New Year resolutions. Write one on a lined paper slip, pick its colour and press Fold it in: the paper folds into thirds like a letter, the lid pops off, and the slip flips over and drops into the jar. Inside, every slip is a small physics body (three points on a rigid stick), so they tumble, stack and lie flat, and clink against the glass when they hit it hard. Drag the jar, press Shake or shake your phone to mix them. Draw one pulls a random slip up through the neck and unfolds it in front of you. Done it stamps it in red ink and takes it out of the jar; Put it back folds it and drops it in again. Everything is kept in the browser. Keyboard: Enter folds it in, S shakes, D draws or marks done, Esc puts it back, H hides the controls · sound toggle · reduced-motion support
+
 ## Holiday post
 
 [Live](https://dhunidesigns.github.io/Engineering-Playground/holiday-card/) · `holiday-card/index.html`
