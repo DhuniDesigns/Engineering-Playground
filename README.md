@@ -112,7 +112,7 @@ Paying rent in Nigeria often means a whole year at once, a bill with extra fees 
 - **Safe ways out:** pay the account on the lease, call the landlady on the number in the lease (not the one in the message), or don't pay yet.
 - **Proof at the end:** a signed receipt that says what was paid and for which months. Then next year's card starts empty.
 - **The stamp:** pick it up and it turns to face the paper, then lands with weight and leaves ink. There is a tap option too.
-- **Five seconds to change your mind:** take it back and the ink fades. Nothing is sent until the time is up.
+- **Three seconds to change your mind:** a line runs out while you can still take it back, and holding the button stops it. Nothing is sent until the line is empty.
 - **What it may do alone:** you set the limit for small bills. "Stop if an account changes" can't be turned off.
 - The stamp is modelled and rendered in Blender. Works in light and dark, with the keyboard and with reduced motion.
 
