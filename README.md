@@ -100,6 +100,24 @@ Springs for flip, tear and slide-in · soft clicks, tones and haptics (shared so
 
 ---
 
+## You Hold the Stamp
+
+An AI that pays your rent, designed around one decision: when should it act, and when should it ask? It can read, check and prepare everything, but only your hand can stamp the slip. All people, banks and account numbers are made up, and no real money moves. Stills are in `media/rent-stamp-1…5.png`.
+
+![You hold the stamp](media/rent-stamp.png)
+
+- **It stops by itself:** a WhatsApp message asks for the rent to go to a new account. The AI compares it with the lease, sees three digits are different and the name is wrong, and stops before any money leaves.
+- **You can see why:** a glass lens runs along both numbers and circles what doesn't match. Drag it to check for yourself. "How I checked" lists each step and what it found.
+- **Ways out that are safe:** pay the account on the lease, call the landlord on the number in the lease (not the one in the message), or don't pay yet. Each answer from the call leads somewhere different.
+- **The stamp:** pick it up and it turns to face the paper, then lands with weight and leaves ink. There is a tap option too.
+- **Five seconds to change your mind:** take it back and the ink fades. Nothing is sent until the time is up.
+- **What it may do alone:** you set the limit for small bills. "Stop if an account changes" can't be turned off.
+- The stamp is modelled and rendered in Blender. Works in light and dark, with the keyboard and with reduced motion.
+
+[Live demo](https://dhunidesigns.github.io/Engineering-Playground/rent-stamp/) · [Source](rent-stamp/index.html)
+
+---
+
 ## Two Sides: Crypto to Naira, Redesigned
 
 A working redesign of selling crypto for naira. One coin with two sides: slide it through the glass and it turns over from dollars to naira. Fourth in the "Nigerian flows, redesigned" series. All prices, fees, names and banks are made up, and no real money moves. Stills are in `media/crypto-naira-1…5.png`.
