@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f4f6">
+<title>Next departure: 2027</title>
+<meta name="description" content="A split-flap departures board counting down to the New Year. Post a wish and watch it clack into place.">
+<meta name="claude:search" content="Split-flap countdown. An airport departures board counts down to midnight on New Year's Eve with real flapping characters and clacks. Type a wish and every flap cycles through the alphabet to spell it. Tap any flap to flick it. Preview midnight to see the board arrive in the new year.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<style>
+/* Glass Slider family. A departures board, counting down to the new year. */
+:root{
+  --ink:#15171c; --ink-2:#5b6070; --ink-3:#9aa0ad;
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --flap:#202329; --flap-hi:#2a2e36; --char:#f1efe6; --amber:#ffc83d;
+  --bw:min(94vw,780px);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{min-height:100svh;overflow-x:hidden;color:var(--ink);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased;background:#f3f4f6;touch-action:manipulation}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(70% 55% at 50% 38%,rgba(255,255,255,.95),transparent 70%)}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
+.brand{position:fixed;z-index:5;top:calc(22px + env(safe-area-inset-top,0px));left:calc(22px + env(safe-area-inset-left,0px));font:500 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+.sound{position:fixed;z-index:5;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);font-size:21px;transition:transform 160ms var(--ease-out)}
+.sound:active{transform:scale(.94)}
+.sound .off{display:none}.sound[aria-pressed="false"] .on{display:none}.sound[aria-pressed="false"] .off{display:block}
+.hint{margin:0;text-align:center;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.hint b{font-weight:500;color:var(--ink-2)}
+.clean .brand,.clean .sound,.clean .controls,.clean .hint{visibility:hidden}
+
+main{position:relative;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:22px;padding:calc(64px + env(safe-area-inset-top,0px)) 0 calc(28px + env(safe-area-inset-bottom,0px))}
+
+/* ---------- the board: a dark housing with screws, rows of flaps ---------- */
+.board{position:relative;width:var(--bw);padding:calc(var(--bw) * .035) calc(var(--bw) * .04) calc(var(--bw) * .04);border-radius:22px;background:linear-gradient(#1b1d22,#121418);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(255,255,255,.03),0 2px 3px rgba(20,24,40,.2),0 40px 70px -36px rgba(20,30,60,.55)}
+.screw{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6b6f78,#2b2e34 70%);box-shadow:0 1px 0 rgba(255,255,255,.06)}
+.screw::after{content:"";position:absolute;left:2px;right:2px;top:4.25px;height:1.5px;background:#17191d;transform:rotate(var(--r,30deg))}
+.screw.a{left:12px;top:12px}.screw.b{right:12px;top:12px;--r:-20deg}.screw.c{left:12px;bottom:12px;--r:70deg}.screw.d{right:12px;bottom:12px;--r:10deg}
+.row{display:flex;align-items:flex-end;gap:calc(var(--bw) * .006)}
+.lbl{font:600 calc(var(--bw) * .016)/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#8b909b}
+.head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:calc(var(--bw) * .02)}
+.head .lbl b{color:var(--amber);font-weight:600}
+.line{display:grid;gap:calc(var(--bw) * .012)}
+.sep{height:1px;margin:calc(var(--bw) * .03) 0 calc(var(--bw) * .025);background:linear-gradient(90deg,transparent,rgba(255,255,255,.09),transparent)}
+.dest{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.units{display:flex;gap:calc(var(--bw) * .006);margin-top:8px}
+.units span{text-align:center;font:600 calc(var(--bw) * .0145)/1 var(--mono);letter-spacing:.14em;color:#6f7480}
+.colon{width:calc(var(--bw) * .022);align-self:center;display:grid;gap:calc(var(--bw) * .018);justify-items:center;padding-bottom:2px}
+.colon i{width:calc(var(--bw) * .009);aspect-ratio:1;border-radius:50%;background:#e9e6db;opacity:.9}
+
+/* ---------- one flap cell ---------- */
+.cell{position:relative;width:var(--w);height:var(--h);perspective:calc(var(--h) * 4);border-radius:calc(var(--w) * .1);cursor:pointer;flex:none;
+  box-shadow:0 2px 3px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.4)}
+.cell .hf{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:var(--flap);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cell .top{top:0;border-radius:calc(var(--w) * .1) calc(var(--w) * .1) 0 0;background:linear-gradient(var(--flap-hi),var(--flap));transform-origin:50% 100%}
+.cell .bot{bottom:0;border-radius:0 0 calc(var(--w) * .1) calc(var(--w) * .1);background:linear-gradient(#1c1f24,#16181c);transform-origin:50% 0}
+.cell .hf span{display:block;height:var(--h);line-height:var(--h);text-align:center;font:var(--fw,700) calc(var(--h) * .72)/var(--h) var(--mono);color:var(--c,var(--char));letter-spacing:-.02em}
+.cell .bot span{transform:translateY(-50%)}
+.cell .fl{z-index:2;visibility:hidden}
+.cell::after{content:"";position:absolute;z-index:3;left:0;right:0;top:50%;height:1.5px;margin-top:-.75px;background:#0b0c0e;box-shadow:0 1px 0 rgba(255,255,255,.04)}
+.cell::before{content:"";position:absolute;z-index:3;top:calc(50% - 3px);width:2px;height:6px;left:-1px;background:#0b0c0e;border-radius:1px;box-shadow:calc(var(--w) - 0px) 0 0 #0b0c0e}
+.amber .cell{--c:var(--amber)}
+.wish .cell{--fw:600}
+
+/* ---------- controls under the board ---------- */
+.controls{width:var(--bw);display:grid;gap:12px;justify-items:center}
+.compose{width:100%;max-width:520px;display:flex;gap:8px;padding:6px;border-radius:999px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(20,24,40,.08),0 1px 2px rgba(20,24,40,.05),0 20px 40px -28px rgba(30,45,90,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.compose input{flex:1;border:0;background:transparent;padding:0 14px;height:44px;font:500 15px var(--mono);letter-spacing:.06em;text-transform:uppercase;outline:none}
+.compose input::placeholder{color:var(--ink-3);text-transform:none;letter-spacing:0;font-family:var(--sans)}
+.pill{height:44px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:500;white-space:nowrap;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(20,24,40,.08);transition:transform 160ms var(--ease-out),opacity .2s}
+.pill i{font-size:17px}
+.pill:active{transform:scale(.96)}
+.pill.dark{background:#15171c;color:#fff;box-shadow:0 10px 20px -10px rgba(20,24,40,.6)}
+.pill[disabled]{opacity:.4;pointer-events:none}
+.row2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<span class="brand">Departures</span>
+<button class="sound" id="snd" type="button" aria-pressed="true" aria-label="Sound"><i class="ph ph-speaker-high on"></i><i class="ph ph-speaker-slash off"></i></button>
+
+<main>
+  <section class="board" id="board" aria-label="Departures board counting down to the new year">
+    <i class="screw a"></i><i class="screw b"></i><i class="screw c"></i><i class="screw d"></i>
+    <div class="head"><span class="lbl">Next departure</span><span class="lbl" id="clock">--:--</span></div>
+    <div class="dest">
+      <div class="line"><span class="lbl">Destination</span><div class="row" id="rDest"></div></div>
+      <div class="line" style="justify-items:end"><span class="lbl">Status</span><div class="row amber" id="rStat"></div></div>
+    </div>
+    <div class="sep"></div>
+    <div class="line"><span class="lbl">Departs in</span>
+      <div class="row" id="rTime"></div>
+      <div class="units" id="units"></div>
+    </div>
+    <div class="sep"></div>
+    <div class="line wish"><span class="lbl">Your wish</span><div class="row" id="rWish"></div></div>
+  </section>
+
+  <div class="controls">
+    <form class="compose" id="form" autocomplete="off">
+      <label class="sr" for="wish">Your wish for the new year</label>
+      <input id="wish" maxlength="16" placeholder="Your wish for the new year" enterkeyhint="send">
+      <button class="pill dark" id="post" type="submit" disabled><i class="ph ph-arrow-up"></i>Post it</button>
+    </form>
+    <div class="row2">
+      <button class="pill" id="preview" type="button"><i class="ph ph-fast-forward"></i>Preview midnight</button>
+    </div>
+    <p class="hint"><b>Tap</b> any flap to flick it · <b>H</b> hides this</p>
+  </div>
+  <p class="sr" aria-live="polite" id="live"></p>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- sound: every flap is a little clack ---------- */
+const Sound = {
+  ctx: null, on: (() => { try { return localStorage.getItem('gs-sound') !== 'off'; } catch (e) { return true; } })(), last: 0, buf: null,
+  ensure(){ if (!this.ctx) try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx && this.on; },
+  clack(v = 1){ if (!this.ensure()) return; const c = this.ctx, now = c.currentTime; if (now - this.last < .014) return; this.last = now;
+    if (!this.buf){ const n = c.sampleRate * .03 | 0; this.buf = c.createBuffer(1, n, c.sampleRate); const d = this.buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6); }
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.buf; s.playbackRate.value = .85 + Math.random() * .4;
+    f.type = 'bandpass'; f.frequency.value = 2200 + Math.random() * 900; f.Q.value = 1.2; g.gain.value = .22 * v; s.connect(f).connect(g).connect(c.destination); s.start(now); },
+  chime(){ if (!this.ensure()) return; const c = this.ctx; [784, 988, 1175, 1568].forEach((fq, i) => { const t = c.currentTime + i * .18, o = c.createOscillator(), g = c.createGain(); o.frequency.value = fq; o.type = 'sine';
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07, t + .01); g.gain.exponentialRampToValueAtTime(.0005, t + 1.4); o.connect(g).connect(c.destination); o.start(t); o.stop(t + 1.5); }); }
+};
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+$('#snd').setAttribute('aria-pressed', String(Sound.on));
+$('#snd').addEventListener('click', () => { Sound.on = !Sound.on; try { localStorage.setItem('gs-sound', Sound.on ? 'on' : 'off'); } catch (e) {} $('#snd').setAttribute('aria-pressed', String(Sound.on)); if (Sound.on) Sound.clack(); });
+
+/* ---------- a flap cell: only ever turns forward, like the real thing ---------- */
+const TEXT = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?.,-&\'';
+const DIGITS = '9876543210';       // a countdown digit turns one flap per tick
+class Cell {
+  constructor(parent, set, w, h){
+    this.set = set; this.ch = set[0]; this.queue = null; this.busy = false;
+    const el = this.el = document.createElement('div'); el.className = 'cell'; el.style.setProperty('--w', w); el.style.setProperty('--h', h);
+    el.innerHTML = '<div class="hf top"><span></span></div><div class="hf bot"><span></span></div><div class="hf top fl"><span></span></div><div class="hf bot fl"><span></span></div>';
+    [this.top, this.bot, this.ft, this.fb] = [...el.querySelectorAll('span')]; this.ftEl = this.ft.parentNode; this.fbEl = this.fb.parentNode;
+    this.top.textContent = this.bot.textContent = this.ch;
+    el.addEventListener('click', () => { Sound.ensure(); if (!this.busy) this.flip(this.next(this.ch), 150); });
+    parent.appendChild(el);
+  }
+  next(c){ const i = this.set.indexOf(c); return this.set[(i + 1) % this.set.length]; }
+  async flip(to, ms){
+    this.busy = true; const from = this.ch;
+    this.top.textContent = to; this.ft.textContent = from; this.fb.textContent = to;   // the new top waits behind, the old top falls
+    if (REDUCED || ms < 1){ this.bot.textContent = to; this.ch = to; this.busy = false; return; }
+    this.ftEl.style.visibility = 'visible';
+    Sound.clack(ms < 100 ? .7 : 1);
+    await this.ftEl.animate([{ transform: 'rotateX(0)', filter: 'brightness(1)' }, { transform: 'rotateX(-90deg)', filter: 'brightness(.55)' }], { duration: ms / 2, easing: 'cubic-bezier(.55,0,1,.45)' }).finished;
+    this.ftEl.style.visibility = 'hidden'; this.fbEl.style.visibility = 'visible';
+    await this.fbEl.animate([{ transform: 'rotateX(90deg)', filter: 'brightness(.55)' }, { transform: 'rotateX(0)', filter: 'brightness(1)' }], { duration: ms / 2, easing: 'cubic-bezier(.2,.9,.3,1.25)' }).finished;
+    this.bot.textContent = to; this.fbEl.style.visibility = 'hidden'; this.ch = to; this.busy = false;
+  }
+  // turn forward through the set until the target shows; a newer target replaces an old one mid-way
+  async to(target, ms = 70, delay = 0, lap = false){
+    if (this.set.indexOf(target) < 0) target = this.set[0];
+    this.queue = target; if (lap) this.lap = true; if (this.running) return; this.running = true;
+    if (delay) await sleep(delay);
+    while (this.busy) await sleep(20);
+    // a lap goes all the way round once even when it is already showing the right thing
+    while (this.ch !== this.queue || this.lap){ this.lap = false; await this.flip(this.next(this.ch), ms); }
+    this.running = false;
+  }
+}
+const rows = {};
+function makeRow(id, n, set, w, h){ const box = $(id); rows[id] = Array.from({ length: n }, () => new Cell(box, set, w, h)); return rows[id]; }
+function setText(cells, text, ms = 70, wave = 32, lap = false){
+  const t = text.toUpperCase().padEnd(cells.length, ' ').slice(0, cells.length);
+  cells.forEach((c, i) => c.to(t[i], ms, i * wave, lap));
+}
+
+/* ---------- build the board ---------- */
+const BW = 'var(--bw)';
+const dest = makeRow('#rDest', 4, TEXT, `calc(${BW} * .062)`, `calc(${BW} * .09)`);
+const stat = makeRow('#rStat', 8, TEXT, `calc(${BW} * .043)`, `calc(${BW} * .062)`);
+const tbox = $('#rTime'), tcells = [];
+const DW = `calc(${BW} * .095)`, DH = `calc(${BW} * .13)`;
+[[0, 1], [2, 3], [4, 5], [6, 7]].forEach((pair, g) => {
+  if (g){ const s = document.createElement('div'); s.className = 'colon'; s.innerHTML = '<i></i><i></i>'; tbox.appendChild(s); }
+  pair.forEach(() => tcells.push(new Cell(tbox, DIGITS, DW, DH)));
+});
+tcells.forEach(c => { c.ch = '0'; c.top.textContent = c.bot.textContent = '0'; });
+// unit labels sit under their pairs
+{ const u = $('#units'); ['Days', 'Hours', 'Mins', 'Secs'].forEach((t, g) => { if (g){ const s = document.createElement('span'); s.style.width = `calc(${BW} * .022)`; u.appendChild(s); }
+  const s = document.createElement('span'); s.style.width = `calc(${DW} * 2 + ${BW} * .006)`; s.textContent = t.toUpperCase(); u.appendChild(s); }); }
+const wish = makeRow('#rWish', 16, TEXT, `calc((${BW} * .92 - ${BW} * .006 * 15) / 16)`, `calc(${BW} * .074)`);
+
+/* ---------- time ---------- */
+const YEAR = new Date().getFullYear() + (new Date().getMonth() === 0 && new Date().getDate() === 1 ? 0 : 1);
+const TARGET = new Date(YEAR, 0, 1, 0, 0, 0).getTime();
+let offset = 0, arrived = false, previewing = false;
+const now = () => Date.now() + offset;
+const pad = n => String(n).padStart(2, '0');
+function parts(ms){ const s = Math.max(0, Math.floor(ms / 1000)); return [Math.min(99, Math.floor(s / 86400)), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60]; }
+function statusFor(ms){ if (ms <= 0) return 'ARRIVED'; if (ms < 60 * 1000) return 'FINAL'; if (ms < 3600 * 1000) return 'BOARDING'; return 'ON TIME'; }
+let lastStatus = '';
+function tick(){
+  const left = TARGET - now(), [d, h, m, s] = parts(left), digits = pad(d) + pad(h) + pad(m) + pad(s);
+  tcells.forEach((c, i) => c.to(digits[i], 150));
+  const st = statusFor(left); if (st !== lastStatus){ lastStatus = st; setText(stat, st.padStart(8, ' '), 60, 28); $('#live').textContent = st === 'ARRIVED' ? `Happy new year, ${YEAR}.` : ''; }
+  const t = new Date(now()); $('#clock').innerHTML = `${pad(t.getHours())}:${pad(t.getMinutes())} <b>Local</b>`;
+  if (left <= 0 && !arrived) arrive();
+}
+async function arrive(){
+  arrived = true; Sound.chime(); buzz([30, 60, 30, 60, 80]);
+  // every flap on the board shuffles once, then the board lands on the new year
+  setText(dest, String(YEAR), 34, 70, true);
+  setText(wish, ' HAPPY NEW YEAR ', 40, 40, true);
+  await sleep(9000);
+  setText(wish, myWish || ' SAFE TRAVELS', 60, 40);
+}
+
+/* ---------- wishes ---------- */
+let myWish = ''; try { myWish = localStorage.getItem('sf-wish') || ''; } catch (e) {}
+const input = $('#wish'), post = $('#post');
+const clean = v => v.toUpperCase().split('').map(ch => TEXT.includes(ch) ? ch : ' ').join('');
+input.addEventListener('input', () => { const p = input.selectionStart; input.value = clean(input.value); input.setSelectionRange(p, p); post.disabled = !input.value.trim(); });
+$('#form').addEventListener('submit', e => {
+  e.preventDefault(); const v = input.value.trim(); if (!v) return; Sound.ensure();
+  myWish = v.length < 16 ? ' '.repeat(Math.floor((16 - v.length) / 2)) + v : v;   // centred, like a real board
+  try { localStorage.setItem('sf-wish', myWish); } catch (e) {}
+  setText(wish, myWish, 42, 34); buzz(10); input.value = ''; post.disabled = true; input.blur();
+});
+
+/* ---------- preview midnight: jump to ten seconds before ---------- */
+$('#preview').addEventListener('click', () => {
+  Sound.ensure();
+  if (!previewing){ previewing = true; offset = TARGET - Date.now() - 10500; arrived = false; $('#preview').innerHTML = '<i class="ph ph-arrow-counter-clockwise"></i>Back to now'; }
+  else { previewing = false; offset = 0; arrived = false; lastStatus = ''; $('#preview').innerHTML = '<i class="ph ph-fast-forward"></i>Preview midnight'; setText(wish, myWish || ' MAKE A WISH', 55, 30); }
+  tick();
+});
+
+addEventListener('keydown', e => { if (e.target === input || e.metaKey || e.ctrlKey || e.altKey) return; if (e.key.toLowerCase() === 'h') document.body.classList.toggle('clean'); });
+
+/* ---------- start: the board wakes up and clatters into place ---------- */
+setTimeout(() => {
+  setText(dest, String(YEAR), 70, 90);
+  setText(wish, myWish || ' MAKE A WISH', 55, 30);
+  tick(); setInterval(tick, 250);
+}, 350);
+}
+</script>
+<script src="../embed.js"></script>
+</body>
+</html>

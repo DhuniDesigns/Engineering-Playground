@@ -34,6 +34,14 @@ Keyboard: arrow keys move the zip, Enter closes it · light and dark · reduced-
 
 The same bag, made for your thumb. Copies, screen recordings, videos, screenshots, near-identical shots, all photos and files come up one card at a time: left or down drops into the bag, right keeps it. Or pick a whole month from the grid. Poke the bag, turn it, rub it until it laughs, tap it to look inside. Pull the zip and your phone asks once before anything goes.
 
+## Next departure: 2027
+
+[Live](https://dhunidesigns.github.io/Engineering-Playground/split-flap/) · `split-flap/index.html`
+
+![Split-flap countdown](media/split-flap.png)
+
+An airport departures board counting down to midnight on New Year's Eve. Every character is a real split flap: the top half falls, the bottom half lands with a little bounce, and each one clacks. Flaps only ever turn forward, like the real thing, so the countdown digits are strung in reverse and tick down one flap a second, while the minutes and hours chatter round when they roll over. The status changes from On time to Boarding in the last hour, Final in the last minute and Arrived at midnight. Type a wish (16 letters) and post it: each flap turns through the alphabet in a wave until it spells your wish. Tap any flap to flick it. Preview midnight jumps to ten seconds before, so you can watch the board arrive: every flap spins round once and the wish row reads Happy New Year. Your wish is kept in the browser · sound toggle · reduced-motion support · **H** hides the controls
+
 ## Resolution jar
 
 [Live](https://dhunidesigns.github.io/Engineering-Playground/resolution-jar/) · `resolution-jar/index.html`
