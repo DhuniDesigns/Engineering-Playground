@@ -34,6 +34,14 @@ Keyboard: arrow keys move the zip, Enter closes it · light and dark · reduced-
 
 The same bag, made for your thumb. Copies, screen recordings, videos, screenshots, near-identical shots, all photos and files come up one card at a time: left or down drops into the bag, right keeps it. Or pick a whole month from the grid. Poke the bag, turn it, rub it until it laughs, tap it to look inside. Pull the zip and your phone asks once before anything goes.
 
+## Voice tape
+
+[Live](https://dhunidesigns.github.io/Engineering-Playground/cassette/) · `cassette/index.html`
+
+![Voice tape](media/cassette.png)
+
+Voice notes on a cassette deck. Five piano keys (REC, REW, PLAY, FF, STOP) latch down like a real deck and pop back up when you press STOP or the tape runs out. Press REC to record from your microphone: the REC light comes on, the VU needle follows your voice, and the tape winds from one reel onto the other, with the packs of brown tape growing and shrinking as it goes. Grab either reel and turn it to scrub through your recording, forwards or backwards, at whatever speed your finger turns. Fast forward and rewind are audible, like cue and review on an old deck. Each tape is a two-minute C-120 with a handwritten label you can rename, a mechanical counter that rolls, and a place on the shelf below; everything is saved in the browser, audio included. A demo tape (made in the page) is there so you can play before you record. Keyboard: space plays, R records, arrows rewind and fast forward, S stops, H hides the controls · sound toggle · reduced-motion support
+
 ## Next departure: 2027
 
 [Live](https://dhunidesigns.github.io/Engineering-Playground/split-flap/) · `split-flap/index.html`

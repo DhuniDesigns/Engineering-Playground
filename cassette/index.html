@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f4f6">
+<title>Voice tape</title>
+<meta name="description" content="Voice notes on cassette. Record onto a tape, press the chunky keys, and rewind by turning a reel with your finger.">
+<meta name="claude:search" content="Cassette voice notes. A tape deck with piano keys: Record, Play, Rewind, Fast forward, Stop. Record a voice note onto a cassette and watch the reels turn and the tape move from one reel to the other. Grab a reel and turn it to scrub your recording backwards and forwards. A VU meter, a rolling tape counter, handwritten labels and a shelf of your tapes, saved in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500;600&family=Caveat:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<style>
+/* Glass Slider family. A tape deck for voice notes. */
+:root{
+  --ink:#15171c; --ink-2:#5b6070; --ink-3:#9aa0ad;
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --hand:"Caveat","Segoe Script",cursive;
+  --ease-out:cubic-bezier(.23,1,.32,1); --sheet:cubic-bezier(.32,.72,0,1);
+  --dw:min(92vw,460px);
+  --rec:#e5483b;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{min-height:100svh;color:var(--ink);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased;background:#f3f4f6;touch-action:manipulation;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 50% at 50% 30%,rgba(255,255,255,.95),transparent 70%)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
+.brand{position:fixed;z-index:5;top:calc(22px + env(safe-area-inset-top,0px));left:calc(22px + env(safe-area-inset-left,0px));font:500 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+.sound{position:fixed;z-index:5;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);font-size:21px;transition:transform 160ms var(--ease-out)}
+.sound:active{transform:scale(.94)}
+.sound .off{display:none}.sound[aria-pressed="false"] .on{display:none}.sound[aria-pressed="false"] .off{display:block}
+.hint{margin:0;text-align:center;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.hint b{font-weight:500;color:var(--ink-2)}
+.clean .brand,.clean .sound,.clean .hint,.clean .shelf{visibility:hidden}
+
+main{position:relative;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:18px;padding:calc(60px + env(safe-area-inset-top,0px)) 0 calc(24px + env(safe-area-inset-bottom,0px))}
+
+/* ---------- the deck ---------- */
+.deck{position:relative;width:var(--dw);padding:calc(var(--dw) * .045);border-radius:30px;background:linear-gradient(#fbfbfc,#e9eaee);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 rgba(20,24,40,.06),0 1px 2px rgba(20,24,40,.08),0 30px 60px -30px rgba(30,40,80,.45)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:calc(var(--dw) * .035)}
+.vu{width:calc(var(--dw) * .3);aspect-ratio:2/1.15;border-radius:10px;background:linear-gradient(#f6f1e0,#efe7cf);box-shadow:inset 0 1px 3px rgba(60,40,10,.25),0 0 0 3px #dfe1e6,0 0 0 4px rgba(20,24,40,.08);overflow:hidden}
+.vu svg{width:100%;height:100%;display:block}
+.counter{display:flex;gap:2px;padding:4px;border-radius:8px;background:#1b1d22;box-shadow:inset 0 2px 3px rgba(0,0,0,.6),0 0 0 3px #dfe1e6}
+.counter .dg{width:calc(var(--dw) * .045);height:calc(var(--dw) * .07);overflow:hidden;border-radius:3px;background:linear-gradient(#2a2d33,#1f2126 50%,#2a2d33)}
+.counter .strip{display:flex;flex-direction:column;will-change:transform}
+.counter .strip span{height:calc(var(--dw) * .07);line-height:calc(var(--dw) * .07);text-align:center;font:600 calc(var(--dw) * .045) var(--mono);color:#f1efe6}
+.recdot{display:flex;align-items:center;gap:6px;font:600 10.5px var(--mono);letter-spacing:.12em;color:var(--ink-3)}
+.recdot i{width:8px;height:8px;border-radius:50%;background:#c9ccd3;box-shadow:inset 0 1px 1px rgba(0,0,0,.2)}
+.recdot.on{color:var(--rec)}.recdot.on i{background:var(--rec);box-shadow:0 0 8px var(--rec)}
+
+/* cassette bay */
+.bay{position:relative;border-radius:18px;padding:calc(var(--dw) * .03);background:linear-gradient(#2a2c32,#1d1f24);box-shadow:inset 0 3px 8px rgba(0,0,0,.6),0 1px 0 #fff;overflow:hidden}
+.bay::after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 70%,rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.tape{position:relative;will-change:transform}
+.tape svg{display:block;width:100%;height:auto}
+.reelhit{cursor:grab;touch-action:none}
+.reelhit:active{cursor:grabbing}
+.label-in{position:absolute;left:17%;right:30%;top:8.5%;height:13%;border:0;background:transparent;font:700 calc(var(--dw) * .058)/1 var(--hand);color:#1e2b5c;padding:0 2px;outline:none}
+.label-in:focus{background:rgba(37,99,235,.06);border-radius:4px}
+
+/* piano keys */
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--dw) * .014);margin-top:calc(var(--dw) * .045);padding:calc(var(--dw) * .014);border-radius:14px;background:#d8dae0;box-shadow:inset 0 2px 4px rgba(20,24,40,.25)}
+.key{position:relative;height:calc(var(--dw) * .17);border-radius:9px;background:linear-gradient(#fdfdfe,#eceef1);color:var(--ink);display:grid;place-items:center;align-content:center;gap:3px;
+  box-shadow:0 7px 0 #b9bcc4,0 8px 6px rgba(20,24,40,.25),inset 0 1px 0 #fff;transform:translateY(-6px);transition:transform 90ms var(--ease-out),box-shadow 90ms var(--ease-out)}
+.key i{font-size:calc(var(--dw) * .05)}
+.key small{font:600 calc(var(--dw) * .021) var(--mono);letter-spacing:.12em;color:var(--ink-2)}
+.key.down,.key:active{transform:translateY(-1px);box-shadow:0 2px 0 #b9bcc4,0 2px 3px rgba(20,24,40,.2),inset 0 1px 0 #fff}
+.key.rec i{color:var(--rec)}
+.key.rec.down{background:linear-gradient(#fff3f1,#f6e2df)}
+.key[disabled]{opacity:.45}
+
+/* shelf of tapes */
+.shelf{width:var(--dw);display:flex;gap:10px;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:none;scroll-snap-type:x proximity}
+.shelf::-webkit-scrollbar{display:none}
+.spine{flex:none;width:136px;scroll-snap-align:start;border-radius:10px;padding:8px 9px;text-align:left;background:#2b2d33;color:#fff;box-shadow:0 1px 2px rgba(20,24,40,.15);transition:transform 160ms var(--ease-out),box-shadow .2s}
+.spine:active{transform:scale(.96)}
+.spine .lb{display:block;border-radius:4px;background:#fbfaf7;padding:5px 7px 4px;position:relative;overflow:hidden}
+.spine .lb::before{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--c)}
+.spine b{display:block;font:700 17px/1.05 var(--hand);color:#1e2b5c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spine span{display:block;font:500 10px var(--mono);color:#6b7080;margin-top:1px;padding-bottom:4px}
+.spine[aria-current="true"]{box-shadow:0 0 0 2px #f3f4f6,0 0 0 4px var(--ink)}
+.spine.new{background:transparent;color:var(--ink-2);box-shadow:inset 0 0 0 1.5px rgba(20,24,40,.18);display:grid;place-items:center;gap:2px;font:500 13px var(--sans);min-height:62px}
+.spine.new i{font-size:18px}
+.toast{position:fixed;z-index:30;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translate(-50%,-220%);opacity:0;padding:9px 14px;border-radius:999px;background:#15171c;color:#fff;font-size:13.5px;transition:transform .45s var(--sheet),opacity .3s;white-space:nowrap}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){.key{transition:none}}
+</style>
+</head>
+<body>
+<span class="brand">Voice tape</span>
+<button class="sound" id="snd" type="button" aria-pressed="true" aria-label="Sound"><i class="ph ph-speaker-high on"></i><i class="ph ph-speaker-slash off"></i></button>
+
+<main>
+  <section class="deck" aria-label="Tape deck">
+    <div class="top">
+      <div class="vu" aria-hidden="true">
+        <svg viewBox="0 0 120 70">
+          <path d="M18 56 A48 48 0 0 1 102 56" fill="none" stroke="#3a3324" stroke-width="1"/>
+          <path d="M84 30 A48 48 0 0 1 102 56" fill="none" stroke="#d1382c" stroke-width="3"/>
+          <g stroke="#3a3324" stroke-width="1" id="vuTicks"></g>
+          <text x="60" y="64" text-anchor="middle" font-family="Geist Mono, monospace" font-size="7" letter-spacing="1" fill="#3a3324">VU</text>
+          <g id="needle"><line x1="60" y1="66" x2="60" y2="16" stroke="#1d1d1d" stroke-width="1.2"/></g>
+          <circle cx="60" cy="66" r="5" fill="#2a2a2a"/>
+        </svg>
+      </div>
+      <div class="recdot" id="recdot"><i></i>REC</div>
+      <div class="counter" id="counter" aria-label="Tape counter"></div>
+    </div>
+
+    <div class="bay">
+      <div class="tape" id="tape">
+        <svg viewBox="0 0 400 252" id="cas" aria-label="Cassette">
+          <defs>
+            <clipPath id="win"><rect x="108" y="76" width="184" height="54" rx="10"/></clipPath>
+            <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d45"/><stop offset="1" stop-color="#25272d"/></linearGradient>
+            <radialGradient id="pack" cx=".5" cy=".5" r=".5"><stop offset=".6" stop-color="#4a2f1f"/><stop offset="1" stop-color="#2c1a10"/></radialGradient>
+          </defs>
+          <rect x="4" y="4" width="392" height="244" rx="16" fill="url(#shell)"/>
+          <rect x="4" y="4" width="392" height="244" rx="16" fill="none" stroke="rgba(255,255,255,.12)"/>
+          <!-- the tape packs and hubs, seen through the window -->
+          <g clip-path="url(#win)">
+            <rect x="108" y="76" width="184" height="54" fill="#121317"/>
+            <circle id="packL" cx="146" cy="103" r="40" fill="url(#pack)"/>
+            <circle id="packR" cx="254" cy="103" r="22" fill="url(#pack)"/>
+          </g>
+          <g id="hubL" transform="translate(146 103)"><circle r="17" fill="#f4f4f1"/><g fill="#2b2d33"><circle r="7"/></g><g id="teethL" stroke="#f4f4f1" stroke-width="3" stroke-linecap="round"></g></g>
+          <g id="hubR" transform="translate(254 103)"><circle r="17" fill="#f4f4f1"/><g fill="#2b2d33"><circle r="7"/></g><g id="teethR" stroke="#f4f4f1" stroke-width="3" stroke-linecap="round"></g></g>
+          <!-- paper label with a window cut out -->
+          <path fill-rule="evenodd" fill="#fbfaf7" d="M26 18 h348 a6 6 0 0 1 6 6 v134 a6 6 0 0 1 -6 6 h-348 a6 6 0 0 1 -6 -6 v-134 a6 6 0 0 1 6 -6 Z M118 76 h164 a10 10 0 0 1 10 10 v34 a10 10 0 0 1 -10 10 h-164 a10 10 0 0 1 -10 -10 v-34 a10 10 0 0 1 10 -10 Z"/>
+          <g id="stripes"><rect x="20" y="140" width="360" height="7" fill="#e8553d"/><rect x="20" y="149" width="360" height="5" fill="#f2b134"/></g>
+          <path d="M40 66 H360" stroke="#c9cdd6" stroke-width="1"/>
+          <text x="40" y="44" font-family="Geist Mono, monospace" font-weight="600" font-size="22" fill="#1e2b5c" id="side">A</text>
+          <text x="360" y="44" text-anchor="end" font-family="Geist Mono, monospace" font-size="10" letter-spacing="1.5" fill="#6b7080" id="meta">C-120</text>
+          <text x="40" y="126" font-family="Geist Mono, monospace" font-size="9" letter-spacing="1.5" fill="#6b7080">NR</text>
+          <text x="360" y="126" text-anchor="end" font-family="Geist Mono, monospace" font-size="9" letter-spacing="1.5" fill="#6b7080" id="len">0:00</text>
+          <!-- window glass -->
+          <rect x="108" y="76" width="184" height="54" rx="10" fill="none" stroke="rgba(0,0,0,.25)"/>
+          <path d="M116 80 L150 80 L132 126 L112 126 Z" fill="#fff" opacity=".08"/>
+          <!-- bottom: head openings and the tape running across -->
+          <path d="M92 252 L112 196 H288 L308 252 Z" fill="#1d1f24"/>
+          <path d="M92 252 L112 196 H288 L308 252" fill="none" stroke="rgba(255,255,255,.1)"/>
+          <rect x="120" y="226" width="160" height="4" fill="#3b2416"/>
+          <g fill="#0f1013"><rect x="132" y="232" width="14" height="14" rx="2"/><rect x="186" y="232" width="28" height="16" rx="2"/><rect x="254" y="232" width="14" height="14" rx="2"/></g>
+          <g fill="#121317"><circle cx="122" cy="214" r="6"/><circle cx="278" cy="214" r="6"/></g>
+          <g fill="#55585f"><circle cx="18" cy="18" r="4"/><circle cx="382" cy="18" r="4"/><circle cx="18" cy="234" r="4"/><circle cx="382" cy="234" r="4"/><circle cx="200" cy="216" r="4"/></g>
+          <!-- turn the reels by hand -->
+          <circle class="reelhit" data-r="L" cx="146" cy="103" r="34" fill="transparent"/>
+          <circle class="reelhit" data-r="R" cx="254" cy="103" r="34" fill="transparent"/>
+        </svg>
+        <input class="label-in" id="title" maxlength="22" aria-label="Tape label" spellcheck="false">
+      </div>
+    </div>
+
+    <div class="keys" role="group" aria-label="Transport keys">
+      <button class="key rec" id="kRec" type="button" aria-pressed="false"><i class="ph-fill ph-circle"></i><small>REC</small></button>
+      <button class="key" id="kRew" type="button" aria-pressed="false"><i class="ph-fill ph-rewind"></i><small>REW</small></button>
+      <button class="key" id="kPlay" type="button" aria-pressed="false"><i class="ph-fill ph-play"></i><small>PLAY</small></button>
+      <button class="key" id="kFf" type="button" aria-pressed="false"><i class="ph-fill ph-fast-forward"></i><small>FF</small></button>
+      <button class="key" id="kStop" type="button"><i class="ph-fill ph-stop"></i><small>STOP</small></button>
+    </div>
+  </section>
+
+  <div class="shelf" id="shelf" aria-label="Your tapes"></div>
+  <p class="hint"><b>Turn a reel</b> to scrub · <b>space</b> plays · <b>H</b> hides this</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const CAP = 120;                 // a tape holds two minutes
+const SPEED = 46;                // svg units of tape per second at play speed
+const H = 19, RMAX = 44;         // hub and full-pack radius
+const COLORS = ['#e8553d', '#2f6fde', '#3aa76d', '#8e5bd8', '#f2b134'];
+
+/* ---------- audio: one engine that can play at any speed, even backwards ---------- */
+let ctx = null, node = null;
+const eng = { buf: null, sr: 48000, dur: 0, pos: 0, r: 0, target: 0, rms: 0, t: 0, ended: false };
+const S = { on: (() => { try { return localStorage.getItem('gs-sound') !== 'off'; } catch (e) { return true; } })() };
+const out = () => { if (!ctx) return null; return ctx.destination; };
+function ensure(){
+  if (!ctx){ try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return false; }
+    node = ctx.createScriptProcessor(2048, 0, 1); const gain = ctx.createGain(); gain.gain.value = 1; node.connect(gain).connect(ctx.destination); eng.gainNode = gain;
+    node.onaudioprocess = ev => {
+      const o = ev.outputBuffer.getChannelData(0), n = o.length, sr = ctx.sampleRate, b = eng.buf, bsr = eng.sr; let acc = 0;
+      for (let i = 0; i < n; i++){
+        eng.r += (eng.target - eng.r) * (eng.grab ? .02 : .0009);            // motor inertia; a hand on the reel is quicker
+        eng.t += 1 / sr; const r = eng.r * (1 + .0035 * Math.sin(eng.t * 5.1));  // a little wow
+        eng.pos = clamp(eng.pos + r / sr, 0, CAP);
+        let v = 0;
+        if (b && eng.pos < eng.dur){ const x = eng.pos * bsr, k = x | 0, f = x - k; v = (b[k] || 0) * (1 - f) + (b[k + 1] || 0) * f; }
+        v += (Math.random() * 2 - 1) * .006 * Math.min(1, Math.abs(r));      // tape hiss while it moves
+        o[i] = S.on ? v : 0; acc += v * v;
+      }
+      eng.rms = Math.sqrt(acc / n);
+    };
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  return true;
+}
+function blip(f, v, d, type = 'sine', at = 0){ if (!ensure() || !S.on) return; const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .003); g.gain.exponentialRampToValueAtTime(.0005, t + d); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + d + .05); }
+function noise(d, f, q, v, at = 0){ if (!ensure() || !S.on) return; const t = ctx.currentTime + at, n = ctx.sampleRate * d | 0, b = ctx.createBuffer(1, n, ctx.sampleRate), x = b.getChannelData(0);
+  for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4); const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+  s.buffer = b; fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v; s.connect(fl).connect(g).connect(ctx.destination); s.start(t); }
+const clunk = () => { blip(110, .25, .08, 'triangle'); noise(.05, 1400, 1.4, .35); };
+const clack = () => { noise(.04, 2600, 2, .4); blip(190, .12, .05, 'triangle'); noise(.06, 900, 1, .25, .07); };
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+$('#snd').setAttribute('aria-pressed', String(S.on));
+$('#snd').addEventListener('click', () => { S.on = !S.on; try { localStorage.setItem('gs-sound', S.on ? 'on' : 'off'); } catch (e) {} $('#snd').setAttribute('aria-pressed', String(S.on)); if (S.on) clunk(); });
+
+/* ---------- storage: tapes live in IndexedDB, audio and all ---------- */
+const DB = { db: null,
+  open(){ return new Promise(res => { try { const r = indexedDB.open('voice-tape', 1); r.onupgradeneeded = () => r.result.createObjectStore('tapes', { keyPath: 'id' }); r.onsuccess = () => { this.db = r.result; res(); }; r.onerror = () => res(); } catch (e) { res(); } }); },
+  all(){ return new Promise(res => { if (!this.db) return res([]); const q = this.db.transaction('tapes').objectStore('tapes').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); }); },
+  put(t){ if (!this.db) return; const { buf, ...rest } = t; try { this.db.transaction('tapes', 'readwrite').objectStore('tapes').put(rest); } catch (e) {} } };
+
+/* ---------- a demo tape, made right here, so there's something to play ---------- */
+async function makeDemo(){
+  const sr = 24000, len = 16, oc = new OfflineAudioContext(1, sr * len, sr);
+  const notes = [[64, 0], [67, .5], [69, 1], [72, 1.75], [69, 2.5], [67, 3], [64, 3.75], [62, 4.5], [64, 6], [67, 6.5], [72, 7], [74, 7.75], [72, 8.5], [69, 9], [67, 9.75], [64, 10.5], [62, 12], [60, 12.75]];
+  const chords = [[48, 52, 55], [45, 48, 52], [43, 47, 50], [48, 52, 55]];
+  const tone = (m, t, d, v, type = 'triangle') => { const o = oc.createOscillator(), g = oc.createGain(); o.type = type; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(oc.destination); o.start(t); o.stop(t + d + .05); };
+  notes.forEach(([m, t]) => tone(m, t + .4, 1.1, .18));
+  chords.forEach((c, i) => c.forEach(m => tone(m, i * 3.6 + .4, 3.4, .05, 'sine')));
+  const ab = await oc.startRendering(); return { buf: ab.getChannelData(0), sr };
+}
+
+/* ---------- tapes ---------- */
+let tapes = [], cur = null;
+const shelf = $('#shelf');
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const day = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+function renderShelf(){
+  shelf.innerHTML = tapes.map(t => `<button class="spine" type="button" data-id="${t.id}" aria-current="${t === cur}" style="--c:${t.color}"><span class="lb"><b>${esc(t.title)}</b><span>${t.dur ? fmt(t.dur) : 'Blank'} · ${day(t.at)}</span></span></button>`).join('') +
+    `<button class="spine new" type="button" id="newTape"><i class="ph ph-plus"></i>New tape</button>`;
+}
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+shelf.addEventListener('click', e => { const b = e.target.closest('.spine'); if (!b) return; if (b.id === 'newTape') { load(newTape()); return; } const t = tapes.find(x => String(x.id) === b.dataset.id); if (t && t !== cur) load(t); });
+function newTape(){ const t = { id: Date.now(), title: `Voice note ${tapes.filter(x => !x.demo).length + 1}`, color: COLORS[tapes.length % COLORS.length], at: Date.now(), dur: 0, pos: 0 }; tapes.unshift(t); return t; }
+async function decode(t){
+  if (t.buf || !t.blob) return;
+  try { ensure(); const ab = await t.blob.arrayBuffer(); const a = await ctx.decodeAudioData(ab); t.buf = a.getChannelData(0); t.sr = a.sampleRate; t.dur = Math.min(CAP, a.duration); } catch (e) { t.buf = null; }
+}
+const tapeEl = $('#tape'), title = $('#title');
+async function load(t){
+  if (mode !== 'stop') stop();
+  if (cur){ cur.pos = eng.pos; await tapeEl.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-115%)' }], { duration: REDUCED ? 1 : 300, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).finished; }
+  cur = t; await decode(t);
+  eng.buf = t.buf || null; eng.sr = t.sr || 48000; eng.dur = t.dur || 0; eng.pos = t.pos || 0; eng.r = 0; eng.target = 0;
+  title.value = t.title; $('#len').textContent = t.dur ? fmt(t.dur) : 'BLANK'; $('#meta').textContent = t.demo ? 'DEMO' : day(t.at).toUpperCase();
+  const st = $('#stripes').children; st[0].setAttribute('fill', t.color); st[1].setAttribute('fill', t.demo ? '#f2b134' : '#e7e3d6');
+  renderShelf();
+  clack(); buzz(14);
+  await tapeEl.animate([{ transform: 'translateY(-115%)' }, { transform: 'translateY(2%)', offset: .8 }, { transform: 'translateY(0)' }], { duration: REDUCED ? 1 : 420, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }).finished;
+}
+title.addEventListener('input', () => { if (!cur) return; cur.title = title.value || 'Untitled'; DB.put(cur); renderShelf(); });
+title.addEventListener('keydown', e => { if (e.key === 'Enter') title.blur(); e.stopPropagation(); });
+
+/* ---------- keys: they latch down like a real deck, STOP pops them up ---------- */
+let mode = 'stop';
+const K = { rec: $('#kRec'), rew: $('#kRew'), play: $('#kPlay'), ff: $('#kFf'), stop: $('#kStop') };
+function setKeys(){ for (const k of ['rec', 'rew', 'play', 'ff']){ const on = mode === k || (k === 'play' && mode === 'rec'); K[k].classList.toggle('down', on); K[k].setAttribute('aria-pressed', String(on)); }
+  $('#recdot').classList.toggle('on', mode === 'rec'); }
+function go(m){
+  ensure(); if (mode === 'rec' && m !== 'rec'){ finishRec(); }
+  mode = m; setKeys(); clunk(); buzz(10);
+  eng.target = m === 'play' ? 1 : m === 'ff' ? 9 : m === 'rew' ? -9 : 0;
+}
+function stop(){ if (mode === 'stop') { clunk(); return; } go('stop'); }
+K.play.addEventListener('click', () => {
+  if (!cur) return; if (mode === 'play') return;
+  if (!eng.dur){ toast('This tape is blank. Press REC.'); clunk(); return; }
+  if (eng.pos >= eng.dur - .05){ go('rew'); autoPlay = true; return; }      // at the end: rewind, then play
+  go('play');
+});
+let autoPlay = false;
+K.ff.addEventListener('click', () => { if (cur && eng.dur) go(mode === 'ff' ? 'stop' : 'ff'); });
+K.rew.addEventListener('click', () => { if (cur && (eng.pos > 0)) go(mode === 'rew' ? 'stop' : 'rew'); });
+K.stop.addEventListener('click', () => { autoPlay = false; stop(); });
+K.rec.addEventListener('click', () => { if (mode === 'rec') return; startRec(); });
+
+/* ---------- recording ---------- */
+let rec = null, recStart = 0, stream = null, analyser = null, aData = null;
+async function startRec(){
+  ensure();
+  if (!navigator.mediaDevices || !window.MediaRecorder){ toast('Recording needs a browser with a microphone.'); clunk(); return; }
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { toast('Microphone is off. Allow it to record.'); clunk(); return; }
+  if (!cur || cur.dur || cur.demo){ await load(newTape()); }
+  const src = ctx.createMediaStreamSource(stream); analyser = ctx.createAnalyser(); analyser.fftSize = 1024; aData = new Float32Array(analyser.fftSize); src.connect(analyser);
+  const chunks = [], type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+  rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop()); analyser = null;
+    const t = cur; t.blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); t.buf = null; await decode(t);
+    eng.buf = t.buf; eng.sr = t.sr; eng.dur = t.dur; t.pos = eng.pos; DB.put(t); renderShelf(); $('#len').textContent = fmt(t.dur);
+    toast('Saved. Rewind to listen.');
+  };
+  eng.pos = 0; eng.buf = null; eng.dur = 0; recStart = performance.now();
+  rec.start(); mode = 'rec'; setKeys(); clunk(); buzz(18);
+  eng.target = 0;                                  // the engine stays quiet; the reels follow the clock instead
+}
+function finishRec(){ if (rec && rec.state !== 'inactive') rec.stop(); }
+
+/* ---------- turn a reel with your finger to scrub ---------- */
+const svg = $('#cas');
+let grab = null;
+function svgPoint(e){ const r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 400, y: (e.clientY - r.top) / r.height * 252 }; }
+svg.querySelectorAll('.reelhit').forEach(h => {
+  h.addEventListener('pointerdown', e => {
+    if (!cur || mode === 'rec') return; ensure(); h.setPointerCapture(e.pointerId);
+    const c = h.dataset.r === 'L' ? { x: 146, y: 103 } : { x: 254, y: 103 }, p = svgPoint(e);
+    grab = { c, side: h.dataset.r, a: Math.atan2(p.y - c.y, p.x - c.x), t: performance.now(), was: mode };
+    if (mode !== 'stop'){ mode = 'stop'; setKeys(); }
+    eng.grab = true; eng.target = 0;
+  });
+  h.addEventListener('pointermove', e => {
+    if (!grab) return; const p = svgPoint(e), a = Math.atan2(p.y - grab.c.y, p.x - grab.c.x); let d = a - grab.a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+    grab.a = a; const now = performance.now(), dt = Math.max(8, now - grab.t) / 1000; grab.t = now;
+    const r = grab.side === 'L' ? rL : rR, dLen = d * r, dSec = dLen / SPEED;             // turning clockwise winds the tape forward
+    eng.target = clamp(dSec / dt, -14, 14);
+  });
+  const up = () => { if (!grab) return; const was = grab.was; grab = null; eng.grab = false; eng.target = 0;
+    if (was === 'play' && eng.pos < eng.dur){ mode = 'play'; setKeys(); eng.target = 1; } };
+  h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+});
+
+/* ---------- drawing: reels, packs, counter, VU ---------- */
+['teethL', 'teethR'].forEach(id => { const g = $('#' + id); for (let i = 0; i < 6; i++){ const a = i * Math.PI / 3; const l = document.createElementNS('http://www.w3.org/2000/svg', 'line'); l.setAttribute('x1', Math.cos(a) * 8); l.setAttribute('y1', Math.sin(a) * 8); l.setAttribute('x2', Math.cos(a) * 12); l.setAttribute('y2', Math.sin(a) * 12); g.appendChild(l); } });
+{ const g = $('#vuTicks'); for (let i = 0; i <= 10; i++){ const a = (-50 + i * 10) * Math.PI / 180, x1 = 60 + Math.sin(a) * 48, y1 = 66 - Math.cos(a) * 48, x2 = 60 + Math.sin(a) * (i % 5 ? 44 : 41), y2 = 66 - Math.cos(a) * (i % 5 ? 44 : 41);
+  const l = document.createElementNS('http://www.w3.org/2000/svg', 'line'); l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2); if (i >= 8) l.setAttribute('stroke', '#d1382c'); g.appendChild(l); } }
+const counter = $('#counter'), strips = [];
+for (let i = 0; i < 3; i++){ const d = document.createElement('div'); d.className = 'dg'; const s = document.createElement('div'); s.className = 'strip'; s.innerHTML = '0123456789'.split('').concat(['0']).map(n => `<span>${n}</span>`).join(''); d.appendChild(s); counter.appendChild(d); strips.push(s); }
+let rL = RMAX, rR = H, aL = 0, aR = 0, lastPos = 0, needle = { a: -50, v: 0 }, lastT = performance.now();
+const packL = $('#packL'), packR = $('#packR'), teethL = $('#teethL'), teethR = $('#teethR'), ndl = $('#needle');
+function frame(t){
+  const dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
+  if (mode === 'rec'){ eng.pos = Math.min(CAP, (performance.now() - recStart) / 1000); if (eng.pos >= CAP) go('stop'); }
+  const p = eng.pos / CAP;
+  rL = Math.sqrt(H * H + (1 - p) * (RMAX * RMAX - H * H)); rR = Math.sqrt(H * H + p * (RMAX * RMAX - H * H));
+  packL.setAttribute('r', rL.toFixed(2)); packR.setAttribute('r', rR.toFixed(2));
+  const dLen = (eng.pos - lastPos) * SPEED; lastPos = eng.pos;
+  aL += dLen / rL; aR += dLen / rR;
+  teethL.setAttribute('transform', `rotate(${(aL * 57.3).toFixed(2)})`); teethR.setAttribute('transform', `rotate(${(aR * 57.3).toFixed(2)})`);
+  // the counter rolls like a mechanical one: the last wheel turns smoothly, the others snap over at the end
+  const cnt = (eng.pos * 8.3) % 1000, d0 = cnt % 10, d1 = Math.floor(cnt / 10) % 10, d2 = Math.floor(cnt / 100) % 10;
+  const carry1 = d0 > 9 ? d0 - 9 : 0, carry2 = (d1 === 9 && d0 > 9) ? carry1 : 0;
+  [[d2 + carry2, 0], [d1 + carry1, 1], [d0, 2]].forEach(([v, i]) => strips[i].style.transform = `translateY(${(-v * 10 / 11 * 100 / 10).toFixed(3)}%)`);
+  // VU: mic while recording, tape while playing; a needle with weight
+  let level = eng.rms;
+  if (analyser){ analyser.getFloatTimeDomainData(aData); let s = 0; for (let i = 0; i < aData.length; i++) s += aData[i] * aData[i]; level = Math.sqrt(s / aData.length); }
+  const tgt = -50 + clamp(Math.log10(1 + level * 40) / Math.log10(13) * 100, 0, 104);
+  needle.v += ((tgt - needle.a) * 160 - needle.v * 18) * dt; needle.a += needle.v * dt; ndl.setAttribute('transform', `rotate(${needle.a.toFixed(2)} 60 66)`);
+  // ends of the tape: keys pop up with a clunk
+  if (mode === 'play' && eng.pos >= eng.dur){ go('stop'); }
+  if (mode === 'ff' && eng.pos >= Math.max(eng.dur, .01)){ eng.pos = eng.dur; go('stop'); }
+  if (mode === 'rew' && eng.pos <= 0){ go('stop'); if (autoPlay){ autoPlay = false; setTimeout(() => go('play'), 220); } }
+  requestAnimationFrame(frame);
+}
+
+let tt; function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 2300); }
+addEventListener('keydown', e => {
+  if (e.target === title || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase();
+  if (k === ' '){ e.preventDefault(); mode === 'play' ? stop() : K.play.click(); }
+  else if (k === 'r') K.rec.click(); else if (k === 'arrowleft') K.rew.click(); else if (k === 'arrowright') K.ff.click(); else if (k === 's' || k === 'escape') K.stop.click();
+  else if (k === 'h') document.body.classList.toggle('clean');
+});
+document.addEventListener('pointerdown', () => ensure(), { once: true });
+
+/* ---------- start ---------- */
+(async () => {
+  await DB.open();
+  const saved = (await DB.all()).sort((a, b) => b.at - a.at);
+  const demo = { id: 'demo', demo: true, title: 'Side A demo', color: '#2f6fde', at: Date.now(), dur: 16, pos: 0 };
+  try { const d = await makeDemo(); demo.buf = d.buf; demo.sr = d.sr; } catch (e) { demo.dur = 0; }
+  tapes = [...saved, demo];
+  await load(saved[0] || demo);
+  requestAnimationFrame(frame);
+})();
+}
+</script>
+<script src="../embed.js"></script>
+</body>
+</html>
