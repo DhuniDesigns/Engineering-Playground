@@ -40,10 +40,14 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
 main{position:relative;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:18px;padding:calc(60px + env(safe-area-inset-top,0px)) 0 calc(24px + env(safe-area-inset-bottom,0px))}
 
 /* ---------- the deck ---------- */
-.deck{position:relative;width:var(--dw);padding:calc(var(--dw) * .045);border-radius:30px;background:linear-gradient(#fbfbfc,#e9eaee);
+.deck{position:relative;width:var(--dw);padding:calc(var(--dw) * .05) calc(var(--dw) * .045) calc(var(--dw) * .045);border-radius:24px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 1px,rgba(0,0,0,.018) 1px 2px,rgba(255,255,255,0) 2px 3px),linear-gradient(170deg,#f2f3f5 0%,#d9dce1 45%,#e7e9ec 60%,#c8ccd2 100%);
   box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 rgba(20,24,40,.06),0 1px 2px rgba(20,24,40,.08),0 30px 60px -30px rgba(30,40,80,.45)}
+.deck::before{content:"";position:absolute;inset:6px;border-radius:19px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.06)}
+.screwd{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fafafa,#9ea3ab 70%);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25),0 1px 0 rgba(255,255,255,.7)}
+.screwd::after{content:"";position:absolute;left:1.5px;right:1.5px;top:4px;height:1px;background:rgba(40,44,52,.6);transform:rotate(var(--r,25deg))}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:calc(var(--dw) * .035)}
-.vu{width:calc(var(--dw) * .3);aspect-ratio:2/1.15;border-radius:10px;background:linear-gradient(#f6f1e0,#efe7cf);box-shadow:inset 0 1px 3px rgba(60,40,10,.25),0 0 0 3px #dfe1e6,0 0 0 4px rgba(20,24,40,.08);overflow:hidden}
+.vu{position:relative;width:calc(var(--dw) * .3);aspect-ratio:2/1.15;border-radius:8px;background:radial-gradient(90% 90% at 50% 100%,#fff4cf,#f6d98e 70%,#e9c06a);box-shadow:inset 0 2px 5px rgba(80,50,0,.35),0 0 0 3px #b9bdc4,0 0 0 4px rgba(255,255,255,.7),0 0 18px rgba(255,200,90,.35);overflow:hidden}
+.vu::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.45),rgba(255,255,255,0) 40%);pointer-events:none}
 .vu svg{width:100%;height:100%;display:block}
 .counter{display:flex;gap:2px;padding:4px;border-radius:8px;background:#1b1d22;box-shadow:inset 0 2px 3px rgba(0,0,0,.6),0 0 0 3px #dfe1e6}
 .counter .dg{width:calc(var(--dw) * .045);height:calc(var(--dw) * .07);overflow:hidden;border-radius:3px;background:linear-gradient(#2a2d33,#1f2126 50%,#2a2d33)}
@@ -54,24 +58,39 @@ main{position:relative;min-height:100svh;display:grid;place-content:center;justi
 .recdot.on{color:var(--rec)}.recdot.on i{background:var(--rec);box-shadow:0 0 8px var(--rec)}
 
 /* cassette bay */
-.bay{position:relative;border-radius:18px;padding:calc(var(--dw) * .03);background:linear-gradient(#2a2c32,#1d1f24);box-shadow:inset 0 3px 8px rgba(0,0,0,.6),0 1px 0 #fff;overflow:hidden}
-.bay::after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 70%,rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-.tape{position:relative;will-change:transform}
-.tape svg{display:block;width:100%;height:auto}
+.bay{position:relative;border-radius:16px;padding:calc(var(--dw) * .022);background:linear-gradient(#25272c,#16171b);box-shadow:inset 0 4px 10px rgba(0,0,0,.75),0 0 0 2px #aeb2b9,0 0 0 3px rgba(255,255,255,.8),0 1px 0 4px rgba(255,255,255,.4);overflow:hidden}
+/* no longer used */ .bay-old::after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 70%,rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.tape{position:relative;aspect-ratio:400/252;will-change:transform;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55))}
+.tape .under{position:absolute;inset:0;overflow:hidden;border-radius:4%}
+.tape .under::before{content:"";position:absolute;left:17%;right:17%;top:27%;bottom:44%;background:radial-gradient(ellipse at 50% 40%,#1a1b20,#0b0c0e)}
+.pack{position:absolute;left:calc(var(--x) / 400 * 100%);top:calc(var(--y) / 252 * 100%);width:calc(112 / 400 * 100%);aspect-ratio:1;margin:calc(-56 / 400 * 100%) 0 0 calc(-56 / 400 * 100%);border-radius:50%;will-change:transform;
+  background:conic-gradient(from 20deg,rgba(255,226,190,0),rgba(255,226,190,.22) 30deg,rgba(255,226,190,0) 75deg,rgba(255,226,190,0) 200deg,rgba(255,226,190,.14) 230deg,rgba(255,226,190,0) 270deg),repeating-radial-gradient(circle,#3b2417 0 .5px,#4b2f1d .5px 1.2px,#432a1a 1.2px 1.6px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 0 0 .5px rgba(255,220,180,.15)}
+.hub{position:absolute;left:calc(var(--x) / 400 * 100%);top:calc(var(--y) / 252 * 100%);width:calc(48 / 400 * 100%);margin:calc(-24 / 400 * 100%) 0 0 calc(-24 / 400 * 100%);will-change:transform;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#0c0d10 0 26%,transparent 27%)}
+.tapeline{position:absolute;left:29%;right:29%;top:calc(239 / 252 * 100%);height:calc(3 / 252 * 100%);background:linear-gradient(#5a3a24,#3a2416)}
+.pad{position:absolute;left:calc(193 / 400 * 100%);width:calc(14 / 400 * 100%);top:calc(241 / 252 * 100%);height:calc(7 / 252 * 100%);background:#c9b48a;border-radius:1px}
+.tape .shell{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.tape .over{position:absolute;inset:0;width:100%;height:100%;display:block}
+.door{position:relative;padding:calc(var(--dw) * .02);border-radius:14px}
+.door::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.14) 0,rgba(255,255,255,.04) 22%,rgba(255,255,255,0) 23%,rgba(255,255,255,0) 60%,rgba(255,255,255,.05) 61%,rgba(255,255,255,0) 72%),linear-gradient(rgba(20,24,34,.05),rgba(20,24,34,.12));box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.18)}
 .reelhit{cursor:grab;touch-action:none}
 .reelhit:active{cursor:grabbing}
-.label-in{position:absolute;left:17%;right:30%;top:8.5%;height:13%;border:0;background:transparent;font:700 calc(var(--dw) * .058)/1 var(--hand);color:#1e2b5c;padding:0 2px;outline:none}
+.label-in{position:absolute;left:17.5%;right:27%;top:13.8%;height:11.5%;border:0;background:transparent;font:700 calc(var(--dw) * .062)/1 var(--hand);color:#1d2a63;padding:0 2px;outline:none;transform:rotate(-.6deg)}
+.label-len{position:absolute;right:9.5%;top:16.5%;font:600 calc(var(--dw) * .042)/1 var(--hand);color:#1d2a63;pointer-events:none;transform:rotate(-1deg)}
 .label-in:focus{background:rgba(37,99,235,.06);border-radius:4px}
 
 /* piano keys */
-.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--dw) * .014);margin-top:calc(var(--dw) * .045);padding:calc(var(--dw) * .014);border-radius:14px;background:#d8dae0;box-shadow:inset 0 2px 4px rgba(20,24,40,.25)}
-.key{position:relative;height:calc(var(--dw) * .17);border-radius:9px;background:linear-gradient(#fdfdfe,#eceef1);color:var(--ink);display:grid;place-items:center;align-content:center;gap:3px;
-  box-shadow:0 7px 0 #b9bcc4,0 8px 6px rgba(20,24,40,.25),inset 0 1px 0 #fff;transform:translateY(-6px);transition:transform 90ms var(--ease-out),box-shadow 90ms var(--ease-out)}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--dw) * .012);margin-top:calc(var(--dw) * .05);padding:calc(var(--dw) * .02) calc(var(--dw) * .016) calc(var(--dw) * .024);border-radius:10px;background:linear-gradient(#1c1d21,#2a2c31);box-shadow:inset 0 3px 6px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.8)}
+.keys{perspective:600px}
+.key{position:relative;height:calc(var(--dw) * .16);border-radius:6px 6px 4px 4px;color:#2a2d33;display:grid;place-items:center;align-content:center;gap:4px;transform-origin:50% 0;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 1px,rgba(0,0,0,.02) 1px 2px),linear-gradient(#fbfbfc,#d7dade 70%,#c3c7cd);
+  box-shadow:0 7px 0 #8d929b,0 8px 0 #6f747d,0 10px 8px rgba(20,24,40,.35),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.12);transform:translateY(-7px) rotateX(0);transition:transform 80ms var(--ease-out),box-shadow 80ms var(--ease-out)}
 .key i{font-size:calc(var(--dw) * .05)}
 .key small{font:600 calc(var(--dw) * .021) var(--mono);letter-spacing:.12em;color:var(--ink-2)}
-.key.down,.key:active{transform:translateY(-1px);box-shadow:0 2px 0 #b9bcc4,0 2px 3px rgba(20,24,40,.2),inset 0 1px 0 #fff}
-.key.rec i{color:var(--rec)}
-.key.rec.down{background:linear-gradient(#fff3f1,#f6e2df)}
+.key.down,.key:active{transform:translateY(-2px) rotateX(-9deg);box-shadow:0 2px 0 #8d929b,0 3px 0 #6f747d,0 3px 3px rgba(20,24,40,.3),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.12)}
+.key.rec i{color:#fff}
+.key.rec{background:linear-gradient(#f2594c,#c9362b 75%,#a92a21);color:#fff;box-shadow:0 7px 0 #7e1f18,0 8px 0 #5e1611,0 10px 8px rgba(20,24,40,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+.key.rec small{color:rgba(255,255,255,.85)}
+.key.rec.down,.key.rec:active{box-shadow:0 2px 0 #7e1f18,0 3px 0 #5e1611,0 3px 3px rgba(20,24,40,.3),inset 0 1px 0 rgba(255,255,255,.5)}
 .key[disabled]{opacity:.45}
 
 /* shelf of tapes */
@@ -98,6 +117,7 @@ main{position:relative;min-height:100svh;display:grid;place-content:center;justi
 
 <main>
   <section class="deck" aria-label="Tape deck">
+    <i class="screwd" style="left:12px;top:12px"></i><i class="screwd" style="right:12px;top:12px;--r:-30deg"></i><i class="screwd" style="left:12px;bottom:12px;--r:70deg"></i><i class="screwd" style="right:12px;bottom:12px;--r:5deg"></i>
     <div class="top">
       <div class="vu" aria-hidden="true">
         <svg viewBox="0 0 120 70">
@@ -114,46 +134,28 @@ main{position:relative;min-height:100svh;display:grid;place-content:center;justi
     </div>
 
     <div class="bay">
-      <div class="tape" id="tape">
-        <svg viewBox="0 0 400 252" id="cas" aria-label="Cassette">
-          <defs>
-            <clipPath id="win"><rect x="108" y="76" width="184" height="54" rx="10"/></clipPath>
-            <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d45"/><stop offset="1" stop-color="#25272d"/></linearGradient>
-            <radialGradient id="pack" cx=".5" cy=".5" r=".5"><stop offset=".6" stop-color="#4a2f1f"/><stop offset="1" stop-color="#2c1a10"/></radialGradient>
-          </defs>
-          <rect x="4" y="4" width="392" height="244" rx="16" fill="url(#shell)"/>
-          <rect x="4" y="4" width="392" height="244" rx="16" fill="none" stroke="rgba(255,255,255,.12)"/>
-          <!-- the tape packs and hubs, seen through the window -->
-          <g clip-path="url(#win)">
-            <rect x="108" y="76" width="184" height="54" fill="#121317"/>
-            <circle id="packL" cx="146" cy="103" r="40" fill="url(#pack)"/>
-            <circle id="packR" cx="254" cy="103" r="22" fill="url(#pack)"/>
-          </g>
-          <g id="hubL" transform="translate(146 103)"><circle r="17" fill="#f4f4f1"/><g fill="#2b2d33"><circle r="7"/></g><g id="teethL" stroke="#f4f4f1" stroke-width="3" stroke-linecap="round"></g></g>
-          <g id="hubR" transform="translate(254 103)"><circle r="17" fill="#f4f4f1"/><g fill="#2b2d33"><circle r="7"/></g><g id="teethR" stroke="#f4f4f1" stroke-width="3" stroke-linecap="round"></g></g>
-          <!-- paper label with a window cut out -->
-          <path fill-rule="evenodd" fill="#fbfaf7" d="M26 18 h348 a6 6 0 0 1 6 6 v134 a6 6 0 0 1 -6 6 h-348 a6 6 0 0 1 -6 -6 v-134 a6 6 0 0 1 6 -6 Z M118 76 h164 a10 10 0 0 1 10 10 v34 a10 10 0 0 1 -10 10 h-164 a10 10 0 0 1 -10 -10 v-34 a10 10 0 0 1 10 -10 Z"/>
-          <g id="stripes"><rect x="20" y="140" width="360" height="7" fill="#e8553d"/><rect x="20" y="149" width="360" height="5" fill="#f2b134"/></g>
-          <path d="M40 66 H360" stroke="#c9cdd6" stroke-width="1"/>
-          <text x="40" y="44" font-family="Geist Mono, monospace" font-weight="600" font-size="22" fill="#1e2b5c" id="side">A</text>
-          <text x="360" y="44" text-anchor="end" font-family="Geist Mono, monospace" font-size="10" letter-spacing="1.5" fill="#6b7080" id="meta">C-120</text>
-          <text x="40" y="126" font-family="Geist Mono, monospace" font-size="9" letter-spacing="1.5" fill="#6b7080">NR</text>
-          <text x="360" y="126" text-anchor="end" font-family="Geist Mono, monospace" font-size="9" letter-spacing="1.5" fill="#6b7080" id="len">0:00</text>
-          <!-- window glass -->
-          <rect x="108" y="76" width="184" height="54" rx="10" fill="none" stroke="rgba(0,0,0,.25)"/>
-          <path d="M116 80 L150 80 L132 126 L112 126 Z" fill="#fff" opacity=".08"/>
-          <!-- bottom: head openings and the tape running across -->
-          <path d="M92 252 L112 196 H288 L308 252 Z" fill="#1d1f24"/>
-          <path d="M92 252 L112 196 H288 L308 252" fill="none" stroke="rgba(255,255,255,.1)"/>
-          <rect x="120" y="226" width="160" height="4" fill="#3b2416"/>
-          <g fill="#0f1013"><rect x="132" y="232" width="14" height="14" rx="2"/><rect x="186" y="232" width="28" height="16" rx="2"/><rect x="254" y="232" width="14" height="14" rx="2"/></g>
-          <g fill="#121317"><circle cx="122" cy="214" r="6"/><circle cx="278" cy="214" r="6"/></g>
-          <g fill="#55585f"><circle cx="18" cy="18" r="4"/><circle cx="382" cy="18" r="4"/><circle cx="18" cy="234" r="4"/><circle cx="382" cy="234" r="4"/><circle cx="200" cy="216" r="4"/></g>
-          <!-- turn the reels by hand -->
-          <circle class="reelhit" data-r="L" cx="146" cy="103" r="34" fill="transparent"/>
-          <circle class="reelhit" data-r="R" cx="254" cy="103" r="34" fill="transparent"/>
+      <div class="door">
+      <div class="tape" id="tape" aria-label="Cassette">
+        <div class="under" aria-hidden="true">
+          <div class="pack" id="packL" style="--x:115;--y:104"></div>
+          <div class="pack" id="packR" style="--x:285;--y:104"></div>
+          <img class="hub" id="hubL" src="assets/hub.webp" alt="" style="--x:115;--y:104" draggable="false">
+          <img class="hub" id="hubR" src="assets/hub.webp" alt="" style="--x:285;--y:104" draggable="false">
+          <i class="tapeline"></i><i class="pad"></i>
+        </div>
+        <img class="shell" src="assets/shell.webp" alt="" draggable="false">
+        <svg class="over" viewBox="0 0 400 252" id="cas" aria-hidden="true">
+          <defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity=".04"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient></defs>
+          <path d="M107 72 H293 A32 32 0 0 1 293 136 H107 A32 32 0 0 1 107 72 Z" fill="url(#gl)"/>
+          <path d="M120 76 L160 76 L136 132 L106 132 Z" fill="#fff" opacity=".07"/>
+          <path d="M250 76 L262 76 L238 132 L226 132 Z" fill="#fff" opacity=".05"/>
+          <circle class="reelhit" data-r="L" cx="115" cy="104" r="36" fill="transparent"/>
+          <circle class="reelhit" data-r="R" cx="285" cy="104" r="36" fill="transparent"/>
         </svg>
         <input class="label-in" id="title" maxlength="22" aria-label="Tape label" spellcheck="false">
+        <span class="label-len" id="len">0:00</span>
+        <span class="sr" id="meta"></span>
+      </div>
       </div>
     </div>
 
@@ -179,7 +181,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const CAP = 120;                 // a tape holds two minutes
 const SPEED = 46;                // svg units of tape per second at play speed
-const H = 19, RMAX = 44;         // hub and full-pack radius
+const H = 22, RMAX = 56;         // hub and full-pack radius, in cassette units
 const COLORS = ['#e8553d', '#2f6fde', '#3aa76d', '#8e5bd8', '#f2b134'];
 
 /* ---------- audio: one engine that can play at any speed, even backwards ---------- */
@@ -258,8 +260,7 @@ async function load(t){
   if (cur){ cur.pos = eng.pos; await tapeEl.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-115%)' }], { duration: REDUCED ? 1 : 300, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).finished; }
   cur = t; await decode(t);
   eng.buf = t.buf || null; eng.sr = t.sr || 48000; eng.dur = t.dur || 0; eng.pos = t.pos || 0; eng.r = 0; eng.target = 0;
-  title.value = t.title; $('#len').textContent = t.dur ? fmt(t.dur) : 'BLANK'; $('#meta').textContent = t.demo ? 'DEMO' : day(t.at).toUpperCase();
-  const st = $('#stripes').children; st[0].setAttribute('fill', t.color); st[1].setAttribute('fill', t.demo ? '#f2b134' : '#e7e3d6');
+  title.value = t.title; $('#len').textContent = t.dur ? fmt(t.dur) : 'blank'; $('#meta').textContent = t.demo ? 'DEMO' : day(t.at).toUpperCase();
   renderShelf();
   clack(); buzz(14);
   await tapeEl.animate([{ transform: 'translateY(-115%)' }, { transform: 'translateY(2%)', offset: .8 }, { transform: 'translateY(0)' }], { duration: REDUCED ? 1 : 420, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }).finished;
@@ -321,7 +322,7 @@ function svgPoint(e){ const r = svg.getBoundingClientRect(); return { x: (e.clie
 svg.querySelectorAll('.reelhit').forEach(h => {
   h.addEventListener('pointerdown', e => {
     if (!cur || mode === 'rec') return; ensure(); h.setPointerCapture(e.pointerId);
-    const c = h.dataset.r === 'L' ? { x: 146, y: 103 } : { x: 254, y: 103 }, p = svgPoint(e);
+    const c = h.dataset.r === 'L' ? { x: 115, y: 104 } : { x: 285, y: 104 }, p = svgPoint(e);
     grab = { c, side: h.dataset.r, a: Math.atan2(p.y - c.y, p.x - c.x), t: performance.now(), was: mode };
     if (mode !== 'stop'){ mode = 'stop'; setKeys(); }
     eng.grab = true; eng.target = 0;
@@ -338,22 +339,21 @@ svg.querySelectorAll('.reelhit').forEach(h => {
 });
 
 /* ---------- drawing: reels, packs, counter, VU ---------- */
-['teethL', 'teethR'].forEach(id => { const g = $('#' + id); for (let i = 0; i < 6; i++){ const a = i * Math.PI / 3; const l = document.createElementNS('http://www.w3.org/2000/svg', 'line'); l.setAttribute('x1', Math.cos(a) * 8); l.setAttribute('y1', Math.sin(a) * 8); l.setAttribute('x2', Math.cos(a) * 12); l.setAttribute('y2', Math.sin(a) * 12); g.appendChild(l); } });
 { const g = $('#vuTicks'); for (let i = 0; i <= 10; i++){ const a = (-50 + i * 10) * Math.PI / 180, x1 = 60 + Math.sin(a) * 48, y1 = 66 - Math.cos(a) * 48, x2 = 60 + Math.sin(a) * (i % 5 ? 44 : 41), y2 = 66 - Math.cos(a) * (i % 5 ? 44 : 41);
   const l = document.createElementNS('http://www.w3.org/2000/svg', 'line'); l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2); if (i >= 8) l.setAttribute('stroke', '#d1382c'); g.appendChild(l); } }
 const counter = $('#counter'), strips = [];
 for (let i = 0; i < 3; i++){ const d = document.createElement('div'); d.className = 'dg'; const s = document.createElement('div'); s.className = 'strip'; s.innerHTML = '0123456789'.split('').concat(['0']).map(n => `<span>${n}</span>`).join(''); d.appendChild(s); counter.appendChild(d); strips.push(s); }
 let rL = RMAX, rR = H, aL = 0, aR = 0, lastPos = 0, needle = { a: -50, v: 0 }, lastT = performance.now();
-const packL = $('#packL'), packR = $('#packR'), teethL = $('#teethL'), teethR = $('#teethR'), ndl = $('#needle');
+const packL = $('#packL'), packR = $('#packR'), hubL = $('#hubL'), hubR = $('#hubR'), ndl = $('#needle');
 function frame(t){
   const dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
   if (mode === 'rec'){ eng.pos = Math.min(CAP, (performance.now() - recStart) / 1000); if (eng.pos >= CAP) go('stop'); }
   const p = eng.pos / CAP;
   rL = Math.sqrt(H * H + (1 - p) * (RMAX * RMAX - H * H)); rR = Math.sqrt(H * H + p * (RMAX * RMAX - H * H));
-  packL.setAttribute('r', rL.toFixed(2)); packR.setAttribute('r', rR.toFixed(2));
+  packL.style.transform = `scale(${(rL / RMAX).toFixed(4)}) rotate(${(aL * 57.3).toFixed(1)}deg)`; packR.style.transform = `scale(${(rR / RMAX).toFixed(4)}) rotate(${(aR * 57.3).toFixed(1)}deg)`;
   const dLen = (eng.pos - lastPos) * SPEED; lastPos = eng.pos;
   aL += dLen / rL; aR += dLen / rR;
-  teethL.setAttribute('transform', `rotate(${(aL * 57.3).toFixed(2)})`); teethR.setAttribute('transform', `rotate(${(aR * 57.3).toFixed(2)})`);
+  hubL.style.transform = `rotate(${(aL * 57.3).toFixed(2)}deg)`; hubR.style.transform = `rotate(${(aR * 57.3).toFixed(2)}deg)`;
   // the counter rolls like a mechanical one: the last wheel turns smoothly, the others snap over at the end
   const cnt = (eng.pos * 8.3) % 1000, d0 = cnt % 10, d1 = Math.floor(cnt / 10) % 10, d2 = Math.floor(cnt / 100) % 10;
   const carry1 = d0 > 9 ? d0 - 9 : 0, carry2 = (d1 === 9 && d0 > 9) ? carry1 : 0;
