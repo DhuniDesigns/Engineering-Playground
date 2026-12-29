@@ -108,20 +108,20 @@ Springs for flip, tear and slide-in · soft clicks, tones and haptics (shared so
 
 ---
 
-## Money on a String
+## Two Keys
 
-You sent ₦85,000 to Chinedu Okoro. You meant Chinedu Okafor. This is what the next ten minutes could look like: the money is tied to your string, his bank puts a brass weight on it, he agrees, and you wind it home. Names, banks and numbers are made up, and no real money moves. Stills are in `media/money-on-a-string-1…5.png`.
+You sent ₦85,000 to Chinedu Okoro. You meant Chinedu Okafor. The money goes into a glass box at the bank that needs two keys, yours and his, so neither of you has to trust the other. Names, banks and numbers are made up, and no real money moves. Stills are in `media/two-keys-1…5.png`.
 
-![Money on a string](media/money-on-a-string.png)
+![Two keys](media/two-keys.png)
 
-- **Follows how it really works:** his bank can hold the money for up to two weeks, but it needs his yes or a court order to send it back. So the string goes tight and the money won't move until he agrees.
-- **See both sides:** flip to his phone. It asks one plain question, doesn't call him a thief, and tells him the rest of his account is still his.
-- **When it goes wrong:** he says no, he has already spent some, you only sent too much, or someone tricked you. Each one leads somewhere different.
-- **So it doesn't happen twice:** before you send again, the two names sit side by side with the letters that differ marked.
-- **The string:** a small rope simulation on canvas that folds, slips and pulls tight. There is a tap option too.
-- The money, weight and spool are modelled and rendered in Blender. The note is an invented design. Works in light and dark, with the keyboard and with reduced motion.
+- **Stop first, explain later:** the app notices you've never paid this Chinedu and asks if you meant the other one. One tap locks the money. Any questions come after.
+- **Why two keys:** in Nigeria the other bank can hold the money for up to two weeks, but it needs his yes or a court order to send it back. The box shows that without a paragraph of rules.
+- **He's nervous too:** "I sent you money by mistake" is a common scam. So his screen tells him not to send it back himself. He turns a key and the bank does the rest.
+- **The right person still needs paying:** while you wait, you can pay Okafor, with the two names side by side.
+- **When it goes wrong:** he says no, some is already spent, you only sent too much, or someone tricked you. Each one leads somewhere different.
+- The box, keys and money are modelled and rendered in Blender. The note is an invented design. Works in light and dark, with the keyboard and with reduced motion.
 
-[Live demo](https://dhunidesigns.github.io/Engineering-Playground/money-on-a-string/) · [Source](money-on-a-string/index.html)
+[Live demo](https://dhunidesigns.github.io/Engineering-Playground/two-keys/) · [Source](two-keys/index.html)
 
 ---
 
