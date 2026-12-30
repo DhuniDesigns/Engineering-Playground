@@ -20,8 +20,8 @@
   --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --ease-out:cubic-bezier(.23,1,.32,1); --sheet:cubic-bezier(.32,.72,0,1);
-  --pw:min(84vw,360px);            /* printer width */
-  --tw:calc(var(--pw) * .78);      /* ticket width */
+  --pw:min(92vw,440px,calc((100svh - 260px) / 1.6));   /* printer width */
+  --tw:calc(var(--pw) * .62);      /* receipt width: a little narrower than the slot */
   --red:#c1312a;
 }
 *{box-sizing:border-box;min-width:0}
@@ -39,43 +39,47 @@ button:focus-visible,input:focus-visible{outline:2px solid #2563eb;outline-offse
 .hint b{font-weight:500;color:var(--ink-2)}
 .clean .brand,.clean .sound,.clean .bar,.clean .hint{visibility:hidden}
 
-main{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:calc(64px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px));gap:12px}
+main{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:calc(58px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px));gap:12px}
 
-/* ---------- the printer ---------- */
-.printer{position:relative;width:var(--pw);height:calc(var(--pw) * .44);border-radius:28px 28px 22px 22px;z-index:3;
-  background:linear-gradient(#fdfdfe,#e8eaee 62%,#d9dce2);box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 rgba(20,24,40,.08),0 1px 2px rgba(20,24,40,.1),0 26px 40px -24px rgba(30,40,80,.45)}
-.printer::before{content:"";position:absolute;left:8%;right:8%;top:16%;height:28%;border-radius:14px;background:linear-gradient(#eef0f3,#f8f9fa);box-shadow:inset 0 1px 2px rgba(20,24,40,.14),0 1px 0 #fff}
-.led{position:absolute;left:12%;top:24%;width:9px;height:9px;border-radius:50%;background:#7bd389;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 8px #7bd389;transition:background .2s,box-shadow .2s}
-.led.busy{background:#ffb648;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 10px #ffb648}
-.plabel{position:absolute;left:calc(12% + 18px);top:22.5%;font:600 10.5px var(--mono);letter-spacing:.16em;color:var(--ink-2)}
-.feedbtn{position:absolute;right:11%;top:19%;height:22%;aspect-ratio:1;border-radius:50%;background:linear-gradient(#fff,#e3e6ea);box-shadow:0 2px 0 #c4c8cf,0 3px 4px rgba(20,24,40,.2),inset 0 1px 0 #fff;display:grid;place-items:center;color:var(--ink-2);font-size:15px;transition:transform 90ms var(--ease-out),box-shadow 90ms}
-.feedbtn:active{transform:translateY(2px);box-shadow:0 0 0 #c4c8cf,0 1px 2px rgba(20,24,40,.2),inset 0 1px 0 #fff}
-/* the mouth: a dark slot with a serrated metal cutter */
-.slot{position:absolute;left:7%;right:7%;bottom:14%;height:13%;border-radius:8px;background:linear-gradient(#0d0e11,#25272c);box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 1px 0 #fff}
-.cutter{position:absolute;left:9%;right:9%;bottom:calc(14% - 5px);height:7px;z-index:2;
-  background:linear-gradient(90deg,#9ea3ab,#e9ebee 30%,#b7bcc3 60%,#f1f2f4 80%,#a0a5ad);
-  -webkit-mask:linear-gradient(#000 0 0) top/100% 3px no-repeat,conic-gradient(from 135deg at 50% 0,#000 90deg,transparent 0) bottom/7px 4px repeat-x;
-          mask:linear-gradient(#000 0 0) top/100% 3px no-repeat,conic-gradient(from 135deg at 50% 0,#000 90deg,transparent 0) bottom/7px 4px repeat-x;
-  filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
-
+/* ---------- the printer: a Blender render, with a live LED, button and cutter on top ---------- */
+.printer{position:relative;width:var(--pw);aspect-ratio:1000/620;z-index:3}
+.pimg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none}
+.led{position:absolute;left:20.3%;top:13.4%;width:1.6%;aspect-ratio:1;margin:-.8% 0 0 -.8%;border-radius:50%;background:#7bd389;box-shadow:0 0 6px 1px #7bd389,0 0 14px #7bd38988;transition:background .2s,box-shadow .2s}
+.led.busy{background:#ffb648;box-shadow:0 0 6px 1px #ffb648,0 0 16px #ffb64899;animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.45}}
+.feedbtn{position:absolute;left:76.7%;top:14.5%;width:10%;aspect-ratio:1.6;margin:-3.1% 0 0 -5%;border-radius:50%;transition:background 90ms}
+.feedbtn:active{background:radial-gradient(closest-side,rgba(0,0,0,.18),transparent)}
+.cutter{position:absolute;left:14.6%;right:14.6%;top:56%;height:5px;z-index:2;
+  background:linear-gradient(90deg,#8f949c,#eef0f2 25%,#aeb3ba 55%,#f4f5f6 78%,#9a9fa7);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% 2px no-repeat,conic-gradient(from 135deg at 50% 0,#000 90deg,transparent 0) bottom/5px 3px repeat-x;
+          mask:linear-gradient(#000 0 0) top/100% 2px no-repeat,conic-gradient(from 135deg at 50% 0,#000 90deg,transparent 0) bottom/5px 3px repeat-x;
+  filter:drop-shadow(0 1px .5px rgba(0,0,0,.35))}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* ---------- paper ---------- */
-.feed{position:absolute;left:50%;top:calc(var(--pw) * .44 * .86 - 2px);width:var(--tw);margin-left:calc(var(--tw) / -2);height:2000px;clip-path:inset(0 -200px 0 -200px);pointer-events:none;z-index:2}
-.ticket{position:absolute;left:0;top:0;width:var(--tw);user-select:none;-webkit-user-select:none;aspect-ratio:1/1.32;pointer-events:auto;cursor:grab;touch-action:none;will-change:transform;transform-origin:0 0;
-  filter:drop-shadow(0 1px 1px rgba(20,24,40,.12)) drop-shadow(0 12px 14px rgba(20,24,40,.16))}
+.feed{position:absolute;left:50%;top:55.2%;width:var(--tw);margin-left:calc(var(--tw) / -2);height:2000px;clip-path:inset(0 -300px 0 -300px);pointer-events:none;z-index:2;perspective:900px;perspective-origin:50% 0}
+.ticket{position:absolute;left:0;top:0;width:var(--tw);user-select:none;-webkit-user-select:none;aspect-ratio:1/1.9;pointer-events:auto;cursor:grab;touch-action:none;will-change:transform;transform-origin:50% 0;
+  filter:drop-shadow(0 1px 1px rgba(20,24,40,.12)) drop-shadow(0 14px 14px rgba(20,24,40,.15))}
 .ticket.free{position:fixed;z-index:40;cursor:grabbing}
-.ticket .pp{position:absolute;inset:0;background:#fbfaf7;overflow:hidden}
-.ticket .tex{position:absolute;inset:0;background-size:240px;mix-blend-mode:multiply;opacity:.85}
-.ticket .in{position:absolute;inset:0;padding:calc(var(--tw) * .07) calc(var(--tw) * .075);display:grid;grid-template-rows:auto auto 1fr auto;gap:calc(var(--tw) * .04);color:#1b1c20}
-.tk-top{display:flex;justify-content:space-between;align-items:baseline;font:600 calc(var(--tw) * .036) var(--mono);letter-spacing:.14em;color:var(--red)}
-.tk-title{font:700 calc(var(--tw) * .085)/1.02 var(--sans);letter-spacing:-.025em;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tk-mid{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--tw) * .05);align-items:center}
-.tk-qr{width:calc(var(--tw) * .36);aspect-ratio:1;mix-blend-mode:multiply}
-.tk-qr svg{width:100%;height:100%;display:block}
-.tk-url{font:500 calc(var(--tw) * .037)/1.35 var(--mono);color:#3a3d45;word-break:break-all}
-.tk-url b{display:block;font-weight:600;color:#1b1c20;font-size:calc(var(--tw) * .042);margin-bottom:4px;overflow-wrap:anywhere}
-.tk-foot{display:flex;justify-content:space-between;align-items:flex-end;border-top:1.5px dashed rgba(27,28,32,.35);padding-top:calc(var(--tw) * .035);font:600 calc(var(--tw) * .032) var(--mono);letter-spacing:.1em;color:#3a3d45}
-.tk-foot .adm{font-size:calc(var(--tw) * .05);color:var(--red);letter-spacing:.06em}
-.ticket .ink{filter:url(#rough)}
+.ticket .pp{position:absolute;inset:0;background:#f8f8f5;overflow:hidden;clip-path:var(--bottom-edge)}
+.ticket .tex{position:absolute;inset:0;background-size:240px;mix-blend-mode:multiply;opacity:.7}
+.ticket .curl{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(30,35,50,.08),rgba(30,35,50,0) 10%,rgba(255,255,255,.25) 30%,rgba(30,35,50,0) 55%,rgba(30,35,50,0) 88%,rgba(30,35,50,.09))}
+.ticket .near{position:absolute;left:0;right:0;top:0;height:18%;pointer-events:none;background:linear-gradient(rgba(20,24,34,.28),rgba(20,24,34,0));transition:opacity .4s}
+.ticket.free .near{opacity:0}
+.rc{position:absolute;inset:0;padding:calc(var(--tw) * .085) calc(var(--tw) * .08) calc(var(--tw) * .1);display:flex;flex-direction:column;gap:calc(var(--tw) * .024);color:#202124;font:500 calc(var(--tw) * .043)/1.32 var(--mono);text-transform:uppercase;letter-spacing:.02em}
+.rc .ink{opacity:.9}
+.rc .hd{text-align:center;font-weight:600;font-size:calc(var(--tw) * .058);letter-spacing:.14em}
+.rc .sub{text-align:center;font-size:calc(var(--tw) * .036);color:#55585f;letter-spacing:.1em;margin-top:-2px}
+.rc .rule{border-top:1.5px dashed rgba(32,33,36,.55);margin:2px 0}
+.rc .row{display:flex;justify-content:space-between;gap:8px}
+.rc .title{font-weight:600;text-transform:none;font-size:calc(var(--tw) * .052);line-height:1.18;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rc .url{text-transform:none;color:#45484f;font-size:calc(var(--tw) * .038);overflow-wrap:anywhere;line-height:1.3}
+.rc .qr{width:46%;align-self:center;aspect-ratio:1;mix-blend-mode:multiply;margin:2px 0}
+.rc .qr svg{width:100%;height:100%;display:block}
+.rc .scan{text-align:center;font-size:calc(var(--tw) * .034);color:#55585f;letter-spacing:.12em;margin-top:-4px}
+.rc .tot{font-weight:600;font-size:calc(var(--tw) * .05)}
+.rc .bars{height:calc(var(--tw) * .13);align-self:stretch;margin-top:auto}
+.rc .bars svg{width:100%;height:100%;display:block}
+.rc .thx{text-align:center;font-size:calc(var(--tw) * .036);letter-spacing:.16em;color:#45484f}
 .stamp{position:absolute;right:8%;top:30%;width:34%;aspect-ratio:1;opacity:0;transform:rotate(-14deg) scale(1.3);mix-blend-mode:multiply;pointer-events:none}
 .lip{position:absolute;left:0;top:0;width:var(--tw);height:7px;background:#fbfaf7;opacity:0}
 
@@ -104,9 +108,8 @@ main{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;justif
 
 <main>
   <div class="printer" id="printer" aria-label="Ticket printer">
-    <i class="led" id="led"></i><span class="plabel">LINK PRINTER</span>
-    <button class="feedbtn" id="feed" type="button" aria-label="Print another ticket"><i class="ph ph-arrow-down"></i></button>
-    <div class="slot"></div>
+    <img class="pimg" src="assets/printer.webp" alt="" draggable="false"><i class="led" id="led"></i>
+    <button class="feedbtn" id="feed" type="button" aria-label="Print another receipt"></button>
     <div class="cutter"></div>
     <div class="feed" id="feedArea"><div class="lip" id="lip"></div></div>
   </div>
@@ -179,15 +182,25 @@ function qrSvg(text){
   catch (e) { return ''; }
 }
 const pad = n => String(n).padStart(6, '0');
+function bars(seed){ let x = seed * 9301 + 49297, d = '', pos = 0; const rnd = () => (x = (x * 9301 + 49297) % 233280) / 233280;
+  while (pos < 96){ const w = 1 + (rnd() * 3 | 0), gap = 1 + (rnd() * 2 | 0); d += `M${pos} 0h${w}v20h-${w}z`; pos += w + gap; }
+  return `<svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="${d}" fill="#202124"/></svg>`; }
 function ticketHTML(l, no){
-  const u = new URL(l.url), when = new Date(), d = when.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase(), t = when.toTimeString().slice(0, 5);
+  const when = new Date(), d = when.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase(), t = when.toTimeString().slice(0, 5);
   return `<div class="pp"><div class="tex" style="background-image:url(${TEX})"></div>
-    <div class="in"><div class="tk-top ink"><span>ADMIT ONE</span><span>No. ${pad(no)}</span></div>
-      <h2 class="tk-title ink"></h2>
-      <div class="tk-mid"><div class="tk-qr ink">${qrSvg(l.url)}</div><div class="tk-url ink"><b></b><span></span></div></div>
-      <div class="tk-foot ink"><span>${d}<br>${t}</span><span class="adm">LINK</span></div></div>
+    <div class="rc"><div class="hd ink">LINK PRINTER</div><div class="sub ink">Receipt for sharing</div><div class="rule"></div>
+      <div class="row ink"><span>No. ${pad(no)}</span><span>${t}</span></div><div class="row ink"><span>${d}</span><span>Till 01</span></div><div class="rule"></div>
+      <div class="row ink"><span>Item</span><span>Qty</span></div>
+      <div class="row ink" style="align-items:flex-start"><span class="title"></span><span>1</span></div>
+      <div class="url ink"></div><div class="rule"></div>
+      <div class="qr ink">${qrSvg(l.url)}</div><div class="scan ink">Scan to open</div><div class="rule"></div>
+      <div class="row tot ink"><span>Total</span><span>1 link</span></div><div class="row ink"><span>Paid</span><span>0.00</span></div>
+      <div class="bars ink">${bars(no)}</div><div class="thx ink">Thank you for sharing</div></div>
+    <div class="curl"></div><div class="near"></div>
     <svg class="stamp" viewBox="0 0 100 100"><g fill="none" stroke="#c1312a" stroke-width="3"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="36" stroke-width="1.3"/></g><text x="50" y="56" text-anchor="middle" font-family="Geist Mono, monospace" font-weight="700" font-size="17" letter-spacing="1.5" fill="#c1312a">COPIED</text></svg></div>`;
 }
+// the bottom edge is the ragged edge left by the last tear
+function bottomEdge(){ const pts = []; for (let i = 0; i <= 30; i++){ pts.push(`${(100 - i * 100 / 30).toFixed(2)}% calc(100% - ${(Math.random() * 3.2 + (i % 2) * 1).toFixed(1)}px)`); } return `polygon(0 0, 100% 0, ${pts.join(',')})`; }
 
 /* ---------- printing ---------- */
 const feedArea = $('#feedArea'), lip = $('#lip'), led = $('#led');
@@ -197,25 +210,32 @@ async function print(){
   if (tk && !tk.free){ // a ticket is still hanging: feed it on out and drop it
     const old = tk; tk = null; old.el.remove(); }
   serial++; try { localStorage.setItem('st-serial', serial); } catch (e) {}
-  const el = document.createElement('div'); el.className = 'ticket'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', `Ticket for ${link.title}, ${link.url}. Pull to tear it off.`);
+  const el = document.createElement('div'); el.className = 'ticket'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', `Receipt for ${link.title}, ${link.url}. Pull to tear it off.`);
   el.innerHTML = ticketHTML(link, serial);
-  el.querySelector('.tk-title').textContent = link.title;
-  const u = new URL(link.url); el.querySelector('.tk-url b').textContent = u.hostname.replace(/^www\./, ''); el.querySelector('.tk-url span').textContent = (u.pathname + u.search).replace(/^\/$/, '/') ;
+  el.querySelector('.title').textContent = link.title; el.querySelector('.url').textContent = link.url.replace(/^https?:\/\//, '');
+  el.querySelector('.pp').style.setProperty('--bottom-edge', bottomEdge());
   feedArea.appendChild(el);
-  tk = { el, url: link.url, title: link.title, y: -1, f: 0, side: 1, free: false };
+  tk = { el, url: link.url, title: link.title, y: -1, f: 0, side: 1, free: false, sw: 0, sv: 0 };
   lip.style.opacity = 0;
   // the stepper feeds it out in little jerks
-  const h = el.offsetHeight, steps = 14, dur = REDUCED ? 0 : 1.15;
+  const dur = REDUCED ? 0 : 1.6;
   Sound.motor(dur || .01);
   if (REDUCED){ tk.y = 0; place(); }
-  else for (let i = 1; i <= steps; i++){ tk.y = -1 + i / steps; place(); await sleep(dur * 1000 / steps); }
+  else await new Promise(res => { const t0 = performance.now(); let lastStep = -1;
+    const step = () => { const p = Math.min(1, (performance.now() - t0) / (dur * 1000));
+      const q = 1 - Math.pow(1 - p, 2.2), k = Math.floor(q * 48);                        // 48 little motor steps, easing out
+      if (k !== lastStep){ tk.sv += (k % 2 ? .5 : -.5) * (1 - p); lastStep = k; }
+      tk.y = -1 + k / 48 + (q * 48 - k) / 48 * .35; if (p >= 1) tk.y = 0; place();
+      if (p < 1) requestAnimationFrame(step); else res(); };
+    step(); });
+  tk.sv += 3;                                                                            // it swings a little as the motor stops
   led.classList.remove('busy'); printing = false;
 }
 function place(){ if (!tk || tk.free) return; const h = tk.el.offsetHeight, w = tk.el.offsetWidth;
   // tearing: the ticket swings about the point where the tear has reached
-  const px = tk.side > 0 ? w * tk.f : w * (1 - tk.f), ang = tk.f * 9 * tk.side;
+  const tearing = tk.f > 0, px = tearing ? (tk.side > 0 ? w * tk.f : w * (1 - tk.f)) : w / 2, ang = tk.f * 9 * tk.side + (tearing ? 0 : tk.sw);
   tk.el.style.transformOrigin = `${px}px 0px`;
-  tk.el.style.transform = `translate(${(tk.dx || 0).toFixed(1)}px, ${(tk.y * h + (tk.dy || 0)).toFixed(1)}px) rotate(${ang.toFixed(2)}deg)`;
+  tk.el.style.transform = `translate(${(tk.dx || 0).toFixed(1)}px, ${(tk.y * h + (tk.dy || 0)).toFixed(1)}px) rotate(${ang.toFixed(2)}deg) rotateX(${(7 - tk.f * 5).toFixed(2)}deg)`;
   tk.el.style.clipPath = tk.f > 0 ? jag(w, h, tk.f, tk.side) : 'none';
 }
 // a ragged top edge for the part that has torn
@@ -227,6 +247,16 @@ function jag(w, h, f, side){
     const y = dist <= torn ? 1.2 + JAG[i] * 3.4 + (i % 2) * 1.2 : 0; pts.push(`${x.toFixed(1)}px ${y.toFixed(1)}px`); }
   return `polygon(${pts.join(',')}, ${w}px ${h}px, 0px ${h}px)`;
 }
+
+/* ---------- the hanging receipt sways like paper on a hinge ---------- */
+let swT = performance.now();
+function sway(t){ const dt = Math.min(.033, (t - swT) / 1000); swT = t;
+  if (tk && !tk.free && tk.f === 0 && !REDUCED){ tk.sv += (-tk.sw * 38 - tk.sv * 3.2) * dt; tk.sw += tk.sv * dt * 60 * .05; if (Math.abs(tk.sw) > .001 || Math.abs(tk.sv) > .001) place(); }
+  requestAnimationFrame(sway); }
+requestAnimationFrame(sway);
+let lastPX = null;
+addEventListener('pointermove', e => { if (drag || !tk || tk.free) { lastPX = e.clientX; return; } const r = tk.el.getBoundingClientRect();
+  if (lastPX !== null && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) tk.sv += clamp((e.clientX - lastPX) * .04, -1.2, 1.2); lastPX = e.clientX; });
 
 /* ---------- pulling: tear along the cutter, then it's yours ---------- */
 let drag = null;
