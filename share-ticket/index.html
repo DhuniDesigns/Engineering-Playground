@@ -20,8 +20,8 @@
   --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --ease-out:cubic-bezier(.23,1,.32,1); --sheet:cubic-bezier(.32,.72,0,1);
-  --pw:min(92vw,440px,calc((100svh - 260px) / 1.6));   /* printer width */
-  --tw:calc(var(--pw) * .62);      /* receipt width: a little narrower than the slot */
+  --pw:min(88vw,380px,calc((100svh - 290px) / 1.75));   /* printer width */
+  --tw:calc(var(--pw) * .7);       /* receipt width: a little narrower than the slot */
   --red:#c1312a;
 }
 *{box-sizing:border-box;min-width:0}
@@ -41,22 +41,41 @@ button:focus-visible,input:focus-visible{outline:2px solid #2563eb;outline-offse
 
 main{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:calc(58px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px));gap:12px}
 
-/* ---------- the printer: a Blender render, with a live LED, button and cutter on top ---------- */
-.printer{position:relative;width:var(--pw);aspect-ratio:1000/620;z-index:3}
-.pimg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none}
-.led{position:absolute;left:20.3%;top:13.4%;width:1.6%;aspect-ratio:1;margin:-.8% 0 0 -.8%;border-radius:50%;background:#7bd389;box-shadow:0 0 6px 1px #7bd389,0 0 14px #7bd38988;transition:background .2s,box-shadow .2s}
-.led.busy{background:#ffb648;box-shadow:0 0 6px 1px #ffb648,0 0 16px #ffb64899;animation:blink .5s steps(2) infinite}
+/* ---------- the printer: brushed steel, seen straight on ---------- */
+.printer{position:relative;width:var(--pw);height:calc(var(--pw) * .46);border-radius:26px 26px 20px 20px;z-index:3;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.13) 0 1px,rgba(0,0,0,.035) 1px 2px,rgba(255,255,255,0) 2px 3px),
+    linear-gradient(180deg,#f1f2f4 0%,#d4d8dd 34%,#e6e8eb 50%,#c3c8ce 72%,#aeb3ba 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -3px 4px rgba(40,46,58,.25),inset 1px 0 0 rgba(255,255,255,.5),inset -1px 0 0 rgba(0,0,0,.08),
+    0 1px 1px rgba(20,24,40,.25),0 4px 8px -2px rgba(20,24,40,.18),0 30px 44px -24px rgba(30,40,80,.5)}
+.printer::after{content:"";position:absolute;inset:5px;border-radius:21px 21px 16px 16px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+/* engraved top plate */
+.plate{position:absolute;left:7%;right:7%;top:13%;height:31%;border-radius:12px;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,rgba(0,0,0,.04) 1px 2px),linear-gradient(#3a3e46,#262a31);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.08),0 1px 0 rgba(255,255,255,.85)}
+.led{position:absolute;left:7%;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#7bd389;box-shadow:0 0 0 2px #1a1d22,0 0 8px 1px #7bd389;transition:background .2s,box-shadow .2s}
+.led.busy{background:#ffb648;box-shadow:0 0 0 2px #1a1d22,0 0 10px 2px #ffb648;animation:blink .5s steps(2) infinite}
 @keyframes blink{50%{opacity:.45}}
-.feedbtn{position:absolute;left:76.7%;top:14.5%;width:10%;aspect-ratio:1.6;margin:-3.1% 0 0 -5%;border-radius:50%;transition:background 90ms}
-.feedbtn:active{background:radial-gradient(closest-side,rgba(0,0,0,.18),transparent)}
-.cutter{position:absolute;left:14.6%;right:14.6%;top:56%;height:5px;z-index:2;
-  background:linear-gradient(90deg,#8f949c,#eef0f2 25%,#aeb3ba 55%,#f4f5f6 78%,#9a9fa7);
-  -webkit-mask:linear-gradient(#000 0 0) top/100% 2px no-repeat,conic-gradient(from 135deg at 50% 0,#000 90deg,transparent 0) bottom/5px 3px repeat-x;
-          mask:linear-gradient(#000 0 0) top/100% 2px no-repeat,conic-gradient(from 135deg at 50% 0,#000 90deg,transparent 0) bottom/5px 3px repeat-x;
-  filter:drop-shadow(0 1px .5px rgba(0,0,0,.35))}
+.plabel{position:absolute;left:calc(7% + 18px);top:50%;transform:translateY(-50%);font:600 calc(var(--pw) * .028) var(--mono);letter-spacing:.2em;color:#9aa1ac;text-shadow:0 -1px 0 rgba(0,0,0,.6)}
+.plabel small{display:block;font-size:.72em;letter-spacing:.24em;color:#6d737e;margin-top:2px}
+.vent{position:absolute;right:21%;top:28%;bottom:28%;width:15%;background:repeating-linear-gradient(90deg,#0e1013 0 2px,transparent 2px 6px);border-radius:2px;opacity:.85}
+.feedbtn{position:absolute;right:4.5%;top:50%;height:68%;aspect-ratio:1;transform:translateY(-50%);border-radius:50%;display:grid;place-items:center;color:#4a4f58;font-size:13px;
+  background:radial-gradient(circle at 35% 28%,#ffffff 0,#e3e6ea 22%,#b7bcc3 58%,#8d939b 100%);
+  box-shadow:0 0 0 2px #15171b,0 0 0 3px rgba(255,255,255,.12),0 2px 3px rgba(0,0,0,.5),inset 0 -2px 3px rgba(0,0,0,.25);transition:transform 90ms var(--ease-out),box-shadow 90ms}
+.feedbtn:active{transform:translateY(-50%) scale(.93);box-shadow:0 0 0 2px #15171b,0 0 0 3px rgba(255,255,255,.12),0 1px 1px rgba(0,0,0,.5),inset 0 1px 3px rgba(0,0,0,.35)}
+/* screws */
+.scw{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fdfdfd,#a3a8b0 70%,#7c818a);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.8)}
+.scw::after{content:"";position:absolute;left:1.5px;right:1.5px;top:3.5px;height:1px;background:rgba(40,44,52,.65);transform:rotate(var(--r,30deg))}
+/* the mouth: a dark slot with rubber lips and a serrated steel cutter */
+.slot{position:absolute;left:6%;right:6%;bottom:12%;height:15%;border-radius:9px;background:linear-gradient(#060708,#1c1e22 55%,#2b2e33);
+  box-shadow:inset 0 3px 5px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.08),0 1px 0 rgba(255,255,255,.9),0 -1px 0 rgba(0,0,0,.25)}
+.cutter{position:absolute;left:8%;right:8%;bottom:calc(12% - 4px);height:7px;z-index:2;
+  background:linear-gradient(90deg,#8f949c,#f3f4f6 22%,#aeb3ba 50%,#f7f8f9 76%,#959aa2);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% 3px no-repeat,conic-gradient(from 135deg at 50% 0,#000 90deg,transparent 0) bottom/6px 4px repeat-x;
+          mask:linear-gradient(#000 0 0) top/100% 3px no-repeat,conic-gradient(from 135deg at 50% 0,#000 90deg,transparent 0) bottom/6px 4px repeat-x;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* ---------- paper ---------- */
-.feed{position:absolute;left:50%;top:55.2%;width:var(--tw);margin-left:calc(var(--tw) / -2);height:2000px;clip-path:inset(0 -300px 0 -300px);pointer-events:none;z-index:2;perspective:900px;perspective-origin:50% 0}
+.feed{position:absolute;left:50%;top:calc(88% - 2px);width:var(--tw);margin-left:calc(var(--tw) / -2);height:2000px;clip-path:inset(0 -300px 0 -300px);pointer-events:none;z-index:2;perspective:900px;perspective-origin:50% 0}
 .ticket{position:absolute;left:0;top:0;width:var(--tw);user-select:none;-webkit-user-select:none;aspect-ratio:1/1.9;pointer-events:auto;cursor:grab;touch-action:none;will-change:transform;transform-origin:50% 0;
   filter:drop-shadow(0 1px 1px rgba(20,24,40,.12)) drop-shadow(0 14px 14px rgba(20,24,40,.15))}
 .ticket.free{position:fixed;z-index:40;cursor:grabbing}
@@ -108,8 +127,10 @@ main{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;justif
 
 <main>
   <div class="printer" id="printer" aria-label="Ticket printer">
-    <img class="pimg" src="assets/printer.webp" alt="" draggable="false"><i class="led" id="led"></i>
-    <button class="feedbtn" id="feed" type="button" aria-label="Print another receipt"></button>
+    <i class="scw" style="left:10px;top:10px"></i><i class="scw" style="right:10px;top:10px;--r:-25deg"></i><i class="scw" style="left:10px;bottom:10px;--r:70deg"></i><i class="scw" style="right:10px;bottom:10px;--r:10deg"></i>
+    <div class="plate"><i class="led" id="led"></i><span class="plabel">LINK PRINTER<small>MODEL LP-01</small></span><i class="vent"></i>
+    <button class="feedbtn" id="feed" type="button" aria-label="Print another receipt"><i class="ph ph-arrow-down"></i></button></div>
+    <div class="slot"></div>
     <div class="cutter"></div>
     <div class="feed" id="feedArea"><div class="lip" id="lip"></div></div>
   </div>
