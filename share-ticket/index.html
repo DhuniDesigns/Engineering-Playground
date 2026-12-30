@@ -169,8 +169,8 @@ const Sound = {
     s.buffer = b; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v; s.connect(fl).connect(g).connect(c.destination); s.start(t); },
   motor(d){ if (!this.ensure()) return; const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
     o.type = 'sawtooth'; o.frequency.setValueAtTime(180, t); for (let k = 0; k < d * 40; k++) o.frequency.setValueAtTime(170 + (k % 2) * 30, t + k / 40);
-    f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 2; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .03); g.gain.setValueAtTime(.05, t + d - .05); g.gain.linearRampToValueAtTime(0, t + d);
-    o.connect(f).connect(g).connect(c.destination); o.start(t); o.stop(t + d + .05); this.noise(d, 4000, .6, .03); },
+    f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 2; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.016, t + .03); g.gain.setValueAtTime(.016, t + d - .05); g.gain.linearRampToValueAtTime(0, t + d);
+    o.connect(f).connect(g).connect(c.destination); o.start(t); o.stop(t + d + .05); this.noise(d, 4000, .6, .008); },
   tear(v){ this.noise(.035 + Math.random() * .03, 2500 + Math.random() * 2500, .8, .18 * v); },
   rip(){ this.noise(.16, 3200, .5, .35); this.noise(.1, 1400, .7, .2, .02); },
   drop(){ this.noise(.06, 700, .8, .25); },
