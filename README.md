@@ -116,6 +116,22 @@ Springs for flip, tear and slide-in · soft clicks, tones and haptics (shared so
 
 ---
 
+## Stop the Press
+
+AI agents work faster than you can follow, so you usually find the mistake at the end. Here the agent prints its work on a paper roll instead. It's planning mum's 60th for ₦2 million. Hit the button and it stops mid-line. Cross out what's wrong and it carries on from there. The party, places and prices are made up. Stills are in `media/stop-the-press-1…5.png`.
+
+![Stop the press](media/stop-the-press.png)
+
+- **One fix, not a restart:** each line knows what it was built on. Change 80 guests to 120 and it redoes the hall, food, drinks and total, and keeps the time and the cake. You see what will be redone before you agree.
+- **It tells you where to look:** anything you didn't say is marked "guess", and it asks you to check the guesses before any money moves.
+- **It stops itself:** when the total passes your limit, and again when it's time to pay. The deposit needs your signature on the paper, and crossing it out means no.
+- **Nothing is hidden:** old lines stay on the roll, crossed out. At the end you tear off a clean copy with only what's true now.
+- The printer is modelled and rendered in Blender, the paper is live text. Works by dragging, tapping or keyboard, in light and dark, and with reduced motion.
+
+[Live demo](https://dhunidesigns.github.io/Engineering-Playground/stop-the-press/) · [Source](stop-the-press/index.html)
+
+---
+
 ## Two Keys
 
 You sent ₦85,000 to Chinedu Okoro. You meant Chinedu Okafor. The money goes into a glass box at the bank that needs two keys, yours and his, so neither of you has to trust the other. Names, banks and numbers are made up, and no real money moves. Stills are in `media/two-keys-1…5.png`.
