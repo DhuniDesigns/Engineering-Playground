@@ -116,6 +116,22 @@ Springs for flip, tear and slide-in · soft clicks, tones and haptics (shared so
 
 ---
 
+## Scale Model
+
+AI agents usually show their work as a long log nobody reads. Here you watch the result being built instead. The agent is planning mum's 60th for ₦2 million, and every decision lands on the lawn as a small model you can tap and change. The party, places and prices are made up. Stills are in `media/scale-model-1…5.png`.
+
+![Scale Model](media/scale-model.png)
+
+- **See it, don't read it:** wrong hall, wrong cake, too few tables. You spot it by looking, press Stop, and the piece hangs in the air.
+- **Try before you agree:** tap a piece and the options swap on the lawn. Anything that depends on it lifts up and glows, and is named, before you say yes. Go from 80 to 120 guests and it rebuilds the hall and food.
+- **White means it guessed:** anything you never said stays unpainted until you say yes.
+- **It stops itself:** when the total passes your limit, and again before paying. The deposit only goes if you hold the button.
+- The pieces are modelled and rendered in Blender. Light and dark, small phones and reduced motion.
+
+[Live demo](https://dhunidesigns.github.io/Engineering-Playground/scale-model/) · [Source](scale-model/index.html)
+
+---
+
 ## Stop the Press
 
 AI agents work faster than you can follow, so you usually find the mistake at the end. Here the agent prints its work on a paper roll instead. It's planning mum's 60th for ₦2 million. Hit the button and it stops mid-line. Cross out what's wrong and it carries on from there. The party, places and prices are made up. Stills are in `media/stop-the-press-1…5.png`.
