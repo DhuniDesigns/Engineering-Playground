@@ -129,7 +129,10 @@ AI agents usually show their work as a long log nobody reads. Here you watch the
 - **White means it guessed:** anything you never said stays unpainted until you say yes.
 - **It handles a no:** the DJ is already booked, so it finds another one and tells you the difference in price.
 - **Nothing is paid without you:** the deposit only goes if you hold the button. Then the guests walk in and sit down.
+- **The invitation is the party, folded up:** a paper pop-up card cut from your own hall, cake and guests, with a foil cover. Type a name, seal it, and the link opens it for that guest, who can say they're coming and join the front row. The card travels inside the link, so nothing is stored.
 - Modelled in Blender, drawn live with three.js. Drag, pinch, tap the grass or use arrow keys. Light and dark, small phones and reduced motion.
+
+![The invitation](media/scale-model-card.png)
 
 [Live demo](https://dhunidesigns.github.io/Engineering-Playground/scale-model/) · [Source](scale-model/index.html)
 
