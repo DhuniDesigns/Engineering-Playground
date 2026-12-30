@@ -118,15 +118,18 @@ Springs for flip, tear and slide-in · soft clicks, tones and haptics (shared so
 
 ## Scale Model
 
-AI agents usually show their work as a long log nobody reads. Here you watch the result being built instead. The agent is planning mum's 60th for ₦2 million, and every decision lands on the lawn as a small model you can tap and change. The party, places and prices are made up. Stills are in `media/scale-model-1…5.png`.
+AI agents usually show their work as a long log nobody reads. Here you watch the result being built instead. The agent plans mum's 60th on a 3D lawn you can turn, zoom and walk into. The people, places and prices are made up. Stills are in `media/scale-model-1…5.png`.
 
 ![Scale Model](media/scale-model.png)
 
-- **See it, don't read it:** wrong hall, wrong cake, too few tables. You spot it by looking, press Stop, and the piece hangs in the air.
-- **Try before you agree:** tap a piece and the options swap on the lawn. Anything that depends on it lifts up and glows, and is named, before you say yes. Go from 80 to 120 guests and it rebuilds the hall and food.
+- **Your answers change the field:** one small person appears for every guest, the lawn grows to fit them, and your spending limit is a pile of cash on the grass. One bundle is ₦100,000.
+- **You see the plan first:** it is chalked on the grass before anything is bought, and you can take things off it.
+- **The money moves:** each piece is paid from the pile as it lands. Go over and the missing bundles show in orange, and the agent stops to ask.
+- **Stop means stop:** pieces freeze in the air. Tap one to change it, and whatever depends on it lifts and glows before you agree.
 - **White means it guessed:** anything you never said stays unpainted until you say yes.
-- **It stops itself:** when the total passes your limit, and again before paying. The deposit only goes if you hold the button.
-- The pieces are modelled and rendered in Blender. Light and dark, small phones and reduced motion.
+- **It handles a no:** the DJ is already booked, so it finds another one and tells you the difference in price.
+- **Nothing is paid without you:** the deposit only goes if you hold the button. Then the guests walk in and sit down.
+- Modelled in Blender, drawn live with three.js. Drag, pinch, tap the grass or use arrow keys. Light and dark, small phones and reduced motion.
 
 [Live demo](https://dhunidesigns.github.io/Engineering-Playground/scale-model/) · [Source](scale-model/index.html)
 
