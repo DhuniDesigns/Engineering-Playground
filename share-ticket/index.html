@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f4f6">
+<title>Share ticket</title>
+<meta name="description" content="Sharing a link, reimagined: a little printer prints your link as a paper ticket. Tear it off and hand it to an app.">
+<meta name="claude:search" content="Share link reimagined as a ticket. A small printer feeds out a paper ticket with your link printed on it: title, address and a real QR code. Pull it against the serrated cutter and it tears off along a jagged edge, copying the link. Drag the torn ticket onto Messages, WhatsApp, X, Mail or Share to hand it over, and the next ticket prints.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+/* Glass Slider family. Copy link, as a paper ticket you tear off. */
+:root{
+  --ink:#15171c; --ink-2:#5b6070; --ink-3:#9aa0ad;
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease-out:cubic-bezier(.23,1,.32,1); --sheet:cubic-bezier(.32,.72,0,1);
+  --pw:min(84vw,360px);            /* printer width */
+  --tw:calc(var(--pw) * .78);      /* ticket width */
+  --red:#c1312a;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{min-height:100svh;overflow:hidden;color:var(--ink);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased;background:#f3f4f6;touch-action:manipulation}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 50% at 50% 24%,rgba(255,255,255,.95),transparent 70%)}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible,input:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
+.brand{position:fixed;z-index:5;top:calc(22px + env(safe-area-inset-top,0px));left:calc(22px + env(safe-area-inset-left,0px));font:500 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+.sound{position:fixed;z-index:5;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);font-size:21px;transition:transform 160ms var(--ease-out)}
+.sound:active{transform:scale(.94)}
+.sound .off{display:none}.sound[aria-pressed="false"] .on{display:none}.sound[aria-pressed="false"] .off{display:block}
+.hint{margin:0;text-align:center;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.hint b{font-weight:500;color:var(--ink-2)}
+.clean .brand,.clean .sound,.clean .bar,.clean .hint{visibility:hidden}
+
+main{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:calc(64px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px));gap:12px}
+
+/* ---------- the printer ---------- */
+.printer{position:relative;width:var(--pw);height:calc(var(--pw) * .44);border-radius:28px 28px 22px 22px;z-index:3;
+  background:linear-gradient(#fdfdfe,#e8eaee 62%,#d9dce2);box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 rgba(20,24,40,.08),0 1px 2px rgba(20,24,40,.1),0 26px 40px -24px rgba(30,40,80,.45)}
+.printer::before{content:"";position:absolute;left:8%;right:8%;top:16%;height:28%;border-radius:14px;background:linear-gradient(#eef0f3,#f8f9fa);box-shadow:inset 0 1px 2px rgba(20,24,40,.14),0 1px 0 #fff}
+.led{position:absolute;left:12%;top:24%;width:9px;height:9px;border-radius:50%;background:#7bd389;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 8px #7bd389;transition:background .2s,box-shadow .2s}
+.led.busy{background:#ffb648;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 10px #ffb648}
+.plabel{position:absolute;left:calc(12% + 18px);top:22.5%;font:600 10.5px var(--mono);letter-spacing:.16em;color:var(--ink-2)}
+.feedbtn{position:absolute;right:11%;top:19%;height:22%;aspect-ratio:1;border-radius:50%;background:linear-gradient(#fff,#e3e6ea);box-shadow:0 2px 0 #c4c8cf,0 3px 4px rgba(20,24,40,.2),inset 0 1px 0 #fff;display:grid;place-items:center;color:var(--ink-2);font-size:15px;transition:transform 90ms var(--ease-out),box-shadow 90ms}
+.feedbtn:active{transform:translateY(2px);box-shadow:0 0 0 #c4c8cf,0 1px 2px rgba(20,24,40,.2),inset 0 1px 0 #fff}
+/* the mouth: a dark slot with a serrated metal cutter */
+.slot{position:absolute;left:7%;right:7%;bottom:14%;height:13%;border-radius:8px;background:linear-gradient(#0d0e11,#25272c);box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 1px 0 #fff}
+.cutter{position:absolute;left:9%;right:9%;bottom:calc(14% - 5px);height:7px;z-index:2;
+  background:linear-gradient(90deg,#9ea3ab,#e9ebee 30%,#b7bcc3 60%,#f1f2f4 80%,#a0a5ad);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% 3px no-repeat,conic-gradient(from 135deg at 50% 0,#000 90deg,transparent 0) bottom/7px 4px repeat-x;
+          mask:linear-gradient(#000 0 0) top/100% 3px no-repeat,conic-gradient(from 135deg at 50% 0,#000 90deg,transparent 0) bottom/7px 4px repeat-x;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+
+/* ---------- paper ---------- */
+.feed{position:absolute;left:50%;top:calc(var(--pw) * .44 * .86 - 2px);width:var(--tw);margin-left:calc(var(--tw) / -2);height:2000px;clip-path:inset(0 -200px 0 -200px);pointer-events:none;z-index:2}
+.ticket{position:absolute;left:0;top:0;width:var(--tw);user-select:none;-webkit-user-select:none;aspect-ratio:1/1.32;pointer-events:auto;cursor:grab;touch-action:none;will-change:transform;transform-origin:0 0;
+  filter:drop-shadow(0 1px 1px rgba(20,24,40,.12)) drop-shadow(0 12px 14px rgba(20,24,40,.16))}
+.ticket.free{position:fixed;z-index:40;cursor:grabbing}
+.ticket .pp{position:absolute;inset:0;background:#fbfaf7;overflow:hidden}
+.ticket .tex{position:absolute;inset:0;background-size:240px;mix-blend-mode:multiply;opacity:.85}
+.ticket .in{position:absolute;inset:0;padding:calc(var(--tw) * .07) calc(var(--tw) * .075);display:grid;grid-template-rows:auto auto 1fr auto;gap:calc(var(--tw) * .04);color:#1b1c20}
+.tk-top{display:flex;justify-content:space-between;align-items:baseline;font:600 calc(var(--tw) * .036) var(--mono);letter-spacing:.14em;color:var(--red)}
+.tk-title{font:700 calc(var(--tw) * .085)/1.02 var(--sans);letter-spacing:-.025em;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tk-mid{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--tw) * .05);align-items:center}
+.tk-qr{width:calc(var(--tw) * .36);aspect-ratio:1;mix-blend-mode:multiply}
+.tk-qr svg{width:100%;height:100%;display:block}
+.tk-url{font:500 calc(var(--tw) * .037)/1.35 var(--mono);color:#3a3d45;word-break:break-all}
+.tk-url b{display:block;font-weight:600;color:#1b1c20;font-size:calc(var(--tw) * .042);margin-bottom:4px;overflow-wrap:anywhere}
+.tk-foot{display:flex;justify-content:space-between;align-items:flex-end;border-top:1.5px dashed rgba(27,28,32,.35);padding-top:calc(var(--tw) * .035);font:600 calc(var(--tw) * .032) var(--mono);letter-spacing:.1em;color:#3a3d45}
+.tk-foot .adm{font-size:calc(var(--tw) * .05);color:var(--red);letter-spacing:.06em}
+.ticket .ink{filter:url(#rough)}
+.stamp{position:absolute;right:8%;top:30%;width:34%;aspect-ratio:1;opacity:0;transform:rotate(-14deg) scale(1.3);mix-blend-mode:multiply;pointer-events:none}
+.lip{position:absolute;left:0;top:0;width:var(--tw);height:7px;background:#fbfaf7;opacity:0}
+
+/* ---------- hand it over ---------- */
+.apps{display:flex;gap:14px;justify-content:center;align-self:end;flex-wrap:wrap}
+.app{display:grid;justify-items:center;gap:6px;font-size:12px;color:var(--ink-2);transition:transform .25s var(--sheet)}
+.app .ic{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:27px;color:#fff;background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 16px -8px var(--c);transition:transform .25s var(--sheet),box-shadow .25s}
+.app.hot{transform:translateY(-8px)}
+.app.hot .ic{transform:scale(1.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 4px #f3f4f6,0 0 0 6px var(--c)}
+.app:active .ic{transform:scale(.94)}
+.bar{width:min(92vw,460px);display:flex;gap:8px;padding:6px;border-radius:999px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(20,24,40,.08),0 1px 2px rgba(20,24,40,.05),0 20px 40px -28px rgba(30,45,90,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.bar input{flex:1;border:0;background:transparent;padding:0 14px;height:44px;font:500 14px var(--mono);outline:none}
+.pill{height:44px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:500;white-space:nowrap;background:#15171c;color:#fff;box-shadow:0 10px 20px -10px rgba(20,24,40,.6);transition:transform 160ms var(--ease-out)}
+.pill:active{transform:scale(.96)}
+.pill i{font-size:17px}
+.bottom{display:grid;gap:12px;justify-items:center;width:100%}
+.toast{position:fixed;z-index:60;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translate(-50%,-220%);opacity:0;padding:9px 14px;border-radius:999px;background:#15171c;color:#fff;font-size:13.5px;transition:transform .45s var(--sheet),opacity .3s;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.6 1.45"/><feComposite in="SourceGraphic" operator="in"/></filter></svg>
+<span class="brand">Share ticket</span>
+<button class="sound" id="snd" type="button" aria-pressed="true" aria-label="Sound"><i class="ph ph-speaker-high on"></i><i class="ph ph-speaker-slash off"></i></button>
+
+<main>
+  <div class="printer" id="printer" aria-label="Ticket printer">
+    <i class="led" id="led"></i><span class="plabel">LINK PRINTER</span>
+    <button class="feedbtn" id="feed" type="button" aria-label="Print another ticket"><i class="ph ph-arrow-down"></i></button>
+    <div class="slot"></div>
+    <div class="cutter"></div>
+    <div class="feed" id="feedArea"><div class="lip" id="lip"></div></div>
+  </div>
+  <div></div>
+  <div class="bottom">
+    <div class="apps" id="apps" aria-label="Hand the ticket to an app">
+      <button class="app" type="button" data-app="messages" style="--c:#34c759"><span class="ic"><i class="ph-fill ph-chat-circle"></i></span>Messages</button>
+      <button class="app" type="button" data-app="whatsapp" style="--c:#25d366"><span class="ic"><i class="ph-fill ph-whatsapp-logo"></i></span>WhatsApp</button>
+      <button class="app" type="button" data-app="x" style="--c:#15171c"><span class="ic"><i class="ph-fill ph-x-logo"></i></span>X</button>
+      <button class="app" type="button" data-app="mail" style="--c:#2f7cf6"><span class="ic"><i class="ph-fill ph-envelope-simple"></i></span>Mail</button>
+      <button class="app" type="button" data-app="more" style="--c:#8e8e93"><span class="ic"><i class="ph ph-dots-three"></i></span>More</button>
+    </div>
+    <form class="bar" id="form" autocomplete="off">
+      <label class="sr" for="url">Link to share</label>
+      <input id="url" inputmode="url" placeholder="Paste a link to print" enterkeyhint="go">
+      <button class="pill" type="submit"><i class="ph ph-printer"></i>Print</button>
+    </form>
+    <p class="hint"><b>Pull</b> to tear it off · <b>drag</b> onto an app</p>
+  </div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sleep = ms => new Promise(r => setTimeout(r, REDUCED ? 0 : ms));
+
+/* ---------- sound: a stepper motor, paper tearing, a soft drop ---------- */
+const Sound = {
+  ctx: null, on: (() => { try { return localStorage.getItem('gs-sound') !== 'off'; } catch (e) { return true; } })(),
+  ensure(){ if (!this.ctx) try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx && this.on; },
+  noise(d, f, q, v, at = 0, type = 'bandpass'){ if (!this.ensure()) return; const c = this.ctx, t = c.currentTime + at, n = c.sampleRate * d | 0, b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0);
+    for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 1.5); const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = b; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v; s.connect(fl).connect(g).connect(c.destination); s.start(t); },
+  motor(d){ if (!this.ensure()) return; const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(180, t); for (let k = 0; k < d * 40; k++) o.frequency.setValueAtTime(170 + (k % 2) * 30, t + k / 40);
+    f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 2; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .03); g.gain.setValueAtTime(.05, t + d - .05); g.gain.linearRampToValueAtTime(0, t + d);
+    o.connect(f).connect(g).connect(c.destination); o.start(t); o.stop(t + d + .05); this.noise(d, 4000, .6, .03); },
+  tear(v){ this.noise(.035 + Math.random() * .03, 2500 + Math.random() * 2500, .8, .18 * v); },
+  rip(){ this.noise(.16, 3200, .5, .35); this.noise(.1, 1400, .7, .2, .02); },
+  drop(){ this.noise(.06, 700, .8, .25); },
+  pop(){ if (!this.ensure()) return; const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(880, t + .08);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.08, t + .01); g.gain.exponentialRampToValueAtTime(.0005, t + .25); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .3); }
+};
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+$('#snd').setAttribute('aria-pressed', String(Sound.on));
+$('#snd').addEventListener('click', () => { Sound.on = !Sound.on; try { localStorage.setItem('gs-sound', Sound.on ? 'on' : 'off'); } catch (e) {} $('#snd').setAttribute('aria-pressed', String(Sound.on)); if (Sound.on) Sound.drop(); });
+
+/* ---------- paper fibre, made once ---------- */
+const TEX = (() => { const c = document.createElement('canvas'); c.width = c.height = 240; const g = c.getContext('2d'), id = g.createImageData(240, 240), d = id.data;
+  for (let i = 0; i < d.length; i += 4){ const n = 242 + (Math.random() - .5) * 18; d[i] = n; d[i + 1] = n - 1; d[i + 2] = n - 5; d[i + 3] = 255; } g.putImageData(id, 0, 0);
+  for (let i = 0; i < 120; i++){ g.strokeStyle = `rgba(120,100,80,${.04 + Math.random() * .08})`; g.lineWidth = .6; g.beginPath(); const x = Math.random() * 240, y = Math.random() * 240; g.moveTo(x, y); g.quadraticCurveTo(x + Math.random() * 12 - 6, y + Math.random() * 12 - 6, x + Math.random() * 20 - 10, y + Math.random() * 20 - 10); g.stroke(); }
+  return c.toDataURL(); })();
+
+/* ---------- the link ---------- */
+const DEFAULT = { url: 'https://dhunidesigns.github.io/Engineering-Playground/', title: 'Engineering Playground' };
+let link = { ...DEFAULT }, serial = (() => { try { return +localStorage.getItem('st-serial') || 41; } catch (e) { return 41; } })();
+function parse(raw){
+  let s = raw.trim(); if (!s) return null; if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+  try { const u = new URL(s); const path = u.pathname.replace(/\/$/, '').split('/').filter(Boolean).pop();
+    const nice = path ? decodeURIComponent(path).replace(/[-_]+/g, ' ').replace(/\.\w+$/, '') : u.hostname.replace(/^www\./, '');
+    return { url: u.href, title: nice.charAt(0).toUpperCase() + nice.slice(1) }; } catch (e) { return null; }
+}
+function qrSvg(text){
+  try { const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(); let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+    return `<svg viewBox="-1 -1 ${n + 2} ${n + 2}" shape-rendering="crispEdges"><path d="${d}" fill="#17181c"/></svg>`; }
+  catch (e) { return ''; }
+}
+const pad = n => String(n).padStart(6, '0');
+function ticketHTML(l, no){
+  const u = new URL(l.url), when = new Date(), d = when.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase(), t = when.toTimeString().slice(0, 5);
+  return `<div class="pp"><div class="tex" style="background-image:url(${TEX})"></div>
+    <div class="in"><div class="tk-top ink"><span>ADMIT ONE</span><span>No. ${pad(no)}</span></div>
+      <h2 class="tk-title ink"></h2>
+      <div class="tk-mid"><div class="tk-qr ink">${qrSvg(l.url)}</div><div class="tk-url ink"><b></b><span></span></div></div>
+      <div class="tk-foot ink"><span>${d}<br>${t}</span><span class="adm">LINK</span></div></div>
+    <svg class="stamp" viewBox="0 0 100 100"><g fill="none" stroke="#c1312a" stroke-width="3"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="36" stroke-width="1.3"/></g><text x="50" y="56" text-anchor="middle" font-family="Geist Mono, monospace" font-weight="700" font-size="17" letter-spacing="1.5" fill="#c1312a">COPIED</text></svg></div>`;
+}
+
+/* ---------- printing ---------- */
+const feedArea = $('#feedArea'), lip = $('#lip'), led = $('#led');
+let tk = null, printing = false;
+async function print(){
+  if (printing) return; printing = true; led.classList.add('busy');
+  if (tk && !tk.free){ // a ticket is still hanging: feed it on out and drop it
+    const old = tk; tk = null; old.el.remove(); }
+  serial++; try { localStorage.setItem('st-serial', serial); } catch (e) {}
+  const el = document.createElement('div'); el.className = 'ticket'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', `Ticket for ${link.title}, ${link.url}. Pull to tear it off.`);
+  el.innerHTML = ticketHTML(link, serial);
+  el.querySelector('.tk-title').textContent = link.title;
+  const u = new URL(link.url); el.querySelector('.tk-url b').textContent = u.hostname.replace(/^www\./, ''); el.querySelector('.tk-url span').textContent = (u.pathname + u.search).replace(/^\/$/, '/') ;
+  feedArea.appendChild(el);
+  tk = { el, url: link.url, title: link.title, y: -1, f: 0, side: 1, free: false };
+  lip.style.opacity = 0;
+  // the stepper feeds it out in little jerks
+  const h = el.offsetHeight, steps = 14, dur = REDUCED ? 0 : 1.15;
+  Sound.motor(dur || .01);
+  if (REDUCED){ tk.y = 0; place(); }
+  else for (let i = 1; i <= steps; i++){ tk.y = -1 + i / steps; place(); await sleep(dur * 1000 / steps); }
+  led.classList.remove('busy'); printing = false;
+}
+function place(){ if (!tk || tk.free) return; const h = tk.el.offsetHeight, w = tk.el.offsetWidth;
+  // tearing: the ticket swings about the point where the tear has reached
+  const px = tk.side > 0 ? w * tk.f : w * (1 - tk.f), ang = tk.f * 9 * tk.side;
+  tk.el.style.transformOrigin = `${px}px 0px`;
+  tk.el.style.transform = `translate(${(tk.dx || 0).toFixed(1)}px, ${(tk.y * h + (tk.dy || 0)).toFixed(1)}px) rotate(${ang.toFixed(2)}deg)`;
+  tk.el.style.clipPath = tk.f > 0 ? jag(w, h, tk.f, tk.side) : 'none';
+}
+// a ragged top edge for the part that has torn
+let JAG = []; function seedJag(){ JAG = Array.from({ length: 64 }, () => Math.random()); }
+seedJag();
+function jag(w, h, f, side){
+  const n = 40, pts = [], torn = f * w; // px from the starting side
+  for (let i = 0; i <= n; i++){ const x = i / n * w, dist = side > 0 ? x : w - x;
+    const y = dist <= torn ? 1.2 + JAG[i] * 3.4 + (i % 2) * 1.2 : 0; pts.push(`${x.toFixed(1)}px ${y.toFixed(1)}px`); }
+  return `polygon(${pts.join(',')}, ${w}px ${h}px, 0px ${h}px)`;
+}
+
+/* ---------- pulling: tear along the cutter, then it's yours ---------- */
+let drag = null;
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.ticket'); if (!el || !tk || el !== tk.el || printing) return;
+  Sound.ensure(); el.setPointerCapture(e.pointerId);
+  drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, t: performance.now(), vx: 0, vy: 0, lastTear: 0 };
+  if (tk.free){ const r = el.getBoundingClientRect(); drag.ox = e.clientX - tk.fx; drag.oy = e.clientY - tk.fy; }
+});
+document.addEventListener('pointermove', e => {
+  if (!drag || !tk) return; const now = performance.now(), dt = Math.max(8, now - drag.t);
+  drag.vx = (e.clientX - drag.lx) / dt; drag.vy = (e.clientY - drag.ly) / dt; drag.lx = e.clientX; drag.ly = e.clientY; drag.t = now;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!tk.free){
+    // pull down and to a side; the tear starts on the side you pull toward and runs across
+    if (Math.abs(dx) > 6 && tk.f === 0) tk.side = dx >= 0 ? -1 : 1;
+    const pull = Math.max(0, dy) * .9 + Math.abs(dx) * .7, w = tk.el.offsetWidth;
+    const f = clamp((pull - 10) / (w * .85), 0, 1);
+    if (f > tk.f + .015){ if (now - drag.lastTear > 35){ Sound.tear(clamp((f - tk.f) * 18, .4, 1)); drag.lastTear = now; buzz(4); } }
+    tk.f = Math.max(tk.f, f);
+    tk.dx = dx * .18; tk.dy = Math.max(0, dy) * .12;     // paper gives a little before it parts
+    place();
+    if (tk.f >= 1) detach(e);
+  } else { tk.fx = e.clientX - drag.ox; tk.fy = e.clientY - drag.oy; tk.rot += drag.vx * 1.2; tk.rot *= .9; float(); hover(e.clientX, e.clientY); }
+});
+document.addEventListener('pointerup', e => {
+  if (!drag || !tk) return; const d = drag; drag = null;
+  if (!tk.free){ // let go before it tore: it springs back
+    if (tk.f > 0 && tk.f < 1){ const start = { f: tk.f, dx: tk.dx || 0, dy: tk.dy || 0 }, t0 = performance.now();
+      const back = () => { const p = clamp((performance.now() - t0) / 260, 0, 1), e2 = 1 - Math.pow(1 - p, 3); tk.dx = start.dx * (1 - e2); tk.dy = start.dy * (1 - e2); place(); if (p < 1) requestAnimationFrame(back); };
+      back(); }
+    return;
+  }
+  const target = hover(e.clientX, e.clientY); clearHot();
+  if (target){ handTo(target); return; }
+  settle();
+});
+let copied = '';
+function detach(e){
+  const r = tk.el.getBoundingClientRect(), el = tk.el;
+  Sound.rip(); buzz([10, 30, 16]);
+  // remember where it is on screen, then lift it out of the printer
+  const w = el.offsetWidth; el.classList.add('free'); document.body.appendChild(el);
+  tk.free = true; tk.rot = 9 * tk.side * .6; tk.fx = r.left + r.width / 2; tk.fy = r.top + r.height / 2; tk.w = w;
+  drag.ox = e.clientX - tk.fx; drag.oy = e.clientY - tk.fy;
+  el.style.transformOrigin = '50% 50%'; el.style.left = (-w / 2) + 'px'; el.style.top = (-el.offsetHeight / 2) + 'px';
+  float();
+  // the cutter leaves a ragged lip of paper behind
+  lip.style.clipPath = `polygon(0 0, 100% 0, ${Array.from({ length: 21 }, (_, i) => `${100 - i * 5}% ${(45 + JAG[i] * 55).toFixed(0)}%`).join(',')})`; lip.style.opacity = 1;
+  // copy the link the moment it comes away
+  copyLink(tk.url);
+  const st = el.querySelector('.stamp'); st.animate([{ opacity: 0, transform: 'rotate(-14deg) scale(1.4)' }, { opacity: .85, transform: 'rotate(-14deg) scale(1)' }], { duration: REDUCED ? 1 : 200, delay: 120, easing: 'cubic-bezier(.5,0,1,1)', fill: 'forwards' });
+  seedJag();
+}
+async function copyLink(u){
+  let ok = false; try { await navigator.clipboard.writeText(u); ok = true; } catch (e) {}
+  copied = u; toast(ok ? '<i class="ph-fill ph-check-circle"></i>Link copied. Hand it to an app.' : 'Torn off. Hand it to an app to share.');
+}
+function float(){ tk.el.style.transform = `translate(${tk.fx.toFixed(1)}px, ${tk.fy.toFixed(1)}px) rotate(${tk.rot.toFixed(2)}deg) scale(${tk.held === false ? .82 : 1})`; }
+function settle(){
+  // it drops onto the desk at a slight angle, a little smaller, ready to pick up again
+  const el = tk.el, from = el.style.transform, x = clamp(tk.fx, 80, innerWidth - 80), y = clamp(tk.fy, innerHeight * .42, innerHeight * .62);
+  tk.fx = x; tk.fy = y; tk.held = false; tk.rot = clamp(tk.rot, -14, 14) || (Math.random() - .5) * 10;
+  el.animate([{ transform: from }, { transform: `translate(${x}px, ${y}px) rotate(${tk.rot}deg) scale(.82)` }], { duration: REDUCED ? 1 : 320, easing: 'cubic-bezier(.32,.72,0,1)' });
+  float(); Sound.drop();
+  setTimeout(() => { if (!printing && !feedArea.querySelector('.ticket')) print(); }, 600);
+  holding = tk; tk = null; holdingWatch();
+}
+// a ticket lying on the desk can still be picked up and handed over
+let holding = null;
+function holdingWatch(){
+  const h = holding; if (!h) return;
+  h.el.onpointerdown = e => { if (drag) return; e.stopPropagation(); Sound.ensure(); h.el.setPointerCapture(e.pointerId); h.held = true; let ox = e.clientX - h.fx, oy = e.clientY - h.fy, lx = e.clientX;
+    const mv = ev => { h.fx = ev.clientX - ox; h.fy = ev.clientY - oy; h.rot += (ev.clientX - lx) * .3; h.rot *= .9; lx = ev.clientX; const t = tk; tk = h; float(); tk = t; hover(ev.clientX, ev.clientY); };
+    const upf = ev => { h.el.removeEventListener('pointermove', mv); h.el.removeEventListener('pointerup', upf); const target = hover(ev.clientX, ev.clientY); clearHot(); const t = tk; tk = h;
+      if (target) handTo(target); else { h.held = false; float(); Sound.drop(); tk = t; } };
+    h.el.addEventListener('pointermove', mv); h.el.addEventListener('pointerup', upf); };
+}
+const apps = [...document.querySelectorAll('.app')];
+function hover(x, y){ let hit = null; for (const a of apps){ const r = a.getBoundingClientRect(); const inside = x > r.left - 14 && x < r.right + 14 && y > r.top - 30 && y < r.bottom + 10; a.classList.toggle('hot', inside); if (inside) hit = a; } return hit; }
+function clearHot(){ apps.forEach(a => a.classList.remove('hot')); }
+async function handTo(a){
+  const t = tk, el = t.el, r = a.querySelector('.ic').getBoundingClientRect();
+  Sound.pop(); buzz(14);
+  await el.animate([{ transform: el.style.transform, opacity: 1 }, { transform: `translate(${r.left + r.width / 2}px, ${r.top + r.height / 2}px) rotate(0deg) scale(.08)`, opacity: .2 }], { duration: REDUCED ? 1 : 340, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished;
+  el.remove(); if (holding === t) holding = null; if (tk === t) tk = null;
+  a.querySelector('.ic').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+  shareTo(a.dataset.app, t.url, t.title);
+  if (!feedArea.querySelector('.ticket')) setTimeout(print, 500);
+}
+function shareTo(app, url, title){
+  const text = encodeURIComponent(`${title} ${url}`);
+  const go = {
+    messages: `sms:?&body=${text}`, whatsapp: `https://wa.me/?text=${text}`, x: `https://x.com/intent/post?text=${text}`, mail: `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}`
+  }[app];
+  if (app === 'more'){ if (navigator.share) navigator.share({ title, url }).catch(() => {}); else toast('Link copied. Paste it anywhere.'); return; }
+  if (app === 'mail' || app === 'messages') location.href = go; else window.open(go, '_blank', 'noopener');
+}
+apps.forEach(a => a.addEventListener('click', () => { const u = copied || (tk && tk.url) || link.url; shareTo(a.dataset.app, u, link.title); }));
+
+/* ---------- controls ---------- */
+$('#feed').addEventListener('click', () => { Sound.ensure(); print(); });
+$('#form').addEventListener('submit', e => { e.preventDefault(); const p = parse($('#url').value); if (!p){ toast('That doesn\'t look like a link.'); return; } link = p; $('#url').value = ''; $('#url').blur(); Sound.ensure(); print(); });
+let tt; function toast(h){ const el = $('#toast'); el.innerHTML = h; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 2400); }
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase();
+  if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'p') print();
+  else if (k === 'c' && tk && !tk.free){ tk.f = 1; Sound.rip(); copyLink(tk.url); tk.el.remove(); tk = null; setTimeout(print, 400); } });
+addEventListener('resize', () => { if (tk && !tk.free) place(); });
+
+/* ---------- start: the printer wakes and feeds the first ticket ---------- */
+setTimeout(print, 500);
+}
+</script>
+<script src="../embed.js"></script>
+</body>
+</html>

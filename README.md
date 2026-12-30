@@ -34,6 +34,14 @@ Keyboard: arrow keys move the zip, Enter closes it · light and dark · reduced-
 
 The same bag, made for your thumb. Copies, screen recordings, videos, screenshots, near-identical shots, all photos and files come up one card at a time: left or down drops into the bag, right keeps it. Or pick a whole month from the grid. Poke the bag, turn it, rub it until it laughs, tap it to look inside. Pull the zip and your phone asks once before anything goes.
 
+## Share ticket
+
+[Live](https://dhunidesigns.github.io/Engineering-Playground/share-ticket/) · `share-ticket/index.html`
+
+![Share ticket](media/share-ticket.png)
+
+Copy link, reimagined as a paper ticket. A small printer feeds out a ticket in little stepper-motor jerks, printed in black and red on fibrous paper: the page title, the address and a real, scannable QR code. Pull it down and to the side and it tears against the serrated metal cutter: the tear starts on the side you pull toward and runs across, the ticket swings about the point where the tear has reached, the torn edge is ragged, and a lip of paper is left behind in the slot. Let go early and it springs back. When it comes away, the link is copied and the ticket gets a red COPIED stamp. Drag it onto Messages, WhatsApp, X, Mail or More to hand it over (More uses your phone's share sheet), or drop it on the desk and pick it up again later. Paste any link and press Print for a new one. Keyboard: P prints, C tears instantly, H hides the controls · sound toggle · reduced-motion support
+
 ## Voice tape
 
 [Live](https://dhunidesigns.github.io/Engineering-Playground/cassette/) · `cassette/index.html`
