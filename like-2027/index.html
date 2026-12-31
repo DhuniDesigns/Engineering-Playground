@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f4f6">
+<title>2027 likes</title>
+<meta name="description" content="New Year like animations for 2027: tap the heart for gold balloons, a disco heart, fireworks or champagne.">
+<meta name="claude:search" content="Four New Year like-button animations for 2027. Tap the heart and gold balloons fly out to spell 27, or the heart turns into a spinning mirror ball, or rockets burst into fireworks that write 2027, or a champagne cork pops with bubbles and ribbons. The like count rolls from 2,026 to 2,027. Pick one and try it on a post.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<style>
+/* Glass Slider family. The like button, dressed up for New Year's Eve. */
+:root{
+  --ink:#0f1419; --ink-2:#536471; --ink-3:#8b98a5; --line:#eff3f4; --pink:#f91880;
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease-out:cubic-bezier(.23,1,.32,1); --sheet:cubic-bezier(.32,.72,0,1);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{min-height:100svh;color:var(--ink);font:15px/1.4 var(--sans);-webkit-font-smoothing:antialiased;background:#f3f4f6;touch-action:manipulation}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 50% at 30% 20%,rgba(255,255,255,.95),transparent 70%)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:2px solid #1d9bf0;outline-offset:3px}
+.brand{position:fixed;z-index:5;top:calc(22px + env(safe-area-inset-top,0px));left:calc(22px + env(safe-area-inset-left,0px));font:500 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+.sound{position:fixed;z-index:5;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);font-size:21px;transition:transform 160ms var(--ease-out)}
+.sound:active{transform:scale(.94)}
+.sound .off{display:none}.sound[aria-pressed="false"] .on{display:none}.sound[aria-pressed="false"] .off{display:block}
+.clean .brand,.clean .sound,.clean .hint{visibility:hidden}
+
+main{position:relative;max-width:1120px;margin:0 auto;padding:calc(70px + env(safe-area-inset-top,0px)) 20px 40px;display:grid;gap:28px;align-items:start}
+@media (min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);min-height:100svh;align-items:center;padding-top:60px}}
+h1{margin:0 0 6px;font:700 clamp(28px,4vw,40px)/1.02 var(--sans);letter-spacing:-.035em}
+.lede{margin:0 0 18px;color:var(--ink-2);max-width:40ch}
+.hint{margin:14px 0 0;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.hint b{font-weight:500;color:var(--ink-2)}
+
+/* ---------- a post, as it looks on X ---------- */
+.post{background:#fff;border-radius:22px;padding:16px 16px 6px;box-shadow:0 0 0 1px rgba(15,20,25,.06),0 24px 40px -28px rgba(15,30,60,.35);max-width:560px}
+.who{display:flex;gap:10px;align-items:flex-start}
+.av{width:42px;height:42px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#ffd88a,#f0a23a 60%,#c86a12);display:grid;place-items:center;color:#fff;font:700 17px var(--sans);box-shadow:inset 0 -2px 4px rgba(0,0,0,.15)}
+.nm{display:flex;gap:4px;align-items:center;font-weight:700;font-size:15px}
+.nm i{color:#1d9bf0;font-size:17px}
+.nm span{font-weight:400;color:var(--ink-2)}
+.txt{margin:2px 0 10px;font-size:15.5px;line-height:1.38}
+.media{border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:linear-gradient(160deg,#1b1f2a,#0b0d12);position:relative;display:grid;place-items:center;border:1px solid var(--line)}
+.media b{font:800 clamp(56px,10vw,96px)/1 var(--sans);letter-spacing:-.05em;background:linear-gradient(180deg,#fff6d0,#f3c34b 45%,#b0790f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 18px rgba(243,195,75,.35))}
+.media i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.7}
+.meta{margin:12px 0 0;color:var(--ink-2);font-size:14px}
+.meta b{color:var(--ink);font-weight:700}
+.actions{display:flex;justify-content:space-between;margin-top:8px;padding:2px 0;border-top:1px solid var(--line)}
+.act{display:flex;align-items:center;gap:2px;color:var(--ink-2);font-size:13px;height:40px;font-variant-numeric:tabular-nums}
+.act .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:19px;transition:background .15s,color .15s}
+@media (hover:hover) and (pointer:fine){.act:hover .ic{background:rgba(29,155,240,.1);color:#1d9bf0}.act.like:hover .ic{background:rgba(249,24,128,.1);color:var(--pink)}.act.like:hover{color:var(--pink)}}
+.act.like{position:relative}
+.act.like.on{color:var(--pink)}
+.act.like canvas{position:absolute;left:18px;top:20px;width:240px;height:240px;margin:-120px 0 0 -120px;pointer-events:none;z-index:3}
+
+/* the heart and the rolling number */
+.hrt{display:block;width:100%;height:100%;overflow:visible}
+.hrt .o{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.hrt .f{fill:var(--pink);transform-origin:12px 12.5px;transform:scale(0);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.on .hrt .f{transform:scale(1)}
+.on .hrt .o{stroke:var(--pink)}
+.num{display:inline-flex;overflow:hidden;height:1.3em;line-height:1.3em}
+.num .d{display:inline-block;height:1.3em;overflow:hidden}
+.num .d > span{display:flex;flex-direction:column;transition:transform .5s var(--sheet)}
+.num .d > span > span{height:1.3em}
+
+/* ---------- the four styles ---------- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tile{position:relative;aspect-ratio:1/1.05;border-radius:24px;background:#fff;box-shadow:0 0 0 1px rgba(15,20,25,.06),0 20px 36px -28px rgba(15,30,60,.4);overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;padding:14px 16px 12px;text-align:left;transition:box-shadow .25s,transform 160ms var(--ease-out)}
+.tile:active{transform:scale(.985)}
+.tile[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink),0 20px 36px -28px rgba(15,30,60,.4)}
+.tile canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tile .t{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:14.5px}
+.tile .t small{font:500 11px var(--mono);letter-spacing:.08em;color:var(--ink-3);text-transform:uppercase}
+.tile .big{position:relative;z-index:1;align-self:center;justify-self:center;width:34%;aspect-ratio:1;color:var(--ink-3)}
+.tile.on .big{color:var(--pink)}
+@media (max-width:520px){.tile .t small{display:none}}
+.tile.night .t,.tile.night .c{color:#fff}.tile.night .t small{color:rgba(255,255,255,.6)}
+.tile .t,.tile .c{transition:color .3s}
+.tile .c{position:relative;z-index:2;display:flex;gap:6px;align-items:center;justify-content:center;color:var(--ink-2);font-size:13.5px;font-variant-numeric:tabular-nums}
+.tile.on .c{color:var(--pink)}
+.disco-mask{position:absolute;inset:0;pointer-events:none}
+.toast{position:fixed;z-index:60;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translate(-50%,-220%);opacity:0;padding:9px 14px;border-radius:999px;background:#0f1419;color:#fff;font-size:13.5px;transition:transform .45s var(--sheet),opacity .3s}
+.toast.on{transform:translate(-50%,0);opacity:1}
+</style>
+</head>
+<body>
+<span class="brand">2027 likes</span>
+<button class="sound" id="snd" type="button" aria-pressed="true" aria-label="Sound"><i class="ph ph-speaker-high on"></i><i class="ph ph-speaker-slash off"></i></button>
+
+<main>
+  <section aria-label="Try it on a post">
+    <h1>Like it into 2027</h1>
+    <p class="lede">Four New Year versions of the like button. Pick one, then tap the heart on the post.</p>
+    <article class="post">
+      <div class="who"><div class="av" aria-hidden="true">A</div>
+        <div style="flex:1"><div class="nm">Adunni <i class="ph-fill ph-seal-check" aria-label="Verified"></i><span>@adunnidesigns · 2m</span></div>
+        <p class="txt">Last post of 2026. Thank you for every like this year. See you on the other side.</p></div></div>
+      <div class="media" id="media" aria-hidden="true"><b>2027</b></div>
+      <p class="meta">11:59 PM · Dec 31, 2026 · <b>20.2K</b> Views</p>
+      <div class="actions">
+        <span class="act"><span class="ic"><i class="ph ph-chat-circle"></i></span>412</span>
+        <span class="act"><span class="ic"><i class="ph ph-repeat"></i></span>1,931</span>
+        <button class="act like" id="postLike" type="button" aria-pressed="false" aria-label="Like"><canvas aria-hidden="true"></canvas><span class="ic"><svg class="hrt" viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M12 20.3C12 20.3 3.4 15 3.4 9.3 3.4 6.5 5.5 4.5 8 4.5 9.7 4.5 11.1 5.4 12 6.8 12.9 5.4 14.3 4.5 16 4.5 18.5 4.5 20.6 6.5 20.6 9.3 20.6 15 12 20.3 12 20.3Z"/><path class="f" d="M12 20.3C12 20.3 3.4 15 3.4 9.3 3.4 6.5 5.5 4.5 8 4.5 9.7 4.5 11.1 5.4 12 6.8 12.9 5.4 14.3 4.5 16 4.5 18.5 4.5 20.6 6.5 20.6 9.3 20.6 15 12 20.3 12 20.3Z"/></svg></span><span class="num" data-n="2026"></span></button>
+        <span class="act"><span class="ic"><i class="ph ph-chart-bar"></i></span>20K</span>
+        <span class="act"><span class="ic"><i class="ph ph-bookmark-simple"></i></span></span>
+      </div>
+    </article>
+    <p class="hint"><b>Tap</b> a heart · tap again to unlike · <b>H</b> hides this</p>
+  </section>
+
+  <section class="grid" id="grid" aria-label="Choose a style"></section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rand = (a, b) => a + Math.random() * (b - a);
+const HEART = 'M12 20.3C12 20.3 3.4 15 3.4 9.3 3.4 6.5 5.5 4.5 8 4.5 9.7 4.5 11.1 5.4 12 6.8 12.9 5.4 14.3 4.5 16 4.5 18.5 4.5 20.6 6.5 20.6 9.3 20.6 15 12 20.3 12 20.3Z';
+const heartPath = new Path2D(HEART);
+
+/* ---------- sound ---------- */
+const Sound = {
+  ctx: null, on: (() => { try { return localStorage.getItem('gs-sound') !== 'off'; } catch (e) { return true; } })(),
+  ensure(){ if (!this.ctx) try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx && this.on; },
+  tone(f, v, d, at = 0, type = 'sine', f2){ if (!this.ensure()) return; const c = this.ctx, t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d * .6);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .005); g.gain.exponentialRampToValueAtTime(.0005, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .05); },
+  noise(d, f, q, v, at = 0, type = 'bandpass'){ if (!this.ensure()) return; const c = this.ctx, t = c.currentTime + at, n = c.sampleRate * d | 0, b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0);
+    for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2); const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = b; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v; s.connect(fl).connect(g).connect(c.destination); s.start(t); },
+  like(){ this.tone(660, .06, .12, 0, 'sine', 990); },
+  unlike(){ this.tone(520, .04, .1, 0, 'sine', 380); },
+  gold(){ [1568, 1976, 2349, 2637, 3136].forEach((f, i) => this.tone(f, .03, .5, .12 + i * .06)); },
+  disco(){ [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .035, .25, i * .09, 'triangle')); this.tone(1568, .02, .8, .4); },
+  fire(){ [0, .18, .32].forEach(t => { this.noise(.25, 1200, .6, .05, t, 'highpass'); this.noise(.35, 600, .7, .22, t + .45); for (let k = 0; k < 6; k++) this.noise(.03, 4000, 3, .08, t + .55 + k * .05 + Math.random() * .04); }); },
+  pop(){ this.tone(180, .25, .09, 0, 'triangle', 90); this.noise(.06, 1800, 1, .4); for (let k = 0; k < 10; k++) this.noise(.02, 3500 + Math.random() * 3000, 4, .03, .15 + k * .07 + Math.random() * .05); }
+};
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+$('#snd').setAttribute('aria-pressed', String(Sound.on));
+$('#snd').addEventListener('click', () => { Sound.on = !Sound.on; try { localStorage.setItem('gs-sound', Sound.on ? 'on' : 'off'); } catch (e) {} $('#snd').setAttribute('aria-pressed', String(Sound.on)); if (Sound.on) Sound.like(); });
+
+/* ---------- rolling counter: 2,026 becomes 2,027 ---------- */
+function setNum(el, n){
+  const s = n.toLocaleString('en-US');
+  if (!el._built || el._len !== s.length){ el.innerHTML = s.split('').map(ch => /\d/.test(ch) ? `<span class="d"><span>${'0123456789'.split('').map(d => `<span>${d}</span>`).join('')}</span></span>` : `<span>${ch}</span>`).join(''); el._built = true; el._len = s.length; }
+  let k = 0; el.querySelectorAll('.d > span').forEach(col => { let ch; do { ch = s[k++]; } while (!/\d/.test(ch)); col.style.transform = `translateY(${-ch * 10}%)`; });
+  el.setAttribute('aria-label', `${s} likes`);
+}
+
+/* ---------- drawing helpers ---------- */
+function goldBall(g, x, y, r, a = 1){
+  g.globalAlpha = a; const gr = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
+  gr.addColorStop(0, '#fff7d6'); gr.addColorStop(.25, '#f9d46a'); gr.addColorStop(.65, '#d99a1e'); gr.addColorStop(1, '#7a4f08');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(x - r * .38, y - r * .42, r * .22, r * .14, -.6, 0, 7); g.fill(); g.globalAlpha = 1;
+}
+function star(g, x, y, r, rot, col, a = 1){ g.globalAlpha = a; g.fillStyle = col; g.beginPath();
+  for (let i = 0; i < 8; i++){ const rr = i % 2 ? r * .28 : r, an = rot + i * Math.PI / 4; g.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } g.closePath(); g.fill(); g.globalAlpha = 1; }
+// stroke shapes for the digits, on a 0..1 grid
+const DIG = {
+  '2': [[[.08, .26], [.2, .08], [.5, 0], [.8, .08], [.92, .3], [.8, .5], [.45, .72], [.08, 1], [.95, 1]]],
+  '7': [[[.05, 0], [.95, 0], [.55, .55], [.35, 1]]],
+  '0': [[[.5, 0], [.85, .15], [.95, .5], [.85, .85], [.5, 1], [.15, .85], [.05, .5], [.15, .15], [.5, 0]]]
+};
+function sampleDigit(ch, x0, y0, w, h, step){ const pts = []; for (const line of DIG[ch]){ for (let i = 0; i < line.length - 1; i++){ const [ax, ay] = line[i], [bx, by] = line[i + 1]; const len = Math.hypot((bx - ax) * w, (by - ay) * h), n = Math.max(1, Math.round(len / step));
+  for (let k = 0; k < n; k++){ const t = k / n; pts.push([x0 + (ax + (bx - ax) * t) * w, y0 + (ay + (by - ay) * t) * h]); } } const [ex, ey] = line[line.length - 1]; pts.push([x0 + ex * w, y0 + ey * h]); } return pts; }
+// points of a word, read off an offscreen canvas
+function textPoints(text, w, h, step){ const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#000'; g.font = `800 ${h * .9}px Geist, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + h * .04);
+  const d = g.getImageData(0, 0, w, h).data, pts = []; for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) if (d[(y * w + x) * 4 + 3] > 128) pts.push([x - w / 2, y - h / 2]); return pts; }
+function night(g, cv, a){ if (!cv || !cv.dataset.tile || a <= 0) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const w = cv.width, h = cv.height;
+  const gr = g.createRadialGradient(w / 2, h * .5, 0, w / 2, h * .5, Math.max(w, h) * .75); gr.addColorStop(0, `rgba(36,30,62,${a})`); gr.addColorStop(1, `rgba(10,11,20,${a})`); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.restore(); }
+const COLS = ['#f91880', '#ffd23f', '#1d9bf0', '#00ba7c', '#ff7a00', '#7856ff'];
+
+/* ---------- the four effects ----------
+   each returns {draw(g, t, cx, cy, s) -> bool alive}. s is the size unit (heart width).  */
+const FX = {
+  gold: { name: 'Gold 27', note: 'Balloons', sound: 'gold', make(s){
+    const step = s * .19, H = s * 1.35, W = s * .8, gap = s * .48;
+    const targets = [...sampleDigit('2', -gap - W, -H / 2, W, H, step), ...sampleDigit('7', gap, -H / 2, W, H, step)];
+    const balls = targets.map(([tx, ty], i) => ({ tx, ty, r: s * rand(.075, .12), d: i * 14 + rand(0, 60), a: rand(0, 6.28), wob: rand(.6, 1.4) }));
+    const stars = Array.from({ length: 9 }, () => ({ x: rand(-s * 2, s * 2), y: rand(-s * 1.2, s * 1.2), r: s * rand(.08, .16), d: rand(200, 900) }));
+    const ring = Array.from({ length: 14 }, (_, i) => ({ a: i / 14 * 6.28, c: COLS[i % COLS.length] }));
+    return (g, t) => {
+      // a quick ring of coloured dots, like the old like
+      const rt = Math.min(1, t / 420); if (rt < 1) ring.forEach(p => { const rr = s * (.45 + rt * .55); g.globalAlpha = 1 - rt; g.fillStyle = p.c; g.beginPath(); g.arc(Math.cos(p.a) * rr, Math.sin(p.a) * rr, s * .045 * (1 - rt * .5), 0, 7); g.fill(); g.globalAlpha = 1; });
+      let alive = rt < 1;
+      for (const b of balls){ const lt = t - b.d; if (lt < 0){ alive = true; continue; }
+        const p = Math.min(1, lt / 520), e = 1 + 2.4 * Math.pow(p - 1, 3) + 1.4 * Math.pow(p - 1, 2);   // overshoot
+        let x = b.tx * e, y = b.ty * e; const out = Math.max(0, lt - 1350) / 700;
+        x += Math.sin(t / 300 * b.wob + b.a) * s * .02; y += Math.cos(t / 340 * b.wob + b.a) * s * .02 + out * out * s * 1.2;
+        if (out < 1){ goldBall(g, x, y, b.r * (1 - out * .6), 1 - out); alive = true; } }
+      for (const st of stars){ const lt = t - st.d; if (lt < 0 || lt > 1500){ if (lt < 0) alive = true; continue; } const k = Math.sin(lt / 1500 * Math.PI); star(g, st.x, st.y, st.r * k, lt / 400, '#f6c54a', k); alive = true; }
+      return alive;
+    }; } },
+  disco: { name: 'Disco', note: 'Mirror ball', sound: 'disco', make(s){
+    const flecks = Array.from({ length: 34 }, () => ({ a: rand(0, 6.28), r: rand(s * .9, s * 2.6), sz: rand(1.2, 3.2), sp: rand(.5, 1.1) }));
+    return (g, t, cx, cy, _s, cv) => {
+      const life = 2400, k = Math.min(1, t / 160) * Math.max(0, Math.min(1, (life - t) / 400));
+      night(g, cv, k * .94);
+      // the heart becomes a mirror ball: a grid of little mirrors catching a moving light
+      const sc = s / 24 * (1 + .08 * Math.sin(Math.min(1, t / 300) * Math.PI));
+      g.save(); g.scale(sc, sc); g.translate(-12, -12.5); g.clip(heartPath);
+      g.globalAlpha = k; g.fillStyle = '#8c939e'; g.fillRect(0, 0, 24, 24);
+      const tile = 1.55, rot = t / 260;
+      for (let y = 3.5; y < 21; y += tile) for (let x = 2.5; x < 22; x += tile){
+        const off = (Math.floor(y / tile) % 2) * tile * .5, xx = x + off, b = .5 + .5 * Math.sin(xx * .9 - rot + Math.cos(y * .7) * 1.3), hi = Math.pow(b, 6);
+        const v = 120 + b * 110 | 0; g.fillStyle = `rgb(${v},${v + 4},${v + 12})`; g.fillRect(xx, y, tile - .22, tile - .22);
+        if (hi > .7){ g.fillStyle = `rgba(255,255,255,${(hi - .7) * 2.6})`; g.fillRect(xx, y, tile - .22, tile - .22); }
+      }
+      // a faint pink tint so it still reads as a like
+      g.fillStyle = 'rgba(249,24,128,.18)'; g.fillRect(0, 0, 24, 24); g.restore(); g.globalAlpha = 1;
+      // light flecks thrown across the room
+      for (const f of flecks){ const an = f.a + t / 1000 * f.sp; const x = Math.cos(an) * f.r, y = Math.sin(an) * f.r * .62; g.globalAlpha = k * (.4 + .6 * Math.abs(Math.sin(t / 200 + f.a))); g.fillStyle = '#fff6d5'; g.beginPath(); g.arc(x, y, f.sz * s / 60, 0, 7); g.fill(); }
+      g.globalAlpha = 1;
+      for (let i = 0; i < 3; i++){ const ph = (t / 380 + i * 1.7) % 3; if (ph < 1){ const ang = i * 2.1 + Math.floor(t / 1140) ; star(g, Math.cos(ang) * s * .32, Math.sin(ang) * s * .25 - s * .05, s * .14 * Math.sin(ph * Math.PI), t / 300, '#fff', k); } }
+      cv._hideHeart = t < life - 300;
+      return t < life;
+    }; } },
+  fire: { name: 'Fireworks', note: 'Writes 2027', sound: 'fire', make(s){
+    const word = textPoints('2027', Math.round(s * 2.7), Math.round(s * 1.05), Math.max(3, Math.round(s * .07)));
+    const rockets = [-1.3, 0, 1.3].map((x, i) => ({ x: x * s, top: -s * (1.6 + (i % 2) * .35), d: i * 180, sparks: Array.from({ length: 26 }, (_, k) => ({ a: k / 26 * 6.28 + rand(-.1, .1), v: rand(.6, 1), c: COLS[(i * 2 + k) % COLS.length] })) }));
+    const pts = word.map(([x, y]) => ({ x, y: y - s * .25, d: rand(0, 300), c: Math.random() < .5 ? '#ffd23f' : '#ff9f43' }));
+    return (g, t, cx, cy, _s, cv) => { let alive = false;
+      night(g, cv, Math.min(1, t / 200) * Math.max(0, Math.min(1, (3000 - t) / 500)) * .94);
+      for (const r of rockets){ const lt = t - r.d; if (lt < 0){ alive = true; continue; }
+        if (lt < 420){ const p = lt / 420, y = r.top * (1 - Math.pow(1 - p, 2)); g.strokeStyle = 'rgba(255,200,120,.9)'; g.lineWidth = s * .03; g.beginPath(); g.moveTo(r.x * p, y + s * .18); g.lineTo(r.x * p, y); g.stroke(); alive = true; }
+        else if (lt < 1300){ const p = (lt - 420) / 880; for (const sp of r.sparks){ const d = s * .75 * sp.v * (1 - Math.pow(1 - p, 3)); const x = r.x + Math.cos(sp.a) * d, y = r.top + Math.sin(sp.a) * d + p * p * s * .35;
+          g.globalAlpha = 1 - p; g.fillStyle = sp.c; g.beginPath(); g.arc(x, y, s * .035 * (1 - p * .5), 0, 7); g.fill(); } g.globalAlpha = 1; alive = true; } }
+      // then the sparks settle into 2027, twinkle, and fall away
+      const wt = t - 900; if (wt < 0) alive = true;
+      else for (const p of pts){ const lt = wt - p.d; if (lt < 0){ alive = true; continue; } const fade = Math.max(0, lt - 1200) / 600; if (fade >= 1) continue;
+        const a = Math.min(1, lt / 200) * (1 - fade) * (.6 + .4 * Math.sin(t / 90 + p.x)); g.globalAlpha = a; g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y - s * .82 + fade * fade * s * .6, s * .03, 0, 7); g.fill(); alive = true; }
+      g.globalAlpha = 1; return alive; }; } },
+  bubbly: { name: 'Champagne', note: 'Pop', sound: 'pop', make(s){
+    const bubbles = Array.from({ length: 26 }, () => ({ x: rand(-s * .5, s * .5), d: rand(80, 900), r: s * rand(.03, .08), v: rand(.7, 1.3), w: rand(0, 6) }));
+    const ribbons = Array.from({ length: 22 }, (_, i) => ({ vx: rand(-1, 1) * s * 2.4, vy: rand(-2.6, -1.4) * s, c: ['#ffd23f', '#f91880', '#1d9bf0', '#00ba7c', '#f4f4f4'][i % 5], sp: rand(-8, 8), len: s * rand(.18, .3), ph: rand(0, 6) }));
+    return (g, t) => { let alive = false; const T = t / 1000;
+      // the cork shoots up and spins away
+      if (t < 900){ const x = s * .35 * T * 2, y = -s * 3.2 * T + s * 4.2 * T * T; g.save(); g.translate(x, y - s * .4); g.rotate(T * 9); g.fillStyle = '#c9965a'; g.beginPath(); g.roundRect(-s * .09, -s * .12, s * .18, s * .24, s * .04); g.fill(); g.fillStyle = '#a5763f'; g.fillRect(-s * .09, -s * .02, s * .18, s * .04); g.restore(); alive = true; }
+      // a puff
+      if (t < 380){ const p = t / 380; g.globalAlpha = (1 - p) * .5; g.fillStyle = '#fff'; for (let i = 0; i < 6; i++){ const a = -Math.PI / 2 + (i - 2.5) * .35; g.beginPath(); g.arc(Math.cos(a) * s * .5 * p, -s * .4 + Math.sin(a) * s * .5 * p, s * .12 * (1 - p * .4), 0, 7); g.fill(); } g.globalAlpha = 1; alive = true; }
+      for (const b of bubbles){ const lt = t - b.d; if (lt < 0){ alive = true; continue; } const p = lt / 1300; if (p > 1) continue; const y = -s * .2 - p * s * 2 * b.v, x = b.x + Math.sin(lt / 160 + b.w) * s * .06;
+        g.globalAlpha = Math.sin(p * Math.PI); g.strokeStyle = 'rgba(214,170,60,.9)'; g.lineWidth = s * .012; g.beginPath(); g.arc(x, y, b.r, 0, 7); g.stroke(); g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(x - b.r * .35, y - b.r * .35, b.r * .25, 0, 7); g.fill(); g.globalAlpha = 1; alive = true; }
+      for (const r of ribbons){ const lt = T - .05; if (lt < 0 || lt > 2){ if (lt < 0) alive = true; continue; } const x = r.vx * lt * .55, y = r.vy * lt + s * 2.2 * lt * lt - s * .4, a = Math.min(1, (2 - lt) * 1.4);
+        g.save(); g.translate(x, y); g.rotate(r.sp * lt); g.globalAlpha = a; g.strokeStyle = r.c; g.lineWidth = s * .035; g.lineCap = 'round'; g.beginPath();
+        for (let i = 0; i <= 8; i++){ const u = i / 8; g.lineTo((u - .5) * r.len, Math.sin(u * 7 + r.ph + lt * 10) * s * .04); } g.stroke(); g.restore(); g.globalAlpha = 1; alive = true; }
+      return alive; }; } }
+};
+
+/* ---------- a player for one canvas ---------- */
+function player(canvas, getSize){
+  const g = canvas.getContext('2d'); let run = null, raf = 0;
+  function size(){ const r = canvas.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); canvas.width = r.width * d; canvas.height = r.height * d; canvas._d = d; }
+  function play(kind, cx, cy){ size(); const s = getSize(); const draw = FX[kind].make(s); const t0 = performance.now(); cancelAnimationFrame(raf);
+    const frame = now => { const d = canvas._d, t = now - t0; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); g.translate(cx(), cy());
+      const alive = REDUCED ? false : draw(g, t, cx(), cy(), s, canvas); if (alive) raf = requestAnimationFrame(frame); else { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); canvas._hideHeart = false; canvas.dispatchEvent(new Event('fxend')); } };
+    raf = requestAnimationFrame(frame); }
+  function stop(){ cancelAnimationFrame(raf); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); canvas._hideHeart = false; }
+  return { play, stop };
+}
+
+/* ---------- build the tiles ---------- */
+let style = (() => { try { return localStorage.getItem('like27-style') || 'gold'; } catch (e) { return 'gold'; } })();
+const grid = $('#grid');
+const heartSVG = `<svg class="hrt" viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="${HEART}"/><path class="f" d="${HEART}"/></svg>`;
+Object.entries(FX).forEach(([key, fx]) => {
+  const b = document.createElement('button'); b.className = 'tile'; b.type = 'button'; b.dataset.k = key; b.setAttribute('aria-pressed', String(key === style)); b.setAttribute('aria-label', `${fx.name} like. Tap to like.`);
+  b.innerHTML = `<canvas aria-hidden="true"></canvas><span class="t">${fx.name}<small>${fx.note}</small></span><span class="big">${heartSVG}</span><span class="c"><span class="num"></span></span>`;
+  grid.appendChild(b);
+  const cv = b.querySelector('canvas'), big = b.querySelector('.big'), num = b.querySelector('.num'); setNum(num, 2026); cv.dataset.tile = '1';
+  const p = player(cv, () => big.offsetWidth);
+  const center = () => { const r = big.getBoundingClientRect(), c = cv.getBoundingClientRect(); return [r.left - c.left + r.width / 2, r.top - c.top + r.height / 2]; };
+  let on = false;
+  cv.addEventListener('fxend', () => { big.style.opacity = ''; b.classList.remove('night'); });
+  b.addEventListener('click', () => {
+    Sound.ensure(); select(key);
+    on = !on; b.classList.toggle('on', on); setNum(num, on ? 2027 : 2026);
+    if (on){ Sound.like(); setTimeout(() => Sound[fx.sound](), 60); buzz(12); popHeart(big); p.play(key, () => center()[0], () => center()[1]);
+      if (key === 'disco') hideDuring(big, cv);
+      if (key === 'disco' || key === 'fire'){ b.classList.add('night'); setTimeout(() => b.classList.remove('night'), key === 'disco' ? 2150 : 2650); } }
+    else { Sound.unlike(); p.stop(); big.style.opacity = ''; b.classList.remove('night'); }
+  });
+});
+function hideDuring(el, cv){ const tick = () => { el.style.opacity = cv._hideHeart ? '0' : ''; if (cv._hideHeart) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+function popHeart(el){ if (REDUCED) return; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(.72)', offset: .25 }, { transform: 'scale(1.18)', offset: .6 }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(.3,.7,.4,1)' }); }
+function select(k){ style = k; try { localStorage.setItem('like27-style', k); } catch (e) {} grid.querySelectorAll('.tile').forEach(t => t.setAttribute('aria-pressed', String(t.dataset.k === k))); }
+
+/* ---------- the like on the post uses the chosen style ---------- */
+const pl = $('#postLike'), pcv = pl.querySelector('canvas'), pnum = pl.querySelector('.num'), pic = pl.querySelector('.ic');
+setNum(pnum, 2026);
+const pp = player(pcv, () => 30);
+let pon = false;
+pcv.addEventListener('fxend', () => pic.style.opacity = '');
+pl.addEventListener('click', () => {
+  Sound.ensure(); pon = !pon; pl.classList.toggle('on', pon); pl.setAttribute('aria-pressed', String(pon)); setNum(pnum, pon ? 2027 : 2026);
+  if (pon){ Sound.like(); setTimeout(() => Sound[FX[style].sound](), 60); buzz(12); popHeart(pic); pp.play(style, () => 120, () => 120); if (style === 'disco') hideDuring(pic, pcv); }
+  else { Sound.unlike(); pp.stop(); pic.style.opacity = ''; }
+});
+// a few stars in the post image
+{ const m = $('#media'); for (let i = 0; i < 26; i++){ const s = document.createElement('i'); s.style.left = rand(3, 97) + '%'; s.style.top = rand(5, 95) + '%'; s.style.opacity = rand(.2, .8); s.style.transform = `scale(${rand(.5, 1.4)})`; m.appendChild(s); } }
+
+addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key.toLowerCase() === 'h') document.body.classList.toggle('clean'); });
+}
+</script>
+<script src="../embed.js"></script>
+</body>
+</html>

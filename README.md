@@ -34,6 +34,14 @@ Keyboard: arrow keys move the zip, Enter closes it · light and dark · reduced-
 
 The same bag, made for your thumb. Copies, screen recordings, videos, screenshots, near-identical shots, all photos and files come up one card at a time: left or down drops into the bag, right keeps it. Or pick a whole month from the grid. Poke the bag, turn it, rub it until it laughs, tap it to look inside. Pull the zip and your phone asks once before anything goes.
 
+## 2027 likes
+
+[Live](https://dhunidesigns.github.io/Engineering-Playground/like-2027/) · `like-2027/index.html`
+
+![2027 likes](media/like-2027.png)
+
+Four New Year versions of the like button, and a post to try them on. Every like rolls the count from 2,026 to 2,027. **Gold 27**: a ring of coloured dots, then shiny gold balloons fly out of the heart, overshoot and settle into a 2 and a 7 on either side of it, bob for a moment with twinkling stars, then drop away. **Disco**: the tile goes dark and the heart turns into a mirror ball, its little mirrors catching a light that sweeps across, throwing flecks of light around the room. **Fireworks**: three rockets go up from the heart and burst, then the sparks settle into 2027, twinkle and fall. **Champagne**: the cork pops and spins off, a puff, bubbles rising and curly ribbons falling. Each has its own sound (chimes, a disco arpeggio, fireworks crackle, a pop). Pick a style and it's used for the heart on the post. Canvas particles, Web Audio, reduced-motion support · **H** hides the controls
+
 ## Share ticket
 
 [Live](https://dhunidesigns.github.io/Engineering-Playground/share-ticket/) · `share-ticket/index.html`
