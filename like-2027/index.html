@@ -184,7 +184,10 @@ function textPoints(text, w, h, step){ const c = document.createElement('canvas'
   const d = g.getImageData(0, 0, w, h).data, pts = []; for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) if (d[(y * w + x) * 4 + 3] > 128) pts.push([x - w / 2, y - h / 2]); return pts; }
 function night(g, cv, a){ if (!cv || !cv.dataset.tile || a <= 0) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const w = cv.width, h = cv.height;
   const gr = g.createRadialGradient(w / 2, h * .5, 0, w / 2, h * .5, Math.max(w, h) * .75); gr.addColorStop(0, `rgba(36,30,62,${a})`); gr.addColorStop(1, `rgba(10,11,20,${a})`); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.restore(); }
-const SHEETS = { '2': Object.assign(new Image(), { src: 'assets/foil-2.webp' }), '7': Object.assign(new Image(), { src: 'assets/foil-7.webp' }) };
+const img = src => Object.assign(new Image(), { src });
+const SHEETS = { '2': img('assets/foil-2.webp'), '7': img('assets/foil-7.webp'), '♥': img('assets/heart-foil.webp') };
+const DISCO = img('assets/disco-heart.webp'), BALL = img('assets/gold-ball.webp'), STAR = img('assets/gold-star.webp');
+const ready = i => i.complete && i.naturalWidth;
 const COLS = ['#f91880', '#ffd23f', '#1d9bf0', '#00ba7c', '#ff7a00', '#7856ff'];
 
 /* ---------- the four effects ----------
@@ -192,12 +195,12 @@ const COLS = ['#f91880', '#ffd23f', '#1d9bf0', '#00ba7c', '#ff7a00', '#7856ff'];
 const FX = {
   foil: { name: 'Foil 2027', note: 'Balloon numbers', sound: 'foil', wide: true, make(s){
     // real foil-balloon numbers, rendered in Blender at 24 angles so they can really turn: 2 [heart] 2 7
-    const D = s * 1.32;
-    const cells = [['2', -s * 1.05, 0, 0], ['2', s * 1.05, 0, 90], ['7', s * 2.05, 0, 180]];
+    const D = s * 1.45, c = s * .5;
+    const cells = [['2', -c, -c * 1.12, 0], ['♥', c, -c * 1.12, 70], ['2', -c, c * .92, 140], ['7', c, c * .92, 210]];
     const rays = Array.from({ length: 16 }, (_, i) => ({ a: i / 16 * 6.28 + .1, c: COLS[i % COLS.length], l: rand(.14, .26) }));
     const sway = cells.map(() => rand(0, 6.28));
-    return (g, t) => {
-      for (const r of rays){ const p = Math.min(1, Math.max(0, (t - 60) / 700)); if (p <= 0 || p >= 1) continue; const d0 = s * (.75 + p * .95), d1 = d0 + s * r.l;
+    return (g, t, _cx, _cy, _s, cv) => {
+      for (const r of rays){ const p = Math.min(1, Math.max(0, (t - 60) / 700)); if (p <= 0 || p >= 1) continue; const d0 = s * (1.15 + p * .95), d1 = d0 + s * r.l;
         g.globalAlpha = 1 - p; g.strokeStyle = r.c; g.lineWidth = s * .06; g.lineCap = 'round'; g.beginPath(); g.moveTo(Math.cos(r.a) * d0, Math.sin(r.a) * d0 * .85); g.lineTo(Math.cos(r.a) * d1, Math.sin(r.a) * d1 * .85); g.stroke(); g.globalAlpha = 1; }
       let alive = false;
       cells.forEach(([ch, x, y, delay], k) => {
@@ -207,11 +210,12 @@ const FX = {
         const rel = Math.max(0, (lt - 1750) / 900); if (rel >= 1) return; alive = true;                                       // let go: they float up and away
         const bob = Math.sin(t / 280 + sway[k]) * s * .035, fx = x + Math.sin(t / 230 + sway[k]) * s * .05 * rel, fy = y + bob - rel * rel * s * 2.4;
         const sz = D * inflate * (1 - rel * .35);
-        g.globalAlpha = .14 * (1 - rel) * pin; g.fillStyle = '#2a1e5c'; g.beginPath(); g.ellipse(x, y + D * .47, sz * .26, sz * .045, 0, 0, 7); g.fill();     // contact shadow
+        g.globalAlpha = .14 * (1 - rel) * pin; g.fillStyle = '#2a1e5c'; g.beginPath(); g.ellipse(x, y + D * .4, sz * .2, sz * .035, 0, 0, 7); g.fill();     // contact shadow
         g.globalAlpha = 1 - rel * rel;
-        if (sheet.complete && sheet.naturalWidth) g.drawImage(sheet, frame * 200, 0, 200, 200, fx - sz / 2, fy - sz / 2, sz, sz);
+        if (ready(sheet)){ const z = ch === '♥' ? sz * .62 : sz * .7; g.drawImage(sheet, frame * 200, 0, 200, 200, fx - z / 2, fy - z / 2, z, z); }
         g.globalAlpha = 1;
       });
+      cv._hideHeart = alive && t < 2600;
       return alive;
     }; } },
   gold: { name: 'Gold 27', note: 'Balloons', sound: 'gold', make(s){
@@ -228,8 +232,8 @@ const FX = {
         const p = Math.min(1, lt / 520), e = 1 + 2.4 * Math.pow(p - 1, 3) + 1.4 * Math.pow(p - 1, 2);   // overshoot
         let x = b.tx * e, y = b.ty * e; const out = Math.max(0, lt - 1350) / 700;
         x += Math.sin(t / 300 * b.wob + b.a) * s * .02; y += Math.cos(t / 340 * b.wob + b.a) * s * .02 + out * out * s * 1.2;
-        if (out < 1){ goldBall(g, x, y, b.r * (1 - out * .6), 1 - out); alive = true; } }
-      for (const st of stars){ const lt = t - st.d; if (lt < 0 || lt > 1500){ if (lt < 0) alive = true; continue; } const k = Math.sin(lt / 1500 * Math.PI); star(g, st.x, st.y, st.r * k, lt / 400, '#f6c54a', k); alive = true; }
+        if (out < 1){ const rr = b.r * 1.15 * (1 - out * .6), z = rr * 2 / .76; g.globalAlpha = 1 - out; if (ready(BALL)) g.drawImage(BALL, x - z / 2, y - z / 2 + rr * .1, z, z); else goldBall(g, x, y, rr); g.globalAlpha = 1; alive = true; } }
+      for (const st of stars){ const lt = t - st.d; if (lt < 0 || lt > 1500){ if (lt < 0) alive = true; continue; } const k = Math.sin(lt / 1500 * Math.PI); if (ready(STAR)){ const z = st.r * 2.6 * k; g.save(); g.translate(st.x, st.y); g.rotate(Math.sin(lt / 500) * .4); g.globalAlpha = k; g.drawImage(STAR, -z / 2, -z / 2, z, z); g.restore(); g.globalAlpha = 1; } else star(g, st.x, st.y, st.r * k, lt / 400, '#f6c54a', k); alive = true; }
       return alive;
     }; } },
   disco: { name: 'Disco', note: 'Mirror ball', sound: 'disco', make(s){
@@ -237,18 +241,10 @@ const FX = {
     return (g, t, cx, cy, _s, cv) => {
       const life = 2400, k = Math.min(1, t / 160) * Math.max(0, Math.min(1, (life - t) / 400));
       night(g, cv, k * .94);
-      // the heart becomes a mirror ball: a grid of little mirrors catching a moving light
-      const sc = s / 24 * (1 + .08 * Math.sin(Math.min(1, t / 300) * Math.PI));
-      g.save(); g.scale(sc, sc); g.translate(-12, -12.5); g.clip(heartPath);
-      g.globalAlpha = k; g.fillStyle = '#8c939e'; g.fillRect(0, 0, 24, 24);
-      const tile = 1.55, rot = t / 260;
-      for (let y = 3.5; y < 21; y += tile) for (let x = 2.5; x < 22; x += tile){
-        const off = (Math.floor(y / tile) % 2) * tile * .5, xx = x + off, b = .5 + .5 * Math.sin(xx * .9 - rot + Math.cos(y * .7) * 1.3), hi = Math.pow(b, 6);
-        const v = 120 + b * 110 | 0; g.fillStyle = `rgb(${v},${v + 4},${v + 12})`; g.fillRect(xx, y, tile - .22, tile - .22);
-        if (hi > .7){ g.fillStyle = `rgba(255,255,255,${(hi - .7) * 2.6})`; g.fillRect(xx, y, tile - .22, tile - .22); }
-      }
-      // a faint pink tint so it still reads as a like
-      g.fillStyle = 'rgba(249,24,128,.18)'; g.fillRect(0, 0, 24, 24); g.restore(); g.globalAlpha = 1;
+      // a heart made of real mirror tiles, rocking side to side under the lights
+      const glow = g.createRadialGradient(0, 0, 0, 0, 0, s * 1.6); glow.addColorStop(0, `rgba(255,90,180,${.35 * k})`); glow.addColorStop(1, 'rgba(255,90,180,0)'); g.fillStyle = glow; g.beginPath(); g.arc(0, 0, s * 1.6, 0, 7); g.fill();
+      const ph = (t / 1100) % 2, fr = Math.round((ph < 1 ? ph : 2 - ph) * 23), z = s * 1.45 * (1 + .08 * Math.sin(Math.min(1, t / 300) * Math.PI));
+      if (ready(DISCO)){ g.globalAlpha = k; g.drawImage(DISCO, fr * 200, 0, 200, 200, -z / 2, -z / 2 - s * .02, z, z); g.globalAlpha = 1; }
       // light flecks thrown across the room
       for (const f of flecks){ const an = f.a + t / 1000 * f.sp; const x = Math.cos(an) * f.r, y = Math.sin(an) * f.r * .62; g.globalAlpha = k * (.4 + .6 * Math.abs(Math.sin(t / 200 + f.a))); g.fillStyle = '#fff6d5'; g.beginPath(); g.arc(x, y, f.sz * s / 60, 0, 7); g.fill(); }
       g.globalAlpha = 1;
@@ -264,19 +260,25 @@ const FX = {
       night(g, cv, Math.min(1, t / 200) * Math.max(0, Math.min(1, (3000 - t) / 500)) * .94);
       for (const r of rockets){ const lt = t - r.d; if (lt < 0){ alive = true; continue; }
         if (lt < 420){ const p = lt / 420, y = r.top * (1 - Math.pow(1 - p, 2)); g.strokeStyle = 'rgba(255,200,120,.9)'; g.lineWidth = s * .03; g.beginPath(); g.moveTo(r.x * p, y + s * .18); g.lineTo(r.x * p, y); g.stroke(); alive = true; }
-        else if (lt < 1300){ const p = (lt - 420) / 880; for (const sp of r.sparks){ const d = s * .75 * sp.v * (1 - Math.pow(1 - p, 3)); const x = r.x + Math.cos(sp.a) * d, y = r.top + Math.sin(sp.a) * d + p * p * s * .35;
-          g.globalAlpha = 1 - p; g.fillStyle = sp.c; g.beginPath(); g.arc(x, y, s * .035 * (1 - p * .5), 0, 7); g.fill(); } g.globalAlpha = 1; alive = true; } }
+        else if (lt < 1300){ const p = (lt - 420) / 880, pp = Math.max(0, p - .08); g.save(); g.globalCompositeOperation = 'lighter';
+          if (p < .25){ const fl = g.createRadialGradient(r.x, r.top, 0, r.x, r.top, s * .9); fl.addColorStop(0, `rgba(255,240,200,${.5 * (1 - p / .25)})`); fl.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = fl; g.beginPath(); g.arc(r.x, r.top, s * .9, 0, 7); g.fill(); }
+          for (const sp of r.sparks){ const D = q => s * .75 * sp.v * (1 - Math.pow(1 - q, 3)); const x = r.x + Math.cos(sp.a) * D(p), y = r.top + Math.sin(sp.a) * D(p) + p * p * s * .35, x0 = r.x + Math.cos(sp.a) * D(pp), y0 = r.top + Math.sin(sp.a) * D(pp) + pp * pp * s * .35;
+            g.globalAlpha = (1 - p) * .8; g.strokeStyle = sp.c; g.lineWidth = s * .03; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y); g.stroke();
+            g.globalAlpha = 1 - p; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, s * .022, 0, 7); g.fill();
+            g.globalAlpha = (1 - p) * .35; g.fillStyle = sp.c; g.beginPath(); g.arc(x, y, s * .09, 0, 7); g.fill(); }
+          g.restore(); g.globalAlpha = 1; alive = true; } }
       // then the sparks settle into 2027, twinkle, and fall away
       const wt = t - 900; if (wt < 0) alive = true;
       else for (const p of pts){ const lt = wt - p.d; if (lt < 0){ alive = true; continue; } const fade = Math.max(0, lt - 1200) / 600; if (fade >= 1) continue;
-        const a = Math.min(1, lt / 200) * (1 - fade) * (.6 + .4 * Math.sin(t / 90 + p.x)); g.globalAlpha = a; g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y - s * .82 + fade * fade * s * .6, s * .03, 0, 7); g.fill(); alive = true; }
+        const a = Math.min(1, lt / 200) * (1 - fade) * (.6 + .4 * Math.sin(t / 90 + p.x)), py = p.y - s * .82 + fade * fade * s * .6; g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * .35; g.fillStyle = p.c; g.beginPath(); g.arc(p.x, py, s * .075, 0, 7); g.fill(); g.globalAlpha = a; g.fillStyle = '#fff6d8'; g.beginPath(); g.arc(p.x, py, s * .026, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over'; alive = true; }
       g.globalAlpha = 1; return alive; }; } },
   bubbly: { name: 'Champagne', note: 'Pop', sound: 'pop', make(s){
     const bubbles = Array.from({ length: 26 }, () => ({ x: rand(-s * .5, s * .5), d: rand(80, 900), r: s * rand(.03, .08), v: rand(.7, 1.3), w: rand(0, 6) }));
-    const ribbons = Array.from({ length: 22 }, (_, i) => ({ vx: rand(-1, 1) * s * 2.4, vy: rand(-2.6, -1.4) * s, c: ['#ffd23f', '#f91880', '#1d9bf0', '#00ba7c', '#f4f4f4'][i % 5], sp: rand(-8, 8), len: s * rand(.18, .3), ph: rand(0, 6) }));
+    const flakes = Array.from({ length: 30 }, (_, i) => ({ vx: rand(-1, 1) * s * 2.2, vy: rand(-2.8, -1.2) * s, c: ['#ffd23f', '#f91880', '#1d9bf0', '#00ba7c', '#7856ff'][i % 5], r: rand(0, 6), vr: rand(-6, 6), f: rand(0, 6), vf: rand(8, 16), w: s * rand(.08, .13), h: s * rand(.05, .08) }));
+    const ribbons = Array.from({ length: 14 }, (_, i) => ({ vx: rand(-1, 1) * s * 2.4, vy: rand(-2.6, -1.4) * s, c: ['#ffd23f', '#f91880', '#1d9bf0', '#00ba7c', '#f4f4f4'][i % 5], sp: rand(-8, 8), len: s * rand(.18, .3), ph: rand(0, 6) }));
     return (g, t) => { let alive = false; const T = t / 1000;
       // the cork shoots up and spins away
-      if (t < 900){ const x = s * .35 * T * 2, y = -s * 3.2 * T + s * 4.2 * T * T; g.save(); g.translate(x, y - s * .4); g.rotate(T * 9); g.fillStyle = '#c9965a'; g.beginPath(); g.roundRect(-s * .09, -s * .12, s * .18, s * .24, s * .04); g.fill(); g.fillStyle = '#a5763f'; g.fillRect(-s * .09, -s * .02, s * .18, s * .04); g.restore(); alive = true; }
+      if (t < 900){ const x = s * .35 * T * 2, y = -s * 3.2 * T + s * 4.2 * T * T; g.save(); g.translate(x, y - s * .4); g.rotate(T * 9); const cg = g.createLinearGradient(-s * .1, 0, s * .1, 0); cg.addColorStop(0, '#8a5a2b'); cg.addColorStop(.35, '#e0b07a'); cg.addColorStop(.6, '#c99358'); cg.addColorStop(1, '#6d451f'); g.fillStyle = cg; g.beginPath(); g.roundRect(-s * .1, -s * .13, s * .2, s * .26, [s * .07, s * .07, s * .03, s * .03]); g.fill(); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(-s * .1, s * .02, s * .2, s * .035); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-s * .05, -s * .1, s * .025, s * .18); g.restore(); alive = true; }
       // a puff
       if (t < 380){ const p = t / 380; g.globalAlpha = (1 - p) * .5; g.fillStyle = '#fff'; for (let i = 0; i < 6; i++){ const a = -Math.PI / 2 + (i - 2.5) * .35; g.beginPath(); g.arc(Math.cos(a) * s * .5 * p, -s * .4 + Math.sin(a) * s * .5 * p, s * .12 * (1 - p * .4), 0, 7); g.fill(); } g.globalAlpha = 1; alive = true; }
       for (const b of bubbles){ const lt = t - b.d; if (lt < 0){ alive = true; continue; } const p = lt / 1300; if (p > 1) continue; const y = -s * .2 - p * s * 2 * b.v, x = b.x + Math.sin(lt / 160 + b.w) * s * .06;
@@ -284,6 +286,8 @@ const FX = {
       for (const r of ribbons){ const lt = T - .05; if (lt < 0 || lt > 2){ if (lt < 0) alive = true; continue; } const x = r.vx * lt * .55, y = r.vy * lt + s * 2.2 * lt * lt - s * .4, a = Math.min(1, (2 - lt) * 1.4);
         g.save(); g.translate(x, y); g.rotate(r.sp * lt); g.globalAlpha = a; g.strokeStyle = r.c; g.lineWidth = s * .035; g.lineCap = 'round'; g.beginPath();
         for (let i = 0; i <= 8; i++){ const u = i / 8; g.lineTo((u - .5) * r.len, Math.sin(u * 7 + r.ph + lt * 10) * s * .04); } g.stroke(); g.restore(); g.globalAlpha = 1; alive = true; }
+      for (const f of flakes){ const lt = T - .05; if (lt < 0 || lt > 2.1){ if (lt < 0) alive = true; continue; } const x = f.vx * lt * .55, y = f.vy * lt + s * 2.3 * lt * lt - s * .4, a = Math.min(1, (2.1 - lt) * 1.5), fl = Math.cos(f.f + f.vf * lt);
+        g.save(); g.translate(x, y); g.rotate(f.r + f.vr * lt); g.scale(1, fl); g.globalAlpha = a; g.fillStyle = f.c; g.fillRect(-f.w / 2, -f.h / 2, f.w, f.h); g.fillStyle = fl > 0 ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.25)'; g.fillRect(-f.w / 2, -f.h / 2, f.w, f.h * .4); g.restore(); g.globalAlpha = 1; alive = true; }
       return alive; }; } }
 };
 
@@ -316,12 +320,12 @@ Object.entries(FX).forEach(([key, fx]) => {
     Sound.ensure(); select(key);
     on = !on; b.classList.toggle('on', on); setNum(num, on ? 2027 : 2026);
     if (on){ Sound.like(); setTimeout(() => Sound[fx.sound](), 60); buzz(12); popHeart(big); p.play(key, () => center()[0], () => center()[1]);
-      if (key === 'disco') hideDuring(big, cv);
+      if (key === 'disco' || key === 'foil') hideDuring(big, cv);
       if (key === 'disco' || key === 'fire'){ b.classList.add('night'); setTimeout(() => b.classList.remove('night'), key === 'disco' ? 2150 : 2650); } }
     else { Sound.unlike(); p.stop(); big.style.opacity = ''; b.classList.remove('night'); }
   });
 });
-function hideDuring(el, cv){ const tick = () => { el.style.opacity = cv._hideHeart ? '0' : ''; if (cv._hideHeart) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+function hideDuring(el, cv){ const t0 = performance.now(); const tick = () => { el.style.opacity = cv._hideHeart ? '0' : ''; if (cv._hideHeart || performance.now() - t0 < 300) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
 function popHeart(el){ if (REDUCED) return; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(.72)', offset: .25 }, { transform: 'scale(1.18)', offset: .6 }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(.3,.7,.4,1)' }); }
 function select(k){ style = k; try { localStorage.setItem('like27-style', k); } catch (e) {} grid.querySelectorAll('.tile').forEach(t => t.setAttribute('aria-pressed', String(t.dataset.k === k))); }
 
@@ -333,7 +337,7 @@ let pon = false;
 pcv.addEventListener('fxend', () => pic.style.opacity = '');
 pl.addEventListener('click', () => {
   Sound.ensure(); pon = !pon; pl.classList.toggle('on', pon); pl.setAttribute('aria-pressed', String(pon)); setNum(pnum, pon ? 2027 : 2026);
-  if (pon){ Sound.like(); setTimeout(() => Sound[FX[style].sound](), 60); buzz(12); popHeart(pic); pp.play(style, () => 120, () => 120); if (style === 'disco') hideDuring(pic, pcv); }
+  if (pon){ Sound.like(); setTimeout(() => Sound[FX[style].sound](), 60); buzz(12); popHeart(pic); pp.play(style, () => 120, () => 120); if (style === 'disco' || style === 'foil') hideDuring(pic, pcv); }
   else { Sound.unlike(); pp.stop(); pic.style.opacity = ''; }
 });
 // a few stars in the post image
